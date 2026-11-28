@@ -14,7 +14,8 @@
     "test": "pnpm test:unit && pnpm test:e2e",
     "test:unit": "vitest run",
     "test:e2e": "pnpm -r --workspace-concurrency=1 test:e2e",
-    "capture": "tsx tools/capture/src/cli.ts"
+    "capture": "tsx tools/capture/src/cli.ts",
+    "atlas": "tsx tools/atlas/src/cli.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

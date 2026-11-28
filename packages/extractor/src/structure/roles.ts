@@ -1,60 +1,9 @@
+import { IMPLICIT_ROLE_BY_TAG, INPUT_ROLE_BY_TYPE } from '@component-atlas/schema';
+
 /**
  * ARIA roles: the explicit `role` attribute when present, else the implicit
  * role from HTML-AAM, reduced to what the engine uses to tell components apart.
  */
-
-const IMPLICIT_BY_TAG: Readonly<Record<string, string>> = {
-  article: 'article',
-  aside: 'complementary',
-  button: 'button',
-  details: 'group',
-  dialog: 'dialog',
-  fieldset: 'group',
-  figure: 'figure',
-  form: 'form',
-  h1: 'heading',
-  h2: 'heading',
-  h3: 'heading',
-  h4: 'heading',
-  h5: 'heading',
-  h6: 'heading',
-  hr: 'separator',
-  li: 'listitem',
-  main: 'main',
-  menu: 'list',
-  nav: 'navigation',
-  ol: 'list',
-  optgroup: 'group',
-  option: 'option',
-  output: 'status',
-  progress: 'progressbar',
-  search: 'search',
-  table: 'table',
-  tbody: 'rowgroup',
-  td: 'cell',
-  textarea: 'textbox',
-  tfoot: 'rowgroup',
-  th: 'columnheader',
-  thead: 'rowgroup',
-  tr: 'row',
-  ul: 'list',
-};
-
-const INPUT_ROLES: Readonly<Record<string, string>> = {
-  button: 'button',
-  checkbox: 'checkbox',
-  email: 'textbox',
-  image: 'button',
-  number: 'spinbutton',
-  radio: 'radio',
-  range: 'slider',
-  reset: 'button',
-  search: 'searchbox',
-  submit: 'button',
-  tel: 'textbox',
-  text: 'textbox',
-  url: 'textbox',
-};
 
 /** <header> and <footer> are page landmarks only outside these. */
 export const SECTIONING_TAGS = new Set(['article', 'aside', 'main', 'nav', 'section']);
@@ -76,7 +25,7 @@ export function resolveRole(element: Element, insideSectioning: boolean): string
       return element.getAttribute('alt') === '' ? 'presentation' : 'img';
     case 'input': {
       const type = (element.getAttribute('type') ?? 'text').toLowerCase();
-      return INPUT_ROLES[type] ?? null;
+      return INPUT_ROLE_BY_TYPE[type] ?? null;
     }
     case 'select':
       return element.hasAttribute('multiple') || Number(element.getAttribute('size')) > 1
@@ -89,6 +38,6 @@ export function resolveRole(element: Element, insideSectioning: boolean): string
     case 'footer':
       return insideSectioning ? null : 'contentinfo';
     default:
-      return IMPLICIT_BY_TAG[tag] ?? null;
+      return IMPLICIT_ROLE_BY_TAG[tag] ?? null;
   }
 }

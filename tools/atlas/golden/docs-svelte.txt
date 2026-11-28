@@ -1,0 +1,153 @@
+docs-svelte  https://svelte.dev/docs/svelte/overview
+343 nodes → 334 logical → 254 candidates → 50 groups → 21 atoms kept   (engine 0.1.0)
+rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 66 · not_meaningful 10
+
+  1. ×88  li [listitem]  fee6d5c2a853e057
+     li(a)
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:l fw:4 op:1
+     scope   svelte-1dx26b8
+     sample  #42  ul.sidebar > li > ul > li
+     nodes   42 44 46 48 53 55 57 59 61 63 65 67 …+76
+
+  2. ×87  a [link]  853275097eb578ac
+     a
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:l fw:4 op:1
+     classes page
+     scope   svelte-1dx26b8
+     sample  #45  li > ul > li > a.page
+     nodes   45 47 49 54 56 58 60 62 64 66 68 73 …+75
+
+  3. ×7  ul [list]  258194f409d33780
+     ul(li(a)+)
+     style   unstyled
+     scope   svelte-1dx26b8
+     sample  #52  nav > ul.sidebar > li > ul
+     nodes   52 71 125 142 155 176 217
+
+  4. ×7  li [listitem]  b7dc41fc032151be
+     li(h3, ul(li(a)+))
+     style   unstyled
+     scope   svelte-1dx26b8
+     sample  #50  div.toc-container > nav > ul.sidebar > li
+     nodes   50 69 123 140 153 174 215
+
+  5. ×5  span  7e83e1813bd954a6
+     span(span+)
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
+     classes l
+     sample  #273  div.code-block > pre.twinkleplop > code > span.l
+     nodes   273 278 285 303 318
+
+  6. ×4  span  b1d711fb203436ec
+     span(span+)
+     style   unstyled
+     classes l
+     sample  #266  div.code-block > pre.twinkleplop > code > span.l
+     nodes   266 290 307 310
+
+  7. ×3  a [link]  3955dd370bbd04b3
+     a
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:l fw:4 op:1
+     scope   svelte-wf8082
+     sample  #14  nav > div.desktop > div.links > a
+     nodes   14 15 16
+
+  8. ×3  span  95a973c95ca9ee35
+     span
+     style   bg:666 fg:c30 bd:none r:0 sh:0 fs:l fw:4 op:1
+     scope   svelte-wf8082
+     sample  #25  div.menu > div.external-links > a > span
+     nodes   25 27 29
+
+  9. ×3  a [link]  c58cd249216d1343
+     a(span)
+     style   bg:none fg:c30 bd:none r:0 sh:0 fs:l fw:4 op:1
+     scope   svelte-wf8082
+     sample  #24  div.desktop > div.menu > div.external-links > a
+     nodes   24 26 28
+
+ 10. ×2  a [link]  b9babb96d1fe6984
+     a(svg)
+     style   bg:none fg:c30 bd:none r:0 sh:0 fs:s fw:4 op:1
+     scope   svelte-s202gb
+     sample  #331  div.page > div > p.edit > a
+     nodes   331 333
+
+ 11. ×2  ul [list]  a13deec416005620
+     ul(li(a)+)
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:l fw:4 op:1
+     scope   svelte-1dx26b8
+     sample  #41  nav > ul.sidebar > li > ul
+     nodes   41 114
+
+ 12. ×2  span  c387e1ebc32e16ef
+     span
+     style   bg:666 fg:222 bd:none r:0 sh:0 fs:xs fw:4 op:1
+     classes icon
+     sample  #31  div.desktop > div.menu > button.raised > span.icon
+     nodes   31 33
+
+ 13. ×2  button [button]  ac1829bf69dd6d54
+     button(span)
+     style   bg:none fg:222 bd:box r:1-4 sh:0 fs:xs fw:4 op:1
+     classes raised
+     sample  #30  nav > div.desktop > div.menu > button.raised
+     nodes   30 32
+
+ 14. ×2  a [link]  18500de3aa376f79
+     a
+     style   bg:none fg:c30 bd:none r:0 sh:0 fs:l fw:4 op:1
+     sample  #43  li > ul > li > a.page
+     nodes   43 340
+
+ 15. ×2  li [listitem]  6b14622ab9401bac
+     li(h3, ul(li(a)+))
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:l fw:4 op:1
+     scope   svelte-1dx26b8
+     sample  #39  div.toc-container > nav > ul.sidebar > li
+     nodes   39 112
+
+ 16. ×1  nav [navigation]  5bf03b625d8029e8  landmark
+     nav(ul(li(a)))
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:xs fw:4 op:1
+     scope   svelte-42rdnp
+     sample  #252  div.page > div > aside.on-this-page > nav
+     nodes   252
+
+ 17. ×1  nav [navigation]  a2cc9accf2d17925  landmark
+     nav(ul(li(h3, ul(…)), li(h3, ul(…))+, li(h3, ul(…)), li(h3, ul(…))+))
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:xs fw:4 op:1
+     classes toc-container
+     scope   svelte-13r3uwa svelte-1dx26b8
+     sample  #37  main > div > div.toc-container > nav
+     nodes   37
+
+ 18. ×1  aside [complementary]  1c3c6f67f92322fe  landmark
+     aside(label(h3), nav(ul(li(…))))
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:xs fw:4 op:1
+     classes on-this-page
+     scope   svelte-42rdnp
+     sample  #249  div > div.page > div > aside.on-this-page
+     nodes   249
+
+ 19. ×1  main [main]  f2fa497778ed4137  landmark
+     main(div(nav(ul(…)), div(div(…))))
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:xs fw:4 op:1
+     scope   svelte-1ftfg6q
+     sample  #34  body > div > main
+     nodes   34
+
+ 20. ×1  form [form]  9aa6a1ae1d193a43  landmark
+     form(input, div(kbd+))
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
+     classes search-container
+     scope   svelte-curb4c
+     sample  #18  nav > div.desktop > div.menu > form.search-container
+     nodes   18
+
+ 21. ×1  nav [navigation]  d901193368dff1f7  landmark
+     nav(a, div(div(a(…)+, a+), div(form(…), div(…), button(…)+)))
+     style   bg:fff fg:222 bd:none r:0 sh:0 fs:xs fw:4 op:1
+     scope   svelte-wf8082
+     sample  #4  body > div > nav
+     nodes   4

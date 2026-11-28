@@ -1,0 +1,83 @@
+shop-books-toscrape  https://books.toscrape.com/
+522 nodes → 520 logical → 225 candidates → 24 groups → 12 atoms kept   (engine 0.1.0)
+rejected: hidden 0 · too_small 5 · too_large 4 · plain_text 100 · not_meaningful 186
+
+  1. ×50  li [listitem]  a0b32d2066a9d48c
+     li(a)
+     style   bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1
+     sample  #22  ul.nav > li > ul > li
+     nodes   22 24 26 28 30 32 34 36 38 40 42 44 …+38
+
+  2. ×20  form [form]  da3f136b82b23e61  landmark
+     form(button)
+     style   bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1
+     sample  #153  li > article.product_pod > div.product_price > form
+     nodes   153 172 191 210 229 248 267 286 305 324 343 362 …+8
+
+  3. ×20  div  7d2d6da39ea531a8
+     div(p[price], p(i), form(button))
+     style   bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1
+     classes product_price
+     sample  #149  ol > li > article.product_pod > div.product_price
+     nodes   149 168 187 206 225 244 263 282 301 320 339 358 …+8
+
+  4. ×20  article [article]  c27bceca1996aff3
+     article(div(a(img)), p(i+), h3(a), div(p[price], p(i), form(button)))
+     style   bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1
+     classes product_pod
+     sample  #137  div > ol > li > article.product_pod
+     nodes   137 156 175 194 213 232 251 270 289 308 327 346 …+8
+
+  5. ×20  button [button]  16285643f4936689
+     button
+     style   bg:48c fg:fff bd:box r:1-4 sh:0 fs:m fw:4 op:1
+     classes btn btn-block btn-primary
+     sample  #154  article.product_pod > div.product_price > form > button.btn
+     nodes   154 173 192 211 230 249 268 287 306 325 344 363 …+8
+
+  6. ×20  a [link]  f2d17dc3bb4fcf3f
+     a(img)
+     style   bg:none fg:48c bd:none r:0 sh:0 fs:m fw:4 op:1
+     sample  #139  li > article.product_pod > div.image_container > a
+     nodes   139 158 177 196 215 234 253 272 291 310 329 348 …+8
+
+  7. ×20  p  6fbd744325e4d1ec
+     p(i+)
+     style   bg:none fg:ccc bd:none r:0 sh:0 fs:m fw:4 op:1
+     classes star-rating
+     sample  #141  ol > li > article.product_pod > p.star-rating
+     nodes   141 160 179 198 217 236 255 274 293 312 331 350 …+8
+
+  8. ×20  img [img]  11ed8ffdba42a319
+     img
+     style   bg:fff fg:48c bd:box r:1-4 sh:0 fs:m fw:4 op:1
+     classes thumbnail
+     sample  #140  article.product_pod > div.image_container > a > img.thumbnail
+     nodes   140 159 178 197 216 235 254 273 292 311 330 349 …+8
+
+  9. ×20  li [listitem]  bb88b37b9fbf974e
+     li(article(div(a(…)), p(i+), h3(a), div(p[price], p(…), form(…))))
+     style   bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1
+     sample  #136  section > div > ol > li
+     nodes   136 155 174 193 212 231 250 269 288 307 326 345 …+8
+
+ 10. ×1  header [banner]  2214d247d7e3a897  landmark
+     header(div(div(div(…))))
+     style   bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1
+     classes header
+     sample  #2  body.default > header.header
+     nodes   2
+
+ 11. ×1  aside [complementary]  02c78a112ec30f03  landmark
+     aside(div, div(ul(li(…))))
+     style   bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1
+     classes sidebar
+     sample  #15  div.page > div.page_inner > div > aside.sidebar
+     nodes   15
+
+ 12. ×1  form [form]  90aa0f781fd82a5c  landmark
+     form(strong[number]+)
+     style   bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1
+     classes form-horizontal
+     sample  #127  div.page_inner > div > div > form.form-horizontal
+     nodes   127

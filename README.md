@@ -5,9 +5,11 @@ components (cards, buttons, navs, forms) by grouping repeated DOM structures. It
 Manifest V3 extension with its UI in the side panel. It has no backend, and it sends no page data
 anywhere.
 
-> **Status:** task 2 of 5. The extension extracts a versioned snapshot of the page (structure,
+> **Status:** task 3 of 5. The extension extracts a versioned snapshot of the page (structure,
 > text kinds, quantised styles) and shows its statistics; a Playwright CLI captures the same
-> snapshots into a frozen fixture corpus. Detection, evaluation and highlighting come in tasks 3–5.
+> snapshots into a frozen fixture corpus. The engine turns a snapshot into exact component atoms,
+> reported by `pnpm atlas` over the corpus. Evaluation and the panel's component list come in
+> tasks 4–5.
 
 ## Architecture
 
@@ -45,15 +47,16 @@ anywhere.
 
 ## Packages
 
-| Path                 | Role                                                                                                 | May use the DOM? |
-| -------------------- | ---------------------------------------------------------------------------------------------------- | ---------------- |
-| `packages/schema`    | Shared types and Zod schemas: `defineOperation`, `scanOperation`, the snapshot format (`NodeRecord`) | no               |
-| `packages/messaging` | Runs operations over a `Transport`: `callOperation`, `handleOperation`, `OperationError`             | no (worker-safe) |
-| `packages/extractor` | DOM → `Snapshot`: stabilise, pass 1 (structure), pass 2 (styles). Content script and Playwright      | yes              |
-| `packages/engine`    | _stub_: detection engine, runs in a Web Worker spawned by the panel                                  | **never**        |
-| `apps/extension`     | WXT + React MV3 extension: `src/entrypoints`, `src/panel`, `src/content`, `src/messaging` (adapters) | yes              |
-| `tools/capture`      | `pnpm capture`: Playwright CLI that injects the extractor bundle and writes `fixtures/pages/<slug>`  | —                |
-| `tools/eval`         | _stub_: detection evaluation                                                                         | —                |
+| Path                 | Role                                                                                                                                                | May use the DOM?                |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `packages/schema`    | Shared types and Zod schemas: `defineOperation`, `scanOperation`, the snapshot format (`NodeRecord`), the engine's `PageAnalysis`, ARIA role tables | no                              |
+| `packages/messaging` | Runs operations over a `Transport`: `callOperation`, `handleOperation`, `OperationError`                                                            | no (worker-safe)                |
+| `packages/extractor` | DOM → `Snapshot`: stabilise, pass 1 (structure), pass 2 (styles). Content script and Playwright                                                     | yes                             |
+| `packages/engine`    | `Snapshot` → `PageAnalysis`: wrapper collapsing, class normalisation, candidates, fingerprints, exact atoms. Runs in a Worker and in Node           | **never** (no Node APIs either) |
+| `apps/extension`     | WXT + React MV3 extension: `src/entrypoints`, `src/panel`, `src/content`, `src/messaging` (adapters)                                                | yes                             |
+| `tools/capture`      | `pnpm capture`: Playwright CLI that injects the extractor bundle and writes `fixtures/pages/<slug>`                                                 | —                               |
+| `tools/atlas`        | `pnpm atlas`: engine reports over fixture snapshots; `loadFixture()` for the eval harness                                                           | —                               |
+| `tools/eval`         | _stub_: detection evaluation                                                                                                                        | —                               |
 
 Boundary rules, enforced by tooling:
 
@@ -132,6 +135,7 @@ pnpm --filter @component-atlas/extension exec playwright install chromium
 | `pnpm test`                                    | Vitest unit tests, then the Playwright smoke tests (run `pnpm build` first) |
 | `pnpm --filter @component-atlas/extension dev` | WXT dev mode with live reload                                               |
 | `pnpm capture …`                               | Captures fixture pages; see [Fixture corpus](#fixture-corpus)               |
+| `pnpm atlas …`                                 | Engine reports over fixtures; see [Detection](#detection-engine-v0)         |
 
 Done means `pnpm install`, `pnpm build`, `pnpm typecheck`, `pnpm lint` and `pnpm test` all pass.
 
@@ -142,7 +146,14 @@ Done means `pnpm install`, `pnpm build`, `pnpm typecheck`, `pnpm lint` and `pnpm
   disconnects, protocol errors), the extractor's rules (text kinds, scope ids, skip rules, roles,
   attributes, quantisation, the structural hash, time slicing, the pass-1 walk on happy-dom),
   snapshot reassembly in the panel, restricted-page classification, and the capture CLI's
-  arguments and corpus file.
+  arguments and corpus file. Engine tests are table-driven specifications of tokens, class
+  normalisation, the generated-hash detector, colour parsing, wrapper collapsing and candidate
+  rules, plus fast-check properties: content edits never change a shape hash, appending
+  siblings identical to a repeated child never changes the parent's, and candidate order never
+  changes atoms or ids.
+- **Golden reports** (`tools/atlas/src/golden.test.ts`) run the engine on four corpus pages and
+  compare the full atom report with `tools/atlas/golden/<slug>.txt`. A change to groupings shows
+  up as a reviewable diff; after an intended one, run `pnpm test:unit -u` and review the diff.
 - **Smoke tests (Playwright)** live in `apps/extension/e2e`. They launch Playwright's Chromium with
   the unpacked build in a persistent profile. Branded Chrome ignores `--load-extension`, so
   Playwright's Chromium is needed. A toolbar click is simulated with CDP
@@ -163,6 +174,42 @@ contents`, an `<svg>` icon, a password field), that two captures give byte-ident
 3. Open a normal web page and click the Component Atlas toolbar icon. The side panel opens.
 4. Click **Scan page**. The panel shows the snapshot's elements, styled nodes, size in KB and
    per-phase timings.
+
+## Detection engine (v0)
+
+`analyzeSnapshot(snapshot, { settings })` in `packages/engine` is pure and deterministic: the
+same snapshot and settings give the same `PageAnalysis` (`packages/schema/src/analysis.ts`),
+timings aside. Thresholds live in `packages/engine/src/config.ts` (`EngineSettings` is what the
+eval harness sweeps); the stages are exported for it too. In order (plan §6.2–6.6):
+
+1. **Index and collapse wrappers.** The node list is checked (ids, pre-order) and indexed. A node
+   with one element child, the same rect within 1 px, no box styling, no role, no text and a
+   non-custom tag collapses into its child.
+2. **Select candidates.** Visible, at least 64 px², at most 400 elements (unless a landmark), not
+   plain text, and meaningful: box styling, interactive (links only when laid out as a box),
+   semantic, two or more children, or a custom element. Rejections are counted by reason.
+3. **Fingerprint.** Token `tag|role|layout|leaf`; a 64-bit Merkle shape hash at depth 3 with
+   runs of equal siblings folded once (`li+`); path shingles to depth 4; a readable coarse style
+   signature (`bg:fff fg:333 bd:box r:5-12 sh:1 fs:m fw:4 op:1`, colours parsed from
+   `rgb`/`lab`/`oklab`/`oklch`); a structure descriptor (`article(img, div(h3, span[price]), button)`);
+   normalised classes (CSS Modules, BEM, styled-components, scopes, utilities, hashes).
+4. **Exact atoms.** Group by shape hash and style signature; keep two or more instances, or a
+   landmark. Ids derive from the key; atoms sort by instance count, then key.
+
+```bash
+pnpm atlas report fixtures/pages/shop-allbirds --top 20
+```
+
+```bash
+pnpm atlas report --all
+```
+
+```bash
+pnpm atlas classes --all
+```
+
+`report --all` prints one line per page with the median engine time of five runs. `classes`
+shows how every class name in the corpus is normalised: the tuning loop for the hash detector.
 
 ## Fixture corpus
 

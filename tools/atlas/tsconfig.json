@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  // Node only: the CLI reads fixtures from disk and never touches a page.
+  "compilerOptions": { "lib": ["ES2022"], "types": ["node"] },
+  "include": ["src"]
+}
