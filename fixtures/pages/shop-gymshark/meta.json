@@ -1,0 +1,35 @@
+{
+  "slug": "shop-gymshark",
+  "url": "https://www.gymshark.com/collections/all-products/mens",
+  "finalUrl": "https://www.gymshark.com/collections/all-products/mens?page=1",
+  "capturedAt": "2026-11-28T18:47:34.936Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deep": true,
+  "browser": "chromium 159.0.8154.6",
+  "snapshotVersion": 1,
+  "extractorVersion": "0.1.0",
+  "screenshot": {
+    "width": 1440,
+    "height": 10000,
+    "cropped": true
+  },
+  "counts": {
+    "nodes": 6207,
+    "visited": 6500,
+    "styled": 6132,
+    "omitted": 0,
+    "shadowRoots": 0
+  },
+  "truncated": false,
+  "settled": true,
+  "durations": {
+    "stabilise": 3161.2,
+    "deepScan": 6100.2,
+    "structure": 49.1,
+    "styles": 47.1,
+    "total": 9357.6
+  }
+}

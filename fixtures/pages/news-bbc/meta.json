@@ -1,0 +1,35 @@
+{
+  "slug": "news-bbc",
+  "url": "https://www.bbc.com/news",
+  "finalUrl": "https://www.bbc.com/news",
+  "capturedAt": "2026-11-28T18:48:32.973Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deep": true,
+  "browser": "chromium 159.0.8154.6",
+  "snapshotVersion": 1,
+  "extractorVersion": "0.1.0",
+  "screenshot": {
+    "width": 1440,
+    "height": 6745,
+    "cropped": false
+  },
+  "counts": {
+    "nodes": 962,
+    "visited": 975,
+    "styled": 887,
+    "omitted": 0,
+    "shadowRoots": 0
+  },
+  "truncated": false,
+  "settled": true,
+  "durations": {
+    "stabilise": 3367.9,
+    "deepScan": 3211,
+    "structure": 17.1,
+    "styles": 14.4,
+    "total": 6610.6
+  }
+}

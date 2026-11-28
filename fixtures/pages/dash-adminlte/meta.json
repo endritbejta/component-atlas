@@ -1,0 +1,35 @@
+{
+  "slug": "dash-adminlte",
+  "url": "https://adminlte.io/themes/v3/",
+  "finalUrl": "https://adminlte.io/themes/v3/",
+  "capturedAt": "2026-11-28T18:48:58.523Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deep": false,
+  "browser": "chromium 159.0.8154.6",
+  "snapshotVersion": 1,
+  "extractorVersion": "0.1.0",
+  "screenshot": {
+    "width": 1440,
+    "height": 1617,
+    "cropped": false
+  },
+  "counts": {
+    "nodes": 554,
+    "visited": 596,
+    "styled": 464,
+    "omitted": 0,
+    "shadowRoots": 0
+  },
+  "truncated": false,
+  "settled": true,
+  "durations": {
+    "stabilise": 717.3,
+    "deepScan": 0,
+    "structure": 13.3,
+    "styles": 11.6,
+    "total": 742.3
+  }
+}

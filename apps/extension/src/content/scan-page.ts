@@ -1,32 +1,49 @@
+import {
+  ExtractorError,
+  extractSnapshot,
+  type ExtractorErrorCode,
+  type ExtractorHost,
+} from '@component-atlas/extractor';
 import { OperationError, type OperationHandler } from '@component-atlas/messaging';
-import type { scanOperation } from '@component-atlas/schema';
-import { SCAN_CHUNK_SIZE } from '../config';
-import { countElements } from './count-elements';
-
-const yieldToEventLoop = () => new Promise((resolve) => setTimeout(resolve, 0));
+import { SCAN_CHUNK_NODES, type ScanErrorCode, type scanOperation } from '@component-atlas/schema';
 
 /**
- * Handles `scan` in the page: counts elements in chunks, reporting progress
- * between chunks. The reported duration is time spent counting, not wall time,
- * so it doesn't depend on how busy the page's event loop is.
+ * Builds the `scan` handler for the page: extracts a snapshot, then streams
+ * its nodes to the panel in SCAN_CHUNK_NODES chunks, yielding between chunks
+ * so serialising a large snapshot never blocks the page for long.
  */
-export const scanPage: OperationHandler<typeof scanOperation> = async (
-  _request,
-  { signal, reportProgress },
-) => {
-  const counter = countElements(document, SCAN_CHUNK_SIZE);
-  let countingMs = 0;
+export function createScanHandler(host: ExtractorHost): OperationHandler<typeof scanOperation> {
+  return async ({ deep, redactText }, { signal, reportProgress }) => {
+    const snapshot = await extractSnapshot(document, host, {
+      deep,
+      redactText,
+      signal,
+      onProgress: ({ phase, done }) => {
+        reportProgress({ kind: 'phase', phase, done });
+      },
+    }).catch((error: unknown) => {
+      throw toScanError(error);
+    });
 
-  for (;;) {
-    if (signal.aborted) throw new OperationError('cancelled', 'Scan cancelled.');
-    const started = performance.now();
-    const step = counter.next();
-    countingMs += performance.now() - started;
-
-    if (step.done) {
-      return { ...step.value, durationMs: Math.round(countingMs * 10) / 10, url: location.href };
+    let chunkCount = 0;
+    for (let start = 0; start < snapshot.nodes.length; start += SCAN_CHUNK_NODES) {
+      if (signal.aborted) throw new OperationError('cancelled', 'Scan cancelled.');
+      reportProgress({
+        kind: 'chunk',
+        seq: chunkCount++,
+        nodes: snapshot.nodes.slice(start, start + SCAN_CHUNK_NODES),
+      });
+      await host.yieldToHost();
     }
-    reportProgress({ elementsSoFar: step.value });
-    await yieldToEventLoop();
-  }
-};
+    return { meta: snapshot.meta, chunkCount };
+  };
+}
+
+// Record<ExtractorErrorCode, …> makes a new extractor error code without a scan code a type error.
+const SCAN_ERROR_CODE: Record<ExtractorErrorCode, ScanErrorCode> = { cancelled: 'cancelled' };
+
+/** Maps the extractor's typed failures onto scan error codes; anything else stays a bug (`internal`). */
+function toScanError(error: unknown): unknown {
+  if (!(error instanceof ExtractorError)) return error;
+  return new OperationError(SCAN_ERROR_CODE[error.code], error.message);
+}

@@ -1,0 +1,35 @@
+{
+  "slug": "saas-linear",
+  "url": "https://linear.app/",
+  "finalUrl": "https://linear.app/",
+  "capturedAt": "2026-11-28T18:47:38.498Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deep": false,
+  "browser": "chromium 159.0.8154.6",
+  "snapshotVersion": 1,
+  "extractorVersion": "0.1.0",
+  "screenshot": {
+    "width": 1440,
+    "height": 9990,
+    "cropped": false
+  },
+  "counts": {
+    "nodes": 1974,
+    "visited": 2021,
+    "styled": 1750,
+    "omitted": 0,
+    "shadowRoots": 0
+  },
+  "truncated": false,
+  "settled": true,
+  "durations": {
+    "stabilise": 1127.7,
+    "deepScan": 0,
+    "structure": 19.9,
+    "styles": 22.4,
+    "total": 1170.7
+  }
+}

@@ -12,6 +12,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@component-atlas/extractor": "workspace:*",
     "@component-atlas/messaging": "workspace:*",
     "@component-atlas/schema": "workspace:*",
     "react": "19.3.1",

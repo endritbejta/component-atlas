@@ -1,0 +1,35 @@
+{
+  "slug": "docs-vue",
+  "url": "https://vuejs.org/guide/introduction.html",
+  "finalUrl": "https://vuejs.org/guide/introduction.html",
+  "capturedAt": "2026-11-28T18:47:55.115Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deep": false,
+  "browser": "chromium 159.0.8154.6",
+  "snapshotVersion": 1,
+  "extractorVersion": "0.1.0",
+  "screenshot": {
+    "width": 1440,
+    "height": 7374,
+    "cropped": false
+  },
+  "counts": {
+    "nodes": 728,
+    "visited": 756,
+    "styled": 638,
+    "omitted": 0,
+    "shadowRoots": 0
+  },
+  "truncated": false,
+  "settled": true,
+  "durations": {
+    "stabilise": 2203,
+    "deepScan": 0,
+    "structure": 9.1,
+    "styles": 9.7,
+    "total": 2222.2
+  }
+}

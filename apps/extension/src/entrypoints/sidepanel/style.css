@@ -73,3 +73,47 @@ button.secondary {
   background: var(--warn-bg);
   color: var(--warn-fg);
 }
+
+.options {
+  border: 0;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  margin: 0 0 12px;
+}
+
+.stats dt {
+  color: var(--muted);
+}
+
+.stats dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.timings {
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.timings th {
+  font-weight: normal;
+  color: var(--muted);
+  text-align: left;
+  padding: 2px 16px 2px 0;
+}
+
+.timings td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

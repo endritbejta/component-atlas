@@ -1,0 +1,35 @@
+{
+  "slug": "docs-angular",
+  "url": "https://angular.dev/overview",
+  "finalUrl": "https://angular.dev/overview",
+  "capturedAt": "2026-11-28T18:47:56.982Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deep": false,
+  "browser": "chromium 159.0.8154.6",
+  "snapshotVersion": 1,
+  "extractorVersion": "0.1.0",
+  "screenshot": {
+    "width": 1440,
+    "height": 7353,
+    "cropped": false
+  },
+  "counts": {
+    "nodes": 547,
+    "visited": 557,
+    "styled": 458,
+    "omitted": 0,
+    "shadowRoots": 0
+  },
+  "truncated": false,
+  "settled": true,
+  "durations": {
+    "stabilise": 512.3,
+    "deepScan": 0,
+    "structure": 14.8,
+    "styles": 11.2,
+    "total": 538.5
+  }
+}

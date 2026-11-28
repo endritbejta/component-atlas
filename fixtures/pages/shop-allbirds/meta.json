@@ -1,0 +1,35 @@
+{
+  "slug": "shop-allbirds",
+  "url": "https://www.allbirds.com/collections/mens",
+  "finalUrl": "https://www.allbirds.com/collections/mens",
+  "capturedAt": "2026-11-28T18:47:21.055Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deep": true,
+  "browser": "chromium 159.0.8154.6",
+  "snapshotVersion": 1,
+  "extractorVersion": "0.1.0",
+  "screenshot": {
+    "width": 1440,
+    "height": 6259,
+    "cropped": false
+  },
+  "counts": {
+    "nodes": 1953,
+    "visited": 2332,
+    "styled": 1769,
+    "omitted": 0,
+    "shadowRoots": 2
+  },
+  "truncated": false,
+  "settled": false,
+  "durations": {
+    "stabilise": 6772.1,
+    "deepScan": 2808.5,
+    "structure": 20.4,
+    "styles": 29.8,
+    "total": 9630.9
+  }
+}

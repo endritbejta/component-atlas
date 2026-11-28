@@ -1,0 +1,32 @@
+# Component Atlas benchmark corpus (plan §13): 4 pages each of e-commerce, SaaS marketing,
+# documentation, news and admin dashboards, across Next.js, Nuxt/Vue, Angular, SvelteKit,
+# WordPress, Shopify, Tailwind, CSS-in-JS and plain HTML.
+#
+# Columns: slug  category  stack  captured  url  [deep]
+# `captured` is the UTC date of the last capture; `pnpm capture --list fixtures/corpus.txt` updates it.
+# Captures land in fixtures/pages/<slug>/. These are third-party pages: see the README before
+# ever making this repository public.
+#
+# Tried and left out (2026-11-28): demo.vercel.store (404), the Sneat Bootstrap demo (blocked
+# headless Chromium), theguardian.com (consent wall locks the page), the CoreUI Angular demo
+# (redirects to its marketing page).
+shop-books-toscrape  ecommerce  plain-html,bootstrap      2026-11-28  https://books.toscrape.com/
+shop-scrapeme-woo    ecommerce  wordpress,woocommerce     2026-11-28  https://scrapeme.live/shop/  deep
+shop-allbirds        ecommerce  shopify                   2026-11-28  https://www.allbirds.com/collections/mens  deep
+shop-gymshark        ecommerce  nextjs                    2026-11-28  https://www.gymshark.com/collections/all-products/mens  deep
+saas-linear          saas       nextjs,styled-components  2026-11-28  https://linear.app/
+saas-stripe          saas       custom                    2026-11-28  https://stripe.com/
+saas-tailwindcss     saas       nextjs,tailwind           2026-11-28  https://tailwindcss.com/
+saas-nuxt            saas       nuxt,vue,tailwind         2026-11-28  https://nuxt.com/
+docs-vue             docs       vue,vitepress             2026-11-28  https://vuejs.org/guide/introduction.html
+docs-angular         docs       angular                   2026-11-28  https://angular.dev/overview
+docs-python          docs       plain-html,sphinx         2026-11-28  https://docs.python.org/3/library/functions.html
+docs-svelte          docs       sveltekit                 2026-11-28  https://svelte.dev/docs/svelte/overview
+news-hn              news       plain-html                2026-11-28  https://news.ycombinator.com/
+news-techcrunch      news       wordpress                 2026-11-28  https://techcrunch.com/  deep
+news-bbc             news       nextjs,css-in-js          2026-11-28  https://www.bbc.com/news  deep
+news-npr             news       custom                    2026-11-28  https://www.npr.org/  deep
+dash-adminlte        dashboard  plain-html,bootstrap      2026-11-28  https://adminlte.io/themes/v3/
+dash-vuestic         dashboard  vue                       2026-11-28  https://admin-demo.vuestic.dev/dashboard
+dash-shadcn          dashboard  nextjs,tailwind           2026-11-28  https://ui.shadcn.com/examples/dashboard
+dash-mui             dashboard  react,css-in-js           2026-11-28  https://mui.com/material-ui/getting-started/templates/dashboard/

@@ -1,0 +1,35 @@
+{
+  "slug": "news-npr",
+  "url": "https://www.npr.org/",
+  "finalUrl": "https://www.npr.org/",
+  "capturedAt": "2026-11-28T18:48:55.328Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deep": true,
+  "browser": "chromium 159.0.8154.6",
+  "snapshotVersion": 1,
+  "extractorVersion": "0.1.0",
+  "screenshot": {
+    "width": 1440,
+    "height": 10000,
+    "cropped": true
+  },
+  "counts": {
+    "nodes": 2707,
+    "visited": 3499,
+    "styled": 2527,
+    "omitted": 0,
+    "shadowRoots": 0
+  },
+  "truncated": false,
+  "settled": true,
+  "durations": {
+    "stabilise": 4402.5,
+    "deepScan": 6021.1,
+    "structure": 29.3,
+    "styles": 24,
+    "total": 10477.1
+  }
+}

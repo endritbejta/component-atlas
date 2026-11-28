@@ -1,16 +1,41 @@
+import { useState } from 'react';
 import { ScanFailureView } from '../../panel/components/ScanFailureView';
-import { ScanResultView } from '../../panel/components/ScanResultView';
-import { formatCount } from '../../panel/format';
+import { ScanProgressView } from '../../panel/components/ScanProgressView';
+import { SnapshotStatsView } from '../../panel/components/SnapshotStatsView';
 import { useScan } from '../../panel/use-scan';
 
 export function App() {
   const { state, start, cancel } = useScan();
+  const [deep, setDeep] = useState(false);
+  const [redactText, setRedactText] = useState(false);
   const scanning = state.status === 'scanning';
 
   return (
     <main>
       <h1>Component Atlas</h1>
-      <button onClick={() => void start()} disabled={scanning}>
+      <fieldset className="options" disabled={scanning}>
+        <label>
+          <input
+            type="checkbox"
+            checked={deep}
+            onChange={(event) => {
+              setDeep(event.target.checked);
+            }}
+          />
+          Deep scan (scrolls the page to load lazy content)
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={redactText}
+            onChange={(event) => {
+              setRedactText(event.target.checked);
+            }}
+          />
+          Leave out text samples
+        </label>
+      </fieldset>
+      <button onClick={() => void start({ deep, redactText })} disabled={scanning}>
         {scanning ? 'Scanning…' : 'Scan page'}
       </button>
       {scanning && (
@@ -18,10 +43,8 @@ export function App() {
           Cancel
         </button>
       )}
-      {scanning && state.elementsSoFar > 0 && (
-        <p className="result">{formatCount(state.elementsSoFar)} elements so far…</p>
-      )}
-      {state.status === 'done' && <ScanResultView result={state.result} />}
+      {scanning && <ScanProgressView step={state.step} />}
+      {state.status === 'done' && <SnapshotStatsView snapshot={state.snapshot} />}
       {state.status === 'failed' && <ScanFailureView failure={state.failure} />}
     </main>
   );
