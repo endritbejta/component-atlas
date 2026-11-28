@@ -1,0 +1,71 @@
+import type { RejectionReason, StyleVector } from '@component-atlas/schema';
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_SETTINGS } from '../config';
+import { buildNodes, el, times, type ElementSpec } from '../testing/snapshot-builder';
+import { buildLogicalTree } from '../tree/logical-tree';
+import { buildSnapshotTree } from '../tree/snapshot-tree';
+import { rejectionReason } from './rules';
+import { nodeFacts } from './select';
+
+/** The verdict on the root of `spec`. */
+function judge(spec: ElementSpec): RejectionReason | null {
+  const logical = buildLogicalTree(
+    buildSnapshotTree(buildNodes(spec)),
+    DEFAULT_SETTINGS.wrapperRectTolerancePx,
+  );
+  return rejectionReason(nodeFacts(logical, 0), DEFAULT_SETTINGS);
+}
+
+const big = [0, 0, 200, 50] as const;
+const box: Partial<StyleVector> = { padding: [8, 8, 8, 8] };
+const span = (text = 'x') => el('span', { text });
+
+describe('candidate rules (plan §6.4)', () => {
+  it.each<readonly [string, ElementSpec, RejectionReason | null]>([
+    // Size and visibility.
+    ['a closed dialog', el('div', { role: 'dialog', hidden: 'dialog', style: box }), 'hidden'],
+    ['a 7 × 9 dot (63 px²)', el('span', { rect: [0, 0, 7, 9], style: box }), 'too_small'],
+    ['an 8 × 8 icon (64 px²)', el('span', { rect: [0, 0, 8, 8], style: box }), null],
+    ['a 401-element section', el('section', {}, ...times(400, span())), 'too_large'],
+    ['a 400-element section', el('section', {}, ...times(399, span())), null],
+    ['a 401-element landmark', el('nav', { role: 'navigation' }, ...times(400, span())), null],
+    // Plain text.
+    ['an unstyled text span', el('span', { text: 'Hello', rect: [...big] }), 'plain_text'],
+    ['an unstyled heading', el('h3', { role: 'heading', text: 'Title' }), 'plain_text'],
+    ['a padded text badge', el('span', { text: 'New', style: box }), null],
+    ['a text button', el('button', { role: 'button', text: 'Buy' }), null],
+    [
+      'an inline text link in prose',
+      el('a', { role: 'link', text: 'docs', style: { display: 'inline' } }),
+      'plain_text',
+    ],
+    [
+      'a block text link (nav item)',
+      el('a', { role: 'link', text: 'Home', style: { display: 'block' } }),
+      null,
+    ],
+    // Meaningful.
+    ['a bare single-child div', el('div', {}, span()), 'not_meaningful'],
+    ['a div with two children', el('div', {}, span(), span()), null],
+    ['a div with a background', el('div', { style: { backgroundColor: 'rgb(0, 0, 0)' } }, span()), null],
+    ['a div with a shadow', el('div', { style: { boxShadow: true } }, span()), null],
+    [
+      'a div with a border',
+      el('div', { style: { borderWidth: [1, 1, 1, 1], borderStyle: 'solid' } }, span()),
+      null,
+    ],
+    [
+      'a link wrapping an image',
+      el('a', { role: 'link', style: { display: 'inline' } }, el('img', { role: 'img' })),
+      null,
+    ],
+    ['an input', el('input', { role: 'textbox', leaf: 'input' }), null],
+    ['a tab', el('div', { role: 'tab' }, span()), null],
+    ['an article', el('article', { role: 'article' }, span()), null],
+    ['a list item around a link', el('li', { role: 'listitem' }, el('a', { role: 'link', text: 'x' })), null],
+    ['a custom element', el('product-card', {}, span()), null],
+    ['a single-child landmark', el('nav', { role: 'navigation' }, span()), null],
+  ])('%s → %s', (_, spec, verdict) => {
+    expect(judge(spec)).toBe(verdict);
+  });
+});

@@ -1,34 +1,4 @@
-import type { NodeRecord } from '@component-atlas/schema';
-
-/** Landmark roles: kept as regions even when they occur once, so they always get a style vector. */
-const LANDMARK_ROLES = new Set([
-  'banner',
-  'complementary',
-  'contentinfo',
-  'dialog',
-  'form',
-  'main',
-  'navigation',
-  'region',
-  'search',
-]);
-
-const INTERACTIVE_ROLES = new Set([
-  'button',
-  'checkbox',
-  'combobox',
-  'link',
-  'listbox',
-  'menuitem',
-  'option',
-  'radio',
-  'searchbox',
-  'slider',
-  'spinbutton',
-  'switch',
-  'tab',
-  'textbox',
-]);
+import { INTERACTIVE_ROLES, LANDMARK_ROLES, type NodeRecord } from '@component-atlas/schema';
 
 /** Elements reachable by keyboard or editable, whatever their role says. */
 function isFocusable(element: Element): boolean {

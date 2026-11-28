@@ -8,5 +8,11 @@
   },
   "scripts": {
     "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@component-atlas/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "fast-check": "4.11.0"
   }
 }

@@ -1,4 +1,12 @@
 export {
+  REJECTION_REASONS,
+  atomSchema,
+  pageAnalysisSchema,
+  type Atom,
+  type PageAnalysis,
+  type RejectionReason,
+} from './analysis';
+export {
   BASE_ERROR_CODES,
   defineOperation,
   type AnyOperation,
@@ -50,3 +58,10 @@ export {
   type TextSummary,
   type WidthRelation,
 } from './snapshot';
+export {
+  CONDITIONAL_ROLES_BY_TAG,
+  IMPLICIT_ROLE_BY_TAG,
+  INPUT_ROLE_BY_TYPE,
+  INTERACTIVE_ROLES,
+  LANDMARK_ROLES,
+} from './roles';
