@@ -7,6 +7,24 @@ export {
   type RejectionReason,
 } from './analysis';
 export {
+  COMPONENT_CATEGORIES,
+  EVAL_SPLITS,
+  LABELS_VERSION,
+  LABEL_STATUSES,
+  evalCorpusSchema,
+  labelledComponentSchema,
+  labelledSnapshotSchema,
+  pageLabelsSchema,
+  type ComponentCategory,
+  type EvalCorpus,
+  type EvalCorpusPage,
+  type EvalSplit,
+  type LabelStatus,
+  type LabelledComponent,
+  type LabelledSnapshot,
+  type PageLabels,
+} from './labels';
+export {
   BASE_ERROR_CODES,
   defineOperation,
   type AnyOperation,

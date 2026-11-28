@@ -288,6 +288,9 @@ importers:
       '@component-atlas/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@component-atlas/eval':
+        specifier: workspace:*
+        version: link:../eval
       '@component-atlas/schema':
         specifier: workspace:*
         version: link:../../packages/schema
@@ -321,7 +324,64 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
 
-  tools/eval: {}
+  tools/eval:
+    dependencies:
+      '@component-atlas/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
+      '@component-atlas/schema':
+        specifier: workspace:*
+        version: link:../../packages/schema
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
+  tools/label:
+    dependencies:
+      '@component-atlas/atlas':
+        specifier: workspace:*
+        version: link:../atlas
+      '@component-atlas/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
+      '@component-atlas/schema':
+        specifier: workspace:*
+        version: link:../../packages/schema
+      '@vitejs/plugin-react':
+        specifier: 6.3.0
+        version: 6.3.0(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+      vite:
+        specifier: 8.4.0
+        version: 8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@playwright/test':
+        specifier: 1.65.1
+        version: 1.65.1
+      '@types/node':
+        specifier: 22.20.7
+        version: 22.20.7
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
 
 packages:
 

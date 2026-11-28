@@ -1,1 +1,8 @@
-{ "extends": "../../tsconfig.base.json", "include": ["src"] }
+{
+  "extends": "../../tsconfig.base.json",
+  // Pure, like the engine it evaluates: no DOM and no Node APIs, so the metrics can run in the CLI,
+  // the labelling tool or a worker. WebWorker only because the engine's sources it type-checks use
+  // `performance`. File access lives in tools/atlas.
+  "compilerOptions": { "lib": ["ES2022", "WebWorker"] },
+  "include": ["src"]
+}

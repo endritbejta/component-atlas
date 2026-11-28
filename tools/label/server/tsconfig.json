@@ -1,0 +1,6 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  // Node only: reads fixtures and serves the app.
+  "compilerOptions": { "lib": ["ES2022"], "types": ["node"] },
+  "include": [".", "../shared"]
+}

@@ -1,0 +1,76 @@
+{
+  "baselineVersion": 1,
+  "engineVersion": "0.1.0",
+  "pages": {
+    "dash-adminlte": {
+      "labelsSha256": "461dc61f0d1ded35bdccdadaa99c1a29298a4534dff8463ef8c7bbcbf89deb47",
+      "precision": 0.6547,
+      "recall": 0.7346,
+      "f1": 0.6924,
+      "ari": 0.5421
+    },
+    "dash-shadcn": {
+      "labelsSha256": "d51464eeecdc095afc2119aafee9a14c746703097ea78a5098d242f1fa59238b",
+      "precision": 0.5839,
+      "recall": 0.8194,
+      "f1": 0.6819,
+      "ari": 0.482
+    },
+    "docs-python": {
+      "labelsSha256": "994260d43786ed09dba071c1b4748908bf8102eaeef61d3e28130f44adf80075",
+      "precision": 0.1555,
+      "recall": 0.9061,
+      "f1": 0.2654,
+      "ari": -0.0027
+    },
+    "docs-vue": {
+      "labelsSha256": "8f14a7d39935f59eb5e31773aa89d4f5edd8d8de59b8f89876bd017d1b6ad047",
+      "precision": 0.5825,
+      "recall": 0.9184,
+      "f1": 0.7129,
+      "ari": 0.6828
+    },
+    "news-bbc": {
+      "labelsSha256": "68191be2c965768fcc9be6fd9193a471fd54f049b3734664349daae691291f65",
+      "precision": 0.4688,
+      "recall": 0.9289,
+      "f1": 0.6232,
+      "ari": 0.4929
+    },
+    "news-hn": {
+      "labelsSha256": "8688c49048591541df9f166b8621fe4e6405eebb6cec382c4734b63eebb49388",
+      "precision": 0.4913,
+      "recall": 0.9391,
+      "f1": 0.6451,
+      "ari": 0.5609
+    },
+    "saas-linear": {
+      "labelsSha256": "e7d0ccebd7f29a60ecff73acceb373e10cfb1c03b42c3c84486a616bc5448a3c",
+      "precision": 0.3839,
+      "recall": 0.9471,
+      "f1": 0.5463,
+      "ari": 0.4747
+    },
+    "saas-nuxt": {
+      "labelsSha256": "de661aef5b7254fee5faeaca3c74683c962a5188eb9b9d4bc5343d47c0412782",
+      "precision": 0.3193,
+      "recall": 0.9158,
+      "f1": 0.4735,
+      "ari": 0.1772
+    },
+    "shop-books-toscrape": {
+      "labelsSha256": "d5f93d099ed75b4471d68574af2c82eff3ab625d2dfc73e66c006572ecd518cb",
+      "precision": 0.5662,
+      "recall": 0.9954,
+      "f1": 0.7218,
+      "ari": 0.7696
+    },
+    "shop-scrapeme-woo": {
+      "labelsSha256": "15d59ee8e44313cf8613f06738adb14e270d5b4df3ce700ad657fcd2dff43a98",
+      "precision": 0.5929,
+      "recall": 0.9306,
+      "f1": 0.7243,
+      "ari": 0.6014
+    }
+  }
+}

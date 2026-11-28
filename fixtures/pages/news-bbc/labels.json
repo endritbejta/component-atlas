@@ -1,0 +1,125 @@
+{
+  "labelsVersion": 1,
+  "snapshot": {
+    "sha256": "248b37fc19f64f44a73b315db6e5c8bfa51af99be11709cf7887885f72bee1dc",
+    "nodeCount": 962,
+    "extractorVersion": "0.1.0"
+  },
+  "status": "draft",
+  "reviewedBy": null,
+  "components": [
+    {
+      "id": "site-header",
+      "name": "Header",
+      "synonyms": ["SiteHeader"],
+      "category": "layout",
+      "instances": [11],
+      "notes": "Draft: header"
+    },
+    {
+      "id": "header-button",
+      "name": "Button",
+      "synonyms": ["HeaderButton"],
+      "category": "control",
+      "instances": [25, 29],
+      "notes": "Draft: Register and Sign In (boxed and unboxed variants)"
+    },
+    {
+      "id": "main-nav-item",
+      "name": "NavItem",
+      "synonyms": ["MainNavigationItem", "NavLink"],
+      "category": "navigation",
+      "instances": [35, 38, 41, 44, 47, 50, 53, 56, 59, 62, 65, 68, 71],
+      "notes": "Draft: li.MainNavigationItemStyled (current section is a variant)"
+    },
+    {
+      "id": "sub-nav-item",
+      "name": "SubNavItem",
+      "synonyms": ["SubNavigationItem", "NavLink"],
+      "category": "navigation",
+      "instances": [77, 80, 83, 86, 89, 92, 95, 98, 101, 104, 107],
+      "notes": "Draft: li.SubNavigationItemStyled"
+    },
+    {
+      "id": "section-title",
+      "name": "SectionTitle",
+      "synonyms": ["SectionHeading"],
+      "category": "content",
+      "instances": [312, 422, 528, 594, 695],
+      "notes": "Draft: h2.SectionTitleStyled"
+    },
+    {
+      "id": "hero-card",
+      "name": "HeroCard",
+      "synonyms": ["LondonCard", "LeadStoryCard", "FeaturedCard"],
+      "category": "card",
+      "instances": [125, 316, 426, 699],
+      "notes": "Draft: [data-testid=london-card]: lead story, text beside a large image"
+    },
+    {
+      "id": "story-card",
+      "name": "StoryCard",
+      "synonyms": ["DundeeCard", "ArticleCard", "NewsCard"],
+      "category": "card",
+      "instances": [149, 197, 215, 233, 251, 340, 358, 376, 394, 450, 468, 486, 504, 723, 763, 781, 799],
+      "notes": "Draft: [data-testid=dundee-card]: image above headline (sizes are variants)"
+    },
+    {
+      "id": "compact-story-card",
+      "name": "CompactStoryCard",
+      "synonyms": ["ManchesterCard", "TextCard"],
+      "category": "card",
+      "instances": [167, 181, 738, 752],
+      "notes": "Draft: [data-testid=manchester-card]: headline and summary, no image"
+    },
+    {
+      "id": "headline-card",
+      "name": "HeadlineCard",
+      "synonyms": ["ChesterCard", "HeadlineLink"],
+      "category": "card",
+      "instances": [268, 275, 282, 289, 296],
+      "notes": "Draft: [data-testid=chester-card]: headline only"
+    },
+    {
+      "id": "ranked-story",
+      "name": "RankedStory",
+      "synonyms": ["CambridgeCard", "NumberedStory", "MostReadItem"],
+      "category": "list-item",
+      "instances": [531, 542, 553, 564, 575, 597, 606, 615, 624, 633, 642, 651, 660, 669, 678],
+      "notes": "Draft: [data-testid=cambridge-card]: number + headline (Most watched, Most read)"
+    },
+    {
+      "id": "footer",
+      "name": "Footer",
+      "synonyms": [],
+      "category": "layout",
+      "instances": [843],
+      "notes": "Draft: footer"
+    },
+    {
+      "id": "footer-nav-link",
+      "name": "FooterNavLink",
+      "synonyms": ["NavLink", "ContentLink"],
+      "category": "navigation",
+      "instances": [851, 854, 857, 860, 863, 866, 869, 872, 875, 878, 881, 884, 887, 890, 893, 896],
+      "notes": "Draft: li[data-testid=contentlink-li]"
+    },
+    {
+      "id": "social-button",
+      "name": "SocialButton",
+      "synonyms": ["SocialFollowButton", "IconButton"],
+      "category": "control",
+      "instances": [907, 909, 911, 913, 915, 917],
+      "notes": "Draft: button in Follow BBC on"
+    },
+    {
+      "id": "legal-link",
+      "name": "LegalLink",
+      "synonyms": ["FooterLink"],
+      "category": "navigation",
+      "instances": [922, 925, 928, 931, 934, 937, 940, 943, 946, 949, 952],
+      "notes": "Draft: li.LegalLinksLIStyled"
+    }
+  ],
+  "notes": "Draft from the screenshot and DOM. The BBC names its card layouts after places (data-testid london/dundee/manchester/chester/cambridge); they are labelled as separate components with those names as synonyms. Ad slots render empty (0 px tall) and are left out, as is the one-off newsletter sign-up."
+}

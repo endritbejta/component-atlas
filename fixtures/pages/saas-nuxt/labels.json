@@ -1,0 +1,125 @@
+{
+  "labelsVersion": 1,
+  "snapshot": {
+    "sha256": "f01a42e7d516e3b8ad0f9e51e6b89895328177c8bb2a473361ca65fc56f58d24",
+    "nodeCount": 1047,
+    "extractorVersion": "0.1.0"
+  },
+  "status": "draft",
+  "reviewedBy": null,
+  "components": [
+    {
+      "id": "site-header",
+      "name": "Header",
+      "synonyms": ["SiteHeader"],
+      "category": "layout",
+      "instances": [6],
+      "notes": "Draft: header"
+    },
+    {
+      "id": "header-nav-item",
+      "name": "NavItem",
+      "synonyms": ["NavigationMenuItem", "NavLink"],
+      "category": "navigation",
+      "instances": [17, 20, 23, 26, 29, 32, 35],
+      "notes": "Draft: li of the header navigation menu"
+    },
+    {
+      "id": "code-tab",
+      "name": "Tab",
+      "synonyms": ["TabsTrigger"],
+      "category": "navigation",
+      "instances": [92, 95, 98, 101, 104],
+      "notes": "Draft: buttons of the hero code example tabs"
+    },
+    {
+      "id": "button",
+      "name": "Button",
+      "synonyms": ["UButton", "LinkButton", "IconButton"],
+      "category": "control",
+      "instances": [43, 47, 51, 53, 75, 76, 85, 193, 308, 403, 438, 466, 493, 520, 547, 574, 601, 628, 655, 682, 709, 736, 751, 763, 766, 768, 770, 805, 921, 924, 1019, 1023, 1026, 1029, 1032, 1035],
+      "notes": "Draft: Nuxt UI buttons: a/button.rounded-md.font-medium.inline-flex (solid, outline, ghost and icon-only are variants)"
+    },
+    {
+      "id": "file-tree-item",
+      "name": "FileTreeItem",
+      "synonyms": ["TreeItem"],
+      "category": "list-item",
+      "instances": [112, 119, 123],
+      "notes": "Draft: button rows of the hero file tree"
+    },
+    {
+      "id": "logo-tile",
+      "name": "LogoTile",
+      "synonyms": ["CustomerLogo", "Logo"],
+      "category": "media",
+      "instances": [196, 199, 202, 205, 208, 211, 214, 217],
+      "notes": "Draft: li.logo"
+    },
+    {
+      "id": "feature-item",
+      "name": "FeatureItem",
+      "synonyms": ["Feature", "PageFeature"],
+      "category": "card",
+      "instances": [228, 235, 242, 249, 256, 263, 270, 277, 284, 291, 298],
+      "notes": "Draft: li of the features grid, except the \"Deep dive\" call to action"
+    },
+    {
+      "id": "tool-card",
+      "name": "ToolCard",
+      "synonyms": ["PageCard", "Card"],
+      "category": "card",
+      "instances": [333, 342, 360],
+      "notes": "Draft: the three \"Built on proven tools\" cards"
+    },
+    {
+      "id": "stat-card",
+      "name": "StatCard",
+      "synonyms": ["PageCard", "Card"],
+      "category": "card",
+      "instances": [377, 387, 398, 409, 419],
+      "notes": "Draft: linked cards of \"Trusted by developers\" (the wide open-source card is a variant)"
+    },
+    {
+      "id": "module-card",
+      "name": "ModuleCard",
+      "synonyms": ["PageCard", "Card"],
+      "category": "card",
+      "instances": [445, 472, 499, 526, 553, 580, 607, 634, 661, 688, 715],
+      "notes": "Draft: module carousel cards (slides past the viewport included)"
+    },
+    {
+      "id": "showcase-card",
+      "name": "ShowcaseCard",
+      "synonyms": ["PageCard", "Card"],
+      "category": "card",
+      "instances": [812, 822, 832, 842, 852, 862, 872, 882, 892, 902],
+      "notes": "Draft: showcase carousel cards (slides past the viewport included)"
+    },
+    {
+      "id": "sponsor-tile",
+      "name": "SponsorTile",
+      "synonyms": ["SponsorLogo", "Sponsor"],
+      "category": "media",
+      "instances": [931, 940, 948, 952, 957, 961],
+      "notes": "Draft: a.flex-1.basis-0 in the sponsors table"
+    },
+    {
+      "id": "site-footer",
+      "name": "Footer",
+      "synonyms": [],
+      "category": "layout",
+      "instances": [970],
+      "notes": "Draft: footer"
+    },
+    {
+      "id": "footer-link",
+      "name": "FooterLink",
+      "synonyms": ["FooterColumnLink", "NavLink"],
+      "category": "navigation",
+      "instances": [978, 981, 984, 990, 993, 996, 1002, 1005],
+      "notes": "Draft: li.relative in the footer columns"
+    }
+  ],
+  "notes": "Draft from the screenshot and DOM. Nuxt UI renders every button, link button and icon button as one Button component with variants. The cards are compositions of one PageCard primitive and are labelled by composition. Carousel slides outside the viewport are labelled: they are instances the page renders."
+}

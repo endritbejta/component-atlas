@@ -1,7 +1,9 @@
 import { analyzeSnapshot, EngineError } from '@component-atlas/engine';
+import { EvalError, formatEvalReport } from '@component-atlas/eval';
 import { USAGE, parseCommand, type Command, type FixtureSelection } from './args';
 import { classCensus, formatClassCensus } from './class-census';
 import { AtlasError } from './errors';
+import { acceptBaseline, runEval } from './eval-run';
 import { listFixtureDirs, loadFixture, type Fixture } from './fixtures';
 import { formatCorpusSummary, formatPageReport, type SummaryRow } from './format';
 
@@ -16,7 +18,20 @@ const median = (values: readonly number[]): number => {
   return sorted[Math.floor(sorted.length / 2)] ?? 0;
 };
 
+/** A regression exits 1, like any other failure, so a CI step can gate on it; bad arguments exit 2. */
+async function runEvalCommand(command: Extract<Command, { kind: 'eval' }>): Promise<void> {
+  const run = await runEval({ page: command.page });
+  process.stdout.write(formatEvalReport(run.evaluation, run.comparison));
+  if (command.updateBaseline) {
+    await acceptBaseline(run);
+    process.stdout.write(`\nBaseline updated: ${run.evaluation.pages.map((p) => p.slug).join(', ')}.\n`);
+  } else if (run.comparison?.failed) {
+    process.exitCode = 1;
+  }
+}
+
 async function run(command: Command): Promise<void> {
+  if (command.kind === 'eval') return runEvalCommand(command);
   const fixtures = await loadSelection(command.target);
   switch (command.kind) {
     case 'report': {
@@ -63,7 +78,11 @@ async function main(): Promise<void> {
     await run(command);
   } catch (error) {
     // Expected failures get one line; anything else is a bug and keeps its stack.
-    console.error(error instanceof AtlasError || error instanceof EngineError ? describe(error) : error);
+    console.error(
+      error instanceof AtlasError || error instanceof EngineError || error instanceof EvalError
+        ? describe(error)
+        : error,
+    );
     process.exitCode = 1;
   }
 }
