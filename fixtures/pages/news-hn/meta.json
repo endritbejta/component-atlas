@@ -1,0 +1,35 @@
+{
+  "slug": "news-hn",
+  "url": "https://news.ycombinator.com/",
+  "finalUrl": "https://news.ycombinator.com/",
+  "capturedAt": "2026-11-28T18:48:03.194Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deep": false,
+  "browser": "chromium 159.0.8154.6",
+  "snapshotVersion": 1,
+  "extractorVersion": "0.1.0",
+  "screenshot": {
+    "width": 1440,
+    "height": 1217,
+    "cropped": false
+  },
+  "counts": {
+    "nodes": 779,
+    "visited": 779,
+    "styled": 751,
+    "omitted": 0,
+    "shadowRoots": 0
+  },
+  "truncated": false,
+  "settled": true,
+  "durations": {
+    "stabilise": 460.6,
+    "deepScan": 0,
+    "structure": 16,
+    "styles": 14.6,
+    "total": 491.3
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "slug": "saas-stripe",
+  "url": "https://stripe.com/",
+  "finalUrl": "https://stripe.com/",
+  "capturedAt": "2026-11-28T18:47:41.748Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deep": false,
+  "browser": "chromium 159.0.8154.6",
+  "snapshotVersion": 1,
+  "extractorVersion": "0.1.0",
+  "screenshot": {
+    "width": 1440,
+    "height": 10000,
+    "cropped": true
+  },
+  "counts": {
+    "nodes": 1496,
+    "visited": 1567,
+    "styled": 1268,
+    "omitted": 0,
+    "shadowRoots": 0
+  },
+  "truncated": false,
+  "settled": true,
+  "durations": {
+    "stabilise": 1562.8,
+    "deepScan": 0,
+    "structure": 22.8,
+    "styles": 17.3,
+    "total": 1603.1
+  }
+}

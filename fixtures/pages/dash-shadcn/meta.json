@@ -1,0 +1,35 @@
+{
+  "slug": "dash-shadcn",
+  "url": "https://ui.shadcn.com/examples/dashboard",
+  "finalUrl": "https://ui.shadcn.com/examples/dashboard",
+  "capturedAt": "2026-11-28T18:49:11.194Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deep": false,
+  "browser": "chromium 159.0.8154.6",
+  "snapshotVersion": 1,
+  "extractorVersion": "0.1.0",
+  "screenshot": {
+    "width": 1440,
+    "height": 2049,
+    "cropped": false
+  },
+  "counts": {
+    "nodes": 610,
+    "visited": 628,
+    "styled": 526,
+    "omitted": 0,
+    "shadowRoots": 1
+  },
+  "truncated": false,
+  "settled": false,
+  "durations": {
+    "stabilise": 5022.8,
+    "deepScan": 0,
+    "structure": 6.6,
+    "styles": 5.5,
+    "total": 5034.9
+  }
+}

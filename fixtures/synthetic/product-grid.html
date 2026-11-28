@@ -1,0 +1,141 @@
+<!doctype html>
+<!--
+  A shop category page of about 5,000 elements: header, filters, 260 product
+  cards and a footer. Used for the extraction performance budget and the
+  determinism test. The markup is generated once at parse time, so the page is
+  static by the time it loads.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Product grid</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.4 system-ui,
+          sans-serif;
+        color: #111;
+      }
+      header,
+      footer {
+        display: flex;
+        gap: 24px;
+        padding: 16px 32px;
+        background: #f5f5f5;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 24px;
+        padding: 24px 32px;
+      }
+      .filters fieldset {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        margin: 0 0 12px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+      }
+      .card img {
+        aspect-ratio: 4 / 3;
+        width: 100%;
+        background: #eee;
+      }
+      .badge {
+        align-self: flex-start;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #e11d48;
+        color: #fff;
+        font-size: 12px;
+      }
+      .price {
+        font-weight: 700;
+      }
+      .card button {
+        padding: 8px 12px;
+        border: 0;
+        border-radius: 6px;
+        background: #111;
+        color: #fff;
+        cursor: pointer;
+      }
+      .swatches {
+        display: flex;
+        gap: 4px;
+      }
+      .swatches span {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #888;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/">Shop</a>
+      <nav aria-label="Main"></nav>
+      <form role="search"><input type="search" name="q" aria-label="Search" /><button>Go</button></form>
+    </header>
+    <div class="layout">
+      <aside class="filters"></aside>
+      <main>
+        <h1>All products</h1>
+        <ul class="grid"></ul>
+      </main>
+    </div>
+    <footer></footer>
+    <script>
+      const nav = document.querySelector('nav');
+      nav.innerHTML = ['New', 'Women', 'Men', 'Kids', 'Home', 'Sale']
+        .map((label) => `<a href="/${label.toLowerCase()}">${label}</a>`)
+        .join('');
+
+      const filters = document.querySelector('.filters');
+      filters.innerHTML = ['Size', 'Colour', 'Price', 'Brand']
+        .map(
+          (legend) =>
+            `<fieldset><legend>${legend}</legend>${Array.from({ length: 6 }, (_, i) => `<label><input type="checkbox" name="${legend}-${i}" /> Option ${i + 1}</label>`).join('')}</fieldset>`,
+        )
+        .join('');
+
+      // Deterministic pseudo-variety: every 5th card has a sale badge, every 3rd an old price.
+      const cards = [];
+      for (let i = 0; i < 260; i++) {
+        const badge = i % 5 === 0 ? '<span class="badge">Sale</span>' : '';
+        const oldPrice = i % 3 === 0 ? `<s class="was">$${(i % 40) + 30}.00</s>` : '';
+        const swatches = `<div class="swatches">${'<span></span>'.repeat(3 + (i % 3))}</div>`;
+        cards.push(
+          `<li><article class="card" data-testid="product-card">${badge}<a href="/p/${i}"><img alt="Product ${i}" width="200" height="150" /></a>` +
+            `<h3><a href="/p/${i}">Product number ${i}</a></h3><p class="brand">Brand ${i % 12}</p>${swatches}` +
+            `<div class="prices"><span class="price">$${(i % 40) + 10}.99</span>${oldPrice}</div>` +
+            `<div class="rating"><span>★★★★☆</span><span>(${(i * 7) % 300})</span></div>` +
+            `<button type="button">Add to cart</button></article></li>`,
+        );
+      }
+      document.querySelector('.grid').innerHTML = cards.join('');
+
+      document.querySelector('footer').innerHTML = Array.from(
+        { length: 4 },
+        (_, column) =>
+          `<section><h4>Column ${column}</h4><ul>${Array.from({ length: 8 }, (_, i) => `<li><a href="/f/${column}/${i}">Link ${i}</a></li>`).join('')}</ul></section>`,
+      ).join('');
+    </script>
+  </body>
+</html>

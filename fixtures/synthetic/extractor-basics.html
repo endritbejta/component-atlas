@@ -1,0 +1,91 @@
+<!doctype html>
+<!--
+  Edge cases for extractor v0. tools/capture/e2e/extractor.spec.ts asserts the
+  exact snapshot of this page: change both together.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Extractor basics</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      .card-list {
+        display: flex;
+        gap: 16px;
+        padding: 16px;
+      }
+      .contents {
+        display: contents;
+      }
+      .contents span {
+        display: block;
+        width: 100px;
+        height: 20px;
+      }
+      .icon-button {
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .run {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .run li {
+        height: 4px;
+      }
+      .ghost {
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Main"><a href="/">Home</a><a href="/shop">Shop</a></nav>
+    </header>
+    <main>
+      <div class="card-list">
+        <x-card data-testid="card-a"><span slot="price">$12.99</span></x-card>
+        <x-card data-testid="card-b"><span slot="price">€8,50</span></x-card>
+      </div>
+      <div class="contents"><span>One</span><span>Two</span></div>
+      <button class="icon-button" aria-label="Search" type="button">
+        <svg viewBox="0 0 16 16" width="16" height="16">
+          <circle cx="7" cy="7" r="5" />
+          <path d="M11 11l4 4" />
+        </svg>
+      </button>
+      <ul class="run"></ul>
+      <p class="ghost">Invisible by opacity</p>
+      <p hidden>Hidden attribute</p>
+      <input type="password" name="pw" value="hunter2" />
+    </main>
+    <dialog aria-label="Cart">
+      <h2>Your cart</h2>
+      <button type="button">Close</button>
+    </dialog>
+    <div popover>Tooltip</div>
+    <script>
+      customElements.define(
+        'x-card',
+        class extends HTMLElement {
+          constructor() {
+            super();
+            this.attachShadow({ mode: 'open' }).innerHTML =
+              '<style>:host{display:block;padding:8px;border:1px solid #ccc}</style>' +
+              '<article><h3>Product</h3><slot name="price"></slot></article>';
+          }
+        },
+      );
+      // 250 identical items: the first 200 are extracted, the other 50 only counted.
+      document.querySelector('.run').innerHTML = '<li></li>'.repeat(250);
+    </script>
+  </body>
+</html>

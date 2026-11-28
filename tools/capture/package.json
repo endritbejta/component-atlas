@@ -7,6 +7,17 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p . && tsc -p e2e",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@component-atlas/extractor": "workspace:*",
+    "@component-atlas/schema": "workspace:*",
+    "@playwright/test": "1.65.1",
+    "esbuild": "0.28.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "typescript": "6.0.3"
   }
 }

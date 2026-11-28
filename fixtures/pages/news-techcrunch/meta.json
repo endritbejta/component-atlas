@@ -1,0 +1,35 @@
+{
+  "slug": "news-techcrunch",
+  "url": "https://techcrunch.com/",
+  "finalUrl": "https://techcrunch.com/",
+  "capturedAt": "2026-11-28T18:48:24.392Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deep": true,
+  "browser": "chromium 159.0.8154.6",
+  "snapshotVersion": 1,
+  "extractorVersion": "0.1.0",
+  "screenshot": {
+    "width": 1440,
+    "height": 10000,
+    "cropped": true
+  },
+  "counts": {
+    "nodes": 1449,
+    "visited": 1560,
+    "styled": 1336,
+    "omitted": 0,
+    "shadowRoots": 0
+  },
+  "truncated": false,
+  "settled": false,
+  "durations": {
+    "stabilise": 10080.7,
+    "deepScan": 6015.9,
+    "structure": 26.9,
+    "styles": 19.4,
+    "total": 16143.3
+  }
+}

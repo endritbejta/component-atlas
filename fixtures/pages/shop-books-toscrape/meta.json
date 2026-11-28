@@ -1,0 +1,35 @@
+{
+  "slug": "shop-books-toscrape",
+  "url": "https://books.toscrape.com/",
+  "finalUrl": "https://books.toscrape.com/",
+  "capturedAt": "2026-11-28T18:47:02.120Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deep": false,
+  "browser": "chromium 159.0.8154.6",
+  "snapshotVersion": 1,
+  "extractorVersion": "0.1.0",
+  "screenshot": {
+    "width": 1440,
+    "height": 2569,
+    "cropped": false
+  },
+  "counts": {
+    "nodes": 522,
+    "visited": 523,
+    "styled": 499,
+    "omitted": 0,
+    "shadowRoots": 0
+  },
+  "truncated": false,
+  "settled": true,
+  "durations": {
+    "stabilise": 614.8,
+    "deepScan": 0,
+    "structure": 12.1,
+    "styles": 11.2,
+    "total": 638.3
+  }
+}

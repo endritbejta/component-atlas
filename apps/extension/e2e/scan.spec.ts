@@ -1,11 +1,12 @@
 import { test as base, expect, type Page } from '@playwright/test';
 import path from 'node:path';
 import { ExtensionBrowser } from './support/extension-browser';
-import { FIXTURES_DIR, serveFixture } from './support/fixture-server';
+import { FIXTURES_DIR, SYNTHETIC_DIR, serveFixture } from './support/fixture-server';
 
-// fixtures/page.html: html, head, title, body, ul, 10 li, 2 host divs, script = 18 light-DOM
-// elements, plus 3 in the open shadow root. The closed root's 2 elements are invisible to extensions.
-const FIXTURE_ELEMENT_COUNT = 21;
+// fixtures/page.html records html, body, ul, 10 li and the 2 shadow hosts (head, title and script
+// are skipped), plus 3 elements in the open shadow root and 2 in the closed one: the extension
+// reaches closed roots through chrome.dom.openOrClosedShadowRoot.
+const FIXTURE_ELEMENT_COUNT = 20;
 
 const test = base.extend<
   { extension: ExtensionBrowser },
@@ -33,7 +34,7 @@ async function scan(panel: Page) {
   await panel.getByRole('button', { name: 'Scan page' }).click();
 }
 
-test('counts the elements of a page once the toolbar icon has been clicked', async ({
+test('extracts a snapshot once the toolbar icon has been clicked, and shows its statistics', async ({
   extension,
   fixture,
 }) => {
@@ -43,10 +44,40 @@ test('counts the elements of a page once the toolbar icon has been clicked', asy
   const panel = await extension.openPanel(tabId);
   await scan(panel);
 
-  const result = panel.getByTestId('scan-result');
-  await expect(result).toContainText(`${FIXTURE_ELEMENT_COUNT} elements in`);
-  await expect(result).toContainText(/in [\d,]+(\.\d)? ms/);
-  await expect(result).toContainText('1 open shadow root.');
+  const stats = panel.getByTestId('snapshot-stats');
+  await expect(panel.getByTestId('stat-elements')).toHaveText(String(FIXTURE_ELEMENT_COUNT));
+  // Only repeated structure is styled here: the 10 <li>, 2 <span> and 2 <i>. No landmarks, no controls.
+  await expect(panel.getByTestId('stat-styled')).toHaveText('14');
+  await expect(panel.getByTestId('stat-size')).toHaveText(/^\d+ KB$/);
+  await expect(panel.getByTestId('stat-timings')).toContainText(/Structure \(pass 1\)\s*[\d.,]+ ms/);
+  await expect(stats).toContainText('2 shadow roots.');
+});
+
+test('scans a ~5,000-element page without a long task on the page', async ({ extension }) => {
+  const server = await serveFixture('product-grid.html', SYNTHETIC_DIR);
+  try {
+    const { page, tabId } = await extension.openTab(server.url);
+    await page.evaluate(() => {
+      const scope = globalThis as typeof globalThis & { longTasks?: number[] };
+      scope.longTasks = [];
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) scope.longTasks?.push(Math.round(entry.duration));
+      }).observe({ type: 'longtask' });
+    });
+    await extension.clickToolbarIcon(page);
+
+    const panel = await extension.openPanel(tabId);
+    await scan(panel);
+
+    // Extraction, Zod validation and posting the 2,000-node chunks all run on the page's main thread.
+    await expect(panel.getByTestId('stat-elements')).toHaveText('4,970');
+    const longTasks = await page.evaluate(
+      () => (globalThis as typeof globalThis & { longTasks?: number[] }).longTasks,
+    );
+    expect(longTasks).toEqual([]);
+  } finally {
+    await server.close();
+  }
 });
 
 test('asks for a toolbar click when the tab was never granted', async ({ extension, fixture }) => {

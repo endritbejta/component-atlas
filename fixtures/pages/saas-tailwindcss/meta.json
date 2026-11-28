@@ -1,0 +1,35 @@
+{
+  "slug": "saas-tailwindcss",
+  "url": "https://tailwindcss.com/",
+  "finalUrl": "https://tailwindcss.com/",
+  "capturedAt": "2026-11-28T18:47:48.784Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deep": false,
+  "browser": "chromium 159.0.8154.6",
+  "snapshotVersion": 1,
+  "extractorVersion": "0.1.0",
+  "screenshot": {
+    "width": 1440,
+    "height": 10000,
+    "cropped": true
+  },
+  "counts": {
+    "nodes": 1696,
+    "visited": 1743,
+    "styled": 1523,
+    "omitted": 0,
+    "shadowRoots": 1
+  },
+  "truncated": false,
+  "settled": false,
+  "durations": {
+    "stabilise": 5038.6,
+    "deepScan": 0,
+    "structure": 28.9,
+    "styles": 19.6,
+    "total": 5087.2
+  }
+}

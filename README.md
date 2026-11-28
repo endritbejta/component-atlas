@@ -5,9 +5,9 @@ components (cards, buttons, navs, forms) by grouping repeated DOM structures. It
 Manifest V3 extension with its UI in the side panel. It has no backend, and it sends no page data
 anywhere.
 
-> **Status:** task 1 of 5. This is the scaffold plus a scan round-trip: the panel injects a content
-> script, which counts the page's elements and reports back over a typed, validated channel.
-> Extraction, detection and highlighting come in tasks 2–5.
+> **Status:** task 2 of 5. The extension extracts a versioned snapshot of the page (structure,
+> text kinds, quantised styles) and shows its statistics; a Playwright CLI captures the same
+> snapshots into a frozen fixture corpus. Detection, evaluation and highlighting come in tasks 3–5.
 
 ## Architecture
 
@@ -17,9 +17,14 @@ anywhere.
 
  side panel (React)                               page (content script, injected on demand)
  ├─ injectScanner()  ── scripting.executeScript ─▶ scan.content.ts
- └─ scanTab() ── chrome.tabs.connect port ──────▶ handleOperation(scanOperation, scanPage)
+ └─ scanTab() ── chrome.tabs.connect port ──────▶ handleOperation(scanOperation, createScanHandler)
       callOperation(scanOperation)  ◀── scan.progress / scan.done / scan.error ──┘
+      SnapshotAssembler ◀── progress: { phase } … { chunk, seq, 2,000 nodes } … done: { meta }
 ```
+
+- **A scan** runs `extractSnapshot()` from `packages/extractor` in the page, then streams the
+  snapshot's nodes to the panel as `chunk` progress messages and finishes with its metadata. The
+  panel reassembles and checks the snapshot (chunk order, node count) and shows its statistics.
 
 - **Operations** are the unit of messaging. `defineOperation()` in `packages/schema` declares one
   request → progress\* → result | error exchange, and produces the Zod schemas for both directions.
@@ -42,12 +47,12 @@ anywhere.
 
 | Path                 | Role                                                                                                 | May use the DOM? |
 | -------------------- | ---------------------------------------------------------------------------------------------------- | ---------------- |
-| `packages/schema`    | Shared types and Zod schemas: `defineOperation`, `scanOperation` (later also `NodeRecord`)           | no               |
+| `packages/schema`    | Shared types and Zod schemas: `defineOperation`, `scanOperation`, the snapshot format (`NodeRecord`) | no               |
 | `packages/messaging` | Runs operations over a `Transport`: `callOperation`, `handleOperation`, `OperationError`             | no (worker-safe) |
-| `packages/extractor` | _stub_: DOM → `NodeRecord` extraction, runs in the content script (task 2)                           | yes              |
+| `packages/extractor` | DOM → `Snapshot`: stabilise, pass 1 (structure), pass 2 (styles). Content script and Playwright      | yes              |
 | `packages/engine`    | _stub_: detection engine, runs in a Web Worker spawned by the panel                                  | **never**        |
 | `apps/extension`     | WXT + React MV3 extension: `src/entrypoints`, `src/panel`, `src/content`, `src/messaging` (adapters) | yes              |
-| `tools/capture`      | _stub_: fixture capture                                                                              | —                |
+| `tools/capture`      | `pnpm capture`: Playwright CLI that injects the extractor bundle and writes `fixtures/pages/<slug>`  | —                |
 | `tools/eval`         | _stub_: detection evaluation                                                                         | —                |
 
 Boundary rules, enforced by tooling:
@@ -58,6 +63,53 @@ Boundary rules, enforced by tooling:
   (no DOM), and `schema` gets plain ES2022, so DOM use in those packages is a type error. All
   packages extend `tsconfig.base.json` (strict, `noUncheckedIndexedAccess`,
   `exactOptionalPropertyTypes`).
+
+## Snapshot format (v1)
+
+`packages/schema/src/snapshot.ts` is the source of truth; every field is commented there. A
+snapshot is `{ meta, nodes }`:
+
+- **`nodes`** is a flat, pre-ordered `NodeRecord[]`: `id` is the index, a parent always precedes
+  its children and every subtree is contiguous. Each record has `tag`, `role` (explicit or
+  implicit ARIA), raw `classes`, five kept `attrs` (`type`, `href`, `aria-label`, `data-testid`,
+  `name`), a `rect` in whole document px, a `text` summary (`kind`, `len`, a sample of at most 40
+  characters), a `leaf` kind, style-scope ids (`data-v-*`, `_ngcontent-*`, `_nghost-*`, `svelte-*`,
+  `sc-*`), and optionally a quantised `style` vector, `hidden` (closed dialog, menu or popover),
+  `shadowHost` and `repeatsOmitted`.
+- **`meta`** carries `snapshotVersion`, `extractorVersion`, URL, viewport, pixel ratio, document
+  size, counts (nodes, visited, styled, omitted, shadow roots), `truncated`, `settled` and
+  wall-clock durations per phase.
+
+Captures are deterministic: two extractions of an unchanged page give byte-identical `nodes`.
+Any change that alters snapshots bumps `EXTRACTOR_VERSION` (`packages/extractor/src/config.ts`);
+a change to the format itself bumps `SNAPSHOT_VERSION`, and the corpus is re-captured.
+
+### Extraction rules (v0)
+
+All thresholds live in `packages/extractor/src/config.ts`. In order:
+
+1. **Stabilise.** Wait for `readyState === 'complete'`, 500 ms without a new resource and 300 ms
+   without a DOM mutation, giving up after 5 s (`meta.settled = false`). A deep scan then scrolls
+   one viewport every 400 ms (at most 15 screens, or until the page stops growing), restores the
+   scroll position and waits again.
+2. **Pass 1, structure.** A `TreeWalker` per tree; each shadow root is walked right after its host,
+   before the host's light-DOM children. Skips `script`, `style`, `link`, `meta`, `noscript`,
+   `template` and `head`; records `img`, `svg`, `video`, `canvas`, `iframe` and form controls as
+   single leaves; drops elements failing `checkVisibility({ checkOpacity, checkVisibilityCSS })`,
+   except `display: contents` (kept, with the union of its children's rects) and hidden overlays
+   (kept and flagged with their content). Form controls' text and values are never read; password
+   fields keep only `type`. A cheap structural hash is computed bottom-up as each subtree closes.
+   Siblings past the 200th in a run of identical hashes are counted on the 200th
+   (`repeatsOmitted`), not recorded. The walk stops at 60,000 visited elements (`truncated`).
+3. **Pass 2, styles.** `getComputedStyle` only for nodes whose hash repeats, landmarks and
+   interactive elements: about 25 properties, quantised (spacing to 4 px, radius buckets
+   `0 / 1-4 / 5-12 / 13+ / pill`, shadow as present or not, colours exact, weight in hundreds,
+   display with flex direction, width relative to the parent, aspect in log₂ steps).
+
+Both passes run in 12 ms slices, yielding with `scheduler.yield()` (a `MessageChannel` tick where
+it is missing). The environment-specific parts (clock, yield, shadow-root resolver) are injected
+through `ExtractorHost`: the extension resolves closed shadow roots with
+`chrome.dom.openOrClosedShadowRoot`, Playwright sees open roots only.
 
 ## Develop
 
@@ -79,20 +131,29 @@ pnpm --filter @component-atlas/extension exec playwright install chromium
 | `pnpm format`                                  | Prettier write                                                              |
 | `pnpm test`                                    | Vitest unit tests, then the Playwright smoke tests (run `pnpm build` first) |
 | `pnpm --filter @component-atlas/extension dev` | WXT dev mode with live reload                                               |
+| `pnpm capture …`                               | Captures fixture pages; see [Fixture corpus](#fixture-corpus)               |
 
 Done means `pnpm install`, `pnpm build`, `pnpm typecheck`, `pnpm lint` and `pnpm test` all pass.
 
 ### Tests
 
-- **Unit tests (Vitest)** sit next to the code as `*.test.ts`. They cover the operation wire
-  format and its derived types, the messaging layer's behaviour (progress, typed errors,
-  cancellation, disconnects, protocol errors), element counting with shadow roots (happy-dom), and
-  how restricted pages are classified.
+- **Unit tests (Vitest)** sit next to the code as `*.test.ts`. They cover the operation and
+  snapshot wire formats, the messaging layer's behaviour (progress, typed errors, cancellation,
+  disconnects, protocol errors), the extractor's rules (text kinds, scope ids, skip rules, roles,
+  attributes, quantisation, the structural hash, time slicing, the pass-1 walk on happy-dom),
+  snapshot reassembly in the panel, restricted-page classification, and the capture CLI's
+  arguments and corpus file.
 - **Smoke tests (Playwright)** live in `apps/extension/e2e`. They launch Playwright's Chromium with
   the unpacked build in a persistent profile. Branded Chrome ignores `--load-extension`, so
   Playwright's Chromium is needed. A toolbar click is simulated with CDP
   `Extensions.triggerAction`, so the tests use the real `activeTab` grant. Playwright can't drive
-  the side panel, so the tests open `sidepanel.html?tabId=…` in a normal tab.
+  the side panel, so the tests open `sidepanel.html?tabId=…` in a normal tab. They include a scan of
+  the ~5,000-element `fixtures/synthetic/product-grid.html` that fails on any long task (> 50 ms).
+- **Extractor tests (Playwright)** live in `tools/capture/e2e`. They inject the same IIFE bundle the
+  CLI uses into `fixtures/synthetic` pages and assert the exact snapshot of
+  `extractor-basics.html` (shadow roots, hidden dialog and popover, a 250-item run, `display:
+contents`, an `<svg>` icon, a password field), that two captures give byte-identical nodes, and
+  the performance budget: ~5,000 elements in under 1 s with no long task.
 
 ### Load the extension by hand
 
@@ -100,10 +161,36 @@ Done means `pnpm install`, `pnpm build`, `pnpm typecheck`, `pnpm lint` and `pnpm
 2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and choose
    `apps/extension/.output/chrome-mv3`.
 3. Open a normal web page and click the Component Atlas toolbar icon. The side panel opens.
-4. Click **Scan page**. You'll see something like "3,412 elements in 18 ms".
+4. Click **Scan page**. The panel shows the snapshot's elements, styled nodes, size in KB and
+   per-phase timings.
+
+## Fixture corpus
+
+`fixtures/pages/<slug>/` holds frozen captures that tasks 3 and 4 run on offline:
+`snapshot.json.gz`, a full-page `screenshot.jpg` (JPEG quality 70, cut at 10,000 px) and
+`meta.json` (URL, capture time, browser, viewport, counts). `fixtures/corpus.txt` lists every page
+with its category, stack and last capture date.
+
+```bash
+pnpm capture https://example.com/ --slug example --viewport 1440x900 --deep
+```
+
+```bash
+pnpm capture --list fixtures/corpus.txt --only docs-vue,news-hn
+```
+
+`--list` captures every listed page (or `--only` some of them), keeps going past failures and
+writes today's date into the `captured` column of each page it captured. Captures run in
+Playwright's Chromium with a pinned locale, time zone, colour scheme and reduced motion.
+
+> **Third-party content.** The corpus contains captures (DOM text samples and screenshots) of
+> public third-party sites. That is fine while this repository is private. **If it is ever made
+> public, delete `fixtures/pages/` from the repository and its history first.**
 
 ## Tooling notes
 
 - Dependency versions are pinned exactly.
+- esbuild's install script is declined (`allowBuilds` in `pnpm-workspace.yaml`): it only
+  verifies the platform binary, which pnpm installs anyway.
 - TypeScript is pinned to **6.0.3**, not 7.x. typescript-eslint supports only TypeScript
   `<6.1`, and the TypeScript 7 (native) package doesn't ship the compiler API it needs.

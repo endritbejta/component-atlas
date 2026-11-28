@@ -1,0 +1,35 @@
+{
+  "slug": "dash-vuestic",
+  "url": "https://admin-demo.vuestic.dev/dashboard",
+  "finalUrl": "https://admin-demo.vuestic.dev/dashboard",
+  "capturedAt": "2026-11-28T18:49:03.149Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deep": false,
+  "browser": "chromium 159.0.8154.6",
+  "snapshotVersion": 1,
+  "extractorVersion": "0.1.0",
+  "screenshot": {
+    "width": 1440,
+    "height": 1574,
+    "cropped": false
+  },
+  "counts": {
+    "nodes": 400,
+    "visited": 403,
+    "styled": 312,
+    "omitted": 0,
+    "shadowRoots": 0
+  },
+  "truncated": false,
+  "settled": true,
+  "durations": {
+    "stabilise": 975,
+    "deepScan": 0,
+    "structure": 9.9,
+    "styles": 8.3,
+    "total": 993.3
+  }
+}

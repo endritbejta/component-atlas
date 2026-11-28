@@ -1,7 +1,7 @@
 import { toOperationError } from '@component-atlas/messaging';
-import { scanOperation, type ScanErrorCode, type ScanResult } from '@component-atlas/schema';
+import { scanOperation, type ScanErrorCode, type ScanRequest, type Snapshot } from '@component-atlas/schema';
 import { useCallback, useRef, useState } from 'react';
-import { scanTab } from './scan-tab';
+import { scanTab, type ScanStep } from './scan-tab';
 import { resolveTargetTabId } from './target-tab';
 
 export interface ScanFailure {
@@ -16,8 +16,8 @@ export interface ScanFailure {
 
 export type ScanState =
   | { status: 'idle' }
-  | { status: 'scanning'; elementsSoFar: number }
-  | { status: 'done'; result: ScanResult }
+  | { status: 'scanning'; step: ScanStep | null }
+  | { status: 'done'; snapshot: Snapshot }
   | { status: 'failed'; failure: ScanFailure };
 
 async function describeFailure(error: unknown): Promise<ScanFailure> {
@@ -31,18 +31,18 @@ export function useScan() {
   const [state, setState] = useState<ScanState>({ status: 'idle' });
   const inFlight = useRef<AbortController | null>(null);
 
-  const start = useCallback(async () => {
+  const start = useCallback(async (request: ScanRequest) => {
     const controller = new AbortController();
     inFlight.current = controller;
-    setState({ status: 'scanning', elementsSoFar: 0 });
+    setState({ status: 'scanning', step: null });
     try {
-      const result = await scanTab(await resolveTargetTabId(), {
+      const snapshot = await scanTab(await resolveTargetTabId(), request, {
         signal: controller.signal,
-        onProgress: ({ elementsSoFar }) => {
-          setState({ status: 'scanning', elementsSoFar });
+        onStep: (step) => {
+          setState({ status: 'scanning', step });
         },
       });
-      setState({ status: 'done', result });
+      setState({ status: 'done', snapshot });
     } catch (error) {
       setState({ status: 'failed', failure: await describeFailure(error) });
     } finally {

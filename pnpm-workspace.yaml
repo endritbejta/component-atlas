@@ -4,3 +4,6 @@ packages:
   - tools/*
 minimumReleaseAgeExclude:
   - '@types/chrome@0.3.9'
+# esbuild's postinstall only verifies its platform binary, which pnpm installs anyway.
+allowBuilds:
+  esbuild: false
