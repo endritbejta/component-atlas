@@ -19,6 +19,7 @@ export default defineConfig(
             '*.config.{js,ts}',
             'apps/extension/*.config.ts',
             'tools/capture/*.config.ts',
+            'tools/label/playwright.config.ts',
           ],
         },
         tsconfigRootDir: import.meta.dirname,

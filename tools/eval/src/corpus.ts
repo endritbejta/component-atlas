@@ -1,0 +1,116 @@
+import type { EvalSplit, LabelStatus, PageLabels, Snapshot } from '@component-atlas/schema';
+import { DEFAULT_THRESHOLDS, type EvalThresholds } from './config';
+import { adjustedRandIndex } from './metrics/ari';
+import { bcubed } from './metrics/bcubed';
+import { concatAlignments } from './metrics/clustering';
+import { evaluatePage, type PageEvaluation } from './page';
+import type { PredictedCluster, Predictor } from './prediction';
+import { truthClusters, type TruthCluster } from './truth';
+
+/** One labelled page, loaded: what the file system layer hands the harness. */
+export interface EvalPageInput {
+  readonly slug: string;
+  readonly category: string;
+  readonly split: EvalSplit;
+  readonly snapshot: Snapshot;
+  readonly labels: PageLabels;
+  /** sha256 of the labels file: the baseline is comparable only while the labels are unchanged. */
+  readonly labelsSha256: string;
+}
+
+export interface EvalPageResult {
+  readonly slug: string;
+  readonly category: string;
+  readonly split: EvalSplit;
+  readonly status: LabelStatus;
+  readonly labelsSha256: string;
+  readonly truth: readonly TruthCluster[];
+  readonly predicted: readonly PredictedCluster[];
+  readonly evaluation: PageEvaluation;
+}
+
+export interface CorpusEvaluation {
+  readonly engineVersion: string;
+  /** In input order. */
+  readonly pages: readonly EvalPageResult[];
+}
+
+export function evaluateCorpus(
+  pages: readonly EvalPageInput[],
+  predictor: Predictor,
+  thresholds: EvalThresholds = DEFAULT_THRESHOLDS,
+): CorpusEvaluation {
+  let engineVersion = '';
+  const results = pages.map((page): EvalPageResult => {
+    const prediction = predictor(page.snapshot);
+    engineVersion = prediction.engineVersion;
+    const truth = truthClusters(page.labels, page.snapshot, prediction.nodeOf);
+    return {
+      slug: page.slug,
+      category: page.category,
+      split: page.split,
+      status: page.labels.status,
+      labelsSha256: page.labelsSha256,
+      truth,
+      predicted: prediction.clusters,
+      evaluation: evaluatePage(truth, prediction.clusters, thresholds),
+    };
+  });
+  return { engineVersion, pages: results };
+}
+
+export interface Scores {
+  readonly precision: number;
+  readonly recall: number;
+  readonly f1: number;
+  readonly ari: number;
+}
+
+export interface GroupSummary {
+  readonly pages: number;
+  /** All pages' items pooled: big pages weigh more. */
+  readonly micro: Scores;
+  /** The mean of per-page scores: every page weighs the same. The regression rule's "overall F1". */
+  readonly macro: Scores;
+}
+
+/** Null for an empty group: no pages, no scores (not zeros, which would read as a failure). */
+export function summarise(pages: readonly EvalPageResult[]): GroupSummary | null {
+  if (pages.length === 0) return null;
+  const pooled = concatAlignments(pages.map((page) => page.evaluation.aligned));
+  const micro = bcubed(pooled);
+  const mean = (score: (page: PageEvaluation) => number): number =>
+    pages.reduce((sum, page) => sum + score(page.evaluation), 0) / pages.length;
+  return {
+    pages: pages.length,
+    micro: { precision: micro.precision, recall: micro.recall, f1: micro.f1, ari: adjustedRandIndex(pooled) },
+    macro: {
+      precision: mean((e) => e.bcubed.precision),
+      recall: mean((e) => e.bcubed.recall),
+      f1: mean((e) => e.bcubed.f1),
+      ari: mean((e) => e.ari),
+    },
+  };
+}
+
+/** The slices plan §13 reports separately: review status and tuning split. */
+export const GROUPS = [
+  { key: 'all', title: 'all pages', includes: () => true },
+  { key: 'reviewed', title: 'reviewed labels', includes: (page) => page.status === 'reviewed' },
+  { key: 'draft', title: 'draft labels', includes: (page) => page.status === 'draft' },
+  { key: 'tuning', title: 'tuning set', includes: (page) => page.split === 'tuning' },
+  { key: 'held-out', title: 'held-out set', includes: (page) => page.split === 'held-out' },
+] as const satisfies readonly {
+  key: string;
+  title: string;
+  includes: (page: EvalPageResult) => boolean;
+}[];
+
+export type GroupKey = (typeof GROUPS)[number]['key'];
+
+// fromEntries types its keys as string; the map over GROUPS makes every GroupKey a key.
+export const summariseGroups = (pages: readonly EvalPageResult[]): Record<GroupKey, GroupSummary | null> =>
+  Object.fromEntries(GROUPS.map((group) => [group.key, summarise(pages.filter(group.includes))])) as Record<
+    GroupKey,
+    GroupSummary | null
+  >;

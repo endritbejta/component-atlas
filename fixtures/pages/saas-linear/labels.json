@@ -1,0 +1,125 @@
+{
+  "labelsVersion": 1,
+  "snapshot": {
+    "sha256": "9b27e733be4a7817b8043ff5673735e7b8c4bee9dae50343ad0fbf556f6ee89d",
+    "nodeCount": 1974,
+    "extractorVersion": "0.1.0"
+  },
+  "status": "draft",
+  "reviewedBy": null,
+  "components": [
+    {
+      "id": "site-header",
+      "name": "Header",
+      "synonyms": ["NavBar"],
+      "category": "layout",
+      "instances": [6],
+      "notes": "Draft: header.TZTsQG_header"
+    },
+    {
+      "id": "header-nav-item",
+      "name": "NavItem",
+      "synonyms": ["NavLink", "NavigationMenuItem"],
+      "category": "navigation",
+      "instances": [16, 18, 20, 22, 24, 26],
+      "notes": "Draft: li in ul.TZTsQG_navItems (menu triggers and links)"
+    },
+    {
+      "id": "button",
+      "name": "Button",
+      "synonyms": ["CTAButton", "LinkButton"],
+      "category": "control",
+      "instances": [36, 1736, 1865, 1866],
+      "notes": "Draft: a.S36ykG_root and the plain \"Log in\" header button (invert and secondary are variants)"
+    },
+    {
+      "id": "logo-item",
+      "name": "LogoItem",
+      "synonyms": ["CustomerLogo", "Logo"],
+      "category": "media",
+      "instances": [372, 374, 376, 378, 380, 382, 384],
+      "notes": "Draft: li.MR81zG_item"
+    },
+    {
+      "id": "benefit",
+      "name": "Benefit",
+      "synonyms": ["FeatureCard", "Feature"],
+      "category": "card",
+      "instances": [394, 401, 413],
+      "notes": "Draft: div.GJ9TEa_benefit (Fig 0.1–0.3)"
+    },
+    {
+      "id": "product-section",
+      "name": "ProductSection",
+      "synonyms": ["FeatureSection", "Section"],
+      "category": "layout",
+      "instances": [426, 824, 1102, 1252],
+      "notes": "Draft: section.b-30Va_root (Intake, Planning, AI, Build)"
+    },
+    {
+      "id": "learn-more-link",
+      "name": "ArrowLink",
+      "synonyms": ["LearnMoreLink", "TextLink"],
+      "category": "control",
+      "instances": [434, 832, 1110, 1260, 1828, 1858],
+      "notes": "Draft: a.qqCMlG_root (\"Learn more\", \"See all\")"
+    },
+    {
+      "id": "feature-chip",
+      "name": "FeatureLink",
+      "synonyms": ["Ingredient", "FeatureChip"],
+      "category": "control",
+      "instances": [800, 805, 810, 815, 1068, 1073, 1078, 1083, 1088, 1093, 1228, 1233, 1238, 1243, 1749, 1754, 1759, 1764, 1769, 1774],
+      "notes": "Draft: button.M31rWW_ingredientButton in each section footer"
+    },
+    {
+      "id": "issue-card",
+      "name": "IssueCard",
+      "synonyms": ["BoardCard", "Card"],
+      "category": "card",
+      "instances": [456, 467, 478, 489, 514, 532, 547, 562, 590, 605, 620, 650, 667, 681, 695, 712],
+      "notes": "Draft: div._5k-xcq_card in the intake board mock-up"
+    },
+    {
+      "id": "app-sidebar-item",
+      "name": "AppSidebarItem",
+      "synonyms": ["SidebarNavItem", "NavItem"],
+      "category": "navigation",
+      "instances": [82, 85, 88, 91, 95, 98, 101, 104, 108, 111, 114, 117, 120],
+      "notes": "Draft: button.Mmx1Wq_navItem in the hero app mock-up (collapsible headers are variants)"
+    },
+    {
+      "id": "changelog-item",
+      "name": "ChangelogItem",
+      "synonyms": ["ChangelogCard", "UpdateCard"],
+      "category": "card",
+      "instances": [1790, 1799, 1808, 1817],
+      "notes": "Draft: div.fjOtda_changelogItem"
+    },
+    {
+      "id": "customer-card",
+      "name": "TestimonialCard",
+      "synonyms": ["CustomerCard", "QuoteCard"],
+      "category": "card",
+      "instances": [1836, 1846],
+      "notes": "Draft: a.Ey56KW_customerCard (primary and secondary are variants)"
+    },
+    {
+      "id": "site-footer",
+      "name": "Footer",
+      "synonyms": [],
+      "category": "layout",
+      "instances": [1867],
+      "notes": "Draft: footer.Jmh1Wq_footer"
+    },
+    {
+      "id": "footer-link",
+      "name": "FooterLink",
+      "synonyms": ["NavLink"],
+      "category": "navigation",
+      "instances": [1876, 1878, 1880, 1882, 1884, 1886, 1891, 1893, 1895, 1897, 1899, 1901, 1903, 1905, 1907, 1912, 1914, 1916, 1918, 1920, 1922, 1924, 1929, 1931, 1933, 1936, 1938, 1940, 1942, 1944, 1949, 1951, 1953, 1955, 1957],
+      "notes": "Draft: li.Jmh1Wq_sectionItem"
+    }
+  ],
+  "notes": "Draft from the screenshot and DOM. The product mock-ups (issue view, chat, roadmap, diff) are rendered UI; only their clearly repeated units (issue cards, app sidebar items) are labelled, and the reviewer should decide whether more of the mock-ups count."
+}

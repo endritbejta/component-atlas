@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  // The browser app. The server (server/) and the end-to-end tests (e2e/) have their own configs.
+  "compilerOptions": { "lib": ["ES2022", "DOM", "DOM.Iterable"], "jsx": "react-jsx" },
+  "include": ["src", "shared", "vite.config.ts"]
+}

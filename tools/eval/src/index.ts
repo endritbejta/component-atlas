@@ -1,2 +1,50 @@
-// Detection evaluation tooling (later task).
-export {};
+// Detection evaluation (plan §13): ground truth against predictions. Pure:
+// no file system and no DOM, so the CLI (tools/atlas), the labelling tool
+// and later a worker share one implementation. Reading and writing labels,
+// the corpus manifest and the baseline is tools/atlas's job.
+export {
+  BASELINE_VERSION,
+  baselineSchema,
+  compareWithBaseline,
+  parseBaseline,
+  updatedBaseline,
+  type Baseline,
+  type BaselineComparison,
+  type BaselinePage,
+  type PageComparison,
+} from './baseline';
+export { BASELINE_PRECISION, DEFAULT_THRESHOLDS, type EvalThresholds } from './config';
+export {
+  GROUPS,
+  evaluateCorpus,
+  summarise,
+  summariseGroups,
+  type CorpusEvaluation,
+  type EvalPageInput,
+  type EvalPageResult,
+  type GroupKey,
+  type GroupSummary,
+  type Scores,
+} from './corpus';
+export { EvalError, type EvalErrorCode } from './errors';
+export { formatEvalReport } from './format';
+export { adjustedRandIndex } from './metrics/ari';
+export { bcubed, harmonicMean, type BCubedScores } from './metrics/bcubed';
+export {
+  alignClusterings,
+  concatAlignments,
+  type AlignedClusterings,
+  type Cluster,
+} from './metrics/clustering';
+export { isNoise, mergeErrors, splitErrors, type ClusterError, type Fragment } from './metrics/errors';
+export { matchClusters, type ClusterMatch, type ClusterMatching } from './metrics/matching';
+export { acceptedNameRate, nameKey, type AcceptedNames } from './metrics/names';
+export { evaluatePage, type PageEvaluation } from './page';
+export {
+  atomClusters,
+  exactAtomPredictor,
+  type PredictedCluster,
+  type Prediction,
+  type Predictor,
+} from './prediction';
+export { truthClusters, type TruthCluster } from './truth';

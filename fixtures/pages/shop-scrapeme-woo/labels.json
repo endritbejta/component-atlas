@@ -1,0 +1,109 @@
+{
+  "labelsVersion": 1,
+  "snapshot": {
+    "sha256": "7e3f7450e28a3411c3a751a2aaad6d275a43f1c9ee9849bea14e1f48e48d4368",
+    "nodeCount": 293,
+    "extractorVersion": "0.1.0"
+  },
+  "status": "draft",
+  "reviewedBy": null,
+  "components": [
+    {
+      "id": "site-header",
+      "name": "Header",
+      "synonyms": ["SiteHeader"],
+      "category": "layout",
+      "instances": [3],
+      "notes": "Draft: header.site-header"
+    },
+    {
+      "id": "search-field",
+      "name": "SearchField",
+      "synonyms": ["SearchInput", "Search"],
+      "category": "form",
+      "instances": [15, 264],
+      "notes": "Draft: input.search-field (header and sidebar)"
+    },
+    {
+      "id": "header-cart",
+      "name": "HeaderCart",
+      "synonyms": ["MiniCart", "Cart"],
+      "category": "control",
+      "instances": [30],
+      "notes": "Draft: a.cart-contents"
+    },
+    {
+      "id": "breadcrumb",
+      "name": "Breadcrumb",
+      "synonyms": [],
+      "category": "navigation",
+      "instances": [39],
+      "notes": "Draft: nav.woocommerce-breadcrumb"
+    },
+    {
+      "id": "catalog-toolbar",
+      "name": "CatalogToolbar",
+      "synonyms": ["SortingBar", "Toolbar"],
+      "category": "navigation",
+      "instances": [49, 235],
+      "notes": "Draft: div.storefront-sorting, above and below the grid"
+    },
+    {
+      "id": "sort-select",
+      "name": "SortSelect",
+      "synonyms": ["Select", "OrderBy"],
+      "category": "form",
+      "instances": [52, 237],
+      "notes": "Draft: select.orderby"
+    },
+    {
+      "id": "pagination",
+      "name": "Pagination",
+      "synonyms": ["Pager"],
+      "category": "navigation",
+      "instances": [54, 239],
+      "notes": "Draft: nav.woocommerce-pagination"
+    },
+    {
+      "id": "page-number",
+      "name": "PageNumber",
+      "synonyms": ["PaginationItem", "PageLink"],
+      "category": "navigation",
+      "instances": [56, 58, 60, 62, 64, 66, 68, 70, 72, 241, 243, 245, 247, 249, 251, 253, 255, 257],
+      "notes": "Draft: li of ul.page-numbers (current, dots and next are variants)"
+    },
+    {
+      "id": "product-card",
+      "name": "ProductCard",
+      "synonyms": ["Product", "ProductTile"],
+      "category": "card",
+      "instances": [75, 85, 95, 105, 115, 125, 135, 145, 155, 165, 175, 185, 195, 205, 215, 225],
+      "notes": "Draft: li.product"
+    },
+    {
+      "id": "add-to-basket-button",
+      "name": "AddToBasketButton",
+      "synonyms": ["Button", "AddToCartButton"],
+      "category": "control",
+      "instances": [83, 93, 103, 113, 123, 133, 143, 153, 163, 173, 183, 193, 203, 213, 223, 233],
+      "notes": "Draft: a.add_to_cart_button"
+    },
+    {
+      "id": "sidebar-widget",
+      "name": "SidebarWidget",
+      "synonyms": ["Widget"],
+      "category": "layout",
+      "instances": [266, 269, 272, 276],
+      "notes": "Draft: div.widget in .widget-area with a title (not the search widget)"
+    },
+    {
+      "id": "site-footer",
+      "name": "Footer",
+      "synonyms": ["SiteFooter"],
+      "category": "layout",
+      "instances": [287],
+      "notes": "Draft: footer.site-footer"
+    }
+  ],
+  "notes": "Draft from the screenshot and DOM. Card parts (image link, title, price) belong to ProductCard. Pagination items are labelled on their li; each li wraps a link or span of the same box."
+}

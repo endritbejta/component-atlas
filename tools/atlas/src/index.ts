@@ -1,7 +1,22 @@
-// `pnpm atlas`: engine reports over fixture snapshots. The fixture loader is
-// shared with the eval harness (task 4).
+// `pnpm atlas`: engine reports and the detection eval over fixture snapshots.
+// It owns the fixture directory layout: snapshots, labels, the eval corpus
+// manifest and the baseline. The labelling tool reads and writes through it.
 export { classCensus, formatClassCensus, type ClassCensus } from './class-census';
 export { AtlasError, type AtlasErrorCode } from './errors';
+export { acceptBaseline, runEval, type EvalRun, type EvalRunOptions } from './eval-run';
 export { DEFAULT_PAGES_DIR, listFixtureDirs, loadFixture, type Fixture } from './fixtures';
 export { formatCorpusSummary, formatPageReport, type PageReportOptions, type SummaryRow } from './format';
+export {
+  DEFAULT_BASELINE_FILE,
+  DEFAULT_EVAL_CORPUS_FILE,
+  LABELS_FILE,
+  emptyLabels,
+  parseLabels,
+  readEvalCorpus,
+  readLabels,
+  serialiseLabels,
+  snapshotSha256,
+  writeLabels,
+  type StoredLabels,
+} from './labels';
 export { selectorHint } from './selector';

@@ -1,0 +1,38 @@
+import type { ClusterMatch } from './matching';
+
+/** The names a matched true component accepts. */
+export interface AcceptedNames {
+  readonly name: string;
+  readonly synonyms: readonly string[];
+}
+
+/**
+ * Share of matched components whose predicted name is the expected name or a
+ * synonym. Null ("n/a") when nothing is named: the exact-atom engine names
+ * nothing, and 0% would read as a failure rather than "not measured yet".
+ * Unnamed predictions among named ones count as wrong.
+ */
+export function acceptedNameRate(
+  matches: readonly ClusterMatch[],
+  accepted: ReadonlyMap<string, AcceptedNames>,
+  predictedNames: ReadonlyMap<string, string>,
+): number | null {
+  if (predictedNames.size === 0 || matches.length === 0) return null;
+  let hits = 0;
+  for (const match of matches) {
+    const name = predictedNames.get(match.predicted);
+    const want = accepted.get(match.truth);
+    if (name === undefined || !want) continue;
+    const key = nameKey(name);
+    if ([want.name, ...want.synonyms].some((candidate) => nameKey(candidate) === key)) hits += 1;
+  }
+  return hits / matches.length;
+}
+
+/**
+ * Names compare by letters and digits only, case-insensitively: `ProductCard`,
+ * `product card` and `product-card` agree. A qualifier such as
+ * `Button (footer)` (plan §6.9) is part of the name and must be accepted
+ * explicitly.
+ */
+export const nameKey = (name: string): string => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');

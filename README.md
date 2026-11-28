@@ -5,11 +5,12 @@ components (cards, buttons, navs, forms) by grouping repeated DOM structures. It
 Manifest V3 extension with its UI in the side panel. It has no backend, and it sends no page data
 anywhere.
 
-> **Status:** task 3 of 5. The extension extracts a versioned snapshot of the page (structure,
+> **Status:** task 4 of 5. The extension extracts a versioned snapshot of the page (structure,
 > text kinds, quantised styles) and shows its statistics; a Playwright CLI captures the same
 > snapshots into a frozen fixture corpus. The engine turns a snapshot into exact component atoms,
-> reported by `pnpm atlas` over the corpus. Evaluation and the panel's component list come in
-> tasks 4–5.
+> reported by `pnpm atlas` over the corpus. `pnpm label` edits ground-truth labels, and
+> `pnpm atlas eval` scores the engine against them with a regression rule. The panel's component
+> list comes in task 5.
 
 ## Architecture
 
@@ -55,8 +56,9 @@ anywhere.
 | `packages/engine`    | `Snapshot` → `PageAnalysis`: wrapper collapsing, class normalisation, candidates, fingerprints, exact atoms. Runs in a Worker and in Node           | **never** (no Node APIs either) |
 | `apps/extension`     | WXT + React MV3 extension: `src/entrypoints`, `src/panel`, `src/content`, `src/messaging` (adapters)                                                | yes                             |
 | `tools/capture`      | `pnpm capture`: Playwright CLI that injects the extractor bundle and writes `fixtures/pages/<slug>`                                                 | —                               |
-| `tools/atlas`        | `pnpm atlas`: engine reports over fixture snapshots; `loadFixture()` for the eval harness                                                           | —                               |
-| `tools/eval`         | _stub_: detection evaluation                                                                                                                        | —                               |
+| `tools/atlas`        | `pnpm atlas`: engine reports and `eval` over fixtures; owns the fixture layout (snapshots, labels, eval corpus, baseline)                           | —                               |
+| `tools/eval`         | Pure detection metrics (B-cubed, ARI, cluster matching, split/merge errors, name rate), the baseline and the regression rule                        | no (no Node APIs either)        |
+| `tools/label`        | `pnpm label`: local labelling tool (Node server + Vite/React app) that reads snapshots and writes `labels.json`                                     | the app only                    |
 
 Boundary rules, enforced by tooling:
 
@@ -136,6 +138,8 @@ pnpm --filter @component-atlas/extension exec playwright install chromium
 | `pnpm --filter @component-atlas/extension dev` | WXT dev mode with live reload                                               |
 | `pnpm capture …`                               | Captures fixture pages; see [Fixture corpus](#fixture-corpus)               |
 | `pnpm atlas …`                                 | Engine reports over fixtures; see [Detection](#detection-engine-v0)         |
+| `pnpm atlas eval`                              | Detection metrics against labels; see [Evaluation](#evaluation)             |
+| `pnpm label`                                   | Labelling tool at http://127.0.0.1:5178/; see [Evaluation](#evaluation)     |
 
 Done means `pnpm install`, `pnpm build`, `pnpm typecheck`, `pnpm lint` and `pnpm test` all pass.
 
@@ -154,6 +158,11 @@ Done means `pnpm install`, `pnpm build`, `pnpm typecheck`, `pnpm lint` and `pnpm
 - **Golden reports** (`tools/atlas/src/golden.test.ts`) run the engine on four corpus pages and
   compare the full atom report with `tools/atlas/golden/<slug>.txt`. A change to groupings shows
   up as a reviewable diff; after an intended one, run `pnpm test:unit -u` and review the diff.
+- **Eval tests.** Metric specifications on hand-computed examples (perfect, all-merged,
+  all-split, a mixed B-cubed and ARI case, noise and missed nodes), matching, split and merge
+  errors, the baseline rule, and the labels schema. `tools/atlas/src/eval-run.test.ts` runs the
+  harness on the real labelled corpus: the current engine passes the committed baseline, and a
+  deliberately broken engine (`shapeHashDepth: 0`) fails the regression rule.
 - **Smoke tests (Playwright)** live in `apps/extension/e2e`. They launch Playwright's Chromium with
   the unpacked build in a persistent profile. Branded Chrome ignores `--load-extension`, so
   Playwright's Chromium is needed. A toolbar click is simulated with CDP
@@ -210,6 +219,49 @@ pnpm atlas classes --all
 
 `report --all` prints one line per page with the median engine time of five runs. `classes`
 shows how every class name in the corpus is normalised: the tuning loop for the hash detector.
+
+## Evaluation
+
+Ground truth is in `fixtures/pages/<slug>/labels.json` (schema: `packages/schema/src/labels.ts`):
+named components, each a list of snapshot node indices, plus `status` (`draft` or `reviewed`),
+`reviewedBy`, and the sha256 of the snapshot the labels were made on. Nodes no component lists are
+"not a component". [`docs/labelling.md`](docs/labelling.md) has the labelling rules and the review
+workflow. `fixtures/eval-corpus.json` lists the evaluated pages (two each of shop, SaaS, docs, news
+and dashboard) and marks 3 of them held out from tuning.
+
+```bash
+pnpm label
+```
+
+`pnpm label` serves the labelling tool on 127.0.0.1 only (`--port`, `--pages`). It draws the
+screenshot with the candidate boxes from snapshot rects, including the boxes below the
+screenshot's 10,000 px cut. Click or `⇧`-drag boxes to assign them to a component, then name,
+categorise and save. The Inspector shows each box's node index and structure descriptor, and `?`
+lists the shortcuts. The engine's atoms are an overlay (`A`) that is off by default.
+
+```bash
+pnpm atlas eval [--page <slug>] [--update-baseline]
+```
+
+`eval` runs the engine on each labelled page and compares its kept atoms with the labels over the
+union of labelled and predicted nodes; a node missing on one side is a singleton there. It prints:
+
+- **Per page:** B-cubed precision, recall and F1 over instances, the Adjusted Rand Index,
+  components matched one to one (greedy, Jaccard ≥ 0.5), the accepted-name rate (`n/a` until the
+  engine names components) and the change against the baseline.
+- **Worst errors per page:** splits (a component spread over atoms or not predicted), merges (an
+  atom mixing components) and noise (an atom nobody labelled).
+- **Averages:** micro (all items pooled) and macro (mean of pages), for all pages, reviewed and
+  draft labels, and the tuning and held-out sets.
+
+The regression rule compares with `fixtures/eval-baseline.json`. It exits 1 when the macro F1 over
+the pages it can compare drops by more than 0.02, or any page's F1 drops by more than 0.05
+(thresholds in `tools/eval/src/config.ts`). Pages whose labels changed since the baseline are
+reported, not judged. `--update-baseline` records the run's scores after an intended change. The
+command is CI-ready but runs locally.
+
+Metrics are pure (`tools/eval`). A new predictor (approximate clustering, named components)
+plugs in as another `Predictor`: `Snapshot → { clusters, nodeOf }`.
 
 ## Fixture corpus
 
