@@ -1,13 +1,15 @@
 import { isOperationError } from '@component-atlas/messaging';
-import { scrollToOperation, type DocumentRect } from '@component-atlas/schema';
+import { scrollToOperation, type Atom, type DocumentRect } from '@component-atlas/schema';
 import { useEffect, useMemo, useState } from 'react';
 import { formatCount } from '../format';
-import type { InventoryAtom } from '../inventory/inventory-state';
+import type { InventoryComponent } from '../inventory/inventory-state';
 import { summariseStyle } from '../inventory/style-summary';
 import type { PageClient } from '../page-client';
 
-interface AtomDetailViewProps {
-  entry: InventoryAtom;
+interface ComponentDetailViewProps {
+  entry: InventoryComponent;
+  /** The analysis's atoms, to describe the component's members. */
+  atoms: readonly Atom[];
   page: PageClient;
   /** Changes whenever the page reports DOM changes, so instance positions are measured again. */
   pageVersion: number;
@@ -17,15 +19,31 @@ interface AtomDetailViewProps {
 /** `pending` until the first measure answers; `gone` once the page says the instance is no longer there. */
 type InstanceRect = DocumentRect | 'pending' | 'gone';
 
-/** One atom: its structure, coarse style and instances. Clicking an instance scrolls to it and pulses it. */
-export function AtomDetailView({ entry: { atom, colour }, page, pageVersion, onBack }: AtomDetailViewProps) {
-  const [rects, setRects] = useState<InstanceRect[]>(() => atom.instances.map(() => 'pending'));
-  const style = useMemo(() => summariseStyle(atom.styleSignature), [atom.styleSignature]);
+const CONFIDENCE_COPY = { high: 'High', medium: 'Medium', low: 'Low' } as const;
+
+/**
+ * One component: its structure, the medoid's coarse style, its confidence,
+ * its parts and member atoms, and its instances. Clicking an instance scrolls
+ * to it and pulses it.
+ */
+export function ComponentDetailView({
+  entry: { component, colour },
+  atoms,
+  page,
+  pageVersion,
+  onBack,
+}: ComponentDetailViewProps) {
+  const [rects, setRects] = useState<InstanceRect[]>(() => component.instances.map(() => 'pending'));
+  const style = useMemo(() => summariseStyle(component.styleSignature), [component.styleSignature]);
+  const members = useMemo(() => {
+    const byId = new Map(atoms.map((atom) => [atom.id, atom]));
+    return component.atoms.flatMap((id) => byId.get(id) ?? []);
+  }, [atoms, component.atoms]);
 
   useEffect(() => {
     let current = true;
     page
-      .measure(atom.instances)
+      .measure(component.instances)
       .then((measured) => {
         if (current) setRects(measured.map((rect) => rect ?? 'gone'));
       })
@@ -33,10 +51,10 @@ export function AtomDetailView({ entry: { atom, colour }, page, pageVersion, onB
     return () => {
       current = false;
     };
-  }, [page, atom.instances, pageVersion]);
+  }, [page, component.instances, pageVersion]);
 
   const scrollTo = (index: number) => {
-    const node = atom.instances[index];
+    const node = component.instances[index];
     if (node === undefined) return;
     page.scrollTo(node, colour).catch((error: unknown) => {
       if (isOperationError(scrollToOperation, error) && error.code === 'not_on_page') {
@@ -45,39 +63,46 @@ export function AtomDetailView({ entry: { atom, colour }, page, pageVersion, onB
     });
   };
 
-  const omitted = atom.instanceCount - atom.instances.length;
+  const { confidence } = component;
+  const omitted = component.instanceCount - component.instances.length;
   return (
-    <section className="detail" data-testid="atom-detail" data-atom-id={atom.id}>
+    <section className="detail" data-testid="component-detail" data-component-id={component.id}>
       <header className="detail-head">
         <button type="button" className="ghost" onClick={onBack} title="Back to the list (Esc)">
           ‹ Components
         </button>
         <span className="swatch" style={{ background: colour }} />
-        <span className="count">{formatCount(atom.instanceCount)} instances</span>
+        <span className="count">{formatCount(component.instanceCount)} instances</span>
       </header>
 
-      <h2 className="descriptor-full">{atom.descriptor}</h2>
+      <h2 className="descriptor-full">{component.descriptor}</h2>
       <dl className="facts">
         <dt>Root</dt>
         <dd>
-          <code>{`<${atom.tag}>`}</code>
-          {atom.role && ` role=${atom.role}`}
-          {atom.landmark && <span className="pill">landmark</span>}
+          <code>{`<${component.tag}>`}</code>
+          {component.role && ` role=${component.role}`}
+          {component.landmark && <span className="pill">landmark</span>}
         </dd>
-        <dt>Shape</dt>
-        <dd>
-          <code>{atom.shapeHash}</code>
+        <dt>Confidence</dt>
+        <dd
+          data-testid="confidence"
+          data-band={confidence.band}
+          title={Object.entries(confidence.inputs)
+            .map(([name, value]) => `${name} ${value.toFixed(2)}`)
+            .join(' · ')}
+        >
+          {CONFIDENCE_COPY[confidence.band]} <span className="muted">({confidence.score.toFixed(2)})</span>
         </dd>
-        {atom.classTokens.length > 0 && (
+        {component.classTokens.length > 0 && (
           <>
             <dt>Classes</dt>
-            <dd className="tokens">{atom.classTokens.join(' ')}</dd>
+            <dd className="tokens">{component.classTokens.join(' ')}</dd>
           </>
         )}
-        {atom.scopeIds.length > 0 && (
+        {component.scopeIds.length > 0 && (
           <>
             <dt>Scopes</dt>
-            <dd className="tokens">{atom.scopeIds.join(' ')}</dd>
+            <dd className="tokens">{component.scopeIds.join(' ')}</dd>
           </>
         )}
       </dl>
@@ -86,7 +111,7 @@ export function AtomDetailView({ entry: { atom, colour }, page, pageVersion, onB
       {style.length === 0 ? (
         <p className="muted">Not styled by the scan.</p>
       ) : (
-        <dl className="facts style" data-testid="atom-style">
+        <dl className="facts style" data-testid="component-style">
           {style.map(({ label, value, swatch }) => (
             <div key={label} className="fact">
               <dt>{label}</dt>
@@ -99,9 +124,43 @@ export function AtomDetailView({ entry: { atom, colour }, page, pageVersion, onB
         </dl>
       )}
 
+      {component.parts.length > 0 && (
+        <>
+          <h3>Parts</h3>
+          <ul className="members" data-testid="part-list">
+            {component.parts.map((part) => (
+              <li key={part.id} data-testid="part">
+                <code className="member-descriptor" title={part.descriptor}>
+                  {part.descriptor}
+                </code>
+                <span className="muted">
+                  {formatCount(part.instanceCount)} · in {Math.round(part.coverage * 100)}%
+                  {part.outside > 0 && ` · ${formatCount(part.outside)} outside`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <h3>Atoms</h3>
+      <ul className="members" data-testid="atom-list">
+        {members.map((atom, index) => (
+          <li key={atom.id} data-testid="atom" title={atom.styleSignature}>
+            <code className="member-descriptor" title={atom.descriptor}>
+              {atom.descriptor}
+            </code>
+            <span className="muted">
+              {formatCount(atom.instanceCount)}
+              {index === 0 && ' · medoid'}
+            </span>
+          </li>
+        ))}
+      </ul>
+
       <h3>Instances</h3>
       <ol className="instances" data-testid="instance-list">
-        {atom.instances.map((node, index) => {
+        {component.instances.map((node, index) => {
           const rect = rects[index] ?? 'pending';
           return (
             <li key={node}>

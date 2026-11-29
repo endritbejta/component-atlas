@@ -106,7 +106,7 @@ describe('exact atom properties', () => {
           );
         }),
         ([candidates, shuffled]) => {
-          expect(buildExactAtoms(shuffled, 2)).toEqual(buildExactAtoms(candidates, 2));
+          expect(buildExactAtoms(shuffled)).toEqual(buildExactAtoms(candidates));
         },
       ),
     );

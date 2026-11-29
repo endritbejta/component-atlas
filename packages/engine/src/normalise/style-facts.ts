@@ -20,6 +20,16 @@ export function hasBoxStyle(style: StyleVector | undefined): boolean {
   );
 }
 
+/**
+ * A box you can see: background, border, shadow or rounded corners. Unlike
+ * `hasBoxStyle`, padding alone does not count: a padded link reads as text,
+ * a link with a background reads as a button.
+ */
+export function hasVisibleBox(style: StyleVector | undefined): boolean {
+  if (!style) return false;
+  return hasVisibleBackground(style) || hasBorder(style) || style.boxShadow || style.borderRadius !== '0';
+}
+
 export function hasVisibleBackground(style: StyleVector): boolean {
   // An unparseable colour is a real one we cannot read, not a transparent one, and coarseColour keeps it.
   return style.backgroundImage !== 'none' || coarseColour(style.backgroundColor) !== 'none';

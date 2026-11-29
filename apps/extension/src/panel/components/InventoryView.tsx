@@ -2,17 +2,17 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { useEffect, useRef, type Dispatch } from 'react';
 import { INVENTORY_OVERSCAN_ROWS, INVENTORY_ROW_HEIGHT_PX } from '../../config';
 import { formatCount } from '../format';
-import type { InventoryAction, InventoryAtom, InventoryState } from '../inventory/inventory-state';
+import type { InventoryAction, InventoryComponent, InventoryState } from '../inventory/inventory-state';
 
 interface InventoryViewProps {
   state: InventoryState;
   dispatch: Dispatch<InventoryAction>;
-  visible: readonly InventoryAtom[];
+  visible: readonly InventoryComponent[];
   total: number;
   searchRef: React.RefObject<HTMLInputElement | null>;
 }
 
-/** Search, the X-ray toggle and the virtualised list of atoms, most instances first. */
+/** Search, the X-ray toggle and the virtualised list of components, most instances first. */
 export function InventoryView({ state, dispatch, visible, total, searchRef }: InventoryViewProps) {
   const listRef = useRef<HTMLDivElement>(null);
   // TanStack Virtual hands out new functions every render, so the React Compiler leaves this component alone.
@@ -28,7 +28,7 @@ export function InventoryView({ state, dispatch, visible, total, searchRef }: In
     if (visible.length > 0) virtualizer.scrollToIndex(state.cursor, { align: 'auto' });
   }, [virtualizer, state.cursor, visible.length]);
 
-  const activeId = visible[state.cursor] ? `atom-${visible[state.cursor]?.atom.id}` : undefined;
+  const activeId = visible[state.cursor] ? `component-${visible[state.cursor]?.component.id}` : undefined;
 
   return (
     <section className="inventory">
@@ -62,7 +62,10 @@ export function InventoryView({ state, dispatch, visible, total, searchRef }: In
             ? `${formatCount(total)} components`
             : `${formatCount(visible.length)} of ${formatCount(total)}`}
         </span>
-        <span>instances</span>
+        <span className="columns">
+          <span title="Exact atoms clustered into the component">atoms</span>
+          <span>instances</span>
+        </span>
       </div>
       <div
         ref={listRef}
@@ -71,9 +74,9 @@ export function InventoryView({ state, dispatch, visible, total, searchRef }: In
         aria-label="Components"
         aria-activedescendant={activeId}
         tabIndex={0}
-        data-testid="atom-list"
+        data-testid="component-list"
         onMouseLeave={() => {
-          dispatch({ type: 'hover', atom: null });
+          dispatch({ type: 'hover', component: null });
         }}
       >
         {visible.length === 0 && <p className="empty">No components match “{state.query}”.</p>}
@@ -82,13 +85,13 @@ export function InventoryView({ state, dispatch, visible, total, searchRef }: In
             const entry = visible[item.index];
             if (!entry) return null;
             return (
-              <AtomRow
-                key={entry.atom.id}
+              <ComponentRow
+                key={entry.component.id}
                 entry={entry}
                 index={item.index}
                 top={item.start}
                 cursor={item.index === state.cursor}
-                pinned={state.pinned === entry.atom.id}
+                pinned={state.pinned === entry.component.id}
                 dispatch={dispatch}
               />
             );
@@ -99,8 +102,8 @@ export function InventoryView({ state, dispatch, visible, total, searchRef }: In
   );
 }
 
-interface AtomRowProps {
-  entry: InventoryAtom;
+interface ComponentRowProps {
+  entry: InventoryComponent;
   index: number;
   top: number;
   cursor: boolean;
@@ -108,43 +111,55 @@ interface AtomRowProps {
   dispatch: Dispatch<InventoryAction>;
 }
 
-function AtomRow({ entry: { atom, colour }, index, top, cursor, pinned, dispatch }: AtomRowProps) {
+function ComponentRow({
+  entry: { component, colour },
+  index,
+  top,
+  cursor,
+  pinned,
+  dispatch,
+}: ComponentRowProps) {
   return (
     <div
-      id={`atom-${atom.id}`}
+      id={`component-${component.id}`}
       role="option"
       aria-selected={cursor}
       className={`row${cursor ? ' cursor' : ''}${pinned ? ' pinned' : ''}`}
       style={{ transform: `translateY(${top}px)`, height: INVENTORY_ROW_HEIGHT_PX }}
-      data-testid="atom-row"
-      data-atom-id={atom.id}
+      data-testid="component-row"
+      data-component-id={component.id}
       onMouseEnter={() => {
-        dispatch({ type: 'hover', atom: atom.id });
+        dispatch({ type: 'hover', component: component.id });
       }}
       onClick={() => {
         dispatch({ type: 'point', index });
-        dispatch({ type: 'togglePin', atom: atom.id });
+        dispatch({ type: 'togglePin', component: component.id });
       }}
       onDoubleClick={() => {
-        dispatch({ type: 'open', atom: atom.id });
+        dispatch({ type: 'open', component: component.id });
       }}
     >
       <span className="swatch" style={{ background: colour }} />
       {/* The structure descriptor is the provisional name until naming rules land. */}
-      <span className="descriptor" title={atom.descriptor}>
-        {atom.descriptor}
+      <span className="descriptor" title={component.descriptor}>
+        {component.descriptor}
       </span>
-      <span className="tag">{atom.role ?? `<${atom.tag}>`}</span>
-      {atom.landmark && <span className="pill">landmark</span>}
-      <span className="count">{formatCount(atom.instanceCount)}</span>
+      <span className="tag">{component.role ?? `<${component.tag}>`}</span>
+      {component.landmark && <span className="pill">landmark</span>}
+      <span className="atom-count" data-testid="atom-count" title={`${component.atoms.length} member atoms`}>
+        {formatCount(component.atoms.length)}
+      </span>
+      <span className="count" data-testid="instance-count">
+        {formatCount(component.instanceCount)}
+      </span>
       <button
         type="button"
         className="open"
-        aria-label={`Open ${atom.descriptor}`}
+        aria-label={`Open ${component.descriptor}`}
         title="Details (Enter)"
         onClick={(event) => {
           event.stopPropagation();
-          dispatch({ type: 'open', atom: atom.id });
+          dispatch({ type: 'open', component: component.id });
         }}
       >
         ›

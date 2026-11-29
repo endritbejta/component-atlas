@@ -6,8 +6,8 @@ export interface ShortcutContext {
   searchRef: RefObject<HTMLInputElement | null>;
   /** Rows currently listed: bounds for j/k. */
   visibleCount: number;
-  /** Atom id under the keyboard cursor. */
-  cursorAtom: string | undefined;
+  /** Component id under the keyboard cursor. */
+  cursorComponent: string | undefined;
   detailOpen: boolean;
 }
 
@@ -20,7 +20,13 @@ const isTyping = (target: EventTarget | null) =>
  * opens, `h` toggles the highlight, `x` toggles X-ray, `Esc` clears. In the
  * search field, `Esc`, `Enter` and `↓` leave it for the list.
  */
-export function useShortcuts({ dispatch, searchRef, visibleCount, cursorAtom, detailOpen }: ShortcutContext) {
+export function useShortcuts({
+  dispatch,
+  searchRef,
+  visibleCount,
+  cursorComponent,
+  detailOpen,
+}: ShortcutContext) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
@@ -62,10 +68,10 @@ export function useShortcuts({ dispatch, searchRef, visibleCount, cursorAtom, de
           act({ type: 'move', by: -1, visible: visibleCount });
           return;
         case 'Enter':
-          act(cursorAtom ? { type: 'open', atom: cursorAtom } : null);
+          act(cursorComponent ? { type: 'open', component: cursorComponent } : null);
           return;
         case 'h':
-          act(cursorAtom ? { type: 'togglePin', atom: cursorAtom } : null);
+          act(cursorComponent ? { type: 'togglePin', component: cursorComponent } : null);
           return;
       }
     };
@@ -73,5 +79,5 @@ export function useShortcuts({ dispatch, searchRef, visibleCount, cursorAtom, de
     return () => {
       window.removeEventListener('keydown', onKey);
     };
-  }, [dispatch, searchRef, visibleCount, cursorAtom, detailOpen]);
+  }, [dispatch, searchRef, visibleCount, cursorComponent, detailOpen]);
 }

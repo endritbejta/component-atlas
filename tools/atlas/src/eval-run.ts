@@ -3,7 +3,7 @@ import {
   DEFAULT_THRESHOLDS,
   compareWithBaseline,
   evaluateCorpus,
-  exactAtomPredictor,
+  componentPredictor,
   parseBaseline,
   updatedBaseline,
   type Baseline,
@@ -33,7 +33,7 @@ export interface EvalRunOptions {
   readonly page?: string | undefined;
   /** Engine settings overrides, for sweeps and for the deliberately broken run in the tests. */
   readonly settings?: Partial<EngineSettings>;
-  /** Defaults to the exact-atom engine with `settings`. */
+  /** Defaults to the component engine with `settings`. */
   readonly predictor?: Predictor;
   readonly thresholds?: EvalThresholds;
 }
@@ -76,7 +76,7 @@ export async function runEval(options: EvalRunOptions = {}): Promise<EvalRun> {
   const thresholds = options.thresholds ?? DEFAULT_THRESHOLDS;
   const evaluation = evaluateCorpus(
     inputs,
-    options.predictor ?? exactAtomPredictor(options.settings),
+    options.predictor ?? componentPredictor(options.settings),
     thresholds,
   );
   const raw = await readBaselineJson(options.baselineFile ?? DEFAULT_BASELINE_FILE);

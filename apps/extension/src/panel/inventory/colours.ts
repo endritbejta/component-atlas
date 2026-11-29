@@ -1,11 +1,11 @@
 /**
- * One colour per atom, by its position in the analysis. Golden-angle hue
+ * One colour per component, by its position in the analysis. Golden-angle hue
  * steps keep neighbours far apart on the colour wheel, so X-ray outlines of
- * adjacent atoms stay distinguishable; saturation and lightness are fixed to
+ * adjacent components stay distinguishable; saturation and lightness are fixed to
  * read on light and dark pages alike. Hex, because that is what the overlay
  * accepts on the wire.
  */
-export function atomColour(index: number): string {
+export function componentColour(index: number): string {
   const hue = (index * 137.508) % 360;
   return hslToHex(hue, 0.85, 0.5);
 }

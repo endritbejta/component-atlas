@@ -327,6 +327,19 @@ button.link {
   font-weight: 600;
 }
 
+.atom-count {
+  flex: none;
+  min-width: 4ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.list-head .columns {
+  display: flex;
+  gap: 8px;
+}
+
 .row .open {
   flex: none;
   padding: 0 6px;
@@ -403,6 +416,32 @@ button.link {
 code {
   font-family: var(--mono);
   font-size: 11px;
+}
+
+.members {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.members li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 1px 4px;
+}
+
+.member-descriptor {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.members .muted {
+  flex: none;
+  font-variant-numeric: tabular-nums;
 }
 
 .instances {

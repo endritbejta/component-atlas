@@ -1,6 +1,8 @@
-import type { Atom, PageAnalysis, Snapshot } from '@component-atlas/schema';
-import { buildExactAtoms, type ExactAtom } from './atoms/exact-atoms';
+import type { PageAnalysis, Snapshot } from '@component-atlas/schema';
+import { buildExactAtoms } from './atoms/exact-atoms';
 import { selectCandidates } from './candidates/select';
+import { clusterAtoms } from './components/cluster-atoms';
+import { refineComponents } from './components/refine';
 import { ENGINE_VERSION, resolveSettings, type EngineSettings } from './config';
 import { fingerprintCandidates } from './fingerprint/fingerprint';
 import { buildLogicalTree } from './tree/logical-tree';
@@ -14,8 +16,9 @@ export interface AnalyzeOptions {
 }
 
 /**
- * Snapshot → exact atoms: index and collapse wrappers, select candidates,
- * fingerprint them, group exactly. Pure and deterministic: the same snapshot
+ * Snapshot → components: index and collapse wrappers, select candidates,
+ * fingerprint them, group exactly into atoms, cluster near-duplicate atoms,
+ * then keep, fold parts and score. Pure and deterministic: the same snapshot
  * and settings give the same result, timings aside.
  *
  * @throws EngineError `invalid_snapshot` or `invalid_settings`
@@ -31,8 +34,12 @@ export function analyzeSnapshot(snapshot: Snapshot, options: AnalyzeOptions = {}
   const t2 = now();
   const candidates = fingerprintCandidates(logical, selection.candidates, settings);
   const t3 = now();
-  const { groups, atoms } = buildExactAtoms(candidates, settings.minAtomInstances);
+  const atoms = buildExactAtoms(candidates);
   const t4 = now();
+  const clusters = clusterAtoms(atoms, settings);
+  const t5 = now();
+  const refined = refineComponents(clusters, atoms, logical, settings);
+  const t6 = now();
 
   return {
     engineVersion: ENGINE_VERSION,
@@ -40,41 +47,23 @@ export function analyzeSnapshot(snapshot: Snapshot, options: AnalyzeOptions = {}
       nodes: snapshot.nodes.length,
       logicalNodes: logical.nodes.length,
       candidates: candidates.length,
-      groups,
-      atoms: atoms.length,
+      groups: atoms.length,
+      atoms: refined.atoms.length,
+      clusters: clusters.length,
+      components: refined.components.length,
+      parts: refined.parts,
     },
     rejected: { ...selection.rejected },
-    timings: { tree: t1 - t0, candidates: t2 - t1, fingerprints: t3 - t2, atoms: t4 - t3, total: t4 - t0 },
-    atoms: atoms.map(toAtom),
+    timings: {
+      tree: t1 - t0,
+      candidates: t2 - t1,
+      fingerprints: t3 - t2,
+      atoms: t4 - t3,
+      clustering: t5 - t4,
+      refine: t6 - t5,
+      total: t6 - t0,
+    },
+    components: [...refined.components],
+    atoms: [...refined.atoms],
   };
-}
-
-function toAtom(atom: ExactAtom): Atom {
-  const [first, ...rest] = atom.members;
-  if (!first) throw new RangeError(`Atom ${atom.id} has no members`);
-  return {
-    id: atom.id,
-    shapeHash: atom.shapeHash,
-    styleSignature: atom.styleSignature,
-    descriptor: first.descriptor,
-    tag: first.tag,
-    role: first.role,
-    landmark: atom.landmark,
-    instanceCount: atom.instanceCount,
-    instances: atom.members.map((member) => member.node),
-    classTokens: intersect(
-      first.classes.tokens,
-      rest.map((m) => m.classes.tokens),
-    ),
-    scopeIds: intersect(
-      first.classes.scopes,
-      rest.map((m) => m.classes.scopes),
-    ),
-  };
-}
-
-/** Values of `first` present in every one of `others`; keeps `first`'s (sorted) order. */
-function intersect(first: readonly string[], others: readonly (readonly string[])[]): string[] {
-  const sets = others.map((values) => new Set(values));
-  return first.filter((value) => sets.every((set) => set.has(value)));
 }

@@ -125,7 +125,7 @@ function formatPageErrors(page: EvalPageResult, top: number): string[] {
     );
     return `${truthName.get(error.cluster) ?? error.cluster} ×${error.size}: ${error.misplaced} misplaced, in ${parts.join(' + ')}`;
   });
-  const atom = (id: string) => `atom ${id.slice(0, 8)}`;
+  const predicted = (id: string) => `component ${id.slice(0, 8)}`;
   section(
     'merges',
     merges.filter((error) => !isNoise(error)),
@@ -134,12 +134,12 @@ function formatPageErrors(page: EvalPageResult, top: number): string[] {
         f.cluster === null ? `${f.count} unlabelled` : `${f.count} ${truthName.get(f.cluster) ?? f.cluster}`,
       );
       const label = predictedLabel.get(error.cluster) ?? error.cluster;
-      return `${atom(error.cluster)} ×${error.size} ${truncate(label, 60)}: ${parts.join(' + ')}`;
+      return `${predicted(error.cluster)} ×${error.size} ${truncate(label, 60)}: ${parts.join(' + ')}`;
     },
   );
   section('noise', merges.filter(isNoise), (error) => {
     const label = predictedLabel.get(error.cluster) ?? error.cluster;
-    return `${atom(error.cluster)} ×${error.size} ${truncate(label, 80)}`;
+    return `${predicted(error.cluster)} ×${error.size} ${truncate(label, 80)}`;
   });
   return lines;
 }

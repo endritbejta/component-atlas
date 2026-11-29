@@ -1,11 +1,12 @@
 dash-vuestic  https://admin-demo.vuestic.dev/dashboard
-400 nodes → 366 logical → 210 candidates → 116 groups → 40 atoms kept   (engine 0.1.0)
+400 nodes → 366 logical → 210 candidates → 116 atoms → 115 clusters → 29 components (+10 parts, 40 atoms)   (engine 0.2.0)
 rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 82 · not_meaningful 59
 
   1. ×14  td [cell]  ee391bd4df87ce43
      td
      style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes va-data-table__table-td
+     conf    0.87 high (cohesion 1.00 · support 1.00 · separation 0.43 · consistency 1.00)
      sample  #273  table.va-data-table__table > tbody.va-data-table__table-tbody > tr.va-data-table__table-tr > td.va-data-table__table-td
      nodes   273 274 276 277 279 280 282 283 285 286 288 289 …+2
 
@@ -14,6 +15,7 @@ rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 82 · not_meanin
      style   bg:none fg:778 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes va-timeline-item__date-cell
      scope   data-v-96a7e8cc
+     conf    0.87 high (cohesion 1.00 · support 1.00 · separation 0.43 · consistency 1.00)
      sample  #350  table > tbody > tr.va-timeline-item > td.va-timeline-item__date-cell
      nodes   350 358 367 375 383 391 399
 
@@ -21,6 +23,7 @@ rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 82 · not_meanin
      tr(td+)
      style   bg:none fg:222 bd:side r:0 sh:0 fs:m fw:4 op:1
      classes va-data-table__table-tr
+     conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · consistency 1.00)
      sample  #272  div.va-inner-loading > table.va-data-table__table > tbody.va-data-table__table-tbody > tr.va-data-table__table-tr
      nodes   272 275 278 281 284 287 290
 
@@ -29,256 +32,220 @@ rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 82 · not_meanin
      style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes va-timeline-item__icon-cell
      scope   data-v-96a7e8cc
+     conf    0.88 high (cohesion 1.00 · support 1.00 · separation 0.50 · consistency 1.00)
      sample  #343  table > tbody > tr.va-timeline-item > td.va-timeline-item__icon-cell
      nodes   343 352 360 369 377 385 393
 
-  5. ×5  div  c66966288be72e83
-     div(i, div)
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
-     classes va-sidebar-item-content va-sidebar__item__content
-     sample  #56  div.va-collapse > div.va-collapse__header-wrapper > a.va-sidebar__item > div.va-sidebar__item__content
-     nodes   56 63 86 100 107
+  5. ×6  span  30642dede01e2b35
+     span
+     style   bg:none fg:15b bd:none r:0 sh:0 fs:s fw:7 op:1
+     classes va-button__content
+     conf    0.82 high (cohesion 0.95 · support 0.94 · separation 0.48 · consistency 0.83)
+     sample  #143  div.va-card-title > div > button.va-button > span.va-button__content
+     nodes   143 253 255 257 259 298
+     atom    ×3 30642dede01e2b35  span | bg:none fg:15b bd:none r:0 sh:0 fs:s fw:7 op:1
+     atom    ×3 a52429f233ce12e9  span | bg:none fg:222 bd:none r:0 sh:0 fs:s fw:7 op:1
 
   6. ×5  a [button]  5547dc9b0f3ecca0
      a[role=button](div(i, div))
      style   bg:none fg:222 bd:side r:0 sh:0 fs:m fw:4 op:1
      classes va-collapse__header-wrapper va-sidebar-item va-sidebar__item
+     conf    0.81 high (cohesion 1.00 · support 0.86 · separation 0.31 · consistency 1.00)
      sample  #55  div.va-accordion > div.va-collapse > div.va-collapse__header-wrapper > a.va-sidebar__item
      nodes   55 62 85 99 106
+     part    ×5 c66966288be72e83  div(i, div)  (in 100%)
 
-  7. ×5  div  eb76e15380bfe432
-     div(a[role=button](div(i, div)), div)
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
-     classes va-collapse
-     sample  #53  aside.va-sidebar > div.va-sidebar__menu > div.va-accordion > div.va-collapse
-     nodes   53 60 83 97 104
-
-  8. ×5  tr [row]  5823fac9d7a79254
+  7. ×5  tr [row]  5823fac9d7a79254
      tr(td(div(i)), td(div(a)), td)
      style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes va-timeline-item
      scope   data-v-96a7e8cc
+     conf    0.77 medium (cohesion 1.00 · support 0.86 · separation 0.17 · consistency 1.00)
      sample  #351  div.va-card__content > table > tbody > tr.va-timeline-item
      nodes   351 368 376 384 392
 
-  9. ×5  div  a8b82bf4fd41fbe5
+  8. ×5  div  a8b82bf4fd41fbe5
      div(h1)
      style   bg:none fg:222 bd:none r:5-12 sh:0 fs:xs fw:7 op:1
      classes va-card-title va-card__title
      scope   data-v-5cd66b25
+     conf    0.86 high (cohesion 1.00 · support 0.86 · separation 0.56 · consistency 1.00)
      sample  #164  div > div > div.va-card > div.va-card-title
      nodes   164 182 241 247 337
 
- 10. ×4  div  84bdf42532c84098
+  9. ×5  div  eb76e15380bfe432
+     div(a[role=button](div(i, div)), div)
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
+     classes va-collapse
+     conf    0.81 high (cohesion 1.00 · support 0.86 · separation 0.32 · consistency 1.00)
+     sample  #53  aside.va-sidebar > div.va-sidebar__menu > div.va-accordion > div.va-collapse
+     nodes   53 60 83 97 104
+
+ 10. ×4  div  1ed8005bd1e1b58a
+     div(span, span)
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
+     conf    0.87 high (cohesion 1.00 · support 0.77 · separation 0.67 · consistency 1.00)
+     sample  #151  section > div > div > div
+     nodes   151 156 173 176
+     part    ×2 8ebfb9153413e986  span  (in 50%)
+
+ 11. ×4  div  84bdf42532c84098
      div(div(section(header(…), div(…))))
      style   bg:fff fg:222 bd:none r:5-12 sh:0 fs:m fw:4 op:1
      classes va-card
+     conf    0.95 high (cohesion 1.00 · support 0.77 · separation 1.00 · consistency 1.00)
      sample  #195  article > section > div > div.va-card
      nodes   195 206 217 228
+     part    ×4 002371d7bcd300ca  header(div[price], div(i))  (in 100%)
+     part    ×4 3cd700c05ab1b1ec  div(section(header(div[price], div(…)), div(p, p(…))))  (in 100%)
+     part    ×4 7c09e6647c7ff685  div(p, p(span))  (in 100%)
+     part    ×4 b815b3f51497ee67  section(header(div[price], div(i)), div(p, p(span)))  (in 100%)
 
- 11. ×4  section  b815b3f51497ee67
-     section(header(div[price], div(i)), div(p, p(span)))
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
-     sample  #197  div > div.va-card > div.va-card__content > section
-     nodes   197 208 219 230
-
- 12. ×4  div  1ed8005bd1e1b58a
-     div(span, span)
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
-     sample  #151  section > div > div > div
-     nodes   151 156 173 176
-
- 13. ×4  div  7c09e6647c7ff685
-     div(p, p(span))
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
-     sample  #202  div.va-card > div.va-card__content > section > div
-     nodes   202 213 224 235
-
- 14. ×4  div  3cd700c05ab1b1ec
-     div(section(header(div[price], div(…)), div(p, p(…))))
-     style   bg:none fg:222 bd:none r:5-12 sh:0 fs:m fw:4 op:1
-     classes va-card__content
-     sample  #196  section > div > div.va-card > div.va-card__content
-     nodes   196 207 218 229
-
- 15. ×4  header  002371d7bcd300ca
-     header(div[price], div(i))
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
-     sample  #198  div.va-card > div.va-card__content > section > header
-     nodes   198 209 220 231
-
- 16. ×3  th [columnheader]  92641b13d8cb3a02
+ 12. ×3  th [columnheader]  92641b13d8cb3a02
      th(div(span))
      style   bg:none fg:222 bd:none r:0 sh:0 fs:xs fw:7 op:1
      classes va-data-table__table-th
+     conf    0.92 high (cohesion 1.00 · support 0.67 · separation 1.00 · consistency 1.00)
      sample  #306  table.va-data-table__table > thead.va-data-table__table-thead > tr.va-data-table__table-tr > th.va-data-table__table-th
      nodes   306 309 312
 
- 17. ×3  span  30642dede01e2b35
-     span
-     style   bg:none fg:15b bd:none r:0 sh:0 fs:s fw:7 op:1
-     classes va-button__content
-     sample  #143  div.va-card-title > div > button.va-button > span.va-button__content
-     nodes   143 259 298
-
- 18. ×3  span  a52429f233ce12e9
-     span
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:s fw:7 op:1
-     classes va-button__content
-     sample  #253  div > div.va-button-group > button.va-button > span.va-button__content
-     nodes   253 255 257
-
- 19. ×3  span  9f5bf7c918b80188
+ 13. ×3  span  9f5bf7c918b80188
      span
      style   bg:none fg:fff bd:none r:0 sh:0 fs:xs fw:7 op:1
      classes va-badge__text
+     conf    0.80 medium (cohesion 1.00 · support 0.67 · separation 0.48 · consistency 1.00)
      sample  #31  span.va-button__content > div.va-badge > span.va-badge__text-wrapper > span.va-badge__text
      nodes   31 322 333
 
- 20. ×2  p  6522a9b51283f4da
+ 14. ×2  td [cell]  004c359b44b34cae
+     td(div[role=status](span(span)))
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
+     classes va-data-table__table-td
+     conf    0.89 high (cohesion 1.00 · support 0.53 · separation 1.00 · consistency 1.00)
+     sample  #319  table.va-data-table__table > tbody.va-data-table__table-tbody > tr.va-data-table__table-tr > td.va-data-table__table-td
+     nodes   319 330
+
+ 15. ×2  button [button]  0b0c3888a1f50f59
+     button(span)
+     style   bg:none fg:222 bd:none r:1-4 sh:0 fs:m fw:7 op:1
+     classes va-button
+     conf    0.72 medium (cohesion 1.00 · support 0.53 · separation 0.27 · consistency 1.00)
+     sample  #252  div.va-card__content > div > div.va-button-group > button.va-button
+     nodes   252 256
+
+ 16. ×2  div  1e88f3e5aec69348
+     div(div(span, span), div[price])
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
+     conf    0.77 medium (cohesion 1.00 · support 0.53 · separation 0.50 · consistency 1.00)
+     sample  #150  div.va-card__content > section > div > div
+     nodes   150 155
+
+ 17. ×2  a [link]  51455472e1f464fb
+     a(span(svg))
+     style   bg:none fg:222 bd:none r:1-4 sh:0 fs:m fw:7 op:1
+     classes app-navbar-actions__item va-button
+     conf    0.74 medium (cohesion 1.00 · support 0.53 · separation 0.38 · consistency 1.00)
+     sample  #21  header.va-navbar > div.va-navbar__right > div.app-navbar-actions > a.va-button
+     nodes   21 24
+     part    ×2 c5669f86b53203f6  span(svg)  (in 100%)
+
+ 18. ×2  td [cell]  59e86330e3160e62
+     td(div)
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
+     classes va-data-table__table-td
+     conf    0.77 medium (cohesion 1.00 · support 0.53 · separation 0.50 · consistency 1.00)
+     sample  #317  table.va-data-table__table > tbody.va-data-table__table-tbody > tr.va-data-table__table-tr > td.va-data-table__table-td
+     nodes   317 328
+
+ 19. ×2  p  6522a9b51283f4da
      p[number](i, span)
      style   bg:none fg:280 bd:none r:0 sh:0 fs:s fw:4 op:1
+     conf    0.89 high (cohesion 1.00 · support 0.53 · separation 1.00 · consistency 1.00)
      sample  #169  div.va-card > div.va-card__content > section > p
      nodes   169 189
 
- 21. ×2  span  c5669f86b53203f6
-     span(svg)
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:l fw:7 op:1
-     classes va-button__content
-     sample  #22  div.va-navbar__right > div.app-navbar-actions > a.va-button > span.va-button__content
-     nodes   22 25
+ 20. ×2  tr [row]  6ef27f882899ef5f
+     tr(td(div(i)), td(div(a+)), td)
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
+     classes va-timeline-item
+     scope   data-v-96a7e8cc
+     conf    0.69 medium (cohesion 1.00 · support 0.53 · separation 0.17 · consistency 1.00)
+     sample  #342  div.va-card__content > table > tbody > tr.va-timeline-item
+     nodes   342 359
+     part    ×2 a13481f7f61e07d7  div(a+)  (in 100%)
+
+ 21. ×2  span [button]  70e0c04f573bb9ff
+     span[role=button](div(i, div(i)))
+     style   bg:none fg:222 bd:side r:0 sh:0 fs:m fw:4 op:1
+     classes va-collapse__header-wrapper va-sidebar-item va-sidebar__item
+     conf    0.89 high (cohesion 1.00 · support 0.53 · separation 1.00 · consistency 1.00)
+     sample  #69  div.va-accordion > div.va-collapse > div.va-collapse__header-wrapper > span.va-sidebar__item
+     nodes   69 77
+     part    ×2 b4f7013a56561a25  div(i, div(i))  (in 100%)
 
  22. ×2  span  9f301f62ba1be4c7
      span(span)
      style   bg:15b fg:fff bd:box r:1-4 sh:0 fs:m fw:7 op:1
      classes va-badge__text-wrapper
+     conf    0.73 medium (cohesion 1.00 · support 0.53 · separation 0.35 · consistency 1.00)
      sample  #321  tr.va-data-table__table-tr > td.va-data-table__table-td > div.va-badge > span.va-badge__text-wrapper
      nodes   321 332
 
- 23. ×2  span  8ebfb9153413e986
-     span
-     style   bg:15b fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
-     sample  #157  div > div > div > span
-     nodes   157 177
-
- 24. ×2  tr [row]  6ef27f882899ef5f
-     tr(td(div(i)), td(div(a+)), td)
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
-     classes va-timeline-item
-     scope   data-v-96a7e8cc
-     sample  #342  div.va-card__content > table > tbody > tr.va-timeline-item
-     nodes   342 359
-
- 25. ×2  span [button]  70e0c04f573bb9ff
-     span[role=button](div(i, div(i)))
-     style   bg:none fg:222 bd:side r:0 sh:0 fs:m fw:4 op:1
-     classes va-collapse__header-wrapper va-sidebar-item va-sidebar__item
-     sample  #69  div.va-accordion > div.va-collapse > div.va-collapse__header-wrapper > span.va-sidebar__item
-     nodes   69 77
-
- 26. ×2  td [cell]  004c359b44b34cae
-     td(div[role=status](span(span)))
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
-     classes va-data-table__table-td
-     sample  #319  table.va-data-table__table > tbody.va-data-table__table-tbody > tr.va-data-table__table-tr > td.va-data-table__table-td
-     nodes   319 330
-
- 27. ×2  div  1e88f3e5aec69348
-     div(div(span, span), div[price])
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
-     sample  #150  div.va-card__content > section > div > div
-     nodes   150 155
-
- 28. ×2  td [cell]  59e86330e3160e62
-     td(div)
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
-     classes va-data-table__table-td
-     sample  #317  table.va-data-table__table > tbody.va-data-table__table-tbody > tr.va-data-table__table-tr > td.va-data-table__table-td
-     nodes   317 328
-
- 29. ×2  button [button]  0b0c3888a1f50f59
-     button(span)
-     style   bg:none fg:222 bd:none r:1-4 sh:0 fs:m fw:7 op:1
-     classes va-button
-     sample  #252  div.va-card__content > div > div.va-button-group > button.va-button
-     nodes   252 256
-
- 30. ×2  span  ad99725c4d8d16db
-     span(i)
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:l fw:7 op:1
-     classes va-button__content
-     sample  #16  div.va-navbar__right > div.app-navbar-actions > a.va-button > span.va-button__content
-     nodes   16 19
-
- 31. ×2  th [columnheader]  a6b21bd3673664ae
+ 23. ×2  th [columnheader]  a6b21bd3673664ae
      th(span)
      style   bg:none fg:222 bd:none r:0 sh:0 fs:xs fw:7 op:1
      classes va-data-table__table-th
+     conf    0.89 high (cohesion 1.00 · support 0.53 · separation 1.00 · consistency 1.00)
      sample  #265  table.va-data-table__table > thead.va-data-table__table-thead > tr.va-data-table__table-tr > th.va-data-table__table-th
      nodes   265 268
 
- 32. ×2  div  b4f7013a56561a25
-     div(i, div(i))
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
-     classes va-sidebar-item-content va-sidebar__item__content
-     sample  #70  div.va-collapse > div.va-collapse__header-wrapper > span.va-sidebar__item > div.va-sidebar__item__content
-     nodes   70 78
-
- 33. ×2  a [link]  d0b856b2c980676b
-     a(span(i))
-     style   bg:none fg:222 bd:none r:1-4 sh:0 fs:m fw:7 op:1
-     classes app-navbar-actions__item va-button
-     sample  #15  header.va-navbar > div.va-navbar__right > div.app-navbar-actions > a.va-button
-     nodes   15 18
-
- 34. ×2  div  a13481f7f61e07d7
-     div(a+)
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
-     classes va-timeline-item__content
-     scope   data-v-96a7e8cc
-     sample  #347  tbody > tr.va-timeline-item > td.va-timeline-item__content-cell > div.va-timeline-item__content
-     nodes   347 364
-
- 35. ×2  div  c3d0fa7d04256d14
+ 24. ×2  div  c3d0fa7d04256d14
      div(span[role=button](div(i, div(…))), div)
      style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes va-collapse
+     conf    0.89 high (cohesion 1.00 · support 0.53 · separation 1.00 · consistency 1.00)
      sample  #67  aside.va-sidebar > div.va-sidebar__menu > div.va-accordion > div.va-collapse
      nodes   67 75
 
- 36. ×2  a [link]  51455472e1f464fb
-     a(span(svg))
+ 25. ×2  a [link]  d0b856b2c980676b
+     a(span(i))
      style   bg:none fg:222 bd:none r:1-4 sh:0 fs:m fw:7 op:1
      classes app-navbar-actions__item va-button
-     sample  #21  header.va-navbar > div.va-navbar__right > div.app-navbar-actions > a.va-button
-     nodes   21 24
+     conf    0.74 medium (cohesion 1.00 · support 0.53 · separation 0.38 · consistency 1.00)
+     sample  #15  header.va-navbar > div.va-navbar__right > div.app-navbar-actions > a.va-button
+     nodes   15 18
+     part    ×2 ad99725c4d8d16db  span(i)  (in 100%)
 
- 37. ×1  main [main]  5ba0f50fa28e9ae1  landmark
-     main(article(h1, section(div(…)+)))
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
-     scope   data-v-58ef7d30
-     sample  #124  div > div.va-layout > div.va-layout__area > main
-     nodes   124
-
- 38. ×1  aside [complementary]  4095295fe736902d  landmark
+ 26. ×1  aside [complementary]  4095295fe736902d  landmark
      aside(div(div(div(…), div(…)+, div(…), div(…)+)))
      style   bg:fff fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes va-layout-fixed-wrapper__content va-resize-observer va-sidebar
      scope   data-v-58ef7d30
+     conf    0.84 high (cohesion 1.00 · support 0.33 · separation 1.00 · consistency 1.00)
      sample  #41  div.va-layout-area > div.va-layout-fixed-wrapper > div.va-resize-observer > aside.va-sidebar
      nodes   41
 
- 39. ×1  nav [navigation]  53cfd73fd5413298  landmark
+ 27. ×1  nav [navigation]  53cfd73fd5413298  landmark
      nav(div(a, span+))
      style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
      scope   data-v-9197458c
+     conf    0.84 high (cohesion 1.00 · support 0.33 · separation 1.00 · consistency 1.00)
      sample  #117  div.va-layout > div.va-layout__area > div > nav
      nodes   117
 
- 40. ×1  header [banner]  9625cf64c6c2355a  landmark
+ 28. ×1  main [main]  5ba0f50fa28e9ae1  landmark
+     main(article(h1, section(div(…)+)))
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
+     scope   data-v-58ef7d30
+     conf    0.84 high (cohesion 1.00 · support 0.33 · separation 1.00 · consistency 1.00)
+     sample  #124  div > div.va-layout > div.va-layout__area > main
+     nodes   124
+
+ 29. ×1  header [banner]  9625cf64c6c2355a  landmark
      header(div(a(svg)), div, div(div(a(…)+, button(…)+)))
      style   bg:fff fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes app-layout-navbar va-layout-area va-layout-fixed-wrapper va-layout-fixed-wrapper__content va-layout__area va-navbar va-resize-observer
      scope   data-v-4553d6b2 data-v-58ef7d30
+     conf    0.84 high (cohesion 1.00 · support 0.33 · separation 1.00 · consistency 1.00)
      sample  #7  div.va-layout-area > div.va-layout-fixed-wrapper > div.va-resize-observer > header.va-navbar
      nodes   7

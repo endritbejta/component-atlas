@@ -41,8 +41,8 @@ export { matchClusters, type ClusterMatch, type ClusterMatching } from './metric
 export { acceptedNameRate, nameKey, type AcceptedNames } from './metrics/names';
 export { evaluatePage, type PageEvaluation } from './page';
 export {
-  atomClusters,
-  exactAtomPredictor,
+  componentClusters,
+  componentPredictor,
   type PredictedCluster,
   type Prediction,
   type Predictor,

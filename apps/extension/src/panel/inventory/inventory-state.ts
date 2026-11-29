@@ -1,5 +1,5 @@
-import type { Atom, HighlightGroup, HighlightLayer } from '@component-atlas/schema';
-import { atomColour } from './colours';
+import type { Component, HighlightGroup, HighlightLayer } from '@component-atlas/schema';
+import { componentColour } from './colours';
 
 /**
  * The inventory's UI state. Highlights are derived from it (see
@@ -10,11 +10,11 @@ export interface InventoryState {
   query: string;
   /** Keyboard position in the visible (filtered) list. */
   cursor: number;
-  /** Atom under the pointer: a transient outline. */
+  /** Component under the pointer: a transient outline. */
   hovered: string | null;
-  /** Atom whose highlight is pinned: outlines with numbered badges. */
+  /** Component whose highlight is pinned: outlines with numbered badges. */
   pinned: string | null;
-  /** Atom shown in the detail view. Opening an atom pins it. */
+  /** Component shown in the detail view. Opening a component pins it. */
   open: string | null;
   xray: boolean;
 }
@@ -32,9 +32,9 @@ export type InventoryAction =
   | { type: 'search'; query: string }
   | { type: 'move'; by: number; visible: number }
   | { type: 'point'; index: number }
-  | { type: 'hover'; atom: string | null }
-  | { type: 'togglePin'; atom: string }
-  | { type: 'open'; atom: string }
+  | { type: 'hover'; component: string | null }
+  | { type: 'togglePin'; component: string }
+  | { type: 'open'; component: string }
   | { type: 'close' }
   | { type: 'toggleXray' }
   /** Esc: close the detail view and drop every highlight but X-ray, which has its own toggle. */
@@ -52,11 +52,11 @@ export function inventoryReducer(state: InventoryState, action: InventoryAction)
     case 'point':
       return { ...state, cursor: action.index };
     case 'hover':
-      return state.hovered === action.atom ? state : { ...state, hovered: action.atom };
+      return state.hovered === action.component ? state : { ...state, hovered: action.component };
     case 'togglePin':
-      return { ...state, pinned: state.pinned === action.atom ? null : action.atom };
+      return { ...state, pinned: state.pinned === action.component ? null : action.component };
     case 'open':
-      return { ...state, open: action.atom, pinned: action.atom, hovered: null };
+      return { ...state, open: action.component, pinned: action.component, hovered: null };
     case 'close':
       return { ...state, open: null };
     case 'toggleXray':
@@ -66,26 +66,38 @@ export function inventoryReducer(state: InventoryState, action: InventoryAction)
   }
 }
 
-/** An atom with what the inventory shows for it. `index` is its position in the analysis, which fixes its colour. */
-export interface InventoryAtom {
-  atom: Atom;
+/**
+ * A top-level component with what the inventory shows for it. `index` is its
+ * position in the analysis, which fixes its colour.
+ */
+export interface InventoryComponent {
+  component: Component;
   index: number;
   colour: string;
 }
 
-export const toInventory = (atoms: readonly Atom[]): InventoryAtom[] =>
-  atoms.map((atom, index) => ({ atom, index, colour: atomColour(index) }));
+export const toInventory = (components: readonly Component[]): InventoryComponent[] =>
+  components.map((component, index) => ({ component, index, colour: componentColour(index) }));
 
 /**
- * Atoms matching every word of `query`, in the engine's order (most instances
- * first). Words match the structure descriptor, tag, role, class tokens and
- * scope ids, case-insensitively.
+ * Components matching every word of `query`, in the engine's order (most
+ * instances first). Words match the structure descriptor, tag, role, class
+ * tokens and scope ids, case-insensitively.
  */
-export function filterInventory(atoms: readonly InventoryAtom[], query: string): InventoryAtom[] {
+export function filterInventory(
+  components: readonly InventoryComponent[],
+  query: string,
+): InventoryComponent[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [...atoms];
-  return atoms.filter(({ atom }) => {
-    const haystack = [atom.descriptor, atom.tag, atom.role ?? '', ...atom.classTokens, ...atom.scopeIds]
+  if (words.length === 0) return [...components];
+  return components.filter(({ component }) => {
+    const haystack = [
+      component.descriptor,
+      component.tag,
+      component.role ?? '',
+      ...component.classTokens,
+      ...component.scopeIds,
+    ]
       .join(' ')
       .toLowerCase();
     return words.every((word) => haystack.includes(word));
@@ -98,28 +110,33 @@ export interface LayerHighlight {
   groups: HighlightGroup[];
 }
 
-const group = ({ atom, colour }: InventoryAtom): HighlightGroup => ({ colour, nodes: atom.instances });
+/** Every instance of the component, so the overlay outlines all of it, whichever atom an instance belongs to. */
+const group = ({ component, colour }: InventoryComponent): HighlightGroup => ({
+  colour,
+  nodes: component.instances,
+});
 
 /**
  * What each overlay layer should show for this state. X-ray outlines the
- * visible atoms, so a search narrows it too. Hovering the pinned atom adds
- * nothing: it is already outlined.
+ * visible components, so a search narrows it too. Hovering the pinned
+ * component adds nothing: it is already outlined.
  */
 export function desiredHighlights(
   state: InventoryState,
-  atoms: readonly InventoryAtom[],
-  visible: readonly InventoryAtom[],
+  components: readonly InventoryComponent[],
+  visible: readonly InventoryComponent[],
 ): Record<HighlightLayer, LayerHighlight> {
-  const byId = (id: string | null) => (id === null ? undefined : atoms.find(({ atom }) => atom.id === id));
-  const single = (entry: InventoryAtom | undefined): LayerHighlight =>
-    entry ? { key: entry.atom.id, groups: [group(entry)] } : { key: '', groups: [] };
+  const byId = (id: string | null) =>
+    id === null ? undefined : components.find(({ component }) => component.id === id);
+  const single = (entry: InventoryComponent | undefined): LayerHighlight =>
+    entry ? { key: entry.component.id, groups: [group(entry)] } : { key: '', groups: [] };
 
   const hovered = state.hovered === state.pinned ? undefined : byId(state.hovered);
   return {
     hover: single(hovered),
     focus: single(byId(state.pinned)),
     xray: state.xray
-      ? { key: `xray:${visible.map(({ atom }) => atom.id).join(',')}`, groups: visible.map(group) }
+      ? { key: `xray:${visible.map(({ component }) => component.id).join(',')}`, groups: visible.map(group) }
       : { key: '', groups: [] },
   };
 }

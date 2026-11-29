@@ -15,8 +15,9 @@ export function ScanSummaryView({ outcome: { analysis, snapshot, timings } }: { 
         data-engine-ms={timings.engine.toFixed(1)}
       >
         <span>
-          <strong>{formatCount(analysis.counts.atoms)}</strong> components ·{' '}
-          {formatCount(analysis.counts.candidates)} candidates · {formatCount(snapshot.nodes.length)} elements
+          <strong>{formatCount(analysis.counts.components)}</strong> components ·{' '}
+          {formatCount(analysis.counts.atoms)} atoms · {formatCount(analysis.counts.candidates)} candidates ·{' '}
+          {formatCount(snapshot.nodes.length)} elements
         </span>
         <span className="muted" title="Extract in the page · transfer · analyse in the worker">
           {formatDuration(timings.total)} ms ({formatDuration(timings.extract)} +{' '}
