@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest';
+import { resolveNameCollisions, type NameClaim } from './collisions';
+import { isPascalCase, splitCompound, splitWords, toPascalCase } from './identifier';
+
+const claim = (id: string, name: string, overrides: Partial<NameClaim> = {}): NameClaim => ({
+  id,
+  instanceCount: 1,
+  firstNode: 0,
+  name,
+  context: null,
+  classTokens: [],
+  ...overrides,
+});
+
+const names = (claims: readonly NameClaim[]) => resolveNameCollisions(claims).map((r) => r.name);
+
+describe('resolveNameCollisions', () => {
+  it('leaves distinct names alone', () => {
+    expect(resolveNameCollisions([claim('a', 'Button'), claim('b', 'Card')])).toEqual([
+      { name: 'Button', qualifier: null },
+      { name: 'Card', qualifier: null },
+    ]);
+  });
+
+  it('lets the most frequent keep the bare name and qualifies the other by its landmark', () => {
+    const result = resolveNameCollisions([
+      claim('a', 'Button', { instanceCount: 2, context: 'contentinfo' }),
+      claim('b', 'Button', { instanceCount: 9 }),
+    ]);
+    expect(result).toEqual([
+      { name: 'FooterButton', qualifier: 'in contentinfo' },
+      { name: 'Button', qualifier: null },
+    ]);
+  });
+
+  it('qualifies by a class token the winner lacks when the landmark does not tell them apart', () => {
+    const result = resolveNameCollisions([
+      claim('a', 'Card', { instanceCount: 9, classTokens: ['card'] }),
+      claim('b', 'Card', { instanceCount: 2, classTokens: ['card', 'card-compact'] }),
+    ]);
+    expect(result[1]).toEqual({ name: 'CardCompactCard', qualifier: 'class "card-compact"' });
+  });
+
+  it('uses a token that already ends with the base name as the whole name', () => {
+    const result = resolveNameCollisions([
+      claim('a', 'Button', { instanceCount: 9 }),
+      claim('b', 'Button', { classTokens: ['icon-button'] }),
+    ]);
+    expect(result[1]?.name).toBe('IconButton');
+  });
+
+  it('falls back to an ordinal, skipping names already in use', () => {
+    expect(
+      names([
+        claim('a', 'Card', { instanceCount: 3 }),
+        claim('b', 'Card2'),
+        claim('c', 'Card', { firstNode: 5 }),
+      ]),
+    ).toEqual(['Card', 'Card2', 'Card3']);
+  });
+
+  it('breaks a tie in frequency by document order, not by id', () => {
+    expect(names([claim('z', 'Header', { firstNode: 1 }), claim('a', 'Header', { firstNode: 40 })])).toEqual([
+      'Header',
+      'Header2',
+    ]);
+  });
+
+  it('never qualifies into a name another component already has', () => {
+    const result = names([
+      claim('a', 'Link', { instanceCount: 5 }),
+      claim('b', 'Link', { context: 'contentinfo' }),
+      claim('c', 'FooterLink', { instanceCount: 3 }),
+    ]);
+    expect(new Set(result).size).toBe(3);
+    expect(result[1]).toBe('Link2');
+  });
+});
+
+describe('identifiers', () => {
+  it('splits any naming convention into words, dropping numbers', () => {
+    expect(splitWords('product-card')).toEqual(['product', 'card']);
+    expect(splitWords('product_card__3')).toEqual(['product', 'card']);
+    expect(splitWords('productCard')).toEqual(['product', 'card']);
+    expect(splitWords('HTMLButton')).toEqual(['html', 'button']);
+  });
+
+  it('builds PascalCase with abbreviations spelled out', () => {
+    expect(toPascalCase(['btn', 'group'])).toBe('ButtonGroup');
+    expect(toPascalCase(['2col', 'card'])).toBe('ColCard');
+    expect(isPascalCase('ProductCard')).toBe(true);
+    expect(isPascalCase('productCard')).toBe(false);
+    expect(isPascalCase('Product Card')).toBe(false);
+  });
+
+  it('splits run-together words only at a known tail with a real head', () => {
+    const known = new Set(['nav', 'item', 'table', 'sidebar']);
+    expect(splitCompound('navitem', known)).toEqual(['nav', 'item']);
+    expect(splitCompound('sphinxsidebar', known)).toEqual(['sphinx', 'sidebar']);
+    expect(splitCompound('sortable', known)).toEqual(['sortable']);
+  });
+});

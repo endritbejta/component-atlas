@@ -1,27 +1,27 @@
 {
   "baselineVersion": 1,
-  "engineVersion": "0.2.0",
+  "engineVersion": "0.3.0",
   "pages": {
     "dash-adminlte": {
       "labelsSha256": "461dc61f0d1ded35bdccdadaa99c1a29298a4534dff8463ef8c7bbcbf89deb47",
-      "precision": 0.7471,
-      "recall": 0.6788,
-      "f1": 0.7113,
-      "ari": 0.562
+      "precision": 0.7343,
+      "recall": 0.8136,
+      "f1": 0.7719,
+      "ari": 0.8019
     },
     "dash-shadcn": {
       "labelsSha256": "d51464eeecdc095afc2119aafee9a14c746703097ea78a5098d242f1fa59238b",
-      "precision": 0.6011,
-      "recall": 0.8096,
-      "f1": 0.6899,
-      "ari": 0.4637
+      "precision": 0.741,
+      "recall": 0.7602,
+      "f1": 0.7505,
+      "ari": 0.5554
     },
     "docs-python": {
       "labelsSha256": "994260d43786ed09dba071c1b4748908bf8102eaeef61d3e28130f44adf80075",
-      "precision": 0.1431,
-      "recall": 0.907,
-      "f1": 0.2473,
-      "ari": -0.002
+      "precision": 0.141,
+      "recall": 0.9068,
+      "f1": 0.2441,
+      "ari": -0.0039
     },
     "docs-vue": {
       "labelsSha256": "8f14a7d39935f59eb5e31773aa89d4f5edd8d8de59b8f89876bd017d1b6ad047",
@@ -33,44 +33,44 @@
     "news-bbc": {
       "labelsSha256": "68191be2c965768fcc9be6fd9193a471fd54f049b3734664349daae691291f65",
       "precision": 0.6484,
-      "recall": 0.849,
-      "f1": 0.7353,
-      "ari": 0.5996
+      "recall": 0.8544,
+      "f1": 0.7373,
+      "ari": 0.6006
     },
     "news-hn": {
       "labelsSha256": "8688c49048591541df9f166b8621fe4e6405eebb6cec382c4734b63eebb49388",
       "precision": 0.9909,
-      "recall": 0.6091,
-      "f1": 0.7544,
-      "ari": 0.7321
+      "recall": 0.8727,
+      "f1": 0.9281,
+      "ari": 0.9725
     },
     "saas-linear": {
       "labelsSha256": "e7d0ccebd7f29a60ecff73acceb373e10cfb1c03b42c3c84486a616bc5448a3c",
-      "precision": 0.4234,
-      "recall": 0.9405,
-      "f1": 0.584,
-      "ari": 0.6036
+      "precision": 0.4096,
+      "recall": 0.9461,
+      "f1": 0.5717,
+      "ari": 0.5926
     },
     "saas-nuxt": {
       "labelsSha256": "de661aef5b7254fee5faeaca3c74683c962a5188eb9b9d4bc5343d47c0412782",
-      "precision": 0.365,
-      "recall": 0.888,
-      "f1": 0.5173,
-      "ari": 0.1503
+      "precision": 0.374,
+      "recall": 0.8818,
+      "f1": 0.5253,
+      "ari": 0.1541
     },
     "shop-books-toscrape": {
       "labelsSha256": "d5f93d099ed75b4471d68574af2c82eff3ab625d2dfc73e66c006572ecd518cb",
-      "precision": 0.761,
-      "recall": 0.7547,
-      "f1": 0.7578,
-      "ari": 0.7527
+      "precision": 1,
+      "recall": 0.9915,
+      "f1": 0.9957,
+      "ari": 0.9996
     },
     "shop-scrapeme-woo": {
       "labelsSha256": "15d59ee8e44313cf8613f06738adb14e270d5b4df3ce700ad657fcd2dff43a98",
-      "precision": 0.77,
-      "recall": 0.9128,
-      "f1": 0.8353,
-      "ari": 0.7833
+      "precision": 0.7755,
+      "recall": 0.911,
+      "f1": 0.8378,
+      "ari": 0.7835
     }
   }
 }

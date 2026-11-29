@@ -1,0 +1,188 @@
+import type { NodeRecord } from '@component-atlas/schema';
+import { isLandmark } from '../candidates/rules';
+import type { AtomicKind } from '../fingerprint/atomic';
+import type { Candidate } from '../fingerprint/fingerprint';
+import { hasVisibleBox } from '../normalise/style-facts';
+import type { LogicalTree } from '../tree/logical-tree';
+import { PRODUCT_CTA } from './vocabulary';
+
+/** Page dimensions geometry rules measure against, in document px. */
+export interface PageGeometry {
+  readonly width: number;
+  readonly height: number;
+  readonly viewportHeight: number;
+}
+
+/** What the content signature rule sees of a component's representative subtree (plan §6.9 rule 4). */
+export interface ContentFacts {
+  readonly images: number;
+  /** Images drawn round: an avatar. */
+  readonly roundImages: number;
+  readonly icons: number;
+  readonly headings: number;
+  /** Nodes whose text reads as a price. */
+  readonly prices: number;
+  readonly paragraphs: number;
+  readonly links: number;
+  /** Buttons and links drawn as buttons. */
+  readonly controls: number;
+  readonly inputs: number;
+  /** Controls whose text is a product call to action ("Add to cart"). */
+  readonly productCtas: number;
+  /** An input that searches: `type=search`, a search role, or a name or label that says so. */
+  readonly searchInputs: number;
+}
+
+/**
+ * Everything the naming rules read about one component: its representative
+ * (the first instance of the medoid atom, the component's own example),
+ * evidence pooled over every instance, and the page.
+ */
+export interface NamingSubject {
+  readonly root: NodeRecord;
+  /** Normalised class tokens every member shares; the medoid atom's when the component-wide set is empty. */
+  readonly classTokens: readonly string[];
+  /** `data-testid` values on the instances' wrapper chains, most common first. */
+  readonly testIds: readonly string[];
+  readonly atomic: AtomicKind | null;
+  readonly landmark: boolean;
+  /** Role of the nearest landmark around most instances, or null. */
+  readonly context: string | null;
+  readonly instanceCount: number;
+  /** Logical children of the representative. */
+  readonly childCount: number;
+  /** Computed on first read: only the content rule needs it, and a landmark's subtree can be large. */
+  readonly content: ContentFacts;
+  readonly page: PageGeometry;
+}
+
+export interface SubjectInput {
+  /** Every member of the cluster, medoid atom's members first. */
+  readonly members: readonly Candidate[];
+  /** Class tokens shared by every member, and by the medoid atom's members. */
+  readonly classTokens: readonly string[];
+  readonly medoidClassTokens: readonly string[];
+  readonly instanceCount: number;
+}
+
+/** What every subject of one analysis shares: the tree, the page and an index built once. */
+export interface NamingPage {
+  readonly logical: LogicalTree;
+  readonly geometry: PageGeometry;
+  /** For every node, the nearest landmark strictly above it, or −1. */
+  readonly nearestLandmark: Int32Array;
+}
+
+export function namingPage(logical: LogicalTree, geometry: PageGeometry): NamingPage {
+  const { nodes } = logical.tree;
+  const nearestLandmark = new Int32Array(nodes.length).fill(-1);
+  // Pre-order: a parent's entry is final before any of its children is visited.
+  for (const node of nodes) {
+    const parent = nodes[node.parent];
+    if (!parent) continue;
+    nearestLandmark[node.id] = isLandmark(parent) ? parent.id : (nearestLandmark[parent.id] ?? -1);
+  }
+  return { logical, geometry, nearestLandmark };
+}
+
+export function buildSubject(
+  input: SubjectInput,
+  { logical, geometry, nearestLandmark }: NamingPage,
+): NamingSubject {
+  const [representative] = input.members;
+  const root = representative ? logical.tree.nodes[representative.node] : undefined;
+  if (!representative || !root) throw new RangeError('A component has no members');
+  let content: ContentFacts | undefined;
+  return {
+    root,
+    classTokens: input.classTokens.length > 0 ? input.classTokens : input.medoidClassTokens,
+    testIds: testIds(input.members, logical),
+    atomic: representative.atomic,
+    landmark: representative.landmark,
+    context: majorityContext(input.members, logical, nearestLandmark),
+    instanceCount: input.instanceCount,
+    childCount: logical.childrenOf(representative.node).length,
+    get content() {
+      return (content ??= contentFacts(logical, representative.node));
+    },
+    page: geometry,
+  };
+}
+
+function testIds(members: readonly Candidate[], logical: LogicalTree): string[] {
+  const counts = new Map<string, number>();
+  for (const member of members) {
+    for (let id = member.outer; id <= member.node; id++) {
+      const value = logical.tree.nodes[id]?.attrs['data-testid']?.trim();
+      if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
+    }
+  }
+  return [...counts].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([value]) => value);
+}
+
+/** The landmark role around more than half of the instances, nearest landmark per instance. */
+function majorityContext(
+  members: readonly Candidate[],
+  logical: LogicalTree,
+  nearestLandmark: Int32Array,
+): string | null {
+  const counts = new Map<string, number>();
+  for (const member of members) {
+    const role = logical.tree.nodes[nearestLandmark[member.outer] ?? -1]?.role;
+    if (role) counts.set(role, (counts.get(role) ?? 0) + 1);
+  }
+  for (const [role, count] of counts) if (count * 2 > members.length) return role;
+  return null;
+}
+
+const HEADING_TAGS: ReadonlySet<string> = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
+const SEARCH_HINT = /search|query|^q$/i;
+
+/** Counts over the representative's logical subtree, root included (a lone price is a price). */
+export function contentFacts(logical: LogicalTree, root: number): ContentFacts {
+  const facts = {
+    images: 0,
+    roundImages: 0,
+    icons: 0,
+    headings: 0,
+    prices: 0,
+    paragraphs: 0,
+    links: 0,
+    controls: 0,
+    inputs: 0,
+    productCtas: 0,
+    searchInputs: 0,
+  };
+  const stack = [root];
+  while (stack.length > 0) {
+    const id = stack.pop() ?? root;
+    const node = logical.tree.nodes[id];
+    if (!node) continue;
+    const children = logical.childrenOf(id);
+    stack.push(...children);
+    if (node.leaf === 'img' || node.tag === 'picture') {
+      facts.images += 1;
+      if (node.style?.borderRadius === 'pill') facts.roundImages += 1;
+    } else if (node.leaf === 'svg' || (node.tag === 'i' && children.length === 0)) facts.icons += 1;
+    if (HEADING_TAGS.has(node.tag) || node.role === 'heading') facts.headings += 1;
+    if (node.text.kind === 'price') facts.prices += 1;
+    if (node.tag === 'p' || node.text.kind === 'long') facts.paragraphs += 1;
+    if (node.role === 'link') facts.links += 1;
+    const control = node.role === 'button' || (node.role === 'link' && hasVisibleBox(node.style));
+    if (control) facts.controls += 1;
+    if ((control || node.role === 'link') && PRODUCT_CTA.test(sampleOf(node))) facts.productCtas += 1;
+    if (node.leaf === 'input') {
+      facts.inputs += 1;
+      if (isSearchInput(node)) facts.searchInputs += 1;
+    }
+  }
+  return facts;
+}
+
+const sampleOf = (node: NodeRecord): string => (node.text.sample ?? '').trim().toLowerCase();
+
+const isSearchInput = (node: NodeRecord): boolean =>
+  node.attrs.type === 'search' ||
+  node.role === 'searchbox' ||
+  SEARCH_HINT.test(node.attrs.name ?? '') ||
+  SEARCH_HINT.test(node.attrs['aria-label'] ?? '');

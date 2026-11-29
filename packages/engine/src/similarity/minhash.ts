@@ -1,4 +1,5 @@
 import { fmix32, hashString } from '../hash';
+import { packPair, unpackPairs } from './pairs';
 
 /**
  * MinHash and LSH banding (plan §6.6): blocking, so approximate clustering
@@ -67,12 +68,12 @@ export function lshCandidatePairs(
     for (const bucket of buckets.values()) {
       for (let a = 0; a < bucket.length; a++) {
         for (let b = a + 1; b < bucket.length; b++) {
-          // Buckets fill in index order, so bucket[a] < bucket[b]; the pair packs into one safe integer.
-          pairs.add((bucket[a] ?? 0) * count + (bucket[b] ?? 0));
+          // Buckets fill in index order, so bucket[a] < bucket[b].
+          pairs.add(packPair(bucket[a] ?? 0, bucket[b] ?? 0, count));
         }
       }
     }
   }
 
-  return [...pairs].sort((x, y) => x - y).map((packed) => [Math.floor(packed / count), packed % count]);
+  return unpackPairs(pairs, count);
 }

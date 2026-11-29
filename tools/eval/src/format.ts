@@ -53,7 +53,8 @@ export function formatEvalReport(
       }),
     ),
     '',
-    `matched: true components paired with one predicted cluster at Jaccard ≥ ${thresholds.matchJaccard}.`,
+    `matched: true components paired with one predicted cluster at Jaccard ≥ ${thresholds.matchJaccard}. ` +
+      'names: matched components named as labelled (name or synonym, case and separators ignored).',
     '',
   ];
 
@@ -72,6 +73,8 @@ export function formatEvalReport(
         'macro R',
         'macro F1',
         'macro ARI',
+        'names µ',
+        'names M',
       ],
       GROUPS.map((group) => {
         const summary = summaries[group.key];
@@ -80,6 +83,8 @@ export function formatEvalReport(
           String(summary?.pages ?? 0),
           ...scoreCells(summary?.micro),
           ...scoreCells(summary?.macro),
+          summary ? pct(summary.names.micro) : '–',
+          summary ? pct(summary.names.macro) : '–',
         ];
       }),
     ),

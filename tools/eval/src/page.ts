@@ -4,7 +4,7 @@ import { bcubed, type BCubedScores } from './metrics/bcubed';
 import { alignClusterings, type AlignedClusterings } from './metrics/clustering';
 import { mergeErrors, splitErrors, type ClusterError } from './metrics/errors';
 import { matchClusters, type ClusterMatching } from './metrics/matching';
-import { acceptedNameRate } from './metrics/names';
+import { acceptedNameCount } from './metrics/names';
 import type { PredictedCluster } from './prediction';
 import type { TruthCluster } from './truth';
 
@@ -14,6 +14,8 @@ export interface PageEvaluation {
   readonly matching: ClusterMatching;
   /** Accepted-name rate over matched components; null until the predictor names anything. */
   readonly nameRate: number | null;
+  /** Matched components named acceptably: the numerator of `nameRate`, pooled for the micro rate. */
+  readonly acceptedNames: number | null;
   /** Every split and merge, worst first; reports show the top few. */
   readonly splits: readonly ClusterError[];
   readonly merges: readonly ClusterError[];
@@ -37,11 +39,17 @@ export function evaluatePage(
   const predictedNames = new Map(
     predicted.flatMap((cluster) => (cluster.name === undefined ? [] : [[cluster.id, cluster.name] as const])),
   );
+  const acceptedNames = acceptedNameCount(
+    matching.matches,
+    new Map(truth.map((t) => [t.id, t])),
+    predictedNames,
+  );
   return {
     bcubed: bcubed(aligned),
     ari: adjustedRandIndex(aligned),
     matching,
-    nameRate: acceptedNameRate(matching.matches, new Map(truth.map((t) => [t.id, t])), predictedNames),
+    nameRate: acceptedNames === null ? null : acceptedNames / matching.matches.length,
+    acceptedNames,
     splits: splitErrors(truth, predicted),
     merges: mergeErrors(truth, predicted),
     counts: {

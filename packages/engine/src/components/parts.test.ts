@@ -121,8 +121,8 @@ describe('parts rule', () => {
     const logical = buildLogicalTree(buildSnapshotTree(buildNodes(nested)), 0);
     const result = assignParts(
       [
-        { instances: [0, 2], landmark: false, control: false },
-        { instances: [1, 3], landmark: false, control: false },
+        { instances: [0, 2], landmark: false, atomic: false },
+        { instances: [1, 3], landmark: false, atomic: false },
       ],
       logical,
       0.5,

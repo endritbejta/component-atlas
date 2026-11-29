@@ -1,61 +1,59 @@
 shop-books-toscrape  https://books.toscrape.com/
-522 nodes → 520 logical → 225 candidates → 24 atoms → 24 clusters → 7 components (+5 parts, 12 atoms)   (engine 0.2.0)
-rejected: hidden 0 · too_small 5 · too_large 4 · plain_text 100 · not_meaningful 186
+522 nodes → 520 logical → 205 candidates → 23 atoms → 23 clusters → 6 components (+3 parts, 9 atoms)   (engine 0.3.0)
+rejected: hidden 0 · too_small 5 · too_large 4 · plain_text 100 · not_meaningful 206
 
-  1. ×50  li [listitem]  a0b32d2066a9d48c
+  1. SidebarLink  ×50  navigation  li [listitem]  a0b32d2066a9d48c
+     name    context (weak): li inside complementary
      li(a)
      style   bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1
-     conf    0.84 high (cohesion 1.00 · support 1.00 · separation 0.30 · consistency 1.00)
+     conf    0.78 medium (cohesion 1.00 · support 1.00 · separation 0.30 · semantic 0.50 · consistency 1.00)
      sample  #22  ul.nav > li > ul > li
      nodes   22 24 26 28 30 32 34 36 38 40 42 44 …+38
 
-  2. ×20  button [button]  16285643f4936689
+  2. Button  ×20  control  button [button]  16285643f4936689
+     name    aria (strong): role button
      button
      style   bg:48c fg:fff bd:box r:1-4 sh:0 fs:m fw:4 op:1
-     classes btn btn-block btn-primary
-     conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · consistency 1.00)
+     classes btn
+     conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · semantic 1.00 · consistency 1.00)
      sample  #154  article.product_pod > div.product_price > form > button.btn
      nodes   154 173 192 211 230 249 268 287 306 325 344 363 …+8
 
-  3. ×20  li [listitem]  bb88b37b9fbf974e
-     li(article(div(a(…)), p(i+), h3(a), div(p[price], p(…), form(…))))
-     style   bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1
-     conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · consistency 1.00)
-     sample  #136  section > div > ol > li
-     nodes   136 155 174 193 212 231 250 269 288 307 326 345 …+8
-     part    ×20 11ed8ffdba42a319  img  (in 100%)
-     part    ×20 6fbd744325e4d1ec  p(i+)  (in 100%)
-     part    ×20 7d2d6da39ea531a8  div(p[price], p(i), form(button))  (in 100%)
-     part    ×20 c27bceca1996aff3  article(div(a(img)), p(i+), h3(a), div(p[price], p(i), form(button)))  (in 100%)
-     part    ×20 f2d17dc3bb4fcf3f  a(img)  (in 100%)
+  3. Rating  ×20  indicator  p  6fbd744325e4d1ec
+     name    content (strong): a row of identical icons
+     p(i+)
+     style   bg:none fg:ccc bd:none r:0 sh:0 fs:m fw:4 op:1
+     classes star-rating
+     conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · semantic 1.00 · consistency 1.00)
+     sample  #141  ol > li > article.product_pod > p.star-rating
+     nodes   141 160 179 198 217 236 255 274 293 312 331 350 …+8
 
-  4. ×20  form [form]  da3f136b82b23e61  landmark
-     form(button)
+  4. ProductCard  ×20  card  article [article]  c27bceca1996aff3
+     name    content (strong): price + image + heading + call to action
+     article(div(a(img)), p(i+), h3(a), div(p[price], p(i), form(button)))
      style   bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1
-     conf    0.91 high (cohesion 1.00 · support 1.00 · separation 0.60 · consistency 1.00)
-     sample  #153  li > article.product_pod > div.product_price > form
-     nodes   153 172 191 210 229 248 267 286 305 324 343 362 …+8
+     classes product_pod
+     conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · semantic 1.00 · consistency 1.00)
+     sample  #137  div > ol > li > article.product_pod
+     nodes   137 156 175 194 213 232 251 270 289 308 327 346 …+8
+     part    ×20 Thumbnail 11ed8ffdba42a319  img  (in 100%)
+     part    ×20 ProductCard 7d2d6da39ea531a8  div(p[price], p(i), form(button))  (in 100%)
+     part    ×20 Link f2d17dc3bb4fcf3f  a(img)  (in 100%)
 
-  5. ×1  aside [complementary]  02c78a112ec30f03  landmark
+  5. Sidebar  ×1  layout  aside [complementary]  02c78a112ec30f03  landmark
+     name    aria (strong): role complementary
      aside(div, div(ul(li(…))))
      style   bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes sidebar
-     conf    0.84 high (cohesion 1.00 · support 0.33 · separation 1.00 · consistency 1.00)
+     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00)
      sample  #15  div.page > div.page_inner > div > aside.sidebar
      nodes   15
 
-  6. ×1  header [banner]  2214d247d7e3a897  landmark
+  6. Header  ×1  layout  header [banner]  2214d247d7e3a897  landmark
+     name    aria (strong): role banner
      header(div(div(div(…))))
      style   bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes header
-     conf    0.84 high (cohesion 1.00 · support 0.33 · separation 1.00 · consistency 1.00)
+     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00)
      sample  #2  body.default > header.header
      nodes   2
-
-  7. ×1  form [form]  90aa0f781fd82a5c  landmark
-     form(strong[number]+)
-     style   bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1
-     classes form-horizontal
-     conf    0.75 medium (cohesion 1.00 · support 0.33 · separation 0.60 · consistency 1.00)
-     sample  #127  div.page_inner > div > div > form.form-horizontal
-     nodes   127

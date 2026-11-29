@@ -63,6 +63,7 @@ export function InventoryView({ state, dispatch, visible, total, searchRef }: In
             : `${formatCount(visible.length)} of ${formatCount(total)}`}
         </span>
         <span className="columns">
+          <span title="Looks the component comes in">variants</span>
           <span title="Exact atoms clustered into the component">atoms</span>
           <span>instances</span>
         </span>
@@ -140,12 +141,20 @@ function ComponentRow({
       }}
     >
       <span className="swatch" style={{ background: colour }} />
-      {/* The structure descriptor is the provisional name until naming rules land. */}
-      <span className="descriptor" title={component.descriptor}>
-        {component.descriptor}
+      <span className="name" data-testid="component-name" title={component.descriptor}>
+        {component.name}
       </span>
-      <span className="tag">{component.role ?? `<${component.tag}>`}</span>
+      <span className="category" data-testid="component-category">
+        {component.category}
+      </span>
       {component.landmark && <span className="pill">landmark</span>}
+      <span
+        className="variant-count"
+        data-testid="variant-count"
+        title={component.variants.map((variant) => variant.label).join(' · ')}
+      >
+        {formatCount(component.variants.length)}
+      </span>
       <span className="atom-count" data-testid="atom-count" title={`${component.atoms.length} member atoms`}>
         {formatCount(component.atoms.length)}
       </span>
@@ -155,7 +164,7 @@ function ComponentRow({
       <button
         type="button"
         className="open"
-        aria-label={`Open ${component.descriptor}`}
+        aria-label={`Open ${component.name}`}
         title="Details (Enter)"
         onClick={(event) => {
           event.stopPropagation();

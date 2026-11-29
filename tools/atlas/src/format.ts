@@ -52,8 +52,11 @@ function formatComponent(
   const inputs = Object.entries(confidence.inputs)
     .map(([name, value]) => `${name} ${value.toFixed(2)}`)
     .join(' · ');
+  const evidence = component.nameEvidence;
+  const qualifier = evidence.qualifier === null ? '' : `; ${evidence.qualifier}`;
   return [
-    `${String(rank).padStart(3)}. ×${component.instanceCount}  ${component.tag}${role}  ${component.id}${flags}`,
+    `${String(rank).padStart(3)}. ${component.name}  ×${component.instanceCount}  ${component.category}  ${component.tag}${role}  ${component.id}${flags}`,
+    `     name    ${evidence.rule} (${evidence.strength}): ${evidence.signal}${qualifier}`,
     `     ${component.descriptor}`,
     `     style   ${component.styleSignature}`,
     ...(component.classTokens.length > 0 ? [`     classes ${component.classTokens.join(' ')}`] : []),
@@ -67,13 +70,18 @@ function formatComponent(
           return `     atom    ×${atom?.instanceCount ?? 0} ${id}  ${atom?.descriptor ?? ''} | ${atom?.styleSignature ?? ''}`;
         })
       : []),
+    ...(component.variants.length > 1
+      ? component.variants.map(
+          (v) => `     variant ×${v.instanceCount} ${v.label}  (${v.atoms.length} atoms)`,
+        )
+      : []),
     ...component.parts.map(formatPart),
   ];
 }
 
 function formatPart(part: Part): string {
   const outside = part.outside > 0 ? `, ${part.outside} outside` : '';
-  return `     part    ×${part.instanceCount} ${part.id}  ${part.descriptor}  (in ${Math.round(part.coverage * 100)}%${outside})`;
+  return `     part    ×${part.instanceCount} ${part.name} ${part.id}  ${part.descriptor}  (in ${Math.round(part.coverage * 100)}%${outside})`;
 }
 
 function listNodes(instances: readonly number[], instanceCount: number): string {

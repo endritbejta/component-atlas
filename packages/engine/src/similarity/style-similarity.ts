@@ -4,6 +4,7 @@ import {
   COLOUR_DELTA_E_SAME,
   COLOUR_LEVELS,
   FONT_SIZE_BUCKETS,
+  SKIN_STYLE_FIELDS,
   STYLE_FIELD_WEIGHTS,
 } from '../config';
 import { UNSTYLED_SIGNATURE } from '../fingerprint/style-signature';
@@ -101,4 +102,18 @@ export function colourSimilarity(a: ColourValue, b: ColourValue): number {
   const span = COLOUR_DELTA_E_DIFFERENT - COLOUR_DELTA_E_SAME;
   const perceptual = Math.min(1, Math.max(0, (COLOUR_DELTA_E_DIFFERENT - distance) / span));
   return perceptual * (1 - Math.abs(a.alpha - b.alpha));
+}
+
+/**
+ * True when two profiles agree on every field but the skin (SKIN_STYLE_FIELDS:
+ * colours and opacity): a primary and a danger button, a muted calendar day.
+ * Two unstyled profiles agree; a styled and an unstyled one do not.
+ */
+export function differsOnlyInSkin(first: StyleProfile, second: StyleProfile): boolean {
+  if (first === null || second === null) return first === second;
+  for (const key of new Set([...first.keys(), ...second.keys()])) {
+    if (SKIN_STYLE_FIELDS.has(key)) continue;
+    if (first.get(key)?.value !== second.get(key)?.value) return false;
+  }
+  return true;
 }

@@ -5,6 +5,7 @@ import { clusterAtoms } from './components/cluster-atoms';
 import { refineComponents } from './components/refine';
 import { ENGINE_VERSION, resolveSettings, type EngineSettings } from './config';
 import { fingerprintCandidates } from './fingerprint/fingerprint';
+import type { PageGeometry } from './naming/subject';
 import { buildLogicalTree } from './tree/logical-tree';
 import { buildSnapshotTree } from './tree/snapshot-tree';
 
@@ -18,7 +19,7 @@ export interface AnalyzeOptions {
 /**
  * Snapshot → components: index and collapse wrappers, select candidates,
  * fingerprint them, group exactly into atoms, cluster near-duplicate atoms,
- * then keep, fold parts and score. Pure and deterministic: the same snapshot
+ * then keep, fold parts, name, split into variants and score. Pure and deterministic: the same snapshot
  * and settings give the same result, timings aside.
  *
  * @throws EngineError `invalid_snapshot` or `invalid_settings`
@@ -38,7 +39,7 @@ export function analyzeSnapshot(snapshot: Snapshot, options: AnalyzeOptions = {}
   const t4 = now();
   const clusters = clusterAtoms(atoms, settings);
   const t5 = now();
-  const refined = refineComponents(clusters, atoms, logical, settings);
+  const refined = refineComponents(clusters, atoms, logical, pageGeometry(snapshot), settings);
   const t6 = now();
 
   return {
@@ -52,6 +53,7 @@ export function analyzeSnapshot(snapshot: Snapshot, options: AnalyzeOptions = {}
       clusters: clusters.length,
       components: refined.components.length,
       parts: refined.parts,
+      frames: refined.frames,
     },
     rejected: { ...selection.rejected },
     timings: {
@@ -67,3 +69,9 @@ export function analyzeSnapshot(snapshot: Snapshot, options: AnalyzeOptions = {}
     atoms: [...refined.atoms],
   };
 }
+
+const pageGeometry = ({ meta }: Snapshot): PageGeometry => ({
+  width: meta.documentSize.width,
+  height: meta.documentSize.height,
+  viewportHeight: meta.viewport.height,
+});

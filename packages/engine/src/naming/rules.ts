@@ -1,0 +1,265 @@
+import type { ComponentCategory, NameRule, NameStrength } from '@component-atlas/schema';
+import { compareStrings } from '../atoms/exact-atoms';
+import {
+  CHIP_MAX_HEIGHT_PX,
+  GEOMETRY_EDGE_PX,
+  GEOMETRY_FULL_WIDTH_SHARE,
+  GEOMETRY_SIDEBAR_MAX_WIDTH_SHARE,
+  GEOMETRY_SIDEBAR_MIN_HEIGHT_SHARE,
+  PRODUCT_CARD_MAX_PRICES,
+} from '../config';
+import { hasVisibleBox } from '../normalise/style-facts';
+import { isPascalCase, toPascalCase } from './identifier';
+import type { NamingSubject } from './subject';
+import { meaningfulWords } from './words';
+import {
+  BLOCK_NOUN,
+  CONTEXT_PREFIXES,
+  NAVIGATION_KINDS,
+  ROLE_NOUNS,
+  TAG_NOUNS,
+  VOCABULARY,
+  type Noun,
+} from './vocabulary';
+
+/** A rule's answer: a base name (before collisions are resolved), its category and why. */
+export interface NameCandidate {
+  readonly name: string;
+  readonly category: ComponentCategory;
+  readonly rule: NameRule;
+  readonly strength: NameStrength;
+  /** The evidence in a few words, for the panel's "why this name": `class "nav-item"`. */
+  readonly signal: string;
+}
+
+/**
+ * One naming rule (plan §6.9): reads a subject, returns a name or null.
+ *
+ * This list is the extension point for source evidence. Phase 3's framework
+ * names (React `displayName`, Vue, Angular and Svelte component identities,
+ * source maps) arrive as a rule placed first, reading evidence the subject
+ * will carry; LLM naming (Phase 4) only renames components whose rule here is
+ * weak. Neither needs the rules below to change.
+ */
+export interface NamingRule {
+  readonly id: NameRule;
+  readonly strength: NameStrength;
+  readonly apply: (subject: NamingSubject) => Omit<NameCandidate, 'rule' | 'strength'> | null;
+}
+
+const fromNoun = (noun: Noun, signal: string) => ({ name: noun.name, category: noun.category, signal });
+
+/** Plan rule 2: a custom element's tag is the component's own name. `<product-card>` → ProductCard. */
+const customElement: NamingRule = {
+  id: 'custom-element',
+  strength: 'strong',
+  apply: ({ root }) => {
+    if (!root.tag.includes('-')) return null;
+    const words = meaningfulWords(root.tag);
+    return { name: toPascalCase(words), category: categoryOf(words), signal: `custom element <${root.tag}>` };
+  },
+};
+
+/** A test id names the component for the team's own tests: `data-testid="product-card-3"`. */
+const testId: NamingRule = {
+  id: 'test-id',
+  strength: 'strong',
+  apply: ({ testIds }) => {
+    for (const value of testIds) {
+      const words = meaningfulWords(value);
+      if (words.length > 0)
+        return { name: toPascalCase(words), category: categoryOf(words), signal: `data-testid "${value}"` };
+    }
+    return null;
+  },
+};
+
+/** Plan rule 3: landmarks and widget roles that say what they are. */
+const aria: NamingRule = {
+  id: 'aria',
+  strength: 'strong',
+  apply: ({ root, atomic, landmark, classTokens }) => {
+    const role = root.role;
+    if (role === null) return null;
+    if (role === 'navigation') {
+      const hints = [root.attrs['aria-label'] ?? '', ...classTokens].join(' ');
+      const kind = NAVIGATION_KINDS.find(([pattern]) => pattern.test(hints));
+      if (kind) return fromNoun(kind[1], `navigation marked "${hints.match(kind[0])?.[0] ?? ''}"`);
+    }
+    if ((role === 'form' || role === 'region') && !landmark) return null;
+    if (role === 'button' || role === 'link') {
+      if (atomic === 'icon-control')
+        return { name: 'IconButton', category: 'control', signal: `${role} with only an icon` };
+      if (role === 'link')
+        return atomic === 'control'
+          ? { name: 'Button', category: 'control', signal: 'link drawn as a button' }
+          : null;
+    }
+    const noun = ROLE_NOUNS[role];
+    return noun ? fromNoun(noun, `role ${role}`) : null;
+  },
+};
+
+/** Plan rule 4: content signatures and atomic kinds. Image + heading + price is a product card. */
+const content: NamingRule = {
+  id: 'content',
+  strength: 'strong',
+  apply: ({ root, atomic, content: c, childCount }) => {
+    const boxed = hasVisibleBox(root.style);
+    if (atomic === 'rating')
+      return { name: 'Rating', category: 'indicator', signal: 'a row of identical icons' };
+    if (atomic === 'badge') return { name: 'Badge', category: 'indicator', signal: 'a small rounded label' };
+    if (c.inputs > 0 && (root.tag === 'form' || c.controls > 0)) {
+      if (c.searchInputs > 0) return { name: 'SearchForm', category: 'form', signal: 'a search input' };
+      if (root.tag === 'form') return { name: 'Form', category: 'form', signal: 'a form with inputs' };
+      if (c.inputs === 1) return { name: 'InputGroup', category: 'form', signal: 'an input with a button' };
+    }
+    // More prices than one card shows (a price list, a comparison table) is not one product.
+    const pricedProduct = c.prices > 0 && c.prices <= PRODUCT_CARD_MAX_PRICES;
+    if (pricedProduct && (c.images > 0 || c.headings > 0 || c.productCtas > 0)) {
+      const parts = [
+        'price',
+        c.images > 0 ? 'image' : '',
+        c.headings > 0 ? 'heading' : '',
+        c.productCtas > 0 ? 'call to action' : '',
+      ];
+      return { name: 'ProductCard', category: 'card', signal: parts.filter(Boolean).join(' + ') };
+    }
+    if (c.roundImages > 0 && c.headings + c.links > 0 && c.images === c.roundImages)
+      return { name: 'UserCard', category: 'card', signal: 'round image + name' };
+    if (c.images > 0 && c.headings > 0 && c.paragraphs + c.links > 0)
+      return { name: 'ArticleCard', category: 'card', signal: 'image + heading + text' };
+    if (c.headings > 0 && boxed && childCount >= 2)
+      return { name: 'Card', category: 'card', signal: 'a painted box with a heading' };
+    if (c.prices === 1 && root.text.kind === 'price')
+      return { name: 'Price', category: 'indicator', signal: 'a price' };
+    return null;
+  },
+};
+
+/** Plan rule 5: the class vocabulary. A token holding a component word names it, in the author's words. */
+const classVocabulary: NamingRule = {
+  id: 'class',
+  strength: 'strong',
+  apply: ({ classTokens }) => {
+    const token = bestToken(classTokens, (words) => words.some((word) => VOCABULARY.has(word)));
+    if (!token) return null;
+    const words = meaningfulWords(token);
+    return { name: toPascalCase(words), category: categoryOf(words), signal: `class "${token}"` };
+  },
+};
+
+/** A link or list item inside a landmark: `FooterLink`, `NavItem` ("a list of links inside nav"). */
+const context: NamingRule = {
+  id: 'context',
+  strength: 'weak',
+  apply: ({ root, context: around, content: c }) => {
+    if (around === null) return null;
+    const prefix = CONTEXT_PREFIXES[around];
+    // A list item holding one link is that link: `FooterLink`; one holding more is an item.
+    const head =
+      root.role === 'link' ? 'Link' : root.role === 'listitem' ? (c.links === 1 ? 'Link' : 'Item') : null;
+    if (!prefix || !head) return null;
+    return { name: `${prefix}${head}`, category: 'navigation', signal: `${root.tag} inside ${around}` };
+  },
+};
+
+/** Any other author-written class token, as a weak name: `story-row` → StoryRow. */
+const className: NamingRule = {
+  id: 'class-name',
+  strength: 'weak',
+  apply: ({ classTokens }) => {
+    const token = bestToken(classTokens, () => true);
+    if (!token) return null;
+    const words = meaningfulWords(token);
+    return { name: toPascalCase(words), category: categoryOf(words), signal: `class "${token}"` };
+  },
+};
+
+/** Plan rule 6: where and how big. Full width at the top is a header; small and pill-round, a chip. */
+const geometry: NamingRule = {
+  id: 'geometry',
+  strength: 'weak',
+  apply: ({ root, page, instanceCount }) => {
+    const [x, y, width, height] = root.rect;
+    if (root.style?.borderRadius === 'pill' && height <= CHIP_MAX_HEIGHT_PX && root.text.kind !== 'none')
+      return { name: 'Chip', category: 'control', signal: 'small and pill-shaped' };
+    if (instanceCount !== 1 || page.width === 0) return null;
+    if (width >= GEOMETRY_FULL_WIDTH_SHARE * page.width) {
+      if (y <= GEOMETRY_EDGE_PX && height < page.viewportHeight)
+        return { name: 'Header', category: 'layout', signal: 'full width at the top' };
+      if (y + height >= page.height - GEOMETRY_EDGE_PX)
+        return { name: 'Footer', category: 'layout', signal: 'full width at the bottom' };
+    }
+    const atSide = x <= GEOMETRY_EDGE_PX || x + width >= page.width - GEOMETRY_EDGE_PX;
+    if (
+      atSide &&
+      width <= GEOMETRY_SIDEBAR_MAX_WIDTH_SHARE * page.width &&
+      height >= GEOMETRY_SIDEBAR_MIN_HEIGHT_SHARE * page.viewportHeight
+    )
+      return { name: 'Sidebar', category: 'layout', signal: 'tall and narrow at a side' };
+    return null;
+  },
+};
+
+/** Plan rule 7, the fallback: what the root tag is. Always answers. */
+const structure: NamingRule = {
+  id: 'structure',
+  strength: 'fallback',
+  apply: ({ root }) => fromNoun(TAG_NOUNS[root.tag] ?? BLOCK_NOUN, `<${root.tag}>`),
+};
+
+/** In order; the first rule that answers names the component. The last always answers. */
+export const NAMING_RULES: readonly NamingRule[] = [
+  customElement,
+  aria,
+  content,
+  testId,
+  classVocabulary,
+  context,
+  className,
+  geometry,
+  structure,
+];
+
+export function nameSubject(
+  subject: NamingSubject,
+  rules: readonly NamingRule[] = NAMING_RULES,
+): NameCandidate {
+  for (const rule of rules) {
+    const answer = rule.apply(subject);
+    if (answer && isPascalCase(answer.name)) return { ...answer, rule: rule.id, strength: rule.strength };
+  }
+  // Unreachable with NAMING_RULES, whose last rule always answers; a custom list may not.
+  return { ...fromNoun(BLOCK_NOUN, 'no rule answered'), rule: structure.id, strength: structure.strength };
+}
+
+/**
+ * The token that best names the component among those `accepts` keeps:
+ * fewest words first (the BEM block over its elements, `badge` over
+ * `navbar-badge`), then alphabetical, so the choice is deterministic.
+ */
+function bestToken(
+  tokens: readonly string[],
+  accepts: (words: readonly string[]) => boolean,
+): string | undefined {
+  return tokens
+    .map((token) => ({ token, words: meaningfulWords(token) }))
+    .filter(({ words }) => words.length > 0 && accepts(words))
+    .sort((a, b) => a.words.length - b.words.length || compareStrings(a.token, b.token))[0]?.token;
+}
+
+/**
+ * The category of a run of words: the last vocabulary word decides, unless it
+ * is generic (`item`, `link`), when an earlier specific word decides instead.
+ */
+export function categoryOf(words: readonly string[]): ComponentCategory {
+  let generic: ComponentCategory | undefined;
+  for (let i = words.length - 1; i >= 0; i--) {
+    const entry = VOCABULARY.get(words[i] ?? '');
+    if (!entry) continue;
+    if (!entry.generic) return entry.category;
+    generic ??= entry.category;
+  }
+  return generic ?? 'other';
+}

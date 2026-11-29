@@ -1,19 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { confidence, confidenceBand, consistency, support } from './confidence';
+import { confidence, confidenceBand, consistency, semanticScore, support } from './confidence';
 
 describe('confidence', () => {
-  it('weights the inputs as the plan does, re-normalised without the semantic term', () => {
-    const inputs = { cohesion: 1, support: 1, separation: 0.5, consistency: 0 };
-    // (0.35 + 0.20 + 0.20 · 0.5 + 0) / 0.85
-    expect(confidence(inputs).score).toBeCloseTo(0.65 / 0.85);
+  it('weights the inputs as the plan does', () => {
+    const inputs = { cohesion: 1, support: 1, separation: 0.5, semantic: 0.5, consistency: 0 };
+    // 0.35 + 0.20 + 0.20 · 0.5 + 0.15 · 0.5 + 0
+    expect(confidence(inputs).score).toBeCloseTo(0.725);
     expect(confidence(inputs).inputs).toEqual(inputs);
   });
 
   it('is 1 when every input is', () => {
-    expect(confidence({ cohesion: 1, support: 1, separation: 1, consistency: 1 })).toMatchObject({
-      score: 1,
-      band: 'high',
-    });
+    expect(confidence({ cohesion: 1, support: 1, separation: 1, semantic: 1, consistency: 1 })).toMatchObject(
+      {
+        score: 1,
+        band: 'high',
+      },
+    );
+  });
+
+  it('scores a strong naming rule 1, a weak one 0.5 and the structural fallback 0', () => {
+    expect([semanticScore('strong'), semanticScore('weak'), semanticScore('fallback')]).toEqual([1, 0.5, 0]);
   });
 
   it.each([

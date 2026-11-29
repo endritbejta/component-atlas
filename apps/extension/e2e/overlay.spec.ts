@@ -42,29 +42,58 @@ async function pin(panel: Page, classToken: string) {
   return row;
 }
 
-test('lists components with their instance and atom counts, and shows parts and atoms in the detail view', async ({
+test('lists named components with their category, variants and counts, and shows parts in the detail view', async ({
   extension,
 }) => {
   const { panel, probe } = await scanFixture(extension);
 
   const row = await findComponent(panel, 'product-card');
+  await expect(row.getByTestId('component-name')).toHaveText('ProductCard');
+  await expect(row.getByTestId('component-category')).toHaveText('card');
   await expect(row.getByTestId('instance-count')).toHaveText('24');
-  await expect(row.getByTestId('atom-count')).toHaveText('1');
+  // The sale cards are another colour of the same card: one more atom, one more variant.
+  await expect(row.getByTestId('atom-count')).toHaveText('2');
+  await expect(row.getByTestId('variant-count')).toHaveText('2');
   // The card's image box sits once in every card: a part of the card, not a component of its own.
   await panel.getByRole('searchbox', { name: 'Search components' }).fill('');
-  const descriptors = await panel.getByTestId('component-row').locator('.descriptor').allTextContents();
-  expect(descriptors).not.toContain('div');
-  expect(descriptors).toContain('button'); // the Add button is a control: reused on its own
+  const names = await panel.getByTestId('component-name').allTextContents();
+  expect(names).toContain('Button'); // the Add button is a control: reused on its own
+  expect(names).not.toContain('Block');
+  expect(new Set(names).size).toBe(names.length);
 
   await findComponent(panel, 'product-card');
   await row.getByRole('button', { name: /^Open/ }).click();
   const detail = panel.getByTestId('component-detail');
+  await expect(detail.getByTestId('detail-name')).toHaveText('ProductCard');
+  await expect(detail.getByTestId('name-evidence')).toContainText('price + heading');
   await expect(detail.getByTestId('part')).toHaveCount(1);
   await expect(detail.getByTestId('part')).toContainText('24 · in 100%');
-  await expect(detail.getByTestId('atom')).toHaveCount(1);
+  await expect(detail.getByTestId('atom')).toHaveCount(2);
   await expect(detail.getByTestId('confidence')).toHaveAttribute('data-band', 'high');
   await expect(detail.getByTestId('instance')).toHaveCount(24);
   await probe.expectAligned('focus', '.product-card'); // opening pins every instance
+});
+
+test('selecting a variant outlines only its instances, and selecting it again outlines them all', async ({
+  extension,
+}) => {
+  const { panel, probe } = await scanFixture(extension);
+  const row = await findComponent(panel, 'product-card');
+  await row.getByRole('button', { name: /^Open/ }).click();
+
+  const variants = panel.getByTestId('variant');
+  await expect(variants).toHaveCount(2);
+  await expect(variants.nth(0)).toContainText('default');
+  await expect(variants.nth(1)).toContainText('sale');
+  await expect(variants.nth(1)).toContainText('4');
+
+  await variants.nth(1).click();
+  await expect(variants.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await probe.expectAligned('focus', '.product-card--sale');
+
+  await variants.nth(1).click();
+  await expect(variants.nth(1)).toHaveAttribute('aria-pressed', 'false');
+  await probe.expectAligned('focus', '.product-card');
 });
 
 test('outlines every instance within 1 px, before and after scroll, resize and inner-container scroll', async ({

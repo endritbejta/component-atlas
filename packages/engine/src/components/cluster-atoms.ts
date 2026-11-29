@@ -1,8 +1,14 @@
 import type { ExactAtom } from '../atoms/exact-atoms';
 import { averageLinkage, type SimilarityEdge } from '../clustering/average-linkage';
 import { MINHASH_BANDS, MINHASH_ROWS, MINHASH_SEED, type EngineSettings } from '../config';
-import { atomSimilarity, profileAtom, type AtomProfile } from '../similarity/atom-similarity';
+import {
+  atomSimilarity,
+  declaredVariantPairs,
+  profileAtom,
+  type AtomProfile,
+} from '../similarity/atom-similarity';
 import { lshCandidatePairs } from '../similarity/minhash';
+import { packPair, unpackPairs } from '../similarity/pairs';
 
 /**
  * A cluster of exact atoms: one component (plan §6.6). Its atoms are the
@@ -16,6 +22,8 @@ export interface AtomCluster {
   readonly atoms: readonly ExactAtom[];
   readonly medoid: ExactAtom;
   readonly medoidProfile: AtomProfile;
+  /** Profiles of `atoms`, in the same order: variants describe atoms by them. */
+  readonly profiles: readonly AtomProfile[];
   readonly instanceCount: number;
   /** Instance-weighted mean similarity of the member atoms to the medoid; 1 for a single atom. */
   readonly cohesion: number;
@@ -24,7 +32,7 @@ export interface AtomCluster {
 }
 
 /**
- * Clusters every exact atom: MinHash/LSH proposes pairs, pairs scoring at
+ * Clusters every exact atom: MinHash/LSH and the declared-variant rule propose pairs, pairs scoring at
  * least the edge threshold become edges, and instance-weighted average
  * linkage merges while the average is at least the merge threshold. Every
  * atom ends up in exactly one cluster. Ordered like the atoms: by the
@@ -38,9 +46,13 @@ export function clusterAtoms(atoms: readonly ExactAtom[], settings: EngineSettin
     return first && second ? atomSimilarity(first, second, settings) : 0;
   };
 
-  const pairs = lshCandidatePairs(
-    profiles.map((profile) => profile.shingles),
-    { bands: MINHASH_BANDS, rows: MINHASH_ROWS, seed: MINHASH_SEED },
+  const pairs = unionOfPairs(
+    atoms.length,
+    lshCandidatePairs(
+      profiles.map((profile) => profile.shingles),
+      { bands: MINHASH_BANDS, rows: MINHASH_ROWS, seed: MINHASH_SEED },
+    ),
+    declaredVariantPairs(profiles),
   );
   const edges: SimilarityEdge[] = [];
   for (const [a, b] of pairs) {
@@ -110,12 +122,20 @@ function shapeCluster(
   const medoidProfile = medoid ? profiles[medoid.index] : undefined;
   if (!medoid || !medoidProfile) throw new RangeError('An atom cluster is empty');
 
+  const ordered = [medoid, ...members.filter((m) => m !== medoid)];
   return {
     id: medoid.atom.id,
-    atoms: [medoid.atom, ...members.filter((m) => m !== medoid).map((m) => m.atom)],
+    atoms: ordered.map((m) => m.atom),
     medoid: medoid.atom,
     medoidProfile,
+    profiles: ordered.map((m) => profiles[m.index] ?? medoidProfile),
     instanceCount: totalWeight,
     cohesion: (scores[best] ?? totalWeight) / totalWeight,
   };
+}
+
+function unionOfPairs(count: number, ...lists: readonly (readonly [number, number])[][]): [number, number][] {
+  const packed = new Set<number>();
+  for (const list of lists) for (const [a, b] of list) packed.add(packPair(a, b, count));
+  return unpackPairs(packed, count);
 }

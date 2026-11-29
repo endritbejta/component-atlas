@@ -11,7 +11,8 @@ import { expect, test } from './support/test';
  *   ATLAS_LIVE=1 pnpm --filter @component-atlas/extension exec playwright test live
  *   ATLAS_LIVE=books-toscrape,news-hn …   (only some slugs)
  *
- * For each page: scan, then for the largest components open the detail view,
+ * For each page: scan, check that every listed component has a unique
+ * PascalCase name, then for the largest components open the detail view,
  * which measures every instance through the page script, and check that each
  * focus outline the overlay draws is within 1 px of that instance's rect.
  * Repeated after a window scroll and after a resize. Prints the scan timings.
@@ -60,11 +61,17 @@ test.describe('live corpus pages', () => {
           `analyse ${timing.analyseMs} (engine ${timing.engineMs})`,
       );
 
+      const names = await panel.getByTestId('component-name').allTextContents();
+      console.log(`[live] ${slug}: ${names.slice(0, 12).join(', ')}`);
+      expect(names.length).toBeGreaterThan(0);
+      for (const name of names) expect(name).toMatch(/^[A-Z][A-Za-z0-9]*$/);
+      expect(new Set(names).size).toBe(names.length);
+
       const probe = await OverlayProbe.attach(page);
       const checked: string[] = [];
       for (let index = 0; index < COMPONENTS_PER_PAGE; index++) {
         const row = panel.getByTestId('component-row').nth(index);
-        const descriptor = (await row.locator('.descriptor').textContent()) ?? '';
+        const name = (await row.getByTestId('component-name').textContent()) ?? '';
         for (const step of ['initial', 'scrolled', 'resized'] as const) {
           if (step === 'scrolled')
             await page.evaluate(() => {
@@ -72,7 +79,7 @@ test.describe('live corpus pages', () => {
             });
           if (step === 'resized') await page.setViewportSize({ width: 1024, height: 700 });
           const outcome = await checkComponent(panel, page, probe, index);
-          checked.push(`${descriptor.slice(0, 50)} [${step}]: ${outcome}`);
+          checked.push(`${name} [${step}]: ${outcome}`);
           console.log(`[live] ${slug}: ${checked.at(-1) ?? ''}`);
         }
         await page.setViewportSize({ width: 1280, height: 720 });

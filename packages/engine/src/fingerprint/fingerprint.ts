@@ -1,10 +1,9 @@
 import type { EngineSettings } from '../config';
-import { isInteractive, isLandmark } from '../candidates/rules';
-import { nodeFacts } from '../candidates/select';
-import { hasVisibleBox } from '../normalise/style-facts';
+import { isLandmark } from '../candidates/rules';
 import { nodeLabel } from '../normalise/token';
 import { normaliseClasses, type NormalisedClasses } from '../normalise/classes/normalise-classes';
 import type { LogicalTree } from '../tree/logical-tree';
+import { atomicKind, type AtomicKind } from './atomic';
 import { describeStructure } from './descriptor';
 import { computeShapeHashes } from './shape-hash';
 import { pathShingles } from './shingles';
@@ -20,12 +19,11 @@ export interface Candidate {
   readonly role: string | null;
   readonly landmark: boolean;
   /**
-   * An atomic control: a button, input, tab, switch and the like, or a link
-   * drawn as a visible box (background, border, shadow, radius). Plan §6.7
-   * keeps these top-level even when they sit once inside every card, because
-   * they are reused on their own.
+   * Why the candidate is reused on its own wherever it sits (a control, an
+   * icon link, a badge, a rating), or null. Plan §6.7 keeps these top-level
+   * even when they sit once inside every card; naming reads the kind too.
    */
-  readonly control: boolean;
+  readonly atomic: AtomicKind | null;
   /** Label of the logical parent (`ul`, `div`), '' for the root: a consistency signal for confidence. */
   readonly context: string;
   /** Exact grouping key, part 1. */
@@ -63,7 +61,7 @@ export function fingerprintCandidates(
       tag: node.tag,
       role: node.role,
       landmark: isLandmark(node),
-      control: isControl(logical, id),
+      atomic: atomicKind(logical, id),
       context: parent ? nodeLabel(parent) : '',
       shapeHash: hashes.at(id, settings.shapeHashDepth),
       styleSignature: styleSignature(node.style),
@@ -76,9 +74,4 @@ export function fingerprintCandidates(
       omittedRepeats: nodes[outer]?.repeatsOmitted ?? 0,
     };
   });
-}
-
-function isControl(logical: LogicalTree, id: number): boolean {
-  const facts = nodeFacts(logical, id);
-  return isInteractive(facts) && (facts.node.role !== 'link' || hasVisibleBox(facts.node.style));
 }
