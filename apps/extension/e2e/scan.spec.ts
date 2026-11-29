@@ -1,17 +1,14 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import path from 'node:path';
-import { ExtensionBrowser } from './support/extension-browser';
 import { FIXTURES_DIR, SYNTHETIC_DIR, serveFixture } from './support/fixture-server';
+import { test as extensionTest, expect } from './support/test';
 
 // fixtures/page.html records html, body, ul, 10 li and the 2 shadow hosts (head, title and script
 // are skipped), plus 3 elements in the open shadow root and 2 in the closed one: the extension
 // reaches closed roots through chrome.dom.openOrClosedShadowRoot.
 const FIXTURE_ELEMENT_COUNT = 20;
 
-const test = base.extend<
-  { extension: ExtensionBrowser },
-  { fixture: Awaited<ReturnType<typeof serveFixture>> }
->({
+const test = extensionTest.extend<object, { fixture: Awaited<ReturnType<typeof serveFixture>> }>({
   fixture: [
     // Playwright requires the destructuring pattern even when no fixtures are used.
     // eslint-disable-next-line no-empty-pattern
@@ -22,12 +19,6 @@ const test = base.extend<
     },
     { scope: 'worker' },
   ],
-  // eslint-disable-next-line no-empty-pattern -- same as above
-  extension: async ({}, use) => {
-    const extension = await ExtensionBrowser.launch();
-    await use(extension);
-    await extension.close();
-  },
 });
 
 async function scan(panel: Page) {

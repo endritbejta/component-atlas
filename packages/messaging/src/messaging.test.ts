@@ -80,6 +80,16 @@ describe('callOperation + handleOperation', () => {
     expect(error).toMatchObject({ code: 'internal', message: 'boom' });
   });
 
+  it('accepts a synchronous handler, and reports its synchronous throw like a rejection', async () => {
+    const { caller } = connect(({ target }) => {
+      if (target < 0) throw new OperationError('too_big', 'Negative.');
+      return { total: target };
+    });
+
+    await expect(callOperation(caller, countTo, { target: 2 })).resolves.toEqual({ total: 2 });
+    expect((await failureOf(callOperation(caller, countTo, { target: -1 }))).code).toBe('too_big');
+  });
+
   it('reports a handler result that breaks the schema as `internal` instead of sending it', async () => {
     const { caller } = connect(() => Promise.resolve({ total: -1 }));
 
@@ -151,6 +161,36 @@ describe('callOperation + handleOperation', () => {
 
     expect(error.code).toBe('cancelled');
     expect(handler).not.toHaveBeenCalled();
+  });
+});
+
+describe('routing on a shared transport', () => {
+  const ping = defineOperation('ping', {
+    request: z.object({}),
+    progress: z.never(),
+    result: z.object({ from: z.string() }),
+    errorCodes: [],
+  });
+  const pingClear = defineOperation('ping.clear', {
+    request: z.object({}),
+    progress: z.never(),
+    result: z.object({ from: z.string() }),
+    errorCodes: [],
+  });
+
+  it('keeps an operation apart from another whose name extends it with a dot', async () => {
+    const pair = createMemoryTransportPair();
+    const onProtocolError = vi.fn();
+    handleOperation(pair.b, ping, () => Promise.resolve({ from: 'ping' }), { onProtocolError });
+    handleOperation(pair.b, pingClear, () => Promise.resolve({ from: 'ping.clear' }), { onProtocolError });
+
+    const results = await Promise.all([
+      callOperation(pair.a, ping, {}, { onProtocolError }),
+      callOperation(pair.a, pingClear, {}, { onProtocolError }),
+    ]);
+
+    expect(results).toEqual([{ from: 'ping' }, { from: 'ping.clear' }]);
+    expect(onProtocolError).not.toHaveBeenCalled();
   });
 });
 

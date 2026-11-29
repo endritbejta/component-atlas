@@ -1,11 +1,24 @@
-import { toOperationError } from '@component-atlas/messaging';
-import { scanOperation, type ScanErrorCode, type ScanRequest, type Snapshot } from '@component-atlas/schema';
-import { useCallback, useRef, useState } from 'react';
+import { isOperationError, toOperationError } from '@component-atlas/messaging';
+import {
+  analyzeOperation,
+  scanOperation,
+  type AnalyzeErrorCode,
+  type PageAnalysis,
+  type ScanErrorCode,
+  type ScanRequest,
+  type Snapshot,
+} from '@component-atlas/schema';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { EngineClient } from '../engine/engine-client';
+import { PageClient } from './page-client';
+import { PageConnection } from './page-connection';
 import { scanTab, type ScanStep } from './scan-tab';
 import { resolveTargetTabId } from './target-tab';
 
+export type ScanFailureCode = ScanErrorCode | AnalyzeErrorCode;
+
 export interface ScanFailure {
-  code: ScanErrorCode;
+  code: ScanFailureCode;
   message: string;
   /**
    * "Allow access to file URLs" is off. Chrome then hides file:// tabs from the
@@ -14,39 +27,115 @@ export interface ScanFailure {
   fileAccessOff: boolean;
 }
 
+/** Wall-clock time of one scan, in ms, from the click to the analysed result. */
+export interface ScanTimings {
+  total: number;
+  /** In the page: settling, both extraction passes. */
+  extract: number;
+  /** Injection, the port, and streaming and reassembling the snapshot. */
+  transfer: number;
+  /** The engine call: copying the snapshot to the worker, validation, analysis, and back. */
+  analyse: number;
+  /** The engine's own share of `analyse`. */
+  engine: number;
+}
+
+export interface ScanOutcome {
+  snapshot: Snapshot;
+  analysis: PageAnalysis;
+  page: PageClient;
+  timings: ScanTimings;
+}
+
 export type ScanState =
   | { status: 'idle' }
   | { status: 'scanning'; step: ScanStep | null }
-  | { status: 'done'; snapshot: Snapshot }
+  | { status: 'done'; outcome: ScanOutcome; pageGone: boolean }
   | { status: 'failed'; failure: ScanFailure };
 
 async function describeFailure(error: unknown): Promise<ScanFailure> {
-  const { code, message } = toOperationError(scanOperation, error);
+  const { code, message } = isOperationError(analyzeOperation, error)
+    ? error
+    : toOperationError(scanOperation, error);
   const fileAccessOff = code === 'no_access' && !(await chrome.extension.isAllowedFileSchemeAccess());
   return { code, message, fileAccessOff };
 }
 
-/** Scan state for the panel: start a scan of the target tab, follow its progress, cancel it. */
+/**
+ * Scan state for the panel: extract the target tab, stream the snapshot, run
+ * the engine on it in the worker, and keep the page connection open for the
+ * highlight commands that follow.
+ */
 export function useScan() {
   const [state, setState] = useState<ScanState>({ status: 'idle' });
   const inFlight = useRef<AbortController | null>(null);
+  const connection = useRef<PageConnection | null>(null);
+  const engine = useRef<EngineClient | null>(null);
+  /** Stops watching the previous scan's page for a disconnect; a connection outlives its scans. */
+  const stopWatchingPage = useRef<(() => void) | null>(null);
+
+  useEffect(
+    () => () => {
+      inFlight.current?.abort();
+      stopWatchingPage.current?.();
+      connection.current?.disconnect();
+      engine.current?.dispose();
+    },
+    [],
+  );
 
   const start = useCallback(async (request: ScanRequest) => {
     const controller = new AbortController();
+    inFlight.current?.abort();
     inFlight.current = controller;
+    stopWatchingPage.current?.();
+    stopWatchingPage.current = null;
+    const { signal } = controller;
     setState({ status: 'scanning', step: null });
+    const startedAt = performance.now();
     try {
-      const snapshot = await scanTab(await resolveTargetTabId(), request, {
-        signal: controller.signal,
+      const tabId = await resolveTargetTabId();
+      let page = connection.current;
+      if (!page || page.closed || page.tabId !== tabId) {
+        page?.disconnect();
+        page = connection.current = await PageConnection.open(tabId);
+      }
+      const { scanId, snapshot } = await scanTab(page, request, {
+        signal,
         onStep: (step) => {
           setState({ status: 'scanning', step });
         },
       });
-      setState({ status: 'done', snapshot });
+      const scannedAt = performance.now();
+      setState({ status: 'scanning', step: { stage: 'analysing', nodes: snapshot.nodes.length } });
+      const analysis = await (engine.current ??= new EngineClient()).analyze(snapshot, { signal });
+      const analysedAt = performance.now();
+
+      const extract = snapshot.meta.durations.total;
+      const outcome: ScanOutcome = {
+        snapshot,
+        analysis,
+        page: new PageClient(page, scanId),
+        timings: {
+          total: analysedAt - startedAt,
+          extract,
+          transfer: Math.max(0, scannedAt - startedAt - extract),
+          analyse: analysedAt - scannedAt,
+          engine: analysis.timings.total,
+        },
+      };
+      if (signal.aborted) return;
+      setState({ status: 'done', outcome, pageGone: page.closed });
+      stopWatchingPage.current = page.onClose(() => {
+        setState((current) =>
+          current.status === 'done' && current.outcome === outcome ? { ...current, pageGone: true } : current,
+        );
+      });
     } catch (error) {
-      setState({ status: 'failed', failure: await describeFailure(error) });
+      if (inFlight.current === controller)
+        setState({ status: 'failed', failure: await describeFailure(error) });
     } finally {
-      inFlight.current = null;
+      if (inFlight.current === controller) inFlight.current = null;
     }
   }, []);
 

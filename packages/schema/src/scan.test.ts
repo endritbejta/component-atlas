@@ -41,7 +41,7 @@ describe('scanOperation wire format', () => {
     const messages = [
       { type: 'scan.progress', requestId: 'r1', payload: { kind: 'phase', phase: 'structure', done: 2000 } },
       { type: 'scan.progress', requestId: 'r1', payload: { kind: 'chunk', seq: 0, nodes: [node] } },
-      { type: 'scan.done', requestId: 'r1', payload: { meta, chunkCount: 1 } },
+      { type: 'scan.done', requestId: 'r1', payload: { scanId: 's1', meta, chunkCount: 1 } },
       { type: 'scan.error', requestId: 'r1', code: 'restricted_page', message: 'chrome://extensions/' },
     ];
     for (const message of messages) expect(scanOperation.toCaller.parse(message)).toEqual(message);

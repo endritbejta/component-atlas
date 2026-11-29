@@ -14,9 +14,11 @@ export function ScanProgressView({ step }: { step: ScanStep | null }) {
   const text =
     step.stage === 'extracting'
       ? PHASE_COPY[step.phase](step.done)
-      : `Receiving snapshot: ${formatCount(step.nodes)} elements…`;
+      : step.stage === 'receiving'
+        ? `Receiving snapshot: ${formatCount(step.nodes)} elements…`
+        : `Finding components in ${formatCount(step.nodes)} elements…`;
   return (
-    <p className="result" aria-live="polite">
+    <p className="progress" aria-live="polite">
       {text}
     </p>
   );

@@ -17,6 +17,7 @@ const node = (id: number): NodeRecord => ({
 });
 
 const result = (nodes: number, chunkCount: number): ScanResult => ({
+  scanId: 'scan-1',
   chunkCount,
   meta: {
     snapshotVersion: 1,

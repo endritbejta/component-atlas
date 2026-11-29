@@ -1,11 +1,10 @@
-import type { ScanErrorCode } from '@component-atlas/schema';
-import type { ScanFailure } from '../use-scan';
+import type { ScanFailure, ScanFailureCode } from '../use-scan';
 
 const FILE_ACCESS_HINT =
   'For local files, also turn on “Allow access to file URLs” for Component Atlas in chrome://extensions.';
 
-// Record<ScanErrorCode, …> makes adding an error code without user-facing copy a type error.
-const COPY: Record<ScanErrorCode, (failure: ScanFailure) => string> = {
+// Record<ScanFailureCode, …> makes adding an error code without user-facing copy a type error.
+const COPY: Record<ScanFailureCode, (failure: ScanFailure) => string> = {
   restricted_page: () =>
     "Can't scan this page. Chrome doesn't let extensions read browser pages (chrome://), the Chrome Web Store, or other extensions' pages.",
   no_access: ({ fileAccessOff }) =>
@@ -13,6 +12,7 @@ const COPY: Record<ScanErrorCode, (failure: ScanFailure) => string> = {
     '(Access resets when the tab moves to another site.)' +
     (fileAccessOff ? ` ${FILE_ACCESS_HINT}` : ''),
   cancelled: () => 'Scan cancelled.',
+  invalid_snapshot: ({ message }) => `The page produced a snapshot the engine can't read: ${message}`,
   internal: ({ message }) => `Scan failed: ${message}`,
 };
 

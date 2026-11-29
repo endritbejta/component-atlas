@@ -1,0 +1,178 @@
+<!doctype html>
+<!--
+  Overlay alignment fixture: the layouts that break naive highlight overlays.
+  - a sticky header with nav links
+  - a product grid (?cards=N, spread over grids of at most 104 so no run hits
+    the extractor's 200-sibling cap)
+  - nested scroll containers holding feed rows
+  - a fixed toolbar with buttons
+  - a list the page re-renders on demand: window.rerenderLive() replaces every
+    item with an identical new element, window.removeLastLive() removes one
+  Every target has a unique class, so tests can find its component by search.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Overlay fixture</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.4 system-ui,
+          sans-serif;
+        color: #111;
+        padding-bottom: 80px;
+      }
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        gap: 8px;
+        padding: 10px 24px;
+        background: #fafafa;
+        border-bottom: 1px solid #ddd;
+      }
+      .nav-link {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: #e8eefc;
+        color: #1d3a8a;
+        text-decoration: none;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 16px;
+        padding: 16px 24px;
+      }
+      .product-card {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 12px;
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+        background: #fff;
+      }
+      .product-card .image {
+        aspect-ratio: 4 / 3;
+        background: #eee;
+        border-radius: 6px;
+      }
+      .product-card button {
+        padding: 6px;
+        border-radius: 6px;
+        border: 1px solid #333;
+        background: #333;
+        color: #fff;
+      }
+      .outer {
+        height: 320px;
+        margin: 24px;
+        overflow: auto;
+        border: 1px solid #bbb;
+      }
+      .outer-spacer {
+        height: 120px;
+      }
+      .inner {
+        height: 220px;
+        margin: 0 16px 400px;
+        overflow: auto;
+        border: 1px solid #999;
+      }
+      .feed-row {
+        display: flex;
+        gap: 8px;
+        padding: 8px;
+        border-bottom: 1px solid #eee;
+        background: #fdfdf5;
+      }
+      .live {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 24px;
+        padding: 0;
+        list-style: none;
+      }
+      .live-item {
+        display: flex;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: #e6f7ee;
+      }
+      .toolbar {
+        position: fixed;
+        right: 24px;
+        bottom: 16px;
+        display: flex;
+        gap: 8px;
+        padding: 8px;
+        border-radius: 8px;
+        background: #222;
+      }
+      .toolbar-btn {
+        padding: 6px 10px;
+        border: 0;
+        border-radius: 4px;
+        background: #555;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="nav-link" href="#a">Home</a>
+      <a class="nav-link" href="#b">Shop</a>
+      <a class="nav-link" href="#c">Sale</a>
+      <a class="nav-link" href="#d">About</a>
+      <a class="nav-link" href="#e">Help</a>
+    </header>
+    <main id="grids"></main>
+    <div class="outer">
+      <div class="outer-spacer"></div>
+      <div class="inner" id="feed"></div>
+    </div>
+    <ul class="live" id="live"></ul>
+    <div class="toolbar">
+      <button class="toolbar-btn" type="button">Filter</button>
+      <button class="toolbar-btn" type="button">Sort</button>
+      <button class="toolbar-btn" type="button">Share</button>
+    </div>
+    <script>
+      const PER_GRID = 104;
+      const cards = Number(new URLSearchParams(location.search).get('cards') ?? 24);
+      const card = (i) =>
+        `<article class="product-card"><div class="image"></div><h3>Product ${i}</h3><p>€${10 + i}</p><button type="button">Add</button></article>`;
+      let html = '';
+      for (let start = 0; start < cards; start += PER_GRID) {
+        let items = '';
+        for (let i = start; i < Math.min(cards, start + PER_GRID); i++) items += card(i);
+        html += `<section class="grid">${items}</section>`;
+      }
+      document.getElementById('grids').innerHTML = html;
+
+      let rows = '';
+      for (let i = 0; i < 30; i++)
+        rows += `<div class="feed-row"><b>@user${i}</b><span>Message ${i}</span></div>`;
+      document.getElementById('feed').innerHTML = rows;
+
+      const live = document.getElementById('live');
+      let renders = 0;
+      const renderLive = (count) => {
+        renders++;
+        let items = '';
+        for (let i = 0; i < count; i++)
+          items += `<li class="live-item"><strong>${i}</strong><span>tag ${renders}</span></li>`;
+        live.innerHTML = items;
+      };
+      renderLive(6);
+      window.rerenderLive = () => renderLive(live.children.length);
+      window.removeLastLive = () => live.lastElementChild?.remove();
+    </script>
+  </body>
+</html>

@@ -5,12 +5,13 @@ components (cards, buttons, navs, forms) by grouping repeated DOM structures. It
 Manifest V3 extension with its UI in the side panel. It has no backend, and it sends no page data
 anywhere.
 
-> **Status:** task 4 of 5. The extension extracts a versioned snapshot of the page (structure,
-> text kinds, quantised styles) and shows its statistics; a Playwright CLI captures the same
-> snapshots into a frozen fixture corpus. The engine turns a snapshot into exact component atoms,
-> reported by `pnpm atlas` over the corpus. `pnpm label` edits ground-truth labels, and
-> `pnpm atlas eval` scores the engine against them with a regression rule. The panel's component
-> list comes in task 5.
+> **Status:** task 5, the first end-to-end slice. A scan in the side panel extracts a versioned
+> snapshot of the page, runs the engine on it in a Web Worker and lists the exact component atoms;
+> hovering, pinning or X-raying them outlines their instances on the page through an overlay. A
+> Playwright CLI captures the same snapshots into a frozen fixture corpus, `pnpm atlas` reports
+> the engine over it, `pnpm label` edits ground-truth labels and `pnpm atlas eval` scores the
+> engine against them with a regression rule. Naming, variants, thumbnails, persistence,
+> overrides and export come next.
 
 ## Architecture
 
@@ -18,16 +19,25 @@ anywhere.
  toolbar click ──▶ background (service worker, stateless)
                     └─ action.onClicked → sidePanel.open()   ← also grants activeTab
 
- side panel (React)                               page (content script, injected on demand)
- ├─ injectScanner()  ── scripting.executeScript ─▶ scan.content.ts
- └─ scanTab() ── chrome.tabs.connect port ──────▶ handleOperation(scanOperation, createScanHandler)
-      callOperation(scanOperation)  ◀── scan.progress / scan.done / scan.error ──┘
-      SnapshotAssembler ◀── progress: { phase } … { chunk, seq, 2,000 nodes } … done: { meta }
+ side panel (React)                                 page (content script, injected on demand)
+ ├─ PageConnection.open() ── executeScript ───────▶ page.content.ts → PageSession
+ │    one chrome.tabs.connect port, kept open ────▶   scan            → extractPage + RegistryBuilder
+ │    scanTab(): SnapshotAssembler ◀── chunks ────┘   highlight(.clear), scrollTo, measure → Overlay
+ │    PageClient (scanId) ── highlight… ──────────▶   page.changed (subscription)  ElementRegistry
+ └─ EngineClient ── workerTransport ──▶ engine.worker.ts: serveEngine → analyzeSnapshot
 ```
 
-- **A scan** runs `extractSnapshot()` from `packages/extractor` in the page, then streams the
-  snapshot's nodes to the panel as `chunk` progress messages and finishes with its metadata. The
-  panel reassembles and checks the snapshot (chunk order, node count) and shows its statistics.
+- **A scan** runs `extractPage()` from `packages/extractor` in the page, then streams the
+  snapshot's nodes to the panel as `chunk` progress messages and finishes with a `scanId` and the
+  metadata. While it streams, the page script indexes the same nodes into an element registry.
+  The panel reassembles and checks the snapshot (chunk order, node count), sends it to the engine
+  in a Web Worker (`analyze`), and lists the result. The worker runs on the extension's origin,
+  because page CSP can forbid workers in content scripts.
+- **After the scan** the same port carries the page operations (`packages/schema/src/page.ts`):
+  `highlight` (a layer, coloured groups of node ids), `highlight.clear`, `scrollTo`, `measure`
+  (its result is the plan's `rects`) and `page.changed`, a subscription that reports how much of
+  the scanned DOM has changed. Each names its scan, so the page answers `stale_scan` instead of
+  outlining the wrong elements after a rescan or reload.
 
 - **Operations** are the unit of messaging. `defineOperation()` in `packages/schema` declares one
   request → progress\* → result | error exchange, and produces the Zod schemas for both directions.
@@ -37,9 +47,10 @@ anywhere.
   `OperationError`. `handleOperation` is the handler side: abort on cancel or disconnect, and
   unexpected throws mapped to `internal`. Both validate every message they send and receive.
   Malformed messages go to a protocol-error reporter; they're never silently dropped.
-- **Transports** adapt real channels. Today: `chromePortTransport` (extension) and
-  `createMemoryTransportPair` (tests). The later Worker RPC and highlight commands need one more
-  adapter and a new `defineOperation`, not a new protocol.
+- **Transports** adapt real channels: `chromePortTransport` (extension), `workerTransport` (a
+  Worker, a worker's `self` or any MessagePort) and `createMemoryTransportPair` (tests). Messages
+  route by exact operation name, so dotted names such as `highlight.clear` share a port with
+  `highlight`.
 - **Permissions** are only `activeTab`, `scripting`, `storage` and `sidePanel`: no host
   permissions, and no content script in the manifest. The toolbar click grants `activeTab` for
   the current tab, and the grant is lost when the tab navigates to another origin. Browser pages,
@@ -54,7 +65,7 @@ anywhere.
 | `packages/messaging` | Runs operations over a `Transport`: `callOperation`, `handleOperation`, `OperationError`                                                            | no (worker-safe)                |
 | `packages/extractor` | DOM → `Snapshot`: stabilise, pass 1 (structure), pass 2 (styles). Content script and Playwright                                                     | yes                             |
 | `packages/engine`    | `Snapshot` → `PageAnalysis`: wrapper collapsing, class normalisation, candidates, fingerprints, exact atoms. Runs in a Worker and in Node           | **never** (no Node APIs either) |
-| `apps/extension`     | WXT + React MV3 extension: `src/entrypoints`, `src/panel`, `src/content`, `src/messaging` (adapters)                                                | yes                             |
+| `apps/extension`     | WXT + React MV3 extension: `src/entrypoints`, `src/panel` (inventory UI), `src/content` (registry, overlay), `src/engine` (worker), `src/messaging` | yes                             |
 | `tools/capture`      | `pnpm capture`: Playwright CLI that injects the extractor bundle and writes `fixtures/pages/<slug>`                                                 | —                               |
 | `tools/atlas`        | `pnpm atlas`: engine reports and `eval` over fixtures; owns the fixture layout (snapshots, labels, eval corpus, baseline)                           | —                               |
 | `tools/eval`         | Pure detection metrics (B-cubed, ARI, cluster matching, split/merge errors, name rate), the baseline and the regression rule                        | no (no Node APIs either)        |
@@ -163,6 +174,29 @@ Done means `pnpm install`, `pnpm build`, `pnpm typecheck`, `pnpm lint` and `pnpm
   errors, the baseline rule, and the labels schema. `tools/atlas/src/eval-run.test.ts` runs the
   harness on the real labelled corpus: the current engine passes the committed baseline, and a
   deliberately broken engine (`shapeHashDepth: 0`) fails the regression rule.
+- **Panel, registry and overlay unit tests.** The engine RPC over the in-memory transport (same
+  result as a local `analyzeSnapshot`, typed errors, cancellation, reconnecting after a lost
+  worker); the worker transport over a real `MessageChannel`; the registry on happy-dom
+  (re-resolving re-rendered elements by selector and structural hash, rejecting changed or moved
+  ones, shadow roots); `structuralHash` agreeing with the scan for every node; overlay geometry
+  (document coordinates, fixed, sticky, fixed inside a transformed ancestor, nested scroll
+  containers); the inventory reducer, search, highlight derivation and request coalescing.
+- **Overlay tests (Playwright)**, `apps/extension/e2e/overlay.spec.ts`, on
+  `e2e/fixtures/overlay.html` (product grid, sticky header, nested scroll containers, fixed
+  toolbar, a list that re-renders). They read the overlay's boxes through CDP, which sees into
+  its closed shadow root, and assert that every box is within 1 px of its element's
+  `getBoundingClientRect()` after window scroll, resize and inner-container scroll; that boxes
+  follow re-rendered elements and the detail view lists removed ones as no longer on the page;
+  that the overlay host is the page's only DOM change and nothing logs an error; and that
+  re-measuring 520 outlines on resize takes under 16 ms.
+- **Live check (opt-in)**, `e2e/live.spec.ts`: scans five corpus sites and checks every outline
+  of their largest components against the page script's own measurements, after scroll and
+  resize, and prints the scan timings. It needs the network, so it is not part of `pnpm test`:
+
+  ```bash
+  ATLAS_LIVE=1 pnpm --filter @component-atlas/extension exec playwright test live
+  ```
+
 - **Smoke tests (Playwright)** live in `apps/extension/e2e`. They launch Playwright's Chromium with
   the unpacked build in a persistent profile. Branded Chrome ignores `--load-extension`, so
   Playwright's Chromium is needed. A toolbar click is simulated with CDP
@@ -181,8 +215,47 @@ contents`, an `<svg>` icon, a password field), that two captures give byte-ident
 2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and choose
    `apps/extension/.output/chrome-mv3`.
 3. Open a normal web page and click the Component Atlas toolbar icon. The side panel opens.
-4. Click **Scan page**. The panel shows the snapshot's elements, styled nodes, size in KB and
-   per-phase timings.
+4. Click **Scan page**. The panel lists the page's components; see
+   [Inventory and overlay](#inventory-and-overlay).
+
+## Inventory and overlay
+
+The panel lists the kept atoms, most instances first, in a virtualised list. Each row shows the
+atom's colour, its structure descriptor as a provisional name, the root role or tag, a landmark
+badge and the instance count. The summary line above it gives the counts and the scan's
+timings (extract in the page + transfer + analyse in the worker); it unfolds to the snapshot's
+statistics.
+
+| Input                               | Effect                                                          |
+| ----------------------------------- | --------------------------------------------------------------- |
+| hover a row                         | transient dashed outline on every instance                      |
+| click a row, or `h`                 | pins the highlight: solid outlines with numbered badges         |
+| `›` on a row, double-click, `Enter` | detail view: structure, coarse style, instances (pins the atom) |
+| click an instance                   | scrolls the page to it and pulses its outline                   |
+| **X-ray**, or `x`                   | outlines every listed atom at once, each in its own colour      |
+| `/`                                 | search descriptor, tag, role, class tokens and scope ids        |
+| `j` / `k`                           | move the cursor                                                 |
+| `Esc`                               | close the detail view and clear the hover and pinned highlights |
+
+The panel suggests a rescan once 5% of the scanned nodes have changed, and says so when the page
+navigates or reloads. Thresholds and names live in `apps/extension/src/config.ts`.
+
+- **Element registry** (`src/content/registry`). The page script keeps a `WeakRef` per node, so
+  it never keeps a removed subtree alive. When one is gone or detached, which SPAs do all the
+  time, the node is re-resolved from its stored selector: child-index steps from the nearest
+  ancestor still on the page (CSS selectors cannot cross shadow roots, these can). The element
+  found is accepted only if `structuralHash()` (the scan's own hash, recomputed for one subtree)
+  matches; otherwise the node is missing and the panel shows "instance no longer on page".
+- **Overlay** (`src/content/overlay`). One `<component-atlas-overlay>` under `<html>` with a
+  closed shadow root, `!important` inline host styles, a constructed stylesheet (not subject to
+  page CSP) and `pointer-events: none`. Boxes sit in a document-coordinate layer, so window
+  scrolling costs nothing; fixed elements go in a viewport layer for the same reason. Boxes are
+  re-measured at most once per frame: all of them on resize, mutation or layout change, only
+  sticky ones on window scroll, only a container's descendants when it scrolls. Each pass reads
+  every rect before writing any style and records a `component-atlas:overlay-measure` User Timing
+  measure. The overlay listens to nothing while it has no boxes, and is removed when the last
+  panel disconnects. Known limit: it draws under the browser's top layer (modal dialogs,
+  popovers).
 
 ## Detection engine (v0)
 
