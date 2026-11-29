@@ -13,6 +13,11 @@ export interface StructureOptions {
   redactText: boolean;
   maxElements: number;
   resolveShadowRoot: ExtractorHost['resolveShadowRoot'];
+  /**
+   * Walk only this element's subtree (it becomes node 0) instead of the whole
+   * document. Used to recompute one node's structural hash on the live page.
+   */
+  root?: Element;
 }
 
 /** Pass 1's output. `elements` and `hashes` run parallel to `nodes`, for pass 2. */
@@ -71,6 +76,9 @@ interface Accepted {
  */
 export function* extractStructure(document: Document, options: StructureOptions): SlicedWork<Structure> {
   const view = document.defaultView;
+  // A subtree walk starts below the document, so the root's <header>/<footer> role
+  // must still see the sectioning elements above it, as the full walk would.
+  const rootInsideSectioning = options.root ? hasSectioningAncestor(options.root) : false;
   const nodes: NodeRecord[] = [];
   const elements: Element[] = [];
   const hashes: number[] = [];
@@ -127,7 +135,11 @@ export function* extractStructure(document: Document, options: StructureOptions)
       return NodeFilter.FILTER_REJECT;
     };
 
-  const enterTree = (root: Document | ShadowRoot, host: Element | null, hostId: number | undefined) => {
+  const enterTree = (
+    root: Document | ShadowRoot | Element,
+    host: Element | null,
+    hostId: number | undefined,
+  ) => {
     const filter = filterFor(host);
     // SHOW_ELEMENT: only elements reach the filter.
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT, (node) =>
@@ -143,7 +155,7 @@ export function* extractStructure(document: Document, options: StructureOptions)
   ) => {
     const parent = open.at(-1);
     const tag = element.localName;
-    const insideSectioning = parent?.sectioning ?? false;
+    const insideSectioning = parent?.sectioning ?? rootInsideSectioning;
     const role = resolveRole(element, insideSectioning);
     const leaf = opaqueLeafKind(tag) ?? null;
     // Form controls may hold what the user typed: their text is never read.
@@ -213,6 +225,15 @@ export function* extractStructure(document: Document, options: StructureOptions)
     if (parent.boxless) parent.union = unionRect(parent.union, node.rect);
   };
 
+  /** Queues `element`'s shadow tree, if any, to be walked before its light-DOM children. */
+  const enterShadowTree = (element: Element, node: NodeRecord) => {
+    if (node.leaf) return;
+    const shadowRoot = options.resolveShadowRoot(element);
+    if (!shadowRoot) return;
+    shadowRoots++;
+    enterTree(shadowRoot, element, node.id);
+  };
+
   const closeUntil = (parentId: number) => {
     for (let top = open.at(-1); top && top.id !== parentId; top = open.at(-1)) {
       open.pop();
@@ -220,7 +241,17 @@ export function* extractStructure(document: Document, options: StructureOptions)
     }
   };
 
-  enterTree(document, null, undefined);
+  if (options.root) {
+    // A TreeWalker never yields its own root: walk the root's light tree, record the
+    // root by hand, then let the loop below reach its shadow tree first, as in a full walk.
+    const { root } = options;
+    enterTree(root, null, undefined);
+    const boxless = !root.checkVisibility(VISIBILITY) && view?.getComputedStyle(root).display === 'contents';
+    visited++;
+    enterShadowTree(root, record(root, { parentId: -1, hidden: undefined, boxless }, undefined));
+  } else {
+    enterTree(document, null, undefined);
+  }
   for (let tree = trees.at(-1); tree; tree = trees.at(-1)) {
     const element = tree.walker.nextNode() as Element | null; // SHOW_ELEMENT
     const facts = accepted.facts;
@@ -229,20 +260,27 @@ export function* extractStructure(document: Document, options: StructureOptions)
       continue;
     }
     closeUntil(facts.parentId);
-    const node = record(element, facts, tree.hostId);
-
-    if (!node.leaf) {
-      const shadowRoot = options.resolveShadowRoot(element);
-      if (shadowRoot) {
-        shadowRoots++;
-        enterTree(shadowRoot, element, node.id);
-      }
-    }
+    enterShadowTree(element, record(element, facts, tree.hostId));
     yield nodes.length;
   }
   closeUntil(-1);
 
   return { nodes, elements, hashes, visited, shadowRoots, omitted, truncated };
+}
+
+/** Whether a sectioning element encloses `element`, across shadow boundaries as the walk sees them. */
+function hasSectioningAncestor(element: Element): boolean {
+  for (let node = composedParent(element); node; node = composedParent(node)) {
+    if (SECTIONING_TAGS.has(node.localName)) return true;
+  }
+  return false;
+}
+
+/** The parent element, or the shadow host for the top level of a shadow tree. */
+function composedParent(element: Element): Element | null {
+  if (element.parentElement) return element.parentElement;
+  const root = element.getRootNode();
+  return root instanceof ShadowRoot ? root.host : null;
 }
 
 /** Border box in document coordinates, rounded to whole px so captures are byte-stable. */

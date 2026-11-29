@@ -7,7 +7,8 @@ import { z } from 'zod';
 export const BASE_ERROR_CODES = ['cancelled', 'internal'] as const;
 export type BaseErrorCode = (typeof BASE_ERROR_CODES)[number];
 
-type ErrorCodeTuple = readonly [string, ...string[]];
+/** An operation's own codes; it may have none beyond the base ones. */
+type ErrorCodeTuple = readonly string[];
 
 /**
  * An operation is one request/progress/result exchange between two contexts

@@ -19,9 +19,15 @@ export function toWire(operation: AnyOperation, { kind, ...rest }: Envelope): un
   return { type: `${operation.name}.${kind}`, ...rest };
 }
 
+/**
+ * Whether `message` is addressed to `operation`: its type is `<name>.<kind>` with
+ * exactly this name. Comparing the whole name, not a prefix, lets dotted names
+ * share a transport: `highlight.clear.start` is not a `highlight` message.
+ */
 function belongsTo(operation: AnyOperation, message: unknown): message is { type: string } {
   if (typeof message !== 'object' || message === null || !('type' in message)) return false;
-  return typeof message.type === 'string' && message.type.startsWith(`${operation.name}.`);
+  const { type } = message;
+  return typeof type === 'string' && type.slice(0, type.lastIndexOf('.')) === operation.name;
 }
 
 /** Validates and posts a message, so a bug on our side fails here rather than on the other end. */

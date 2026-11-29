@@ -35,6 +35,11 @@ export const scanOperation = defineOperation('scan', {
     }),
   ]),
   result: z.object({
+    /**
+     * Names this scan on the page. Later page operations (highlight, measure, ...)
+     * pass it back, so node ids are never resolved against a newer scan's elements.
+     */
+    scanId: z.string().min(1),
     meta: snapshotMetaSchema,
     /** Number of chunks sent, so the caller can tell a complete snapshot from a partial one. */
     chunkCount: z.number().int().nonnegative(),

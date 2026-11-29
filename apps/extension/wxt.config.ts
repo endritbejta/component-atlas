@@ -3,6 +3,8 @@ import { defineConfig } from 'wxt';
 export default defineConfig({
   srcDir: 'src',
   modules: ['@wxt-dev/module-react'],
+  // The panel spawns the engine as a module worker (`type: 'module'`), so bundle it as one.
+  vite: () => ({ worker: { format: 'es' } }),
   manifest: {
     name: 'Component Atlas',
     description: 'Find reusable UI components on any page by grouping repeated DOM structures.',

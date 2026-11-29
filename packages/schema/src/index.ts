@@ -24,6 +24,24 @@ export {
   type LabelledSnapshot,
   type PageLabels,
 } from './labels';
+export { analyzeOperation, type AnalyzeErrorCode } from './engine';
+export {
+  HIGHLIGHT_LAYERS,
+  highlightClearOperation,
+  highlightGroupSchema,
+  highlightOperation,
+  measureOperation,
+  pageChangedOperation,
+  scrollToOperation,
+  type DocumentRect,
+  type HighlightGroup,
+  type HighlightLayer,
+  type HighlightRequest,
+  type HighlightResult,
+  type MeasureResult,
+  type PageChange,
+  type ScrollToErrorCode,
+} from './page';
 export {
   BASE_ERROR_CODES,
   defineOperation,

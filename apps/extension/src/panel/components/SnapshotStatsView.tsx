@@ -15,7 +15,7 @@ export function SnapshotStatsView({ snapshot }: { snapshot: Snapshot }) {
   const stats = useMemo(() => snapshotStats(snapshot), [snapshot]);
 
   return (
-    <section className="result" data-testid="snapshot-stats">
+    <section data-testid="snapshot-stats">
       <dl className="stats">
         <dt>Elements</dt>
         <dd data-testid="stat-elements">{formatCount(stats.elements)}</dd>

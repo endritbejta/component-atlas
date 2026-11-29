@@ -9,10 +9,11 @@ export interface HandlerContext<Op extends AnyOperation> {
   signal: AbortSignal;
 }
 
+/** May answer synchronously; a synchronous throw is reported like a rejection. */
 export type OperationHandler<Op extends AnyOperation> = (
   request: RequestOf<Op>,
   context: HandlerContext<Op>,
-) => Promise<ResultOf<Op>>;
+) => ResultOf<Op> | Promise<ResultOf<Op>>;
 
 /**
  * Serves `operation` on `transport`: runs `handler` for each start message and

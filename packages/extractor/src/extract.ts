@@ -27,6 +27,17 @@ export interface ExtractProgress {
 const roundMs = (ms: number) => Math.round(ms * 10) / 10;
 
 /**
+ * A snapshot plus what only the page can keep: the live element behind each
+ * node and its structural hash (see structure/hash.ts), both parallel to
+ * `snapshot.nodes`. The content script uses them to find nodes again after the scan.
+ */
+export interface PageExtraction {
+  snapshot: Snapshot;
+  elements: readonly Element[];
+  hashes: readonly number[];
+}
+
+/**
  * Extracts a snapshot of `document`: waits for the page to settle, optionally
  * scrolls through it, then records its structure (pass 1) and the computed
  * style of the nodes that need it (pass 2), in time slices.
@@ -36,8 +47,17 @@ const roundMs = (ms: number) => Math.round(ms * 10) / 10;
 export async function extractSnapshot(
   document: Document,
   host: ExtractorHost,
-  { deep = false, redactText = false, maxElements = MAX_ELEMENTS, signal, onProgress }: ExtractOptions = {},
+  options: ExtractOptions = {},
 ): Promise<Snapshot> {
+  return (await extractPage(document, host, options)).snapshot;
+}
+
+/** extractSnapshot, keeping the live elements and structural hashes behind the nodes. */
+export async function extractPage(
+  document: Document,
+  host: ExtractorHost,
+  { deep = false, redactText = false, maxElements = MAX_ELEMENTS, signal, onProgress }: ExtractOptions = {},
+): Promise<PageExtraction> {
   const view = document.defaultView;
   if (!view) throw new Error('extractSnapshot needs a document with a window.');
   const { clock } = host;
@@ -85,7 +105,32 @@ export async function extractSnapshot(
     settled,
     durations: timer.durations(),
   };
-  return { meta, nodes: structure.nodes };
+  return {
+    snapshot: { meta, nodes: structure.nodes },
+    elements: structure.elements,
+    hashes: structure.hashes,
+  };
+}
+
+/**
+ * The structural hash `element` would get in a scan of the page as it is now:
+ * the same walk, rules and run caps, over its subtree only. Equal to the
+ * scan's hash for an unchanged node, so it tells whether an element found
+ * after a re-render is still the node that was scanned. Synchronous: a
+ * component subtree is small.
+ */
+export function structuralHash(element: Element, host: Pick<ExtractorHost, 'resolveShadowRoot'>): number {
+  const work = extractStructure(element.ownerDocument, {
+    root: element,
+    redactText: true, // only the text kind enters the hash
+    maxElements: MAX_ELEMENTS,
+    resolveShadowRoot: host.resolveShadowRoot,
+  });
+  let step = work.next();
+  while (!step.done) step = work.next();
+  const hash = step.value.hashes[0];
+  if (hash === undefined) throw new Error('A subtree walk always records its root.');
+  return hash;
 }
 
 /** Accumulates wall-clock time per phase; a phase that runs twice (stabilise around a deep scan) adds up. */
