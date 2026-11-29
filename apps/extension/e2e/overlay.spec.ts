@@ -23,14 +23,14 @@ async function scanFixture(extension: ExtensionBrowser, query = '') {
   const panel = await extension.openPanel(tabId);
   const panelErrors = collectErrors(panel);
   await panel.getByRole('button', { name: 'Scan page' }).click();
-  await expect(panel.getByTestId('atom-list')).toBeVisible();
+  await expect(panel.getByTestId('component-list')).toBeVisible();
   return { page, panel, pageErrors, panelErrors, probe: await OverlayProbe.attach(page) };
 }
 
 /** Narrows the list to the one component whose root carries `classToken`. */
 async function findComponent(panel: Page, classToken: string) {
   await panel.getByRole('searchbox', { name: 'Search components' }).fill(classToken);
-  const row = panel.getByTestId('atom-row');
+  const row = panel.getByTestId('component-row');
   await expect(row).toHaveCount(1);
   return row;
 }
@@ -41,6 +41,31 @@ async function pin(panel: Page, classToken: string) {
   await expect(row).toHaveClass(/pinned/);
   return row;
 }
+
+test('lists components with their instance and atom counts, and shows parts and atoms in the detail view', async ({
+  extension,
+}) => {
+  const { panel, probe } = await scanFixture(extension);
+
+  const row = await findComponent(panel, 'product-card');
+  await expect(row.getByTestId('instance-count')).toHaveText('24');
+  await expect(row.getByTestId('atom-count')).toHaveText('1');
+  // The card's image box sits once in every card: a part of the card, not a component of its own.
+  await panel.getByRole('searchbox', { name: 'Search components' }).fill('');
+  const descriptors = await panel.getByTestId('component-row').locator('.descriptor').allTextContents();
+  expect(descriptors).not.toContain('div');
+  expect(descriptors).toContain('button'); // the Add button is a control: reused on its own
+
+  await findComponent(panel, 'product-card');
+  await row.getByRole('button', { name: /^Open/ }).click();
+  const detail = panel.getByTestId('component-detail');
+  await expect(detail.getByTestId('part')).toHaveCount(1);
+  await expect(detail.getByTestId('part')).toContainText('24 · in 100%');
+  await expect(detail.getByTestId('atom')).toHaveCount(1);
+  await expect(detail.getByTestId('confidence')).toHaveAttribute('data-band', 'high');
+  await expect(detail.getByTestId('instance')).toHaveCount(24);
+  await probe.expectAligned('focus', '.product-card'); // opening pins every instance
+});
 
 test('outlines every instance within 1 px, before and after scroll, resize and inner-container scroll', async ({
   extension,
@@ -154,12 +179,12 @@ test('hover outlines are transient, and X-ray outlines every component in its ow
   const row = await findComponent(panel, 'feed-row');
   await row.hover();
   await probe.expectAligned('hover', '.feed-row');
-  await panel.getByTestId('atom-list').hover({ position: { x: 5, y: 200 } }); // empty space below the row
+  await panel.getByTestId('component-list').hover({ position: { x: 5, y: 200 } }); // empty space below the row
   await panel.mouse.move(0, 0);
   await expect.poll(async () => (await probe.boxes('hover')).length).toBe(0);
 
   await panel.getByRole('searchbox', { name: 'Search components' }).fill('');
-  const components = await panel.getByTestId('atom-row').count();
+  const components = await panel.getByTestId('component-row').count();
   await panel.getByRole('button', { name: 'X-ray' }).click();
   await expect
     .poll(async () => new Set((await probe.boxes('xray')).map(({ group }) => group)).size)
@@ -211,12 +236,12 @@ test('drives the inventory from the keyboard', async ({ extension }) => {
   await panel.keyboard.press('Backspace');
   await panel.keyboard.press('Enter'); // leaves the search field
   await panel.keyboard.press('j');
-  await expect(panel.getByTestId('atom-row').nth(1)).toHaveAttribute('aria-selected', 'true');
+  await expect(panel.getByTestId('component-row').nth(1)).toHaveAttribute('aria-selected', 'true');
   await panel.keyboard.press('k');
   await panel.keyboard.press('Enter');
-  await expect(panel.getByTestId('atom-detail')).toBeVisible();
+  await expect(panel.getByTestId('component-detail')).toBeVisible();
   await panel.keyboard.press('Escape');
-  await expect(panel.getByTestId('atom-list')).toBeVisible();
+  await expect(panel.getByTestId('component-list')).toBeVisible();
 });
 
 test(`re-measures about 500 outlines within ${FRAME_BUDGET_MS} ms on resize`, async ({ extension }) => {

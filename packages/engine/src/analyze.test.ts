@@ -68,21 +68,46 @@ const page = buildSnapshot(
 describe('analyzeSnapshot', () => {
   const analysis = analyzeSnapshot(page);
 
+  const byDescriptor = (descriptor: string) =>
+    analysis.components.find((component) => component.descriptor === descriptor);
+
   it('finds the repeated product card, its button and the nav items', () => {
-    const descriptors = analysis.atoms.map((atom) => `${atom.instanceCount} ${atom.descriptor}`);
+    const descriptors = analysis.components.map((c) => `${c.instanceCount} ${c.descriptor}`);
     expect(descriptors).toContain('3 article(img, h3, span[price], button)');
     expect(descriptors).toContain('3 button');
     expect(descriptors).toContain('5 li(a)');
   });
 
+  it('folds the link filling each nav item into the item as a part', () => {
+    const navItem = byDescriptor('li(a)');
+    expect(navItem?.parts.map((part) => [part.descriptor, part.instanceCount, part.coverage])).toEqual([
+      ['a', 5, 1],
+    ]);
+    expect(analysis.components.some((component) => component.descriptor === 'a')).toBe(false);
+  });
+
   it('keeps landmarks that occur once', () => {
-    const landmarks = analysis.atoms.filter((atom) => atom.landmark).map((atom) => atom.role);
+    const landmarks = analysis.components.filter((c) => c.landmark).map((c) => c.role);
     expect(landmarks.sort()).toEqual(['banner', 'main', 'navigation']);
   });
 
   it('reports the class tokens every instance shares, without utilities or per-instance names', () => {
-    const article = analysis.atoms.find((atom) => atom.tag === 'article');
-    expect(article?.classTokens).toEqual(['product-tile']);
+    expect(byDescriptor('article(img, h3, span[price], button)')?.classTokens).toEqual(['product-tile']);
+  });
+
+  it('lists every member atom, each pointing at its top-level component', () => {
+    const ids = new Set(analysis.components.map((component) => component.id));
+    expect(analysis.atoms.every((atom) => ids.has(atom.component))).toBe(true);
+    const listed = analysis.components.flatMap((c) => [...c.atoms, ...c.parts.flatMap((p) => p.atoms)]);
+    expect(analysis.atoms.map((atom) => atom.id).sort()).toEqual([...listed].sort());
+  });
+
+  it('scores every component with a confidence band', () => {
+    for (const { confidence } of analysis.components) {
+      expect(confidence.score).toBeGreaterThanOrEqual(0);
+      expect(confidence.score).toBeLessThanOrEqual(1);
+    }
+    expect(byDescriptor('article(img, h3, span[price], button)')?.confidence.band).toBe('high');
   });
 
   it('produces a result that matches the published schema', () => {
@@ -97,15 +122,29 @@ describe('analyzeSnapshot', () => {
   it('times each phase with the injected clock', () => {
     let tick = 0;
     const { timings } = analyzeSnapshot(page, { now: () => (tick += 2) });
-    expect(timings).toEqual({ tree: 2, candidates: 2, fingerprints: 2, atoms: 2, total: 8 });
+    expect(timings).toEqual({
+      tree: 2,
+      candidates: 2,
+      fingerprints: 2,
+      atoms: 2,
+      clustering: 2,
+      refine: 2,
+      total: 12,
+    });
   });
 
   it('applies settings overrides', () => {
-    const strict = analyzeSnapshot(page, { settings: { minAtomInstances: 4 } });
-    expect(strict.atoms.every((atom) => atom.instanceCount >= 4 || atom.landmark)).toBe(true);
+    const strict = analyzeSnapshot(page, { settings: { minComponentInstances: 4 } });
+    expect(strict.components.every((c) => c.instanceCount >= 4 || c.landmark)).toBe(true);
+    expect(strict.components.map((c) => c.descriptor)).toContain('li(a)');
   });
 
   it('rejects out-of-range settings with a typed error', () => {
     expect(() => analyzeSnapshot(page, { settings: { minCandidateArea: -1 } })).toThrow(EngineError);
+    expect(() => analyzeSnapshot(page, { settings: { mergeThreshold: 1.5 } })).toThrow(EngineError);
+    expect(() => analyzeSnapshot(page, { settings: { styleWeight: Number.NaN } })).toThrow(EngineError);
+    expect(() => analyzeSnapshot(page, { settings: { structureWeight: 0, styleWeight: 0 } })).toThrow(
+      'cannot both be 0',
+    );
   });
 });

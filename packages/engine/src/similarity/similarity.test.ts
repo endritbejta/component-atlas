@@ -1,0 +1,179 @@
+import { describe, expect, it } from 'vitest';
+import { buildExactAtoms, type ExactAtom } from '../atoms/exact-atoms';
+import { DEFAULT_SETTINGS } from '../config';
+import type { Candidate } from '../fingerprint/fingerprint';
+import { MAX_DISTINCT_SIMILARITY, atomSimilarity, profileAtom, sharedValues } from './atom-similarity';
+import { sortedJaccard } from './jaccard';
+import { parseStyleSignature, styleSimilarity } from './style-similarity';
+
+const SIGNATURE = 'bg:fff fg:333 bd:box r:5-12 sh:1 fs:m fw:4 op:1';
+
+describe('sortedJaccard', () => {
+  it.each([
+    [[], [], 1],
+    [['a'], [], 0],
+    [['a', 'b'], ['a', 'b'], 1],
+    [['a', 'b', 'c'], ['b', 'c', 'd'], 0.5],
+    [['a'], ['b'], 0],
+  ])('%j ~ %j = %d', (a, b, expected) => {
+    expect(sortedJaccard(a, b)).toBe(expected);
+  });
+
+  it('shrinks small sets with a prior: one shared path of one is weaker than ten of ten', () => {
+    expect(sortedJaccard(['a'], ['a'], 1)).toBe(0.5);
+    const ten = Array.from({ length: 10 }, (_, i) => `p${i}`);
+    expect(sortedJaccard(ten, ten, 1)).toBeCloseTo(10 / 11);
+  });
+});
+
+describe('styleSimilarity', () => {
+  const sim = (a: string, b: string) => styleSimilarity(parseStyleSignature(a), parseStyleSignature(b));
+
+  it('is 1 for equal signatures', () => {
+    expect(sim(SIGNATURE, SIGNATURE)).toBe(1);
+  });
+
+  it('is unknown (null) when either side was not styled, so the caller leaves style out', () => {
+    expect(sim('unstyled', SIGNATURE)).toBeNull();
+    expect(sim('unstyled', 'unstyled')).toBeNull();
+  });
+
+  it('scores near colours as near and distant ones as different', () => {
+    const near = sim(SIGNATURE, SIGNATURE.replace('bg:fff', 'bg:eee'));
+    const far = sim(SIGNATURE, SIGNATURE.replace('bg:fff', 'bg:00f'));
+    expect(near).toBeGreaterThan(far ?? 1);
+    expect(near).toBeLessThan(1);
+    // Only the background differs, at weight 0.15 of 0.7.
+    expect(far).toBeCloseTo(1 - 0.15 / 0.7);
+  });
+
+  it('counts a translucent background as partly different from an opaque one', () => {
+    expect(sim(SIGNATURE, SIGNATURE.replace('bg:fff', 'bg:fff/5'))).toBeCloseTo(1 - (0.15 * 0.5) / 0.7);
+  });
+
+  it('treats neighbouring radius and font-size buckets as half alike', () => {
+    expect(sim(SIGNATURE, SIGNATURE.replace('r:5-12', 'r:13+'))).toBeCloseTo(1 - (0.075 * 0.5) / 0.7);
+    expect(sim(SIGNATURE, SIGNATURE.replace('fs:m', 'fs:xl'))).toBeCloseTo(1 - 0.1 / 0.7);
+  });
+
+  it('compares background images and unparsed colours by equality', () => {
+    expect(
+      sim(SIGNATURE.replace('bg:fff', 'bg:url'), SIGNATURE.replace('bg:fff', 'bg:gradient')),
+    ).toBeCloseTo(1 - 0.15 / 0.7);
+  });
+});
+
+const candidate = (node: number, overrides: Partial<Candidate> = {}): Candidate => ({
+  node,
+  outer: node,
+  tag: 'article',
+  role: 'article',
+  landmark: false,
+  control: false,
+  context: 'li',
+  shapeHash: 'aaaa',
+  styleSignature: SIGNATURE,
+  shingles: ['article', 'article>h3', 'article>img', 'article>p'],
+  descriptor: 'article(img, h3, p)',
+  classes: { tokens: ['card'], modifiers: [], scopes: [] },
+  omittedRepeats: 0,
+  ...overrides,
+});
+
+const atomOf = (...members: Candidate[]): ExactAtom => {
+  const [atom] = buildExactAtoms(members);
+  if (!atom) throw new Error('no atom');
+  return atom;
+};
+
+describe('profileAtom', () => {
+  it('represents an atom by its most common shingle set and the class tokens all members share', () => {
+    const profile = profileAtom(
+      atomOf(
+        candidate(1, { classes: { tokens: ['card', 'featured'], modifiers: [], scopes: [] } }),
+        candidate(2, { shingles: ['article', 'article>h3'] }),
+        candidate(3),
+      ),
+    );
+    expect(profile.shingles).toEqual(['article', 'article>h3', 'article>img', 'article>p']);
+    expect(profile.paths).toEqual(['article>h3', 'article>img', 'article>p']);
+    expect(profile.classTokens).toEqual(['card']);
+  });
+
+  it('lists shared values in the first list’s order', () => {
+    expect(
+      sharedValues([
+        ['a', 'b', 'c'],
+        ['c', 'a'],
+        ['a', 'c', 'd'],
+      ]),
+    ).toEqual(['a', 'c']);
+    expect(sharedValues([])).toEqual([]);
+  });
+});
+
+describe('atomSimilarity', () => {
+  const card = profileAtom(atomOf(candidate(1)));
+  const withBadge = profileAtom(
+    atomOf(
+      candidate(2, {
+        shapeHash: 'bbbb',
+        shingles: ['article', 'article>h3', 'article>img', 'article>p', 'article>span'],
+      }),
+    ),
+  );
+
+  it('is 1 for an atom with itself, and below 1 for distinct atoms even when every signal agrees', () => {
+    expect(atomSimilarity(card, card, DEFAULT_SETTINGS)).toBe(1);
+    // Leaves have no paths, so equal style and classes would score a full 1 without the cap.
+    const leaf = (node: number, shapeHash: string) =>
+      profileAtom(atomOf(candidate(node, { tag: 'a', role: 'link', shapeHash, shingles: ['a'] })));
+    expect(atomSimilarity(leaf(3, 'cccc'), leaf(4, 'dddd'), DEFAULT_SETTINGS)).toBe(MAX_DISTINCT_SIMILARITY);
+  });
+
+  it('scores a card with an optional badge close to the card without one', () => {
+    // paths: 3 of 4 shared, with the prior 3/5; style 1; classes 1.
+    const expected = (0.45 * (3 / 5) + 0.3 + 0.15) / 0.9;
+    expect(atomSimilarity(card, withBadge, DEFAULT_SETTINGS)).toBeCloseTo(expected);
+  });
+
+  it('never matches roots of a different tag or role', () => {
+    const section = profileAtom(atomOf(candidate(4, { tag: 'section', role: null, shapeHash: 'dddd' })));
+    expect(atomSimilarity(card, section, DEFAULT_SETTINGS)).toBe(0);
+  });
+
+  it('leaves out a signal one side lacks and re-normalises the rest', () => {
+    const bare = profileAtom(
+      atomOf(
+        candidate(5, {
+          shapeHash: 'eeee',
+          styleSignature: 'unstyled',
+          classes: { tokens: [], modifiers: [], scopes: [] },
+        }),
+      ),
+    );
+    // Only structure is left: the paths are equal, 3 of 3 with the prior 3/4.
+    expect(atomSimilarity(card, bare, DEFAULT_SETTINGS)).toBeCloseTo(3 / 4);
+  });
+
+  it('judges childless atoms on style and classes alone', () => {
+    const leaf = (node: number, shapeHash: string, styleSignature: string) =>
+      profileAtom(
+        atomOf(
+          candidate(node, {
+            tag: 'a',
+            role: 'link',
+            shapeHash,
+            styleSignature,
+            shingles: ['a'],
+            classes: { tokens: [], modifiers: [], scopes: [] },
+          }),
+        ),
+      );
+    const grey = leaf(6, 'ffff', SIGNATURE.replace('fg:333', 'fg:999'));
+    const blue = leaf(7, '1111', SIGNATURE.replace('fg:333', 'fg:00f'));
+    expect(atomSimilarity(grey, blue, DEFAULT_SETTINGS)).toBeCloseTo(
+      styleSimilarity(grey.style, blue.style) ?? -1,
+    );
+  });
+});

@@ -1,9 +1,17 @@
 export {
+  CONFIDENCE_BANDS,
   REJECTION_REASONS,
   atomSchema,
+  componentSchema,
+  confidenceSchema,
   pageAnalysisSchema,
+  partSchema,
   type Atom,
+  type Component,
+  type Confidence,
+  type ConfidenceBand,
   type PageAnalysis,
+  type Part,
   type RejectionReason,
 } from './analysis';
 export {

@@ -48,7 +48,7 @@ test.describe('live corpus pages', () => {
 
       const clicked = Date.now();
       await panel.getByRole('button', { name: 'Scan page' }).click();
-      await expect(panel.getByTestId('atom-list')).toBeVisible({ timeout: 60_000 });
+      await expect(panel.getByTestId('component-list')).toBeVisible({ timeout: 60_000 });
       const visibleAfter = Date.now() - clicked;
       const timing = await panel
         .getByTestId('scan-timing')
@@ -63,7 +63,7 @@ test.describe('live corpus pages', () => {
       const probe = await OverlayProbe.attach(page);
       const checked: string[] = [];
       for (let index = 0; index < COMPONENTS_PER_PAGE; index++) {
-        const row = panel.getByTestId('atom-row').nth(index);
+        const row = panel.getByTestId('component-row').nth(index);
         const descriptor = (await row.locator('.descriptor').textContent()) ?? '';
         for (const step of ['initial', 'scrolled', 'resized'] as const) {
           if (step === 'scrolled')
@@ -89,7 +89,7 @@ test.describe('live corpus pages', () => {
  * instances), then compares every visible focus outline with its instance.
  */
 async function checkComponent(panel: Page, page: Page, probe: OverlayProbe, index: number): Promise<string> {
-  const row = panel.getByTestId('atom-row').nth(index);
+  const row = panel.getByTestId('component-row').nth(index);
   await row.hover(); // the open button only shows on the hovered or selected row
   await row.getByRole('button', { name: /^Open/ }).click();
   const instances = panel.getByTestId('instance');

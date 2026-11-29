@@ -12,7 +12,8 @@ const SEED_B = 0x050c5d1f;
 const PRIME_A = 0x01000193;
 const PRIME_B = 0x2c1b3c6d;
 
-function fmix32(h: number): number {
+/** Murmur3's 32-bit finaliser: every input bit affects every output bit. */
+export function fmix32(h: number): number {
   h ^= h >>> 16;
   h = Math.imul(h, 0x85ebca6b);
   h ^= h >>> 13;

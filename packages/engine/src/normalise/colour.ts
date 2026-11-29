@@ -127,3 +127,31 @@ function oklabToSrgb(l: number, a: number, b: number): Omit<Rgba, 'a'> {
     b: gamma(-0.0041960863 * L - 0.7034186147 * M + 1.707614701 * S),
   };
 }
+
+/** CIE Lab (D65), for perceptual distances. */
+export interface Lab {
+  readonly l: number;
+  readonly a: number;
+  readonly b: number;
+}
+
+const linear = (channel: number): number =>
+  channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+
+/** sRGB → linear sRGB → XYZ (D65) → CIE Lab (D65). Alpha is ignored. */
+export function srgbToLab({ r, g, b }: Omit<Rgba, 'a'>): Lab {
+  const [lr, lg, lb] = [linear(r), linear(g), linear(b)];
+  const x = (0.4124564 * lr + 0.3575761 * lg + 0.1804375 * lb) / 0.95047;
+  const y = 0.2126729 * lr + 0.7151522 * lg + 0.072175 * lb;
+  const z = (0.0193339 * lr + 0.119192 * lg + 0.9503041 * lb) / 1.08883;
+  const epsilon = 216 / 24389;
+  const kappa = 24389 / 27;
+  const f = (t: number) => (t > epsilon ? Math.cbrt(t) : (kappa * t + 16) / 116);
+  const [fx, fy, fz] = [f(x), f(y), f(z)];
+  return { l: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz) };
+}
+
+/** CIE76 colour difference: Euclidean distance in Lab. About 2.3 is a just-noticeable difference. */
+export function deltaE76(first: Lab, second: Lab): number {
+  return Math.hypot(first.l - second.l, first.a - second.a, first.b - second.b);
+}

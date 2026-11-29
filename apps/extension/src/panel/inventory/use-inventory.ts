@@ -7,16 +7,16 @@ import {
   filterInventory,
   inventoryReducer,
   toInventory,
-  type InventoryAtom,
+  type InventoryComponent,
 } from './inventory-state';
-import type { Atom } from '@component-atlas/schema';
+import type { Component } from '@component-atlas/schema';
 
 /**
  * The inventory's state, plus the effect that mirrors it onto the page's
  * overlay. One instance per scan: the panel remounts it when a scan finishes.
  */
-export function useInventory(atoms: readonly Atom[], page: PageClient) {
-  const inventory = useMemo(() => toInventory(atoms), [atoms]);
+export function useInventory(components: readonly Component[], page: PageClient) {
+  const inventory = useMemo(() => toInventory(components), [components]);
   const [state, dispatch] = useReducer(inventoryReducer, INITIAL_INVENTORY);
   const visible = useMemo(() => filterInventory(inventory, state.query), [inventory, state.query]);
   const [highlightError, setHighlightError] = useState<string | null>(null);
@@ -48,16 +48,16 @@ export function useInventory(atoms: readonly Atom[], page: PageClient) {
     [page],
   );
 
-  const byId = (id: string | null): InventoryAtom | undefined =>
-    id === null ? undefined : inventory.find(({ atom }) => atom.id === id);
+  const byId = (id: string | null): InventoryComponent | undefined =>
+    id === null ? undefined : inventory.find(({ component }) => component.id === id);
 
   return {
     state,
     dispatch,
     inventory,
     visible,
-    openAtom: byId(state.open),
-    cursorAtom: visible[state.cursor],
+    openComponent: byId(state.open),
+    cursorComponent: visible[state.cursor],
     highlightError,
   };
 }

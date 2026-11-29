@@ -4,7 +4,7 @@ import { useInventory } from '../inventory/use-inventory';
 import { useShortcuts } from '../inventory/use-shortcuts';
 import { usePageChanges } from '../use-page-changes';
 import type { ScanOutcome } from '../use-scan';
-import { AtomDetailView } from './AtomDetailView';
+import { ComponentDetailView } from './ComponentDetailView';
 import { InventoryView } from './InventoryView';
 import { ScanSummaryView } from './ScanSummaryView';
 
@@ -14,21 +14,19 @@ interface ScanResultViewProps {
   onRescan: () => void;
 }
 
-/** A finished scan: its summary, page notices, and the inventory or one atom's detail. */
+/** A finished scan: its summary, page notices, and the inventory or one component's detail. */
 export function ScanResultView({ outcome, pageGone, onRescan }: ScanResultViewProps) {
   const { analysis, page } = outcome;
   const searchRef = useRef<HTMLInputElement>(null);
-  const { state, dispatch, visible, inventory, openAtom, cursorAtom, highlightError } = useInventory(
-    analysis.atoms,
-    page,
-  );
+  const { state, dispatch, visible, inventory, openComponent, cursorComponent, highlightError } =
+    useInventory(analysis.components, page);
   const change = usePageChanges(page);
   useShortcuts({
     dispatch,
     searchRef,
     visibleCount: visible.length,
-    cursorAtom: cursorAtom?.atom.id,
-    detailOpen: openAtom !== undefined,
+    cursorComponent: cursorComponent?.component.id,
+    detailOpen: openComponent !== undefined,
   });
 
   return (
@@ -57,9 +55,10 @@ export function ScanResultView({ outcome, pageGone, onRescan }: ScanResultViewPr
           Highlighting failed: {highlightError}
         </p>
       )}
-      {openAtom ? (
-        <AtomDetailView
-          entry={openAtom}
+      {openComponent ? (
+        <ComponentDetailView
+          entry={openComponent}
+          atoms={analysis.atoms}
           page={page}
           pageVersion={change?.mutatedNodes ?? 0}
           onBack={() => {

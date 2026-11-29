@@ -5,9 +5,10 @@ components (cards, buttons, navs, forms) by grouping repeated DOM structures. It
 Manifest V3 extension with its UI in the side panel. It has no backend, and it sends no page data
 anywhere.
 
-> **Status:** task 5, the first end-to-end slice. A scan in the side panel extracts a versioned
-> snapshot of the page, runs the engine on it in a Web Worker and lists the exact component atoms;
-> hovering, pinning or X-raying them outlines their instances on the page through an overlay. A
+> **Status:** task 6, engine v1. A scan in the side panel extracts a versioned snapshot of the
+> page, runs the engine on it in a Web Worker and lists the page's components: clusters of
+> near-duplicate atoms, with their parts folded in and a confidence score. Hovering, pinning or
+> X-raying a component outlines all of its instances on the page through an overlay. A
 > Playwright CLI captures the same snapshots into a frozen fixture corpus, `pnpm atlas` reports
 > the engine over it, `pnpm label` edits ground-truth labels and `pnpm atlas eval` scores the
 > engine against them with a regression rule. Naming, variants, thumbnails, persistence,
@@ -59,17 +60,17 @@ anywhere.
 
 ## Packages
 
-| Path                 | Role                                                                                                                                                | May use the DOM?                |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| `packages/schema`    | Shared types and Zod schemas: `defineOperation`, `scanOperation`, the snapshot format (`NodeRecord`), the engine's `PageAnalysis`, ARIA role tables | no                              |
-| `packages/messaging` | Runs operations over a `Transport`: `callOperation`, `handleOperation`, `OperationError`                                                            | no (worker-safe)                |
-| `packages/extractor` | DOM → `Snapshot`: stabilise, pass 1 (structure), pass 2 (styles). Content script and Playwright                                                     | yes                             |
-| `packages/engine`    | `Snapshot` → `PageAnalysis`: wrapper collapsing, class normalisation, candidates, fingerprints, exact atoms. Runs in a Worker and in Node           | **never** (no Node APIs either) |
-| `apps/extension`     | WXT + React MV3 extension: `src/entrypoints`, `src/panel` (inventory UI), `src/content` (registry, overlay), `src/engine` (worker), `src/messaging` | yes                             |
-| `tools/capture`      | `pnpm capture`: Playwright CLI that injects the extractor bundle and writes `fixtures/pages/<slug>`                                                 | —                               |
-| `tools/atlas`        | `pnpm atlas`: engine reports and `eval` over fixtures; owns the fixture layout (snapshots, labels, eval corpus, baseline)                           | —                               |
-| `tools/eval`         | Pure detection metrics (B-cubed, ARI, cluster matching, split/merge errors, name rate), the baseline and the regression rule                        | no (no Node APIs either)        |
-| `tools/label`        | `pnpm label`: local labelling tool (Node server + Vite/React app) that reads snapshots and writes `labels.json`                                     | the app only                    |
+| Path                 | Role                                                                                                                                                  | May use the DOM?                |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `packages/schema`    | Shared types and Zod schemas: `defineOperation`, `scanOperation`, the snapshot format (`NodeRecord`), the engine's `PageAnalysis`, ARIA role tables   | no                              |
+| `packages/messaging` | Runs operations over a `Transport`: `callOperation`, `handleOperation`, `OperationError`                                                              | no (worker-safe)                |
+| `packages/extractor` | DOM → `Snapshot`: stabilise, pass 1 (structure), pass 2 (styles). Content script and Playwright                                                       | yes                             |
+| `packages/engine`    | `Snapshot` → `PageAnalysis`: wrapper collapsing, class normalisation, candidates, fingerprints, atoms, clustering, parts, confidence. Worker and Node | **never** (no Node APIs either) |
+| `apps/extension`     | WXT + React MV3 extension: `src/entrypoints`, `src/panel` (inventory UI), `src/content` (registry, overlay), `src/engine` (worker), `src/messaging`   | yes                             |
+| `tools/capture`      | `pnpm capture`: Playwright CLI that injects the extractor bundle and writes `fixtures/pages/<slug>`                                                   | —                               |
+| `tools/atlas`        | `pnpm atlas`: engine reports and `eval` over fixtures; owns the fixture layout (snapshots, labels, eval corpus, baseline)                             | —                               |
+| `tools/eval`         | Pure detection metrics (B-cubed, ARI, cluster matching, split/merge errors, name rate), the baseline and the regression rule                          | no (no Node APIs either)        |
+| `tools/label`        | `pnpm label`: local labelling tool (Node server + Vite/React app) that reads snapshots and writes `labels.json`                                       | the app only                    |
 
 Boundary rules, enforced by tooling:
 
@@ -165,9 +166,15 @@ Done means `pnpm install`, `pnpm build`, `pnpm typecheck`, `pnpm lint` and `pnpm
   normalisation, the generated-hash detector, colour parsing, wrapper collapsing and candidate
   rules, plus fast-check properties: content edits never change a shape hash, appending
   siblings identical to a repeated child never changes the parent's, and candidate order never
-  changes atoms or ids.
+  changes atoms or ids. Engine v1 adds specifications of Jaccard (with its small-set prior),
+  style-signature similarity, atom similarity, MinHash/LSH blocking, the heap, average linkage
+  (no chaining, instance weighting, tie order), the parts rule's boundary and confidence, plus
+  fast-check properties on random pages of repeated templates: the analysis is deterministic,
+  every candidate is in at most one component or part, every part instance sits strictly inside
+  an instance of its component, and a merge threshold of 1 reproduces the exact atoms.
 - **Golden reports** (`tools/atlas/src/golden.test.ts`) run the engine on four corpus pages and
-  compare the full atom report with `tools/atlas/golden/<slug>.txt`. A change to groupings shows
+  compare the full component report (member atoms, parts, confidence) with
+  `tools/atlas/golden/<slug>.txt`. A change to groupings shows
   up as a reviewable diff; after an intended one, run `pnpm test:unit -u` and review the diff.
 - **Eval tests.** Metric specifications on hand-computed examples (perfect, all-merged,
   all-split, a mixed B-cubed and ARI case, noise and missed nodes), matching, split and merge
@@ -183,7 +190,10 @@ Done means `pnpm install`, `pnpm build`, `pnpm typecheck`, `pnpm lint` and `pnpm
   containers); the inventory reducer, search, highlight derivation and request coalescing.
 - **Overlay tests (Playwright)**, `apps/extension/e2e/overlay.spec.ts`, on
   `e2e/fixtures/overlay.html` (product grid, sticky header, nested scroll containers, fixed
-  toolbar, a list that re-renders). They read the overlay's boxes through CDP, which sees into
+  toolbar, a list that re-renders). A scan lists components with their instance and atom counts,
+  folds the product card's image box into the card as a part while its button stays top-level,
+  and the detail view shows the part, the member atoms and the confidence. The tests read the
+  overlay's boxes through CDP, which sees into
   its closed shadow root, and assert that every box is within 1 px of its element's
   `getBoundingClientRect()` after window scroll, resize and inner-container scroll; that boxes
   follow re-rendered elements and the detail view lists removed ones as no longer on the page;
@@ -220,22 +230,28 @@ contents`, an `<svg>` icon, a password field), that two captures give byte-ident
 
 ## Inventory and overlay
 
-The panel lists the kept atoms, most instances first, in a virtualised list. Each row shows the
-atom's colour, its structure descriptor as a provisional name, the root role or tag, a landmark
-badge and the instance count. The summary line above it gives the counts and the scan's
-timings (extract in the page + transfer + analyse in the worker); it unfolds to the snapshot's
-statistics.
+The panel lists the top-level components, most instances first, in a virtualised list. Each row
+shows the component's colour, its medoid's structure descriptor as a provisional name, the root
+role or tag, a landmark badge, the number of member atoms and the instance count. Every
+highlight covers all of a component's instances, whichever atom each belongs to. The summary line
+above the list gives the counts and the scan's timings (extract in the page + transfer + analyse
+in the worker); it unfolds to the snapshot's statistics.
 
 | Input                               | Effect                                                          |
 | ----------------------------------- | --------------------------------------------------------------- |
 | hover a row                         | transient dashed outline on every instance                      |
 | click a row, or `h`                 | pins the highlight: solid outlines with numbered badges         |
-| `›` on a row, double-click, `Enter` | detail view: structure, coarse style, instances (pins the atom) |
+| `›` on a row, double-click, `Enter` | detail view (pins the component): see below                     |
 | click an instance                   | scrolls the page to it and pulses its outline                   |
-| **X-ray**, or `x`                   | outlines every listed atom at once, each in its own colour      |
+| **X-ray**, or `x`                   | outlines every listed component at once, each in its own colour |
 | `/`                                 | search descriptor, tag, role, class tokens and scope ids        |
 | `j` / `k`                           | move the cursor                                                 |
 | `Esc`                               | close the detail view and clear the hover and pinned highlights |
+
+The detail view shows the root, the confidence band (its inputs on hover), the medoid's coarse
+style, the parts (instances, the share of the component's instances that contain each, and any
+outside them), the member atoms (the medoid first) and the instances with their positions.
+Naming, variants, thumbnails, persistence and export are later tasks.
 
 The panel suggests a rescan once 5% of the scanned nodes have changed, and says so when the page
 navigates or reloads. Thresholds and names live in `apps/extension/src/config.ts`.
@@ -257,12 +273,12 @@ navigates or reloads. Thresholds and names live in `apps/extension/src/config.ts
   panel disconnects. Known limit: it draws under the browser's top layer (modal dialogs,
   popovers).
 
-## Detection engine (v0)
+## Detection engine (v1)
 
 `analyzeSnapshot(snapshot, { settings })` in `packages/engine` is pure and deterministic: the
 same snapshot and settings give the same `PageAnalysis` (`packages/schema/src/analysis.ts`),
 timings aside. Thresholds live in `packages/engine/src/config.ts` (`EngineSettings` is what the
-eval harness sweeps); the stages are exported for it too. In order (plan §6.2–6.6):
+eval harness sweeps); the stages are exported for it too. In order (plan §6.2–6.8):
 
 1. **Index and collapse wrappers.** The node list is checked (ids, pre-order) and indexed. A node
    with one element child, the same rect within 1 px, no box styling, no role, no text and a
@@ -274,9 +290,46 @@ eval harness sweeps); the stages are exported for it too. In order (plan §6.2�
    runs of equal siblings folded once (`li+`); path shingles to depth 4; a readable coarse style
    signature (`bg:fff fg:333 bd:box r:5-12 sh:1 fs:m fw:4 op:1`, colours parsed from
    `rgb`/`lab`/`oklab`/`oklch`); a structure descriptor (`article(img, div(h3, span[price]), button)`);
-   normalised classes (CSS Modules, BEM, styled-components, scopes, utilities, hashes).
-4. **Exact atoms.** Group by shape hash and style signature; keep two or more instances, or a
-   landmark. Ids derive from the key; atoms sort by instance count, then key.
+   normalised classes (CSS Modules, BEM, styled-components, scopes, utilities, hashes); the parent's
+   label; and whether the candidate is an atomic control (a button, input, tab, or a link drawn as
+   a visible box).
+4. **Exact atoms.** Group by shape hash and style signature, singletons included. Ids derive from
+   the key; atoms sort by instance count, then key.
+5. **Cluster** (`src/similarity`, `src/clustering`, `src/components/cluster-atoms.ts`). Each atom
+   is profiled by its most common shingle set and the class tokens all its members share.
+   - **Similarity** is the weighted mean of three signals (weights `structureWeight` 0.45,
+     `styleWeight` 0.30, `classWeight` 0.15; a signal one side lacks is left out and the rest
+     re-normalise). Structure is Jaccard over the shingles below the root, which matching roots
+     share by construction, with a prior of 1 added to the union so that one shared path of one
+     scores 0.5, not 1. Style compares the signatures field by field: colours by CIE76 ΔE (1 up to
+     2, 0 from 25), radius and font size by bucket distance, the rest by equality. Roots of a
+     different tag or role score 0, and two distinct atoms never score a full 1.
+   - **Blocking.** MinHash over the full shingle sets (64 seeded permutations) and LSH with 16
+     bands of 4 rows propose the pairs to score; nothing compares all pairs.
+   - **Linkage.** Pairs scoring at least `edgeThreshold` (0.65) become edges; instance-weighted
+     average linkage, with missing edges as 0, merges while the average is at least
+     `mergeThreshold` (0.85). Each cluster is a component; its medoid (the member most similar
+     to the rest) gives it its id, descriptor and style. At 1 the components are the exact atoms.
+6. **Keep and fold parts** (`src/components/parts.ts`). Clusters with two or more instances, or a
+   landmark, are kept. A kept cluster X folds into Y as a part when at least `partContainment`
+   (0.8) of X's instances sit inside Y's instances and at least that share of them are the only X
+   in their Y. Parts of parts fold into the top-level ancestor. What stays top-level, and is
+   tested as the boundary: landmarks; X that also appears outside Y (standalone reuse); several
+   X per Y (list items); X that is all Y holds while X is drawn as a box and Y is not (a button
+   alone in a form: Y is only a frame); and atomic controls, unless the control is all Y holds
+   (the link filling a nav `li`, which is one unit with it). Each part records its coverage (the
+   share of Y's instances that contain it) and how many of its instances fell outside.
+7. **Confidence** (`src/components/confidence.ts`), plan §6.8: 0.35 cohesion (instance-weighted
+   similarity of the member atoms to the medoid) + 0.20 support (min(1, log₂(n + 1) / 3)) + 0.20
+   separation (1 − the medoid's highest similarity to a blocking neighbour's medoid) + 0.10
+   consistency (the larger share of instances under the most common parent label or style scope).
+   The plan's 0.15 `semantic` term needs naming rules, so it is left out and the weights
+   re-normalise; the source-evidence override waits for Phase 3. Bands: high ≥ 0.80, medium ≥
+   0.60, low below.
+
+`PageAnalysis` (engine `0.2.0`) lists the top-level `components` (member atom ids, instances,
+parts, confidence) and the member `atoms`, each pointing at its component. Counts give atoms,
+clusters, components and parts.
 
 ```bash
 pnpm atlas report fixtures/pages/shop-allbirds --top 20
@@ -290,7 +343,8 @@ pnpm atlas report --all
 pnpm atlas classes --all
 ```
 
-`report --all` prints one line per page with the median engine time of five runs. `classes`
+`report` prints each component with its confidence, its member atoms and its parts. `report --all`
+prints one line per page with the median engine time of five runs. `classes`
 shows how every class name in the corpus is normalised: the tuning loop for the hash detector.
 
 ## Evaluation
@@ -316,14 +370,16 @@ lists the shortcuts. The engine's atoms are an overlay (`A`) that is off by defa
 pnpm atlas eval [--page <slug>] [--update-baseline]
 ```
 
-`eval` runs the engine on each labelled page and compares its kept atoms with the labels over the
+`eval` runs the engine on each labelled page and compares its top-level components with the labels
+(parts are not predicted components, as the labelling guide says) over the
 union of labelled and predicted nodes; a node missing on one side is a singleton there. It prints:
 
 - **Per page:** B-cubed precision, recall and F1 over instances, the Adjusted Rand Index,
   components matched one to one (greedy, Jaccard ≥ 0.5), the accepted-name rate (`n/a` until the
   engine names components) and the change against the baseline.
-- **Worst errors per page:** splits (a component spread over atoms or not predicted), merges (an
-  atom mixing components) and noise (an atom nobody labelled).
+- **Worst errors per page:** splits (a labelled component spread over predicted ones or not
+  predicted), merges (a predicted component mixing labelled ones) and noise (a predicted
+  component nobody labelled).
 - **Averages:** micro (all items pooled) and macro (mean of pages), for all pages, reviewed and
   draft labels, and the tuning and held-out sets.
 
@@ -333,8 +389,29 @@ the pages it can compare drops by more than 0.02, or any page's F1 drops by more
 reported, not judged. `--update-baseline` records the run's scores after an intended change. The
 command is CI-ready but runs locally.
 
-Metrics are pure (`tools/eval`). A new predictor (approximate clustering, named components)
-plugs in as another `Predictor`: `Snapshot → { clusters, nodeOf }`.
+Metrics are pure (`tools/eval`). A new predictor (named components, variants) plugs in as
+another `Predictor`: `Snapshot → { clusters, nodeOf }`.
+
+### Engine v1 results (draft labels)
+
+Tuned on the 7 tuning pages only, with a small sweep of `mergeThreshold`, `edgeThreshold`,
+`partContainment` and the weights; the held-out pages were scored once, at the end. The
+baseline in `fixtures/eval-baseline.json` now holds the v1 scores.
+
+| macro            |     P |     R |    F1 |   ARI |
+| ---------------- | ----: | ----: | ----: | ----: |
+| all pages, v0    | 0.480 | 0.904 | 0.609 | 0.478 |
+| all pages, v1    | 0.606 | 0.825 | 0.656 | 0.533 |
+| tuning (7), v0   | 0.434 | 0.910 | 0.567 | 0.431 |
+| tuning (7), v1   | 0.583 | 0.804 | 0.615 | 0.485 |
+| held-out (3), v0 | 0.586 | 0.889 | 0.706 | 0.589 |
+| held-out (3), v1 | 0.662 | 0.876 | 0.752 | 0.645 |
+
+Most of the gain is the parts rule; on these labels merging itself is roughly neutral
+(`mergeThreshold: 1` scores 0.621 on the tuning pages, 0.85 scores 0.615), because merges also pull
+unlabelled singleton atoms into components. Recall falls where the labels name a part as a
+component (Hacker News vote buttons, the books star rating) or label the inner of two nested
+boxes (the books `article` inside its unstyled `li` grid cell).
 
 ## Fixture corpus
 

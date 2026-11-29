@@ -1,6 +1,6 @@
-import type { Atom, HighlightGroup, HighlightLayer } from '@component-atlas/schema';
+import type { Component, HighlightGroup, HighlightLayer } from '@component-atlas/schema';
 import { describe, expect, it, vi } from 'vitest';
-import { atomColour } from './colours';
+import { componentColour } from './colours';
 import { HighlightSync } from './highlight-sync';
 import {
   INITIAL_INVENTORY,
@@ -13,27 +13,42 @@ import {
 } from './inventory-state';
 import { summariseStyle } from './style-summary';
 
-const atom = (id: string, descriptor: string, instances: number[], extra: Partial<Atom> = {}): Atom => ({
+const component = (
+  id: string,
+  descriptor: string,
+  instances: number[],
+  extra: Partial<Component> = {},
+): Component => ({
   id: id.padEnd(16, '0'),
-  shapeHash: '0'.repeat(16),
-  styleSignature: 'bg:fff fg:333 bd:box r:5-12 sh:1 fs:m fw:4 op:1',
+  atoms: [id.padEnd(16, '0')],
   descriptor,
   tag: descriptor.split('(')[0] ?? 'div',
   role: null,
-  landmark: false,
   instanceCount: instances.length,
   instances,
+  styleSignature: 'bg:fff fg:333 bd:box r:5-12 sh:1 fs:m fw:4 op:1',
+  landmark: false,
   classTokens: [],
   scopeIds: [],
+  confidence: {
+    score: 0.9,
+    band: 'high',
+    inputs: { cohesion: 1, support: 1, separation: 0.7, consistency: 1 },
+  },
+  parts: [],
   ...extra,
 });
 
-const ATOMS = toInventory([
-  atom('a1', 'article(img, h3, span[price], button)', [10, 20, 30], { classTokens: ['product-card'] }),
-  atom('a2', 'li(a)', [5, 6]),
-  atom('a3', 'nav(ul(li+))', [2], { landmark: true, role: 'navigation' }),
+const COMPONENTS = toInventory([
+  // Two atoms (with and without a badge): the instances of both are the component's.
+  component('a1', 'article(img, h3, span[price], button)', [10, 20, 30], {
+    atoms: ['a1'.padEnd(16, '0'), 'b1'.padEnd(16, '0')],
+    classTokens: ['product-card'],
+  }),
+  component('a2', 'li(a)', [5, 6]),
+  component('a3', 'nav(ul(li+))', [2], { landmark: true, role: 'navigation' }),
 ]);
-const idOf = (index: number) => ATOMS[index]?.atom.id ?? '';
+const idOf = (index: number) => COMPONENTS[index]?.component.id ?? '';
 
 const run = (...actions: InventoryAction[]): InventoryState =>
   actions.reduce(inventoryReducer, INITIAL_INVENTORY);
@@ -49,14 +64,14 @@ describe('inventoryReducer', () => {
     expect(run({ type: 'move', by: 2, visible: 3 }, { type: 'search', query: 'li' }).cursor).toBe(0);
   });
 
-  it('pins and unpins an atom with the same toggle', () => {
-    const pinned = run({ type: 'togglePin', atom: idOf(0) });
+  it('pins and unpins a component with the same toggle', () => {
+    const pinned = run({ type: 'togglePin', component: idOf(0) });
     expect(pinned.pinned).toBe(idOf(0));
-    expect(inventoryReducer(pinned, { type: 'togglePin', atom: idOf(0) }).pinned).toBeNull();
+    expect(inventoryReducer(pinned, { type: 'togglePin', component: idOf(0) }).pinned).toBeNull();
   });
 
-  it('pins the atom it opens', () => {
-    expect(run({ type: 'hover', atom: idOf(1) }, { type: 'open', atom: idOf(0) })).toMatchObject({
+  it('pins the component it opens', () => {
+    expect(run({ type: 'hover', component: idOf(1) }, { type: 'open', component: idOf(0) })).toMatchObject({
       open: idOf(0),
       pinned: idOf(0),
       hovered: null,
@@ -66,8 +81,8 @@ describe('inventoryReducer', () => {
   it('clears the detail view and every highlight but X-ray on Esc', () => {
     const state = run(
       { type: 'toggleXray' },
-      { type: 'open', atom: idOf(0) },
-      { type: 'hover', atom: idOf(1) },
+      { type: 'open', component: idOf(0) },
+      { type: 'hover', component: idOf(1) },
       { type: 'clear' },
     );
 
@@ -77,48 +92,48 @@ describe('inventoryReducer', () => {
 
 describe('filterInventory', () => {
   it('keeps the engine order and matches every word against descriptor, tag, role and classes', () => {
-    expect(filterInventory(ATOMS, '').map(({ index }) => index)).toEqual([0, 1, 2]);
-    expect(filterInventory(ATOMS, 'PRICE button').map(({ index }) => index)).toEqual([0]);
-    expect(filterInventory(ATOMS, 'product-card').map(({ index }) => index)).toEqual([0]);
-    expect(filterInventory(ATOMS, 'navigation').map(({ index }) => index)).toEqual([2]);
-    expect(filterInventory(ATOMS, 'li')).toHaveLength(2); // li(a) and nav(ul(li+))
+    expect(filterInventory(COMPONENTS, '').map(({ index }) => index)).toEqual([0, 1, 2]);
+    expect(filterInventory(COMPONENTS, 'PRICE button').map(({ index }) => index)).toEqual([0]);
+    expect(filterInventory(COMPONENTS, 'product-card').map(({ index }) => index)).toEqual([0]);
+    expect(filterInventory(COMPONENTS, 'navigation').map(({ index }) => index)).toEqual([2]);
+    expect(filterInventory(COMPONENTS, 'li')).toHaveLength(2); // li(a) and nav(ul(li+))
   });
 });
 
 describe('desiredHighlights', () => {
-  it('outlines the hovered atom on the hover layer and the pinned one on the focus layer', () => {
+  it('outlines every instance of the hovered component on the hover layer and the pinned one on focus', () => {
     const layers = desiredHighlights(
-      run({ type: 'togglePin', atom: idOf(0) }, { type: 'hover', atom: idOf(1) }),
-      ATOMS,
-      ATOMS,
+      run({ type: 'togglePin', component: idOf(0) }, { type: 'hover', component: idOf(1) }),
+      COMPONENTS,
+      COMPONENTS,
     );
 
-    expect(layers.focus.groups).toEqual([{ colour: atomColour(0), nodes: [10, 20, 30] }]);
-    expect(layers.hover.groups).toEqual([{ colour: atomColour(1), nodes: [5, 6] }]);
+    expect(layers.focus.groups).toEqual([{ colour: componentColour(0), nodes: [10, 20, 30] }]);
+    expect(layers.hover.groups).toEqual([{ colour: componentColour(1), nodes: [5, 6] }]);
     expect(layers.xray.groups).toEqual([]);
   });
 
-  it('adds no hover outline over the atom that is already pinned', () => {
+  it('adds no hover outline over the component that is already pinned', () => {
     const layers = desiredHighlights(
-      run({ type: 'togglePin', atom: idOf(0) }, { type: 'hover', atom: idOf(0) }),
-      ATOMS,
-      ATOMS,
+      run({ type: 'togglePin', component: idOf(0) }, { type: 'hover', component: idOf(0) }),
+      COMPONENTS,
+      COMPONENTS,
     );
 
     expect(layers.hover.groups).toEqual([]);
   });
 
-  it('X-rays the visible atoms, each in its own colour', () => {
-    const visible = filterInventory(ATOMS, 'li');
-    const layers = desiredHighlights(run({ type: 'toggleXray' }), ATOMS, visible);
+  it('X-rays the visible components, each in its own colour', () => {
+    const visible = filterInventory(COMPONENTS, 'li');
+    const layers = desiredHighlights(run({ type: 'toggleXray' }), COMPONENTS, visible);
 
-    expect(layers.xray.groups.map(({ colour }) => colour)).toEqual([atomColour(1), atomColour(2)]);
+    expect(layers.xray.groups.map(({ colour }) => colour)).toEqual([componentColour(1), componentColour(2)]);
   });
 });
 
-describe('atomColour', () => {
-  it('gives the first atoms clearly different hex colours', () => {
-    const colours = Array.from({ length: 24 }, (_, index) => atomColour(index));
+describe('componentColour', () => {
+  it('gives the first components clearly different hex colours', () => {
+    const colours = Array.from({ length: 24 }, (_, index) => componentColour(index));
 
     expect(new Set(colours).size).toBe(24);
     for (const colour of colours) expect(colour).toMatch(/^#[0-9a-f]{6}$/);
@@ -139,7 +154,7 @@ describe('summariseStyle', () => {
     ]);
   });
 
-  it('has nothing to say about an unstyled atom', () => {
+  it('has nothing to say about an unstyled component', () => {
     expect(summariseStyle('unstyled')).toEqual([]);
   });
 });

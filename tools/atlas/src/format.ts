@@ -1,11 +1,11 @@
-import type { Atom, PageAnalysis, Snapshot } from '@component-atlas/schema';
+import type { Atom, Component, PageAnalysis, Part, Snapshot } from '@component-atlas/schema';
 import { selectorHint } from './selector';
 
-/** Instance ids listed per atom before the rest are counted. */
+/** Instance ids listed per component before the rest are counted. */
 const MAX_LISTED_INSTANCES = 12;
 
 export interface PageReportOptions {
-  /** Atoms to show; the rest are counted. */
+  /** Components to show; the rest are counted. */
   readonly top: number;
   /** Goldens leave timings out: they are the only non-deterministic output. */
   readonly timings: boolean;
@@ -21,7 +21,8 @@ export function formatPageReport(
   const lines = [
     `${slug}  ${snapshot.meta.url}`,
     `${counts.nodes} nodes → ${counts.logicalNodes} logical → ${counts.candidates} candidates → ` +
-      `${counts.groups} groups → ${counts.atoms} atoms kept   (engine ${analysis.engineVersion})`,
+      `${counts.groups} atoms → ${counts.clusters} clusters → ${counts.components} components ` +
+      `(+${counts.parts} parts, ${counts.atoms} atoms)   (engine ${analysis.engineVersion})`,
     `rejected: ${Object.entries(rejected)
       .map(([reason, n]) => `${reason} ${n}`)
       .join(' · ')}`,
@@ -29,37 +30,66 @@ export function formatPageReport(
   if (timings) lines.push(`engine ${formatTimings(analysis.timings)}`);
   lines.push('');
 
-  analysis.atoms.slice(0, top).forEach((atom, index) => {
-    lines.push(...formatAtom(atom, index + 1, snapshot), '');
+  const atoms = new Map(analysis.atoms.map((atom) => [atom.id, atom]));
+  analysis.components.slice(0, top).forEach((component, index) => {
+    lines.push(...formatComponent(component, index + 1, atoms, snapshot), '');
   });
-  const hidden = analysis.atoms.length - top;
-  if (hidden > 0) lines.push(`… ${hidden} more atoms (--top ${analysis.atoms.length} shows all)`);
+  const hidden = analysis.components.length - top;
+  if (hidden > 0) lines.push(`… ${hidden} more components (--top ${analysis.components.length} shows all)`);
   return lines.join('\n').trimEnd() + '\n';
 }
 
-function formatAtom(atom: Atom, rank: number, snapshot: Snapshot): string[] {
-  const role = atom.role === null ? '' : ` [${atom.role}]`;
-  const flags = atom.landmark ? '  landmark' : '';
-  const sample = atom.instances[0] ?? 0;
-  const listed = atom.instances.slice(0, MAX_LISTED_INSTANCES).join(' ');
-  const more =
-    atom.instances.length > MAX_LISTED_INSTANCES ? ` …+${atom.instances.length - MAX_LISTED_INSTANCES}` : '';
-  const omitted = atom.instanceCount - atom.instances.length;
+function formatComponent(
+  component: Component,
+  rank: number,
+  atoms: ReadonlyMap<string, Atom>,
+  snapshot: Snapshot,
+): string[] {
+  const role = component.role === null ? '' : ` [${component.role}]`;
+  const flags = component.landmark ? '  landmark' : '';
+  const sample = component.instances[0] ?? 0;
+  const { confidence } = component;
+  const inputs = Object.entries(confidence.inputs)
+    .map(([name, value]) => `${name} ${value.toFixed(2)}`)
+    .join(' · ');
   return [
-    `${String(rank).padStart(3)}. ×${atom.instanceCount}  ${atom.tag}${role}  ${atom.id}${flags}`,
-    `     ${atom.descriptor}`,
-    `     style   ${atom.styleSignature}`,
-    ...(atom.classTokens.length > 0 ? [`     classes ${atom.classTokens.join(' ')}`] : []),
-    ...(atom.scopeIds.length > 0 ? [`     scope   ${atom.scopeIds.join(' ')}`] : []),
+    `${String(rank).padStart(3)}. ×${component.instanceCount}  ${component.tag}${role}  ${component.id}${flags}`,
+    `     ${component.descriptor}`,
+    `     style   ${component.styleSignature}`,
+    ...(component.classTokens.length > 0 ? [`     classes ${component.classTokens.join(' ')}`] : []),
+    ...(component.scopeIds.length > 0 ? [`     scope   ${component.scopeIds.join(' ')}`] : []),
+    `     conf    ${confidence.score.toFixed(2)} ${confidence.band} (${inputs})`,
     `     sample  #${sample}  ${selectorHint(snapshot.nodes, sample)}`,
-    `     nodes   ${listed}${more}${omitted > 0 ? `  (+${omitted} omitted run tail)` : ''}`,
+    `     nodes   ${listNodes(component.instances, component.instanceCount)}`,
+    ...(component.atoms.length > 1
+      ? component.atoms.map((id) => {
+          const atom = atoms.get(id);
+          return `     atom    ×${atom?.instanceCount ?? 0} ${id}  ${atom?.descriptor ?? ''} | ${atom?.styleSignature ?? ''}`;
+        })
+      : []),
+    ...component.parts.map(formatPart),
   ];
+}
+
+function formatPart(part: Part): string {
+  const outside = part.outside > 0 ? `, ${part.outside} outside` : '';
+  return `     part    ×${part.instanceCount} ${part.id}  ${part.descriptor}  (in ${Math.round(part.coverage * 100)}%${outside})`;
+}
+
+function listNodes(instances: readonly number[], instanceCount: number): string {
+  const listed = instances.slice(0, MAX_LISTED_INSTANCES).join(' ');
+  const more = instances.length > MAX_LISTED_INSTANCES ? ` …+${instances.length - MAX_LISTED_INSTANCES}` : '';
+  const omitted = instanceCount - instances.length;
+  return `${listed}${more}${omitted > 0 ? `  (+${omitted} omitted run tail)` : ''}`;
 }
 
 const ms = (value: number): string => `${value.toFixed(1)} ms`;
 
 function formatTimings(t: PageAnalysis['timings']): string {
-  return `${ms(t.total)} (tree ${ms(t.tree)} · candidates ${ms(t.candidates)} · fingerprints ${ms(t.fingerprints)} · atoms ${ms(t.atoms)})`;
+  return (
+    `${ms(t.total)} (tree ${ms(t.tree)} · candidates ${ms(t.candidates)} · fingerprints ${ms(t.fingerprints)} · ` +
+    `atoms ${ms(t.atoms)} · clustering ${ms(t.clustering)} · refine ${ms(t.refine)})`
+  );
 }
 
 export interface SummaryRow {
@@ -76,8 +106,9 @@ export function formatCorpusSummary(rows: readonly SummaryRow[], repeat: number)
     'nodes',
     'logical',
     'candidates',
-    'groups',
     'atoms',
+    'components',
+    'parts',
     `engine ms (median of ${repeat})`,
   ];
   const body = rows.map(({ slug, analysis: { counts }, medianMs }) => [
@@ -86,7 +117,8 @@ export function formatCorpusSummary(rows: readonly SummaryRow[], repeat: number)
     String(counts.logicalNodes),
     String(counts.candidates),
     String(counts.groups),
-    String(counts.atoms),
+    String(counts.components),
+    String(counts.parts),
     medianMs.toFixed(1),
   ]);
   const widths = header.map((title, col) =>
@@ -106,7 +138,7 @@ export function formatCorpusSummary(rows: readonly SummaryRow[], repeat: number)
     const total = rows.reduce((sum, row) => sum + row.medianMs, 0);
     lines.push(
       '',
-      `${rows.length} pages, ${rows.reduce((sum, r) => sum + r.analysis.counts.atoms, 0)} atoms; ` +
+      `${rows.length} pages, ${rows.reduce((sum, r) => sum + r.analysis.counts.components, 0)} components; ` +
         `engine ${total.toFixed(1)} ms in all; slowest ${slowest.slug} at ${slowest.medianMs.toFixed(1)} ms ` +
         `(${slowest.analysis.counts.nodes} nodes)`,
     );

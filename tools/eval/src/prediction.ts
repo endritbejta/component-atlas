@@ -8,7 +8,7 @@ import {
 import type { PageAnalysis, Snapshot } from '@component-atlas/schema';
 import type { Cluster } from './metrics/clustering';
 
-/** A predicted component: one exact atom today, an approximate cluster or a named component later. */
+/** A predicted component: a top-level cluster of atoms today, a named component later. */
 export interface PredictedCluster extends Cluster {
   /** Shown in error lists: the structure descriptor, or the name once there is one. */
   readonly label: string;
@@ -28,14 +28,18 @@ export interface Prediction {
 }
 
 /**
- * What the harness evaluates. Approximate clustering, variants and naming
- * plug in as another predictor over the same snapshot; the metrics, the
- * baseline and the regression rule stay as they are.
+ * What the harness evaluates. Variants and naming plug in as another
+ * predictor over the same snapshot; the metrics, the baseline and the
+ * regression rule stay as they are.
  */
 export type Predictor = (snapshot: Snapshot) => Prediction;
 
-/** The current engine: kept exact atoms, each one predicted component. */
-export function exactAtomPredictor(settings: Partial<EngineSettings> = {}): Predictor {
+/**
+ * The current engine: each top-level component is one predicted cluster.
+ * Parts are left out, as the labels leave them out ("parts are not
+ * components", docs/labelling.md): their nodes count only if a label names them.
+ */
+export function componentPredictor(settings: Partial<EngineSettings> = {}): Predictor {
   const resolved = resolveSettings(settings);
   return (snapshot) => {
     const analysis = analyzeSnapshot(snapshot, { settings: resolved });
@@ -46,11 +50,15 @@ export function exactAtomPredictor(settings: Partial<EngineSettings> = {}): Pred
     );
     return {
       engineVersion: analysis.engineVersion,
-      clusters: atomClusters(analysis),
+      clusters: componentClusters(analysis),
       nodeOf: (node) => logicalOf[node] ?? node,
     };
   };
 }
 
-export const atomClusters = (analysis: PageAnalysis): PredictedCluster[] =>
-  analysis.atoms.map((atom) => ({ id: atom.id, members: atom.instances, label: atom.descriptor }));
+export const componentClusters = (analysis: PageAnalysis): PredictedCluster[] =>
+  analysis.components.map((component) => ({
+    id: component.id,
+    members: component.instances,
+    label: component.descriptor,
+  }));
