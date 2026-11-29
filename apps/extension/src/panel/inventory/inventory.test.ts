@@ -26,6 +26,19 @@ const component = (
   role: null,
   instanceCount: instances.length,
   instances,
+  name: 'Block',
+  nameEvidence: { rule: 'structure', strength: 'fallback', signal: '<div>', qualifier: null },
+  category: 'other',
+  variants: [
+    {
+      id: id.padEnd(16, '0'),
+      label: 'default',
+      differences: [],
+      atoms: [id.padEnd(16, '0')],
+      instanceCount: instances.length,
+      instances,
+    },
+  ],
   styleSignature: 'bg:fff fg:333 bd:box r:5-12 sh:1 fs:m fw:4 op:1',
   landmark: false,
   classTokens: [],
@@ -33,7 +46,7 @@ const component = (
   confidence: {
     score: 0.9,
     band: 'high',
-    inputs: { cohesion: 1, support: 1, separation: 0.7, consistency: 1 },
+    inputs: { cohesion: 1, support: 1, separation: 0.7, semantic: 1, consistency: 1 },
   },
   parts: [],
   ...extra,
@@ -43,10 +56,35 @@ const COMPONENTS = toInventory([
   // Two atoms (with and without a badge): the instances of both are the component's.
   component('a1', 'article(img, h3, span[price], button)', [10, 20, 30], {
     atoms: ['a1'.padEnd(16, '0'), 'b1'.padEnd(16, '0')],
+    name: 'ProductCard',
+    category: 'card',
     classTokens: ['product-card'],
+    variants: [
+      {
+        id: 'a1'.padEnd(16, '0'),
+        label: 'default',
+        differences: [],
+        atoms: ['a1'.padEnd(16, '0')],
+        instanceCount: 2,
+        instances: [10, 30],
+      },
+      {
+        id: 'b1'.padEnd(16, '0'),
+        label: '+ badge',
+        differences: ['+ badge'],
+        atoms: ['b1'.padEnd(16, '0')],
+        instanceCount: 1,
+        instances: [20],
+      },
+    ],
   }),
-  component('a2', 'li(a)', [5, 6]),
-  component('a3', 'nav(ul(li+))', [2], { landmark: true, role: 'navigation' }),
+  component('a2', 'li(a)', [5, 6], { name: 'NavItem', category: 'navigation' }),
+  component('a3', 'nav(ul(li+))', [2], {
+    landmark: true,
+    role: 'navigation',
+    name: 'Navigation',
+    category: 'navigation',
+  }),
 ]);
 const idOf = (index: number) => COMPONENTS[index]?.component.id ?? '';
 
@@ -88,14 +126,30 @@ describe('inventoryReducer', () => {
 
     expect(state).toMatchObject({ open: null, pinned: null, hovered: null, xray: true });
   });
+
+  it('selects a variant of the open component, deselects it with the same click and drops it on close', () => {
+    const variant = COMPONENTS[0]?.component.variants[1]?.id ?? '';
+    const selected = run({ type: 'open', component: idOf(0) }, { type: 'selectVariant', variant });
+    expect(selected.variant).toBe(variant);
+    expect(inventoryReducer(selected, { type: 'selectVariant', variant }).variant).toBeNull();
+    expect(inventoryReducer(selected, { type: 'close' }).variant).toBeNull();
+    expect(inventoryReducer(selected, { type: 'open', component: idOf(1) }).variant).toBeNull();
+  });
 });
 
 describe('filterInventory', () => {
+  it('matches the name and the category', () => {
+    expect(filterInventory(COMPONENTS, 'productcard').map(({ index }) => index)).toEqual([0]);
+    expect(filterInventory(COMPONENTS, 'card').map(({ index }) => index)).toEqual([0]);
+    expect(filterInventory(COMPONENTS, 'navitem').map(({ index }) => index)).toEqual([1]);
+  });
+
   it('keeps the engine order and matches every word against descriptor, tag, role and classes', () => {
     expect(filterInventory(COMPONENTS, '').map(({ index }) => index)).toEqual([0, 1, 2]);
     expect(filterInventory(COMPONENTS, 'PRICE button').map(({ index }) => index)).toEqual([0]);
     expect(filterInventory(COMPONENTS, 'product-card').map(({ index }) => index)).toEqual([0]);
-    expect(filterInventory(COMPONENTS, 'navigation').map(({ index }) => index)).toEqual([2]);
+    // The nav's role, and the nav item's category.
+    expect(filterInventory(COMPONENTS, 'navigation').map(({ index }) => index)).toEqual([1, 2]);
     expect(filterInventory(COMPONENTS, 'li')).toHaveLength(2); // li(a) and nav(ul(li+))
   });
 });
@@ -111,6 +165,18 @@ describe('desiredHighlights', () => {
     expect(layers.focus.groups).toEqual([{ colour: componentColour(0), nodes: [10, 20, 30] }]);
     expect(layers.hover.groups).toEqual([{ colour: componentColour(1), nodes: [5, 6] }]);
     expect(layers.xray.groups).toEqual([]);
+  });
+
+  it('outlines only the selected variant’s instances of the open component', () => {
+    const variant = COMPONENTS[0]?.component.variants[1]?.id ?? '';
+    const layers = desiredHighlights(
+      run({ type: 'open', component: idOf(0) }, { type: 'selectVariant', variant }),
+      COMPONENTS,
+      COMPONENTS,
+    );
+
+    expect(layers.focus.groups).toEqual([{ colour: componentColour(0), nodes: [20] }]);
+    expect(layers.focus.key).toContain(variant);
   });
 
   it('adds no hover outline over the component that is already pinned', () => {

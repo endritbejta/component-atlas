@@ -17,6 +17,16 @@ export function acceptedNameRate(
   accepted: ReadonlyMap<string, AcceptedNames>,
   predictedNames: ReadonlyMap<string, string>,
 ): number | null {
+  const hits = acceptedNameCount(matches, accepted, predictedNames);
+  return hits === null ? null : hits / matches.length;
+}
+
+/** How many matched components are named acceptably; null when the rate is (see `acceptedNameRate`). */
+export function acceptedNameCount(
+  matches: readonly ClusterMatch[],
+  accepted: ReadonlyMap<string, AcceptedNames>,
+  predictedNames: ReadonlyMap<string, string>,
+): number | null {
   if (predictedNames.size === 0 || matches.length === 0) return null;
   let hits = 0;
   for (const match of matches) {
@@ -26,7 +36,7 @@ export function acceptedNameRate(
     const key = nameKey(name);
     if ([want.name, ...want.synonyms].some((candidate) => nameKey(candidate) === key)) hits += 1;
   }
-  return hits / matches.length;
+  return hits;
 }
 
 /**

@@ -61,6 +61,10 @@ export function ScanResultView({ outcome, pageGone, onRescan }: ScanResultViewPr
           atoms={analysis.atoms}
           page={page}
           pageVersion={change?.mutatedNodes ?? 0}
+          selectedVariant={state.variant}
+          onSelectVariant={(variant) => {
+            dispatch({ type: 'selectVariant', variant });
+          }}
           onBack={() => {
             dispatch({ type: 'close' });
           }}

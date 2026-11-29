@@ -19,14 +19,18 @@ export {
   confidence,
   confidenceBand,
   consistency,
+  semanticScore,
   support,
   type ConfidenceInputs,
   type InstanceContext,
 } from './components/confidence';
+export { findFrames, type FrameInput } from './components/frames';
+export { Nesting, isUnitTag, type ClusterInstances, type Fit, type Host } from './components/nesting';
 export { assignParts, type PartAssignment, type PartsInput, type PartsResult } from './components/parts';
 export { refineComponents, type RefinedComponents } from './components/refine';
 export { DEFAULT_SETTINGS, ENGINE_VERSION, resolveSettings, type EngineSettings } from './config';
 export { EngineError, type EngineErrorCode } from './errors';
+export { atomicKind, isGraphic, type AtomicKind } from './fingerprint/atomic';
 export { describeStructure } from './fingerprint/descriptor';
 export { fingerprintCandidates, type Candidate } from './fingerprint/fingerprint';
 export { computeShapeHashes, runsOf, type Run, type ShapeHashes } from './fingerprint/shape-hash';
@@ -48,13 +52,29 @@ export { coarseColour, hasBoxStyle } from './normalise/style-facts';
 export {
   MAX_DISTINCT_SIMILARITY,
   atomSimilarity,
+  declaredVariantPairs,
   profileAtom,
   type AtomProfile,
-  type SimilarityWeights,
+  type SimilaritySettings,
 } from './similarity/atom-similarity';
 export { sortedJaccard } from './similarity/jaccard';
 export { lshCandidatePairs, minHashSignature, type BandingScheme } from './similarity/minhash';
 export { parseStyleSignature, styleSimilarity, type StyleProfile } from './similarity/style-similarity';
 export { nodeLabel, nodeToken } from './normalise/token';
+export { resolveNameCollisions, type NameClaim, type ResolvedName } from './naming/collisions';
+export { PASCAL_CASE, isPascalCase, splitWords, toPascalCase } from './naming/identifier';
+export { NAMING_RULES, categoryOf, nameSubject, type NameCandidate, type NamingRule } from './naming/rules';
+export {
+  buildSubject,
+  contentFacts,
+  namingPage,
+  type ContentFacts,
+  type NamingPage,
+  type NamingSubject,
+  type PageGeometry,
+  type SubjectInput,
+} from './naming/subject';
+export { colourName } from './variants/colour-name';
+export { DEFAULT_VARIANT_LABEL, deriveVariants, type DerivedVariant } from './variants/derive';
 export { buildLogicalTree, isTransparentWrapper, type LogicalTree } from './tree/logical-tree';
 export { buildSnapshotTree, type SnapshotTree } from './tree/snapshot-tree';

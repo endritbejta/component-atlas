@@ -10,9 +10,9 @@ import type { Cluster } from './metrics/clustering';
 
 /** A predicted component: a top-level cluster of atoms today, a named component later. */
 export interface PredictedCluster extends Cluster {
-  /** Shown in error lists: the structure descriptor, or the name once there is one. */
+  /** Shown in error lists: the name and the structure descriptor. */
   readonly label: string;
-  /** The engine's name, once it names components; feeds the accepted-name rate. */
+  /** The engine's name; feeds the accepted-name rate. A predictor that names nothing leaves it out. */
   readonly name?: string;
 }
 
@@ -60,5 +60,6 @@ export const componentClusters = (analysis: PageAnalysis): PredictedCluster[] =>
   analysis.components.map((component) => ({
     id: component.id,
     members: component.instances,
-    label: component.descriptor,
+    label: `${component.name} ${component.descriptor}`,
+    name: component.name,
   }));

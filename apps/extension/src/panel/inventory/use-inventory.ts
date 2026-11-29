@@ -32,13 +32,17 @@ export function useInventory(components: readonly Component[], page: PageClient)
     [page],
   );
 
-  const { hovered, pinned, xray } = state;
+  const { hovered, pinned, open, variant, xray } = state;
   useEffect(() => {
-    const layers = desiredHighlights({ ...INITIAL_INVENTORY, hovered, pinned, xray }, inventory, visible);
+    const layers = desiredHighlights(
+      { ...INITIAL_INVENTORY, hovered, pinned, open, variant, xray },
+      inventory,
+      visible,
+    );
     sync.set('xray', layers.xray);
     sync.set('focus', layers.focus);
     sync.set('hover', layers.hover);
-  }, [sync, inventory, visible, hovered, pinned, xray]);
+  }, [sync, inventory, visible, hovered, pinned, open, variant, xray]);
 
   // Leaving the inventory (a new scan, the panel closing) takes its outlines with it.
   useEffect(

@@ -133,7 +133,24 @@ export function normaliseClasses(
     if (modifier !== undefined) modifiers.add(modifier);
     if (scope !== undefined) scopes.add(scope);
   }
+  foldSuffixModifiers(tokens, modifiers);
   return { tokens: sorted(tokens), modifiers: sorted(modifiers), scopes: sorted(scopes) };
+}
+
+/**
+ * Bootstrap-style modifiers: a token that extends another token of the same
+ * element by `-suffix` (`btn btn-primary`, `badge badge-danger`) is a variant
+ * of that block, as `btn--primary` would be in BEM. Folded after every class
+ * is read, because the block may come after its modifier in the list.
+ */
+function foldSuffixModifiers(tokens: Set<string>, modifiers: Set<string>): void {
+  const blocks = [...tokens];
+  for (const token of blocks) {
+    const block = blocks.find((other) => other !== token && token.startsWith(`${other}-`));
+    if (block === undefined) continue;
+    tokens.delete(token);
+    modifiers.add(token.slice(block.length + 1));
+  }
 }
 
 const sorted = (values: Set<string>): string[] => [...values].sort();

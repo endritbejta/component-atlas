@@ -1,5 +1,5 @@
 import { isOperationError } from '@component-atlas/messaging';
-import { scrollToOperation, type Atom, type DocumentRect } from '@component-atlas/schema';
+import { scrollToOperation, type Atom, type DocumentRect, type NameEvidence } from '@component-atlas/schema';
 import { useEffect, useMemo, useState } from 'react';
 import { formatCount } from '../format';
 import type { InventoryComponent } from '../inventory/inventory-state';
@@ -13,6 +13,10 @@ interface ComponentDetailViewProps {
   page: PageClient;
   /** Changes whenever the page reports DOM changes, so instance positions are measured again. */
   pageVersion: number;
+  /** The variant whose instances alone are outlined, or null for all of them. */
+  selectedVariant: string | null;
+  /** Selecting the selected variant again outlines every instance again. */
+  onSelectVariant: (variant: string) => void;
   onBack: () => void;
 }
 
@@ -22,15 +26,18 @@ type InstanceRect = DocumentRect | 'pending' | 'gone';
 const CONFIDENCE_COPY = { high: 'High', medium: 'Medium', low: 'Low' } as const;
 
 /**
- * One component: its structure, the medoid's coarse style, its confidence,
- * its parts and member atoms, and its instances. Clicking an instance scrolls
- * to it and pulses it.
+ * One component: its name and why, its structure, the medoid's coarse style,
+ * its confidence, its variants (selecting one outlines only its instances),
+ * parts and member atoms, and its instances. Clicking an instance scrolls to
+ * it and pulses it.
  */
 export function ComponentDetailView({
   entry: { component, colour },
   atoms,
   page,
   pageVersion,
+  selectedVariant,
+  onSelectVariant,
   onBack,
 }: ComponentDetailViewProps) {
   const [rects, setRects] = useState<InstanceRect[]>(() => component.instances.map(() => 'pending'));
@@ -75,8 +82,16 @@ export function ComponentDetailView({
         <span className="count">{formatCount(component.instanceCount)} instances</span>
       </header>
 
-      <h2 className="descriptor-full">{component.descriptor}</h2>
+      <h2 className="detail-name" data-testid="detail-name">
+        {component.name}
+      </h2>
+      <p className="why-name" data-testid="name-evidence">
+        Why this name: {describeEvidence(component.nameEvidence)}
+      </p>
+      <p className="descriptor-full">{component.descriptor}</p>
       <dl className="facts">
+        <dt>Category</dt>
+        <dd>{component.category}</dd>
         <dt>Root</dt>
         <dd>
           <code>{`<${component.tag}>`}</code>
@@ -124,15 +139,44 @@ export function ComponentDetailView({
         </dl>
       )}
 
+      <h3>Variants</h3>
+      <ul className="members" data-testid="variant-list">
+        {component.variants.map((variant) => (
+          <li key={variant.id}>
+            <button
+              type="button"
+              className="variant"
+              data-testid="variant"
+              data-variant-id={variant.id}
+              aria-pressed={selectedVariant === variant.id}
+              title={
+                selectedVariant === variant.id
+                  ? 'Outline every instance again'
+                  : 'Outline only these instances'
+              }
+              onClick={() => {
+                onSelectVariant(variant.id);
+              }}
+            >
+              <span className="label">{variant.label}</span>
+              <span className="muted">
+                {formatCount(variant.instanceCount)}
+                {variant.atoms.length > 1 && ` · ${formatCount(variant.atoms.length)} atoms`}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
       {component.parts.length > 0 && (
         <>
           <h3>Parts</h3>
           <ul className="members" data-testid="part-list">
             {component.parts.map((part) => (
               <li key={part.id} data-testid="part">
-                <code className="member-descriptor" title={part.descriptor}>
-                  {part.descriptor}
-                </code>
+                <span className="member-descriptor" title={part.descriptor}>
+                  {part.name} <code className="muted">{part.descriptor}</code>
+                </span>
                 <span className="muted">
                   {formatCount(part.instanceCount)} · in {Math.round(part.coverage * 100)}%
                   {part.outside > 0 && ` · ${formatCount(part.outside)} outside`}
@@ -203,4 +247,10 @@ export function ComponentDetailView({
       )}
     </section>
   );
+}
+
+/** `class "nav-item" (strong rule)`, plus the qualifier when the bare name was taken. */
+function describeEvidence(evidence: NameEvidence): string {
+  const qualifier = evidence.qualifier === null ? '' : `; set apart by ${evidence.qualifier}`;
+  return `${evidence.signal} (${evidence.strength} ${evidence.rule} rule)${qualifier}`;
 }

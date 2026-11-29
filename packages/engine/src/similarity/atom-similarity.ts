@@ -1,7 +1,13 @@
 import type { ExactAtom } from '../atoms/exact-atoms';
-import { PATH_JACCARD_PRIOR, type EngineSettings } from '../config';
+import { DECLARED_VARIANT_MAX_ATOMS, PATH_JACCARD_PRIOR, type EngineSettings } from '../config';
 import { sortedJaccard } from './jaccard';
-import { parseStyleSignature, styleSimilarity, type StyleProfile } from './style-similarity';
+import { packPair, unpackPairs } from './pairs';
+import {
+  differsOnlyInSkin,
+  parseStyleSignature,
+  styleSimilarity,
+  type StyleProfile,
+} from './style-similarity';
 
 /**
  * What approximate similarity sees of an exact atom (plan §6.5). Members of
@@ -10,6 +16,8 @@ import { parseStyleSignature, styleSimilarity, type StyleProfile } from './style
  * common shingle set and by the class tokens every member carries.
  */
 export interface AtomProfile {
+  /** Same shape hash and a shared class token make two atoms declared variants of one component. */
+  readonly shapeHash: string;
   readonly tag: string;
   readonly role: string | null;
   /** The modal shingle set, root included: what blocking hashes, so only atoms with the same root collide. */
@@ -29,6 +37,7 @@ export function profileAtom(atom: ExactAtom): AtomProfile {
   if (!first) throw new RangeError(`Atom ${atom.id} has no members`);
   const shingles = modalShingles(atom);
   return {
+    shapeHash: atom.shapeHash,
     tag: first.tag,
     role: first.role,
     shingles,
@@ -59,7 +68,10 @@ export function sharedValues(lists: readonly (readonly string[])[]): string[] {
   return first.filter((value) => sets.every((set) => set.has(value)));
 }
 
-export type SimilarityWeights = Pick<EngineSettings, 'structureWeight' | 'styleWeight' | 'classWeight'>;
+export type SimilaritySettings = Pick<
+  EngineSettings,
+  'structureWeight' | 'styleWeight' | 'classWeight' | 'declaredVariantSimilarity'
+>;
 
 /**
  * Two distinct atoms never score a full 1: they differ in shape hash or style
@@ -75,8 +87,70 @@ export const MAX_DISTINCT_SIMILARITY = 1 - 1e-9;
  * root, an unstyled atom no style, an atom without class tokens no tokens) is
  * left out and the weights re-normalise, as the plan asks. Roots of different
  * tags or roles never match: a button is not a card.
+ *
+ * Declared variants score at least `declaredVariantSimilarity`: atoms with
+ * the same shape (which fixes tag and role), whose roots share a class token
+ * (`btn` on `btn btn-primary` and `btn btn-success`) and whose styles differ
+ * only in colour or opacity. A shared name is the author saying they are one
+ * component, and a colour is the plan's example of a variant (§6.7). Without this, a
+ * colour change outweighs everything else on small atoms, where structure
+ * says little: every badge colour became its own component.
  */
-export function atomSimilarity(a: AtomProfile, b: AtomProfile, weights: SimilarityWeights): number {
+export function atomSimilarity(a: AtomProfile, b: AtomProfile, settings: SimilaritySettings): number {
+  if (a === b) return 1;
+  const measured = measuredSimilarity(a, b, settings);
+  if (settings.declaredVariantSimilarity === 0 || !areDeclaredVariants(a, b)) return measured;
+  return Math.min(MAX_DISTINCT_SIMILARITY, Math.max(measured, settings.declaredVariantSimilarity));
+}
+
+const areDeclaredVariants = (a: AtomProfile, b: AtomProfile): boolean =>
+  a.shapeHash === b.shapeHash &&
+  sharesValue(a.classTokens, b.classTokens) &&
+  differsOnlyInSkin(a.style, b.style);
+
+/** Whether two sorted lists have a value in common. */
+function sharesValue(a: readonly string[], b: readonly string[]): boolean {
+  let i = 0;
+  let j = 0;
+  while (i < a.length && j < b.length) {
+    const x = a[i] ?? '';
+    const y = b[j] ?? '';
+    if (x === y) return true;
+    if (x < y) i++;
+    else j++;
+  }
+  return false;
+}
+
+/**
+ * Pairs of atoms that are declared variants, for blocking to score next to
+ * its own: identical shapes can still land in different LSH buckets when
+ * their deeper shingles differ. Atoms meet through a (shape, token) bucket;
+ * a bucket larger than DECLARED_VARIANT_MAX_ATOMS holds a token too generic
+ * to name one component, and is skipped rather than paired quadratically.
+ */
+export function declaredVariantPairs(profiles: readonly AtomProfile[]): [number, number][] {
+  const buckets = new Map<string, number[]>();
+  profiles.forEach((profile, index) => {
+    for (const token of profile.classTokens) {
+      const key = `${profile.shapeHash}|${token}`;
+      const bucket = buckets.get(key);
+      if (bucket) bucket.push(index);
+      else buckets.set(key, [index]);
+    }
+  });
+  const count = profiles.length;
+  const pairs = new Set<number>();
+  for (const bucket of buckets.values()) {
+    if (bucket.length > DECLARED_VARIANT_MAX_ATOMS) continue;
+    for (let a = 0; a < bucket.length; a++) {
+      for (let b = a + 1; b < bucket.length; b++) pairs.add(packPair(bucket[a] ?? 0, bucket[b] ?? 0, count));
+    }
+  }
+  return unpackPairs(pairs, count);
+}
+
+function measuredSimilarity(a: AtomProfile, b: AtomProfile, weights: SimilaritySettings): number {
   if (a === b) return 1;
   if (a.tag !== b.tag || a.role !== b.role) return 0;
   const signals: (readonly [score: number | null, weight: number])[] = [

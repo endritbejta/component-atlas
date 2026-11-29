@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { COMPONENT_CATEGORIES } from './labels';
 
 /**
  * The engine's result for one snapshot. It crosses package boundaries (engine
@@ -54,21 +55,78 @@ export const atomSchema = z.object({
   component: hash,
 });
 
+/**
+ * The naming rules (plan §6.9), in the order they run; the first that answers
+ * names the component. Source names (Phase 3) will be a rule before these.
+ */
+export const NAME_RULES = [
+  /** `<product-card>`. */
+  'custom-element',
+  /** `data-testid="product-card"`. */
+  'test-id',
+  /** A landmark or widget role: navigation, banner, dialog, tablist, button. */
+  'aria',
+  /** A content signature or atomic kind: image + heading + price, a row of stars, a badge. */
+  'content',
+  /** A class token holding a component word: `nav-item`, `btn`. */
+  'class',
+  /** A link or list item inside a landmark: `FooterLink`. */
+  'context',
+  /** Any other author-written class token. */
+  'class-name',
+  /** Position and size: full width at the top, small and pill-round. */
+  'geometry',
+  /** The root tag, when nothing else says more. */
+  'structure',
+] as const;
+
+/** How much a name can be trusted: the plan's `semantic` confidence input is 1, 0.5 and 0. */
+export const NAME_STRENGTHS = ['strong', 'weak', 'fallback'] as const;
+
+/** Why a component has its name: the "why this name" line. */
+export const nameEvidenceSchema = z.object({
+  rule: z.enum(NAME_RULES),
+  strength: z.enum(NAME_STRENGTHS),
+  /** The evidence in a few words: `class "nav-item"`, `role navigation`, `price + image + heading`. */
+  signal: z.string().min(1),
+  /** What told this component apart from a more frequent one with the same base name, or null. */
+  qualifier: z.string().min(1).nullable(),
+});
+
+/** A PascalCase identifier, so a name can stand as a code component's name. */
+const componentName = z.string().regex(/^[A-Z][A-Za-z0-9]*$/, 'PascalCase identifier');
+
+/**
+ * A group of a component's member atoms that look alike (plan §6.7), labelled
+ * by how it differs from the most common look.
+ */
+export const variantSchema = z.object({
+  /** Its most frequent atom's id: stable across scans. */
+  id: hash,
+  /** `default` for the most common look, else its differences joined: `danger`, `+ icon, red`. */
+  label: z.string().min(1),
+  /** What sets it apart from the default, most telling first; empty for the default. */
+  differences: z.array(z.string().min(1)),
+  /** Member atom ids, the most frequent first; every member atom is in exactly one variant. */
+  atoms: z.array(hash).min(1),
+  instanceCount: count,
+  /** Node ids of the recorded instances, ascending. */
+  instances: z.array(nodeId).min(1),
+});
+
 /** UI bands (plan §6.8): high ≥ 0.80, medium ≥ 0.60, low below. */
 export const CONFIDENCE_BANDS = ['high', 'medium', 'low'] as const;
 
 export const confidenceSchema = z.object({
   score: ratio,
   band: z.enum(CONFIDENCE_BANDS),
-  /**
-   * The plan's weighted inputs that exist so far. `semantic` (a naming rule
-   * fired) arrives with naming; until then it is left out and the weights
-   * re-normalise.
-   */
+  /** The plan's weighted inputs; the source-evidence override waits for Phase 3. */
   inputs: z.object({
     cohesion: ratio,
     support: ratio,
     separation: ratio,
+    /** 1 for a strong naming rule, 0.5 for a weak one, 0 for the structural fallback. */
+    semantic: ratio,
     consistency: ratio,
   }),
 });
@@ -95,6 +153,9 @@ const clusterFields = {
  */
 export const partSchema = z.object({
   ...clusterFields,
+  /** The part's own name by the same rules, not made unique: `Price`, `Rating`. */
+  name: componentName,
+  category: z.enum(COMPONENT_CATEGORIES),
   /** Share of the component's instances that contain this part: below 1 for an optional part. */
   coverage: ratio,
   /** Instances outside every instance of the component: counted here, listed nowhere. */
@@ -104,6 +165,12 @@ export const partSchema = z.object({
 /** A reusable unit for the inventory: a cluster of near-duplicate atoms with its parts. */
 export const componentSchema = z.object({
   ...clusterFields,
+  /** Unique among the page's components (plan §6.9). The descriptor stays as the structural fallback. */
+  name: componentName,
+  nameEvidence: nameEvidenceSchema,
+  category: z.enum(COMPONENT_CATEGORIES),
+  /** The default look first, then by instance count. */
+  variants: z.array(variantSchema).min(1),
   /** The medoid's coarse style signature. */
   styleSignature: z.string().min(1),
   landmark: z.boolean(),
@@ -134,6 +201,8 @@ export const pageAnalysisSchema = z.object({
     components: count,
     /** Clusters folded into a component as parts. */
     parts: count,
+    /** Clusters dropped as mere frames around another component's instances (a grid cell around a card). */
+    frames: count,
   }),
   /** Logical nodes rejected as candidates, by reason. */
   rejected: z.record(z.enum(REJECTION_REASONS), count),
@@ -156,6 +225,10 @@ export const pageAnalysisSchema = z.object({
 });
 
 export type RejectionReason = (typeof REJECTION_REASONS)[number];
+export type NameRule = (typeof NAME_RULES)[number];
+export type NameStrength = (typeof NAME_STRENGTHS)[number];
+export type NameEvidence = z.infer<typeof nameEvidenceSchema>;
+export type Variant = z.infer<typeof variantSchema>;
 export type Atom = z.infer<typeof atomSchema>;
 export type ConfidenceBand = (typeof CONFIDENCE_BANDS)[number];
 export type Confidence = z.infer<typeof confidenceSchema>;

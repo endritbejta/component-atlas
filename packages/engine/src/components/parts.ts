@@ -1,13 +1,11 @@
-import { hasVisibleBox } from '../normalise/style-facts';
 import type { LogicalTree } from '../tree/logical-tree';
+import { Nesting, type ClusterInstances, type Fit } from './nesting';
 
 /** What the parts rule needs to know of a kept cluster. */
-export interface PartsInput {
-  /** Recorded instances: logical node ids, ascending. */
-  readonly instances: readonly number[];
+export interface PartsInput extends ClusterInstances {
   readonly landmark: boolean;
-  /** An atomic control (see `Candidate.control`). */
-  readonly control: boolean;
+  /** Reused on its own wherever it sits (see `Candidate.atomic`). */
+  readonly atomic: boolean;
 }
 
 /** A cluster folded into a top-level one. */
@@ -30,21 +28,6 @@ export interface PartsResult {
 }
 
 /**
- * How an instance sits in an enclosing instance (its host):
- * - `piece`: one piece of the host's content (the price in a card);
- * - `whole`: all the host holds, down a chain of single children (the link
- *   filling a nav `li`), so host and instance are one visible unit;
- * - `framed`: all the host holds, and the instance is drawn as a box while
- *   the host is not (a button alone in a form): the host is only a frame.
- */
-type Fit = 'piece' | 'whole' | 'framed';
-
-interface Host {
-  readonly node: number;
-  readonly owner: number;
-}
-
-/**
  * The parts rule (plan §6.7). Cluster X folds into cluster Y as a part when,
  * for at least `containment` of X's instances, an instance of Y encloses it,
  * and at least `containment` of those are the only X in their Y instance:
@@ -57,10 +40,11 @@ interface Host {
  *   the containment share.
  * - Repeated children: several X per Y (nav items in a nav) are list items,
  *   a component of their own, not a part.
- * - A framed X: when X is the visible box and Y only a frame around it, X is
- *   the component, and folding it would hide it behind its container.
- * - Atomic controls (buttons, inputs, styled links), even once per card:
- *   they are reused on their own, as the plan says. Except when the control
+ * - A framed X: when X is the visible box, or the declared unit (`article`),
+ *   and Y only a frame around it, X is the component, and folding it would
+ *   hide it behind its container (`findFrames` drops such a Y).
+ * - Atomic units (controls, icon links, badges, ratings), even once per card:
+ *   they are reused on their own, as the plan says. Except when the unit
  *   is all its Y instance holds and Y is no mere frame (the link filling a
  *   nav `li`): then they are one visible unit, and the outer one, the unit
  *   the page repeats, stays.
@@ -116,48 +100,6 @@ export function assignParts(
   });
 
   return { topLevel, partsOf };
-}
-
-/** Containment between the clusters' instances, read off the snapshot tree. */
-class Nesting {
-  private readonly ownerOf = new Map<number, number>();
-
-  constructor(
-    clusters: readonly PartsInput[],
-    private readonly logical: LogicalTree,
-  ) {
-    clusters.forEach((cluster, index) => {
-      for (const node of cluster.instances) this.ownerOf.set(node, index);
-    });
-  }
-
-  /** The instances of clusters that enclose `node`, nearest first. */
-  hostsOf(node: number): Host[] {
-    const { nodes } = this.logical.tree;
-    const hosts: Host[] = [];
-    for (let at = nodes[node]?.parent ?? -1; at !== -1; at = nodes[at]?.parent ?? -1) {
-      const owner = this.ownerOf.get(at);
-      if (owner !== undefined) hosts.push({ node: at, owner });
-    }
-    return hosts;
-  }
-
-  fit(host: number, node: number): Fit {
-    if (!this.isWholeContent(host, node)) return 'piece';
-    const { nodes } = this.logical.tree;
-    return hasVisibleBox(nodes[node]?.style) && !hasVisibleBox(nodes[host]?.style) ? 'framed' : 'whole';
-  }
-
-  /** True when every logical node from `host` down to `node` has exactly one logical child. */
-  private isWholeContent(host: number, node: number): boolean {
-    const { nodes } = this.logical.tree;
-    for (let at = nodes[node]?.parent ?? -1; at !== -1; at = nodes[at]?.parent ?? -1) {
-      if (this.logical.logicalOf[at] !== at) continue; // a wrapper of the chain below: no logical node of its own
-      if (this.logical.childrenOf(at).length !== 1) return false;
-      if (at === host) return true;
-    }
-    return false;
-  }
 }
 
 interface Tally {
@@ -216,5 +158,5 @@ function qualifies(cluster: PartsInput, tally: Tally, total: number, containment
   for (const count of tally.perHost.values()) if (count === 1) solitary += 1;
   if (share(solitary) < containment) return false;
   if (share(tally.fits.framed) >= containment) return false;
-  return !cluster.control || share(tally.fits.whole) >= containment;
+  return !cluster.atomic || share(tally.fits.whole) >= containment;
 }

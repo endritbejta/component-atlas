@@ -8,7 +8,7 @@ const candidate = (node: number, shapeHash: string, overrides: Partial<Candidate
   tag: 'div',
   role: null,
   landmark: false,
-  control: false,
+  atomic: null,
   context: 'ul',
   shapeHash,
   styleSignature: 'bg:none',

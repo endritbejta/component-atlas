@@ -6,8 +6,12 @@
  */
 import { EngineError } from './errors';
 
-/** Recorded in every analysis. 0.2: components (approximate clustering, parts, confidence). */
-export const ENGINE_VERSION = '0.2.0';
+/**
+ * Recorded in every analysis. 0.2: components (approximate clustering, parts,
+ * confidence). 0.3: names, categories and variants; frames, atomic kinds and
+ * declared variants in clustering.
+ */
+export const ENGINE_VERSION = '0.3.0';
 
 // --- Tunable thresholds (plan §6.2, §6.4–6.8) -----------------------------------
 
@@ -30,6 +34,11 @@ export interface EngineSettings {
   readonly styleWeight: number;
   /** Weight of class-token Jaccard; left out of the sum for a pair where either side has no tokens. */
   readonly classWeight: number;
+  /**
+   * Floor on the similarity of declared variants: atoms of the same shape
+   * whose roots share a class token. 0 turns the rule off.
+   */
+  readonly declaredVariantSimilarity: number;
   /** Atom pairs less similar than this are not linked at all: average linkage counts them as 0. */
   readonly edgeThreshold: number;
   /** Average linkage merges two clusters while their average similarity is at least this. 1 keeps exact atoms. */
@@ -51,6 +60,7 @@ export const DEFAULT_SETTINGS: EngineSettings = {
   structureWeight: 0.45,
   styleWeight: 0.3,
   classWeight: 0.15,
+  declaredVariantSimilarity: 0.9,
   edgeThreshold: 0.65,
   // The plan's Balanced preset merges at 0.75. On the eval's tuning pages that pulls unlabelled
   // look-alikes (plain links into buttons) into components: macro F1 0.601 at 0.75, 0.615 at 0.85.
@@ -72,6 +82,7 @@ const SETTING_KINDS: Readonly<Record<keyof EngineSettings, SettingKind>> = {
   structureWeight: 'weight',
   styleWeight: 'weight',
   classWeight: 'weight',
+  declaredVariantSimilarity: 'ratio',
   edgeThreshold: 'ratio',
   mergeThreshold: 'ratio',
   partContainment: 'ratio',
@@ -128,6 +139,9 @@ export const MINHASH_SEED = 0x2545f491;
  */
 export const PATH_JACCARD_PRIOR = 1;
 
+/** Declared-variant buckets (one shape, one class token) larger than this are skipped as too generic. */
+export const DECLARED_VARIANT_MAX_ATOMS = 32;
+
 // --- Style similarity (plan §6.5) -----------------------------------------------
 
 /**
@@ -146,13 +160,21 @@ export const STYLE_FIELD_WEIGHTS: Readonly<Record<string, number>> = {
   op: 0.1,
 };
 
+/**
+ * Style-signature fields a declared variant may change (plan §6.7: primary
+ * versus secondary by background, disabled by opacity). Radius, border kind,
+ * shadow, font size and weight are left fixed: atoms differing there are
+ * sizes or different components, and similarity proper decides those.
+ */
+export const SKIN_STYLE_FIELDS: ReadonlySet<string> = new Set(['bg', 'fg', 'op']);
+
 /** CIE76 ΔE at or below which two colours count as equal, and at or above which as unrelated. */
 export const COLOUR_DELTA_E_SAME = 2;
 export const COLOUR_DELTA_E_DIFFERENT = 25;
 
 // --- Confidence (plan §6.8) -------------------------------------------------------
 
-/** Weights of the confidence inputs. `semantic` waits for naming rules; see confidence.ts. */
+/** Weights of the confidence inputs (plan §6.8). `semantic` is the strength of the naming rule that fired. */
 export const CONFIDENCE_WEIGHTS = {
   cohesion: 0.35,
   support: 0.2,
@@ -164,6 +186,44 @@ export const CONFIDENCE_WEIGHTS = {
 /** Lower bounds of the High and Medium bands. */
 export const CONFIDENCE_HIGH = 0.8;
 export const CONFIDENCE_MEDIUM = 0.6;
+
+// --- Atomic units (plan §6.7) ------------------------------------------------------
+
+/** A badge is at most this tall (a pill beside a title, a counter on an icon)... */
+export const BADGE_MAX_HEIGHT_PX = 32;
+/** ...and shows at most this much text: a status word or a count, not a sentence. */
+export const BADGE_MAX_TEXT_LENGTH = 16;
+/** A graphic at most this wide and tall is an icon; a bigger one is an image (a product photo). */
+export const ICON_MAX_PX = 48;
+/** Icons in a row, with no text, that read as a rating: three stars or more. */
+export const RATING_MIN_ICONS = 3;
+
+/**
+ * Tags that declare "this is one unit" whatever their styling: inside a
+ * generic element that holds nothing else (a grid cell `li`), they, not the
+ * cell, are the component (custom elements count too; see components/nesting.ts).
+ */
+export const UNIT_TAGS: ReadonlySet<string> = new Set(['article', 'figure']);
+
+// --- Naming (plan §6.9) -----------------------------------------------------------
+
+/** Distance from a page edge, in px, that still counts as at that edge. */
+export const GEOMETRY_EDGE_PX = 80;
+/** A header or footer spans at least this share of the document width. */
+export const GEOMETRY_FULL_WIDTH_SHARE = 0.9;
+/** A sidebar is at most this share of the document width... */
+export const GEOMETRY_SIDEBAR_MAX_WIDTH_SHARE = 0.3;
+/** ...and at least this share of the viewport height. */
+export const GEOMETRY_SIDEBAR_MIN_HEIGHT_SHARE = 0.6;
+/** A product card shows at most this many prices (a price and a struck-through old one). */
+export const PRODUCT_CARD_MAX_PRICES = 2;
+/** A chip is pill-round and at most this tall. */
+export const CHIP_MAX_HEIGHT_PX = 40;
+
+// --- Variants (plan §6.7) ---------------------------------------------------------
+
+/** Differences a variant label lists: `+ icon, red`, never a sentence. */
+export const VARIANT_MAX_DIFFERENCES = 2;
 
 // --- Structure descriptor -------------------------------------------------------
 

@@ -102,6 +102,14 @@ describe('normaliseClasses', () => {
     expect(result.scopes).toEqual(['data-v-7ba5bd90', 'svelte-1a2b3c']);
   });
 
+  it('folds Bootstrap-style modifiers into their block: `btn btn-primary` is `btn` + primary', () => {
+    expect(normaliseClasses(['btn-primary', 'btn', 'btn-sm', 'navbar-badge'])).toEqual({
+      tokens: ['btn', 'navbar-badge'],
+      modifiers: ['primary', 'sm'],
+      scopes: [],
+    });
+  });
+
   it('gives a list of only noise no tokens at all', () => {
     expect(normaliseClasses(['flex', 'items-center', 'gap-2', 'hEhfIe'])).toEqual({
       tokens: [],

@@ -1,190 +1,206 @@
 shop-scrapeme-woo  https://scrapeme.live/shop/
-293 nodes → 270 logical → 152 candidates → 45 atoms → 44 clusters → 23 components (+6 parts, 30 atoms)   (engine 0.2.0)
+293 nodes → 270 logical → 152 candidates → 45 atoms → 44 clusters → 22 components (+6 parts, 29 atoms)   (engine 0.3.0)
 rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 43 · not_meaningful 43
 
-  1. ×16  a [button]  e3a92d632846f6cd
+  1. Button  ×16  control  a [button]  e3a92d632846f6cd
+     name    aria (strong): role button
      a[role=button]
      style   bg:eee fg:333 bd:none r:0 sh:0 fs:m fw:7 op:1
      classes add_to_cart_button ajax_add_to_cart button product_type_simple
-     conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · consistency 1.00)
+     conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · semantic 1.00 · consistency 1.00)
      sample  #83  main.site-main > ul.products > li.product > a.button
      nodes   83 93 103 113 123 133 143 153 163 173 183 193 …+4
 
-  2. ×16  li [listitem]  f0a5528dbb1a0f92
+  2. ArticleCard  ×16  card  li [listitem]  f0a5528dbb1a0f92
+     name    content (strong): image + heading + text
      li(a(img, h2, span(bdi[number](…))), a[role=button], span)
      style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
-     classes instock product product-type-simple product_cat-pokemon purchasable shipping-taxable status-publish taxable type-product
-     conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · consistency 1.00)
+     classes instock product product_cat-pokemon purchasable shipping-taxable status-publish taxable type-product
+     conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · semantic 1.00 · consistency 1.00)
      sample  #75  div.content-area > main.site-main > ul.products > li.product
      nodes   75 85 95 105 115 125 135 145 155 165 175 185 …+4
-     part    ×16 564dba8ca11dfca2  a(img, h2, span(bdi[number](span)))  (in 100%)
-     part    ×16 f4b50fd28df036df  img  (in 100%)
+     part    ×16 ArticleCard 564dba8ca11dfca2  a(img, h2, span(bdi[number](span)))  (in 100%)
+     part    ×16 AttachmentWoocommerceThumbnail f4b50fd28df036df  img  (in 100%)
 
-  3. ×14  a [link]  749984a199bdd817
+  3. NavButton  ×14  control  a [link]  749984a199bdd817
+     name    aria (strong): link drawn as a button; in navigation
      a[number]
      style   bg:000/1 fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes page-numbers
-     conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · consistency 1.00)
+     conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · semantic 1.00 · consistency 1.00)
      sample  #59  nav.woocommerce-pagination > ul.page-numbers > li > a.page-numbers
      nodes   59 61 63 67 69 71 73 244 246 248 252 254 …+2
 
-  4. ×14  li [listitem]  98b71556ef719aaa
+  4. NavLink  ×14  navigation  li [listitem]  98b71556ef719aaa
+     name    context (weak): li inside navigation
      li(a[number])
      style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
-     conf    0.91 high (cohesion 1.00 · support 1.00 · separation 0.60 · consistency 1.00)
+     conf    0.84 high (cohesion 1.00 · support 1.00 · separation 0.60 · semantic 0.50 · consistency 1.00)
      sample  #58  div.storefront-sorting > nav.woocommerce-pagination > ul.page-numbers > li
      nodes   58 60 62 66 68 70 72 243 245 247 251 253 …+2
 
-  5. ×4  span  2b7fa3025de29de0
+  5. WidgetTitle  ×4  card  span  2b7fa3025de29de0
+     name    class (strong): class "widget-title"
      span
      style   bg:none fg:666 bd:side r:0 sh:0 fs:l fw:4 op:1
      classes gamma widget-title
-     conf    0.75 medium (cohesion 1.00 · support 0.77 · separation 0.18 · consistency 1.00)
+     conf    0.79 medium (cohesion 1.00 · support 0.77 · separation 0.18 · semantic 1.00 · consistency 1.00)
      sample  #267  div > div.widget-area > div.widget > span.gamma
      nodes   267 270 273 277
 
-  6. ×4  li [listitem]  70ee07ba3db13c96
+  6. SidebarLink  ×4  navigation  li [listitem]  70ee07ba3db13c96
+     name    context (weak): li inside complementary
      li(a)
      style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
-     conf    0.80 medium (cohesion 1.00 · support 0.77 · separation 0.36 · consistency 1.00)
+     conf    0.75 medium (cohesion 1.00 · support 0.77 · separation 0.36 · semantic 0.50 · consistency 1.00)
      sample  #279  div.widget-area > div.widget > ul > li
      nodes   279 281 283 285
 
-  7. ×4  li [listitem]  b8b7e229e8d33b78
+  7. NavItem  ×4  navigation  li [listitem]  b8b7e229e8d33b78
+     name    context (weak): li inside navigation
      li(span[number])
      style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
-     conf    0.95 high (cohesion 1.00 · support 0.77 · separation 1.00 · consistency 1.00)
+     conf    0.88 high (cohesion 1.00 · support 0.77 · separation 1.00 · semantic 0.50 · consistency 1.00)
      sample  #56  div.storefront-sorting > nav.woocommerce-pagination > ul.page-numbers > li
      nodes   56 64 241 249
 
-  8. ×3  span  f569e81400937c28
+  8. Text  ×3  content  span  f569e81400937c28
+     name    structure (fallback): <span>
      span
      style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
-     conf    0.69 medium (cohesion 1.00 · support 0.67 · separation 0.18 · consistency 0.67)
+     conf    0.59 low (cohesion 1.00 · support 0.67 · separation 0.18 · semantic 0.00 · consistency 0.67)
      sample  #41  div.storefront-breadcrumb > div > nav.woocommerce-breadcrumb > span.breadcrumb-separator
      nodes   41 65 250
 
-  9. ×2  nav [navigation]  365c0b4aaa793ad1  landmark
+  9. Pagination  ×2  navigation  nav [navigation]  365c0b4aaa793ad1  landmark
+     name    aria (strong): navigation marked "Paginat"
      nav(ul(li(span[number]), li(a[number])+, li(span), li(a[number])+))
      style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes woocommerce-pagination
-     conf    0.79 medium (cohesion 1.00 · support 0.53 · separation 0.58 · consistency 1.00)
+     conf    0.82 high (cohesion 1.00 · support 0.53 · separation 0.58 · semantic 1.00 · consistency 1.00)
      sample  #54  div.content-area > main.site-main > div.storefront-sorting > nav.woocommerce-pagination
      nodes   54 239
-     part    ×2 3e2fdd502cd63374  ul(li(span[number]), li(a[number])+, li(span), li(a[number])+)  (in 100%)
-     part    ×2 9a67465ed1e80d8b  span[number]  (in 100%)
+     part    ×2 PageNumbers 3e2fdd502cd63374  ul(li(span[number]), li(a[number])+, li(span), li(a[number])+)  (in 100%)
+     part    ×2 PageNumbers 9a67465ed1e80d8b  span[number]  (in 100%)
 
- 10. ×2  form [form]  8e0adbf52aef2b45  landmark
-     form(select)
-     style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
-     classes woocommerce-ordering
-     conf    0.89 high (cohesion 1.00 · support 0.53 · separation 1.00 · consistency 1.00)
-     sample  #51  div.content-area > main.site-main > div.storefront-sorting > form.woocommerce-ordering
-     nodes   51 236
-
- 11. ×2  div  94c30aae1b2fd301
+ 10. Widget  ×2  card  div  94c30aae1b2fd301
+     name    class (strong): class "widget"
      div(span, ul)
      style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes widget
-     conf    0.77 medium (cohesion 1.00 · support 0.53 · separation 0.50 · consistency 1.00)
+     conf    0.81 high (cohesion 1.00 · support 0.53 · separation 0.50 · semantic 1.00 · consistency 1.00)
      sample  #266  div.site-content > div > div.widget-area > div.widget
      nodes   266 269
 
- 12. ×2  input [searchbox]  b60a9032293c3d31
+ 11. SearchField  ×2  form  input [searchbox]  b60a9032293c3d31
+     name    aria (strong): role searchbox
      input
      style   bg:eee fg:444 bd:none r:0 sh:1 fs:m fw:4 op:1
      classes search-field
-     conf    0.83 high (cohesion 1.00 · support 0.53 · separation 1.00 · consistency 0.50)
+     conf    0.86 high (cohesion 1.00 · support 0.53 · separation 1.00 · semantic 1.00 · consistency 0.50)
      sample  #15  div.site-search > div.widget > form.woocommerce-product-search > input.search-field
      nodes   15 264
 
- 13. ×2  li [listitem]  c553859a9887715c
+ 12. NavLink2  ×2  navigation  li [listitem]  c553859a9887715c
+     name    context (weak): li inside navigation; #2
      li(a)
      style   bg:none fg:444 bd:none r:0 sh:0 fs:l fw:4 op:1
-     conf    0.74 medium (cohesion 1.00 · support 0.53 · separation 0.36 · consistency 1.00)
+     conf    0.70 medium (cohesion 1.00 · support 0.53 · separation 0.36 · semantic 0.50 · consistency 1.00)
      sample  #22  nav.main-navigation > div.menu > ul.nav-menu > li
      nodes   22 26
-     part    ×2 41a1e03b70cba3a6  a  (in 100%)
+     part    ×2 NavLink 41a1e03b70cba3a6  a  (in 100%)
 
- 14. ×2  select [combobox]  dfdd167c6ddf9d32
+ 13. Select  ×2  form  select [combobox]  dfdd167c6ddf9d32
+     name    aria (strong): role combobox
      select
      style   bg:fff fg:000 bd:box r:0 sh:0 fs:m fw:4 op:1
      classes orderby
-     conf    0.89 high (cohesion 1.00 · support 0.53 · separation 1.00 · consistency 1.00)
+     conf    0.91 high (cohesion 1.00 · support 0.53 · separation 1.00 · semantic 1.00 · consistency 1.00)
      sample  #52  main.site-main > div.storefront-sorting > form.woocommerce-ordering > select.orderby
      nodes   52 237
 
- 15. ×2  div  ed70144e1809db48
+ 14. InputGroup  ×2  form  div  ed70144e1809db48
+     name    content (strong): an input with a button
      div(form(select), p[role=status], nav(ul(li(…)+)))
      style   unstyled
      classes storefront-sorting
-     conf    0.86 high (cohesion 0.94 · support 0.53 · separation 1.00 · consistency 1.00)
+     conf    0.88 high (cohesion 0.94 · support 0.53 · separation 1.00 · semantic 1.00 · consistency 1.00)
      sample  #49  div > div.content-area > main.site-main > div.storefront-sorting
      nodes   49 235
      atom    ×1 ed70144e1809db48  div(form(select), p[role=status], nav(ul(li(…)+))) | unstyled
      atom    ×1 3ac306dcd760a264  div(div, form(select), p[role=status], nav(ul(li(…)+))) | unstyled
-     part    ×2 612a8b8483bf0980  p[role=status]  (in 100%)
+     variant ×1 default  (1 atoms)
+     variant ×1 no div  (1 atoms)
+     part    ×2 Status 612a8b8483bf0980  p[role=status]  (in 100%)
 
- 16. ×1  header [banner]  09d49ea93d8394e2  landmark
+ 15. Header  ×1  layout  header [banner]  09d49ea93d8394e2  landmark
+     name    aria (strong): role banner
      header(div(a+, div(div(…), p), form[role=search](label, input, button)), div(div(nav(…), ul(…))))
      style   bg:fff fg:444 bd:side r:0 sh:0 fs:l fw:4 op:1
      classes site-header
-     conf    0.84 high (cohesion 1.00 · support 0.33 · separation 1.00 · consistency 1.00)
+     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00)
      sample  #3  body.archive > div.hfeed > header.site-header
      nodes   3
 
- 17. ×1  nav [navigation]  2371b81a9071b954  landmark
+ 16. Navigation  ×1  navigation  nav [navigation]  2371b81a9071b954  landmark
+     name    aria (strong): role navigation
      nav(div(ul(li(…))), ul(li(a)))
      style   bg:none fg:444 bd:none r:0 sh:0 fs:l fw:4 op:1
      classes main-navigation
-     conf    0.74 medium (cohesion 1.00 · support 0.33 · separation 0.58 · consistency 1.00)
+     conf    0.78 medium (cohesion 1.00 · support 0.33 · separation 0.58 · semantic 1.00 · consistency 1.00)
      sample  #19  header.site-header > div.storefront-primary-navigation > div > nav.main-navigation
      nodes   19
 
- 18. ×1  nav [navigation]  8009a04683241eb1  landmark
+ 17. Breadcrumb  ×1  navigation  nav [navigation]  8009a04683241eb1  landmark
+     name    aria (strong): navigation marked "breadcrumb"
      nav(a, span)
      style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes woocommerce-breadcrumb
-     conf    0.84 high (cohesion 1.00 · support 0.33 · separation 1.00 · consistency 1.00)
+     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00)
      sample  #39  div.hfeed > div.storefront-breadcrumb > div > nav.woocommerce-breadcrumb
      nodes   39
 
- 19. ×1  form [search]  ae2beed726acfce9  landmark
+ 18. Search  ×1  form  form [search]  ae2beed726acfce9  landmark
+     name    aria (strong): role search
      form[role=search](label, input, button)
      style   bg:none fg:444 bd:none r:0 sh:0 fs:m fw:4 op:1
-     classes site-search widget widget_product_search woocommerce woocommerce-product-search
-     conf    0.84 high (cohesion 1.00 · support 0.33 · separation 1.00 · consistency 1.00)
+     classes site-search widget widget_product_search woocommerce
+     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00)
      sample  #13  div > div.site-search > div.widget > form.woocommerce-product-search
      nodes   13
 
- 20. ×1  div [complementary]  affdcea475b29f52  landmark
+ 19. Sidebar  ×1  layout  div [complementary]  affdcea475b29f52  landmark
+     name    aria (strong): role complementary
      div[role=complementary](form[role=search](label(span, input), input), div(span, ul)+, div(span, ul(li)), div(span, ul(li(…)+)))
      style   bg:none fg:666 bd:none r:0 sh:0 fs:l fw:4 op:1
      classes widget-area
-     conf    0.84 high (cohesion 1.00 · support 0.33 · separation 1.00 · consistency 1.00)
+     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00)
      sample  #259  div.hfeed > div.site-content > div > div.widget-area
      nodes   259
 
- 21. ×1  main [main]  c336f5ce00bce8e0  landmark
+ 20. Main  ×1  layout  main [main]  c336f5ce00bce8e0  landmark
+     name    aria (strong): role main
      main(h1, div(div, form(select), p[role=status], nav(ul(…))), ul(li(a(…), a[role=button], span)+), div(form(select), p[role=status], nav(ul(…))))
      style   bg:none fg:666 bd:none r:0 sh:0 fs:l fw:4 op:1
      classes site-main
-     conf    0.84 high (cohesion 1.00 · support 0.33 · separation 1.00 · consistency 1.00)
+     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00)
      sample  #46  div.site-content > div > div.content-area > main.site-main
      nodes   46
 
- 22. ×1  footer [contentinfo]  c93b3d7b75296f4a  landmark
+ 21. Footer  ×1  layout  footer [contentinfo]  c93b3d7b75296f4a  landmark
+     name    aria (strong): role contentinfo
      footer(div(div(br, a)))
      style   bg:eee fg:666 bd:none r:0 sh:0 fs:l fw:4 op:1
      classes site-footer
-     conf    0.84 high (cohesion 1.00 · support 0.33 · separation 1.00 · consistency 1.00)
+     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00)
      sample  #287  body.archive > div.hfeed > footer.site-footer
      nodes   287
 
- 23. ×1  form [search]  f50f510ae95b920f  landmark
+ 22. SidebarSearch  ×1  form  form [search]  f50f510ae95b920f  landmark
+     name    aria (strong): role search; in complementary
      form[role=search](label(span, input), input)
      style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes search-form widget widget_search
-     conf    0.84 high (cohesion 1.00 · support 0.33 · separation 1.00 · consistency 1.00)
+     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00)
      sample  #261  div > div.widget-area > div.widget > form.search-form
      nodes   261

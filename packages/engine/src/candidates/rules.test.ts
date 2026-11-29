@@ -4,7 +4,7 @@ import { DEFAULT_SETTINGS } from '../config';
 import { buildNodes, el, times, type ElementSpec } from '../testing/snapshot-builder';
 import { buildLogicalTree } from '../tree/logical-tree';
 import { buildSnapshotTree } from '../tree/snapshot-tree';
-import { rejectionReason } from './rules';
+import { isLandmark, rejectionReason } from './rules';
 import { nodeFacts } from './select';
 
 /** The verdict on the root of `spec`. */
@@ -19,6 +19,25 @@ function judge(spec: ElementSpec): RejectionReason | null {
 const big = [0, 0, 200, 50] as const;
 const box: Partial<StyleVector> = { padding: [8, 8, 8, 8] };
 const span = (text = 'x') => el('span', { text });
+
+describe('isLandmark', () => {
+  it('counts a form or region only with an accessible name, as ARIA does', () => {
+    const [form, named, nav] = buildNodes(
+      el(
+        'div',
+        {},
+        el('form', { role: 'form' }),
+        el('form', { role: 'form', attrs: { 'aria-label': 'Search' } }),
+        el('nav', { role: 'navigation' }),
+      ),
+    ).slice(1);
+    expect([form, named, nav].map((node) => node !== undefined && isLandmark(node))).toEqual([
+      false,
+      true,
+      true,
+    ]);
+  });
+});
 
 describe('candidate rules (plan §6.4)', () => {
   it.each<readonly [string, ElementSpec, RejectionReason | null]>([

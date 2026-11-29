@@ -56,6 +56,10 @@
         box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
         background: #fff;
       }
+      /* A recoloured variant of the card: one component, two variants. */
+      .product-card--sale {
+        background: #fde68a;
+      }
       .product-card .image {
         aspect-ratio: 4 / 3;
         background: #eee;
@@ -146,8 +150,9 @@
     <script>
       const PER_GRID = 104;
       const cards = Number(new URLSearchParams(location.search).get('cards') ?? 24);
+      // Every sixth card is on sale: the same card in another colour.
       const card = (i) =>
-        `<article class="product-card"><div class="image"></div><h3>Product ${i}</h3><p>€${10 + i}</p><button type="button">Add</button></article>`;
+        `<article class="product-card${i % 6 === 5 ? ' product-card--sale' : ''}"><div class="image"></div><h3>Product ${i}</h3><p>€${10 + i}</p><button type="button">Add</button></article>`;
       let html = '';
       for (let start = 0; start < cards; start += PER_GRID) {
         let items = '';

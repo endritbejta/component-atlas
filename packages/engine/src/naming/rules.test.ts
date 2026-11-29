@@ -1,0 +1,240 @@
+import type { NodeRecord } from '@component-atlas/schema';
+import { describe, expect, it } from 'vitest';
+import { analyzeSnapshot } from '../analyze';
+import { PLAIN_STYLE, buildSnapshot, el, times } from '../testing/snapshot-builder';
+import { categoryOf, nameSubject } from './rules';
+import type { ContentFacts, NamingSubject } from './subject';
+import { meaningfulWords } from './words';
+
+const NO_CONTENT: ContentFacts = {
+  images: 0,
+  roundImages: 0,
+  icons: 0,
+  headings: 0,
+  prices: 0,
+  paragraphs: 0,
+  links: 0,
+  controls: 0,
+  inputs: 0,
+  productCtas: 0,
+  searchInputs: 0,
+};
+
+const node = (overrides: Partial<NodeRecord> = {}): NodeRecord => ({
+  id: 1,
+  parent: 0,
+  depth: 1,
+  tag: 'div',
+  role: null,
+  classes: [],
+  attrs: {},
+  rect: [300, 900, 200, 120],
+  text: { kind: 'none', len: 0 },
+  leaf: null,
+  style: PLAIN_STYLE,
+  scope: [],
+  ...overrides,
+});
+
+const subject = (
+  overrides: Omit<Partial<NamingSubject>, 'root' | 'content'> & {
+    root?: Partial<NodeRecord>;
+    content?: Partial<ContentFacts>;
+  } = {},
+): NamingSubject => ({
+  classTokens: [],
+  testIds: [],
+  atomic: null,
+  landmark: false,
+  context: null,
+  instanceCount: 3,
+  childCount: 2,
+  page: { width: 1440, height: 4000, viewportHeight: 900 },
+  ...overrides,
+  root: node(overrides.root),
+  content: { ...NO_CONTENT, ...overrides.content },
+});
+
+const named = (s: NamingSubject) => {
+  const { name, category, rule, strength } = nameSubject(s);
+  return { name, category, rule, strength };
+};
+
+describe('naming rules, one at a time', () => {
+  it('rule 2: a custom element’s tag is its name', () => {
+    expect(named(subject({ root: { tag: 'product-card' } }))).toEqual({
+      name: 'ProductCard',
+      category: 'card',
+      rule: 'custom-element',
+      strength: 'strong',
+    });
+  });
+
+  it.each([
+    ['banner', {}, 'Header', 'layout'],
+    ['contentinfo', {}, 'Footer', 'layout'],
+    ['complementary', {}, 'Sidebar', 'layout'],
+    ['dialog', {}, 'Modal', 'other'],
+    ['tablist', {}, 'Tabs', 'navigation'],
+    ['tab', {}, 'Tab', 'navigation'],
+    ['navigation', {}, 'Navigation', 'navigation'],
+    ['navigation', { 'aria-label': 'Breadcrumb' }, 'Breadcrumb', 'navigation'],
+    ['navigation', { 'aria-label': 'Pagination' }, 'Pagination', 'navigation'],
+    ['button', {}, 'Button', 'control'],
+    ['checkbox', {}, 'Checkbox', 'form'],
+    ['combobox', {}, 'Select', 'form'],
+  ] as const)('rule 3: role %s %j is %s', (role, attrs, name, category) => {
+    expect(named(subject({ root: { role, attrs } }))).toMatchObject({ name, category, rule: 'aria' });
+  });
+
+  it('rule 3: an icon-only button or link is an IconButton, a boxed link a Button, a plain link nothing', () => {
+    expect(named(subject({ root: { tag: 'a', role: 'link' }, atomic: 'icon-control' })).name).toBe(
+      'IconButton',
+    );
+    expect(named(subject({ root: { tag: 'a', role: 'link' }, atomic: 'control' })).name).toBe('Button');
+    expect(named(subject({ root: { tag: 'a', role: 'link' } })).rule).not.toBe('aria');
+  });
+
+  it('rule 3: an unnamed form is no landmark, so the role does not name it', () => {
+    expect(named(subject({ root: { tag: 'form', role: 'form' } })).rule).not.toBe('aria');
+    expect(named(subject({ root: { tag: 'form', role: 'form' }, landmark: true })).name).toBe('Form');
+  });
+
+  it.each([
+    [{ prices: 1, images: 1, headings: 1 }, {}, 'ProductCard', 'card'],
+    [{ prices: 1, productCtas: 1 }, {}, 'ProductCard', 'card'],
+    [{ images: 1, headings: 1, paragraphs: 1 }, {}, 'ArticleCard', 'card'],
+    [{ images: 1, roundImages: 1, links: 1 }, {}, 'UserCard', 'card'],
+    [{ inputs: 1, searchInputs: 1 }, { tag: 'form' }, 'SearchForm', 'form'],
+    [{ inputs: 1, controls: 1 }, {}, 'InputGroup', 'form'],
+    [{ prices: 1 }, { text: { kind: 'price', len: 5 } }, 'Price', 'indicator'],
+    [{ headings: 1 }, { style: { ...PLAIN_STYLE, boxShadow: true } }, 'Card', 'card'],
+  ] as const)('rule 4: content %j gives %s', (content, root, name, category) => {
+    expect(named(subject({ content, root }))).toMatchObject({ name, category, rule: 'content' });
+  });
+
+  it('rule 4: atomic kinds name ratings and badges', () => {
+    expect(named(subject({ atomic: 'rating' })).name).toBe('Rating');
+    expect(named(subject({ atomic: 'badge' })).name).toBe('Badge');
+  });
+
+  it('a test id names the component after the role and content rules', () => {
+    expect(named(subject({ testIds: ['product-tile-3'] }))).toMatchObject({
+      name: 'ProductTile',
+      rule: 'test-id',
+    });
+    expect(named(subject({ testIds: ['main-footer'], root: { role: 'contentinfo' } })).name).toBe('Footer');
+  });
+
+  it('rule 5: a class token with a component word names it in the author’s words; the shortest wins', () => {
+    expect(named(subject({ classTokens: ['badge', 'navbar-badge'] }))).toMatchObject({
+      name: 'Badge',
+      category: 'indicator',
+      rule: 'class',
+    });
+    expect(named(subject({ classTokens: ['nav-item'] }))).toMatchObject({
+      name: 'NavItem',
+      category: 'navigation',
+    });
+    expect(named(subject({ classTokens: ['btn'] })).name).toBe('Button');
+    expect(named(subject({ classTokens: ['changelogitem'] })).name).toBe('ChangelogItem');
+  });
+
+  it('skips tokens that are only scaffolding: a CSS-module root, a wrapper', () => {
+    expect(named(subject({ classTokens: ['root', 'inner-wrapper'] })).rule).toBe('structure');
+  });
+
+  it('names a link or list item by the landmark around it', () => {
+    const link = { tag: 'a', role: 'link' };
+    expect(named(subject({ root: link, context: 'contentinfo' }))).toMatchObject({
+      name: 'FooterLink',
+      rule: 'context',
+    });
+    expect(named(subject({ root: { tag: 'li', role: 'listitem' }, context: 'navigation' })).name).toBe(
+      'NavItem',
+    );
+    expect(
+      named(subject({ root: { tag: 'li', role: 'listitem' }, context: 'navigation', content: { links: 1 } }))
+        .name,
+    ).toBe('NavLink');
+  });
+
+  it('falls back to any other author token as a weak name', () => {
+    expect(named(subject({ classTokens: ['athing'] }))).toMatchObject({
+      name: 'Athing',
+      rule: 'class-name',
+      strength: 'weak',
+    });
+  });
+
+  it('rule 6: geometry finds a header, a footer, a sidebar and a chip', () => {
+    const once = { instanceCount: 1 };
+    expect(named(subject({ ...once, root: { rect: [0, 0, 1440, 80] } })).name).toBe('Header');
+    expect(named(subject({ ...once, root: { rect: [0, 3800, 1440, 200] } })).name).toBe('Footer');
+    expect(named(subject({ ...once, root: { rect: [0, 100, 280, 1500] } })).name).toBe('Sidebar');
+    const chip = { rect: [10, 500, 80, 28] as NodeRecord['rect'], text: { kind: 'short' as const, len: 4 } };
+    expect(named(subject({ root: { ...chip, style: { ...PLAIN_STYLE, borderRadius: 'pill' } } })).name).toBe(
+      'Chip',
+    );
+  });
+
+  it('rule 7: the tag names what nothing else does, and an unknown tag is a Block', () => {
+    expect(named(subject({ root: { tag: 'tr', role: 'row' } }))).toEqual({
+      name: 'TableRow',
+      category: 'list-item',
+      rule: 'structure',
+      strength: 'fallback',
+    });
+    expect(named(subject({ root: { tag: 'div' } })).name).toBe('Block');
+  });
+
+  it('runs in order: the first rule that answers wins', () => {
+    // A custom element beats the role, the role beats the class, the class beats the fallback.
+    expect(named(subject({ root: { tag: 'site-nav', role: 'navigation' } })).name).toBe('SiteNav');
+    expect(named(subject({ root: { role: 'tab' }, classTokens: ['card'] })).name).toBe('Tab');
+    expect(named(subject({ root: { tag: 'li', role: 'listitem' }, classTokens: ['card'] })).name).toBe(
+      'Card',
+    );
+  });
+});
+
+describe('categoryOf', () => {
+  it('takes the last vocabulary word, past generic heads', () => {
+    expect(categoryOf(['product', 'card'])).toBe('card');
+    expect(categoryOf(['nav', 'item'])).toBe('navigation');
+    expect(categoryOf(['item'])).toBe('list-item');
+    expect(categoryOf(['changelog'])).toBe('other');
+  });
+});
+
+describe('meaningfulWords', () => {
+  it('splits compounds at known words and drops scaffolding', () => {
+    expect(meaningfulWords('changelogitem')).toEqual(['changelog', 'item']);
+    expect(meaningfulWords('ui-sortable-handle')).toEqual(['ui', 'sortable', 'handle']);
+    expect(meaningfulWords('MainNavigationItemStyled')).toEqual(['main', 'navigation', 'item']);
+    expect(meaningfulWords('inner-wrapper')).toEqual([]);
+  });
+});
+
+describe('naming in the analysis', () => {
+  it('names a product grid end to end, with the category and the evidence', () => {
+    const card = el(
+      'article',
+      { role: 'article', style: { boxShadow: true } },
+      el('img', { role: 'img', rect: [0, 0, 200, 200] }),
+      el('h3', { role: 'heading', text: 'Title' }),
+      el('span', { text: { kind: 'price', len: 5, sample: '$9.99' } }),
+      el('button', { role: 'button', text: 'Add to cart', style: { backgroundColor: 'rgb(0, 0, 0)' } }),
+    );
+    const { components } = analyzeSnapshot(buildSnapshot(el('body', {}, ...times(3, card))));
+    const product = components.find((c) => c.tag === 'article');
+    expect(product).toMatchObject({
+      name: 'ProductCard',
+      category: 'card',
+      nameEvidence: { rule: 'content', strength: 'strong', qualifier: null },
+    });
+    expect(product?.nameEvidence.signal).toContain('call to action');
+    expect(product?.confidence.inputs.semantic).toBe(1);
+    expect(components.find((c) => c.tag === 'button')?.name).toBe('Button');
+  });
+});

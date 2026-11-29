@@ -17,7 +17,19 @@ export interface NodeFacts {
   readonly subtreeSize: number;
 }
 
-export const isLandmark = (node: NodeRecord): boolean => node.role !== null && LANDMARK_ROLES.has(node.role);
+/**
+ * ARIA makes `form` and `region` landmarks only when they have an accessible
+ * name; otherwise every `<form>` around one button and every `<section>`
+ * would be a page region. Only `aria-label` is in the snapshot, so a form
+ * named by `aria-labelledby` alone is missed: the cost is a landmark read as
+ * an ordinary candidate, not a false region.
+ */
+const NAMED_LANDMARK_ROLES: ReadonlySet<string> = new Set(['form', 'region']);
+
+export const isLandmark = (node: NodeRecord): boolean =>
+  node.role !== null &&
+  LANDMARK_ROLES.has(node.role) &&
+  (!NAMED_LANDMARK_ROLES.has(node.role) || (node.attrs['aria-label'] ?? '').trim() !== '');
 
 /**
  * Buttons, inputs, tabs, menu items and so on; links only when they are laid

@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { buildExactAtoms, type ExactAtom } from '../atoms/exact-atoms';
 import { DEFAULT_SETTINGS } from '../config';
 import type { Candidate } from '../fingerprint/fingerprint';
-import { MAX_DISTINCT_SIMILARITY, atomSimilarity, profileAtom, sharedValues } from './atom-similarity';
+import {
+  MAX_DISTINCT_SIMILARITY,
+  atomSimilarity,
+  declaredVariantPairs,
+  profileAtom,
+  sharedValues,
+} from './atom-similarity';
 import { sortedJaccard } from './jaccard';
 import { parseStyleSignature, styleSimilarity } from './style-similarity';
 
@@ -69,7 +75,7 @@ const candidate = (node: number, overrides: Partial<Candidate> = {}): Candidate 
   tag: 'article',
   role: 'article',
   landmark: false,
-  control: false,
+  atomic: null,
   context: 'li',
   shapeHash: 'aaaa',
   styleSignature: SIGNATURE,
@@ -129,6 +135,37 @@ describe('atomSimilarity', () => {
     const leaf = (node: number, shapeHash: string) =>
       profileAtom(atomOf(candidate(node, { tag: 'a', role: 'link', shapeHash, shingles: ['a'] })));
     expect(atomSimilarity(leaf(3, 'cccc'), leaf(4, 'dddd'), DEFAULT_SETTINGS)).toBe(MAX_DISTINCT_SIMILARITY);
+  });
+
+  it('scores declared variants at least the floor: one shape, a shared class token, only colours apart', () => {
+    const recolour = (node: number, signature: string) =>
+      profileAtom(
+        atomOf(
+          candidate(node, {
+            tag: 'a',
+            role: 'link',
+            shapeHash: 'eeee',
+            shingles: ['a'],
+            styleSignature: signature,
+          }),
+        ),
+      );
+    const blue = recolour(5, SIGNATURE.replace('bg:fff', 'bg:07f'));
+    const red = recolour(6, SIGNATURE.replace('bg:fff', 'bg:d34'));
+    const round = recolour(7, SIGNATURE.replace('bg:fff', 'bg:d34').replace(/r:\S+/, 'r:pill'));
+    expect(atomSimilarity(blue, red, { ...DEFAULT_SETTINGS, declaredVariantSimilarity: 0 })).toBeLessThan(
+      DEFAULT_SETTINGS.declaredVariantSimilarity,
+    );
+    expect(atomSimilarity(blue, red, DEFAULT_SETTINGS)).toBe(DEFAULT_SETTINGS.declaredVariantSimilarity);
+    // A different radius is a different look, not a recolour: similarity proper decides.
+    expect(atomSimilarity(blue, round, DEFAULT_SETTINGS)).toBeLessThan(
+      DEFAULT_SETTINGS.declaredVariantSimilarity,
+    );
+    expect(declaredVariantPairs([blue, red, round, card])).toEqual([
+      [0, 1],
+      [0, 2],
+      [1, 2],
+    ]);
   });
 
   it('scores a card with an optional badge close to the card without one', () => {

@@ -72,6 +72,12 @@ export interface GroupSummary {
   readonly micro: Scores;
   /** The mean of per-page scores: every page weighs the same. The regression rule's "overall F1". */
   readonly macro: Scores;
+  /**
+   * Accepted-name rate: micro over every matched component of the group,
+   * macro as the mean of the pages' rates. Null while nothing is named.
+   * Names never enter P, R or F1.
+   */
+  readonly names: { readonly micro: number | null; readonly macro: number | null };
 }
 
 /** Null for an empty group: no pages, no scores (not zeros, which would read as a failure). */
@@ -81,8 +87,18 @@ export function summarise(pages: readonly EvalPageResult[]): GroupSummary | null
   const micro = bcubed(pooled);
   const mean = (score: (page: PageEvaluation) => number): number =>
     pages.reduce((sum, page) => sum + score(page.evaluation), 0) / pages.length;
+  const named = pages.filter((page) => page.evaluation.acceptedNames !== null);
+  const matched = named.reduce((sum, page) => sum + page.evaluation.matching.matches.length, 0);
+  const accepted = named.reduce((sum, page) => sum + (page.evaluation.acceptedNames ?? 0), 0);
+  const rates = named.flatMap((page) =>
+    page.evaluation.nameRate === null ? [] : [page.evaluation.nameRate],
+  );
   return {
     pages: pages.length,
+    names: {
+      micro: matched === 0 ? null : accepted / matched,
+      macro: rates.length === 0 ? null : rates.reduce((sum, rate) => sum + rate, 0) / rates.length,
+    },
     micro: { precision: micro.precision, recall: micro.recall, f1: micro.f1, ari: adjustedRandIndex(pooled) },
     macro: {
       precision: mean((e) => e.bcubed.precision),
