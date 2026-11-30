@@ -11,8 +11,9 @@ const count = z.number().int().nonnegative();
 const nodeId = count;
 const durationMs = z.number().nonnegative();
 const ratio = z.number().min(0).max(1);
-/** 64-bit hash, 16 lower-case hex digits. */
-const hash = z.string().regex(/^[0-9a-f]{16}$/);
+/** 64-bit hash, 16 lower-case hex digits: atom, component and variant ids, shape hashes. */
+export const hash64Schema = z.string().regex(/^[0-9a-f]{16}$/);
+const hash = hash64Schema;
 
 /** Why a logical node did not become a candidate (plan §6.4). */
 export const REJECTION_REASONS = [
@@ -94,7 +95,8 @@ export const nameEvidenceSchema = z.object({
 });
 
 /** A PascalCase identifier, so a name can stand as a code component's name. */
-const componentName = z.string().regex(/^[A-Z][A-Za-z0-9]*$/, 'PascalCase identifier');
+export const componentNameSchema = z.string().regex(/^[A-Z][A-Za-z0-9]*$/, 'PascalCase identifier');
+const componentName = componentNameSchema;
 
 /**
  * A group of a component's member atoms that look alike (plan §6.7), labelled

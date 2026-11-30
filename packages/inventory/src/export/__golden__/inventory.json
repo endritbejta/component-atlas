@@ -1,0 +1,205 @@
+{
+  "schema": "component-atlas/inventory",
+  "schemaVersion": 1,
+  "page": {
+    "url": "https://shop.example.com/category/shoes",
+    "origin": "https://shop.example.com",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  "scan": {
+    "id": "scan-1",
+    "scannedAt": "2026-11-29T10:15:00.000Z",
+    "engineVersion": "0.3.0",
+    "extractorVersion": "0.2.0",
+    "settingsHash": "0123456789abcdef",
+    "elements": 3412,
+    "truncated": false
+  },
+  "overrides": {
+    "attached": 4,
+    "unmatched": 1
+  },
+  "components": [
+    {
+      "id": "00651a19135e54d7",
+      "name": "Button",
+      "nameSource": "engine",
+      "nameEvidence": {
+        "rule": "class",
+        "strength": "strong",
+        "signal": "class \"button\""
+      },
+      "category": "control",
+      "confidence": {
+        "band": "high",
+        "score": 0.8
+      },
+      "instanceCount": 8,
+      "structure": "button(btn)",
+      "tag": "button",
+      "role": null,
+      "landmark": false,
+      "style": "bg:fff fg:333",
+      "classTokens": [],
+      "scopeIds": [],
+      "atoms": [
+        "00651a19135e54d7",
+        "f28881910b44586f"
+      ],
+      "variants": [
+        {
+          "id": "00651a19135e54d7",
+          "label": "default",
+          "differences": [],
+          "instanceCount": 6
+        },
+        {
+          "id": "f28881910b44586f",
+          "label": "Chip",
+          "differences": [],
+          "instanceCount": 2
+        }
+      ],
+      "parts": [],
+      "edits": [
+        "merged",
+        "split"
+      ]
+    },
+    {
+      "id": "b5614e90e87b455f",
+      "name": "ProductTile",
+      "nameSource": "user",
+      "nameEvidence": null,
+      "category": "card",
+      "confidence": {
+        "band": "high",
+        "score": 0.8
+      },
+      "instanceCount": 4,
+      "structure": "article(img, div(h3, span[price|sale]), `code`)",
+      "tag": "article",
+      "role": null,
+      "landmark": false,
+      "style": "bg:fff fg:333",
+      "classTokens": [],
+      "scopeIds": [],
+      "atoms": [
+        "b5614e90e87b455f",
+        "da441271b02a09a5"
+      ],
+      "variants": [
+        {
+          "id": "b5614e90e87b455f",
+          "label": "default",
+          "differences": [],
+          "instanceCount": 3
+        },
+        {
+          "id": "da441271b02a09a5",
+          "label": "look card-sale",
+          "differences": [
+            "look card-sale"
+          ],
+          "instanceCount": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "2f1887248c8bc0ea",
+          "name": "Price",
+          "category": "indicator",
+          "structure": "span[price]",
+          "instanceCount": 4,
+          "coverage": 1
+        }
+      ],
+      "edits": [
+        "renamed"
+      ]
+    },
+    {
+      "id": "86520a3d20d77bad",
+      "name": "ButtonLookBtnDanger",
+      "nameSource": "split",
+      "nameEvidence": null,
+      "category": "control",
+      "confidence": {
+        "band": "high",
+        "score": 0.8
+      },
+      "instanceCount": 2,
+      "structure": "button(btn-danger)",
+      "tag": "button",
+      "role": null,
+      "landmark": false,
+      "style": "bg:f00 fg:fff",
+      "classTokens": [
+        "btn"
+      ],
+      "scopeIds": [],
+      "atoms": [
+        "86520a3d20d77bad"
+      ],
+      "variants": [
+        {
+          "id": "86520a3d20d77bad",
+          "label": "look btn-danger",
+          "differences": [
+            "look btn-danger"
+          ],
+          "instanceCount": 2
+        }
+      ],
+      "parts": [],
+      "edits": [
+        "split"
+      ]
+    },
+    {
+      "id": "ea9057719fad3a72",
+      "name": "Footer",
+      "nameSource": "engine",
+      "nameEvidence": {
+        "rule": "class",
+        "strength": "strong",
+        "signal": "class \"footer\""
+      },
+      "category": "layout",
+      "confidence": {
+        "band": "high",
+        "score": 0.8
+      },
+      "instanceCount": 1,
+      "structure": "footer(footer)",
+      "tag": "footer",
+      "role": null,
+      "landmark": false,
+      "style": "bg:fff fg:333",
+      "classTokens": [],
+      "scopeIds": [],
+      "atoms": [
+        "ea9057719fad3a72"
+      ],
+      "variants": [
+        {
+          "id": "ea9057719fad3a72",
+          "label": "default",
+          "differences": [],
+          "instanceCount": 1
+        }
+      ],
+      "parts": [],
+      "edits": []
+    }
+  ],
+  "hidden": [
+    {
+      "id": "10bda981fe095518",
+      "name": "Badge"
+    }
+  ]
+}

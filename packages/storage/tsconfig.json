@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  // WebWorker, not DOM: IndexedDB is all this package needs of the browser, and
+  // it is in workers too, so the store can move to one without a change.
+  "compilerOptions": { "lib": ["ES2022", "WebWorker"] },
+  "include": ["src"]
+}

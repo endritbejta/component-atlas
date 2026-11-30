@@ -1,9 +1,15 @@
+import type { PageAnalysis } from '@component-atlas/schema';
 import { formatCount, formatDuration } from '../format';
-import type { ScanOutcome } from '../use-scan';
+import type { ScanDraft } from '../history/scan-record';
 import { SnapshotStatsView } from './SnapshotStatsView';
 
+interface ScanSummaryViewProps {
+  analysis: PageAnalysis;
+  scan: ScanDraft;
+}
+
 /** One dense line of counts and timings, with the snapshot's statistics folded away below it. */
-export function ScanSummaryView({ outcome: { analysis, snapshot, timings } }: { outcome: ScanOutcome }) {
+export function ScanSummaryView({ analysis, scan: { stats, timings, pageKey } }: ScanSummaryViewProps) {
   return (
     <details className="summary">
       <summary
@@ -17,14 +23,14 @@ export function ScanSummaryView({ outcome: { analysis, snapshot, timings } }: { 
         <span>
           <strong>{formatCount(analysis.counts.components)}</strong> components ·{' '}
           {formatCount(analysis.counts.atoms)} atoms · {formatCount(analysis.counts.candidates)} candidates ·{' '}
-          {formatCount(snapshot.nodes.length)} elements
+          {formatCount(stats.elements)} elements
         </span>
         <span className="muted" title="Extract in the page · transfer · analyse in the worker">
           {formatDuration(timings.total)} ms ({formatDuration(timings.extract)} +{' '}
           {formatDuration(timings.transfer)} + {formatDuration(timings.analyse)})
         </span>
       </summary>
-      <SnapshotStatsView snapshot={snapshot} />
+      <SnapshotStatsView stats={stats} url={pageKey} />
     </details>
   );
 }

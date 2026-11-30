@@ -7,3 +7,8 @@ export const formatDuration = (ms: number) => (ms < 10 ? ms.toFixed(1) : integer
 
 /** Kilobytes (1,024 bytes), whole. */
 export const formatKilobytes = (bytes: number) => integer.format(Math.round(bytes / 1024));
+
+const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+
+/** A scan's time in the user's locale: `29 Nov 2026, 10:15`. */
+export const formatTime = (epochMs: number) => dateTime.format(epochMs);

@@ -217,12 +217,18 @@ importers:
       '@component-atlas/extractor':
         specifier: workspace:*
         version: link:../../packages/extractor
+      '@component-atlas/inventory':
+        specifier: workspace:*
+        version: link:../../packages/inventory
       '@component-atlas/messaging':
         specifier: workspace:*
         version: link:../../packages/messaging
       '@component-atlas/schema':
         specifier: workspace:*
         version: link:../../packages/schema
+      '@component-atlas/storage':
+        specifier: workspace:*
+        version: link:../../packages/storage
       '@tanstack/react-virtual':
         specifier: 3.14.28
         version: 3.14.28(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -274,6 +280,16 @@ importers:
         specifier: workspace:*
         version: link:../schema
 
+  packages/inventory:
+    dependencies:
+      '@component-atlas/schema':
+        specifier: workspace:*
+        version: link:../schema
+    devDependencies:
+      fast-check:
+        specifier: 4.11.0
+        version: 4.11.0
+
   packages/messaging:
     dependencies:
       '@component-atlas/schema':
@@ -289,6 +305,19 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  packages/storage:
+    dependencies:
+      '@component-atlas/schema':
+        specifier: workspace:*
+        version: link:../schema
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      fake-indexeddb:
+        specifier: 6.2.8
+        version: 6.2.8
+
   tools/atlas:
     dependencies:
       '@component-atlas/engine':
@@ -301,6 +330,9 @@ importers:
         specifier: workspace:*
         version: link:../../packages/schema
     devDependencies:
+      '@component-atlas/inventory':
+        specifier: workspace:*
+        version: link:../../packages/inventory
       '@types/node':
         specifier: 22.20.7
         version: 22.20.7
@@ -1286,6 +1318,10 @@ packages:
 
   exsolve@1.2.0:
     resolution: {integrity: sha512-h1pQPR9XoeSMdntRNCjyTznaume4UpfXrULBnlkZ2CUM/G5eSa+pBByGldO5uR8dxbPC+OuJXsPPNf+JZ81ADg==}
+
+  fake-indexeddb@6.2.8:
+    resolution: {integrity: sha512-mpVW/HLUqwKXJ6F/s0hMgdK1eQfM4ncTHDioNGHWL0WKV3VcZCoZq1NKgboBbAge07aRCO7L48yziKssL59XEQ==}
+    engines: {node: '>=18'}
 
   fast-check@4.11.0:
     resolution: {integrity: sha512-V4Uc238rhQOdQlc+Gz7JG6SGBtrWnWL8d/6RyiBeCMcNKMhF6DZ0KkAVHJSyNV5r4lA0PmIpZ6iRpTVoz4qjoA==}
@@ -2882,6 +2918,8 @@ snapshots:
   expect-type@1.4.0: {}
 
   exsolve@1.2.0: {}
+
+  fake-indexeddb@6.2.8: {}
 
   fast-check@4.11.0:
     dependencies:

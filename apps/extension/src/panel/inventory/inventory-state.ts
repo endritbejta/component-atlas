@@ -1,3 +1,4 @@
+import { NO_MARKS, type ComponentMarks, type InventoryEntry } from '@component-atlas/inventory';
 import type { Component, HighlightGroup, HighlightLayer } from '@component-atlas/schema';
 import { componentColour } from './colours';
 
@@ -19,6 +20,8 @@ export interface InventoryState {
   /** Variant of the open component whose instances alone are outlined; null outlines them all. */
   variant: string | null;
   xray: boolean;
+  /** List the components the user hid ("not a component") too. */
+  showHidden: boolean;
 }
 
 export const INITIAL_INVENTORY: InventoryState = {
@@ -29,6 +32,7 @@ export const INITIAL_INVENTORY: InventoryState = {
   open: null,
   variant: null,
   xray: false,
+  showHidden: false,
 };
 
 export type InventoryAction =
@@ -42,6 +46,7 @@ export type InventoryAction =
   /** In the detail view: outline one variant's instances, or all again with the same variant or null. */
   | { type: 'selectVariant'; variant: string | null }
   | { type: 'toggleXray' }
+  | { type: 'toggleHidden' }
   /** Esc: close the detail view and drop every highlight but X-ray, which has its own toggle. */
   | { type: 'clear' };
 
@@ -68,36 +73,47 @@ export function inventoryReducer(state: InventoryState, action: InventoryAction)
       return { ...state, variant: state.variant === action.variant ? null : action.variant };
     case 'toggleXray':
       return { ...state, xray: !state.xray };
+    case 'toggleHidden':
+      return { ...state, showHidden: !state.showHidden, cursor: 0 };
     case 'clear':
       return { ...state, open: null, pinned: null, hovered: null, variant: null };
   }
 }
 
 /**
- * A top-level component with what the inventory shows for it. `index` is its
- * position in the analysis, which fixes its colour.
+ * A top-level component with what the inventory shows for it: the component
+ * with the user's overrides applied, and what they changed. `index` is its
+ * position in the inventory, which fixes its colour.
  */
 export interface InventoryComponent {
   component: Component;
+  marks: ComponentMarks;
   index: number;
   colour: string;
 }
 
-export const toInventory = (components: readonly Component[]): InventoryComponent[] =>
-  components.map((component, index) => ({ component, index, colour: componentColour(index) }));
+export const toInventory = (entries: readonly InventoryEntry[]): InventoryComponent[] =>
+  entries.map(({ component, marks }, index) => ({ component, marks, index, colour: componentColour(index) }));
+
+/** The engine's components as they stand, with no overrides: what tests and a fresh scan start from. */
+export const asEntries = (components: readonly Component[]): InventoryEntry[] =>
+  components.map((component) => ({ component, marks: NO_MARKS }));
 
 /**
  * Components matching every word of `query`, in the engine's order (most
  * instances first). Words match the name, category, structure descriptor,
- * tag, role, class tokens and scope ids, case-insensitively.
+ * tag, role, class tokens and scope ids, case-insensitively. Hidden
+ * components are left out unless `showHidden`.
  */
 export function filterInventory(
   components: readonly InventoryComponent[],
   query: string,
+  showHidden = false,
 ): InventoryComponent[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [...components];
-  return components.filter(({ component }) => {
+  const shown = showHidden ? [...components] : components.filter(({ marks }) => !marks.hidden);
+  if (words.length === 0) return shown;
+  return shown.filter(({ component }) => {
     const haystack = [
       component.name,
       component.category,

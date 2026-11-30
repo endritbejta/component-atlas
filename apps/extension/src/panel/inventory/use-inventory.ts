@@ -1,3 +1,4 @@
+import type { InventoryEntry } from '@component-atlas/inventory';
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import type { PageClient } from '../page-client';
 import { HighlightSync } from './highlight-sync';
@@ -9,20 +10,25 @@ import {
   toInventory,
   type InventoryComponent,
 } from './inventory-state';
-import type { Component } from '@component-atlas/schema';
 
 /**
  * The inventory's state, plus the effect that mirrors it onto the page's
  * overlay. One instance per scan: the panel remounts it when a scan finishes.
+ * `page` is null when nothing on the page can be outlined (a saved scan the
+ * live page no longer matches): the state works the same, and draws nothing.
  */
-export function useInventory(components: readonly Component[], page: PageClient) {
-  const inventory = useMemo(() => toInventory(components), [components]);
+export function useInventory(entries: readonly InventoryEntry[], page: PageClient | null) {
+  const inventory = useMemo(() => toInventory(entries), [entries]);
   const [state, dispatch] = useReducer(inventoryReducer, INITIAL_INVENTORY);
-  const visible = useMemo(() => filterInventory(inventory, state.query), [inventory, state.query]);
+  const visible = useMemo(
+    () => filterInventory(inventory, state.query, state.showHidden),
+    [inventory, state.query, state.showHidden],
+  );
   const [highlightError, setHighlightError] = useState<string | null>(null);
 
   const sync = useMemo(
     () =>
+      page &&
       new HighlightSync(
         (layer, groups) => page.highlight(layer, groups),
         (error) => {
@@ -34,6 +40,7 @@ export function useInventory(components: readonly Component[], page: PageClient)
 
   const { hovered, pinned, open, variant, xray } = state;
   useEffect(() => {
+    if (!sync) return;
     const layers = desiredHighlights(
       { ...INITIAL_INVENTORY, hovered, pinned, open, variant, xray },
       inventory,
@@ -47,7 +54,7 @@ export function useInventory(components: readonly Component[], page: PageClient)
   // Leaving the inventory (a new scan, the panel closing) takes its outlines with it.
   useEffect(
     () => () => {
-      if (page.connected) page.clear().catch(() => undefined); // best effort: the page may be gone already
+      if (page?.connected) page.clear().catch(() => undefined); // best effort: the page may be gone already
     },
     [page],
   );

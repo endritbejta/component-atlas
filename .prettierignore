@@ -4,3 +4,4 @@ pnpm-lock.yaml
 test-results/
 playwright-report/
 fixtures/pages/
+**/__golden__/

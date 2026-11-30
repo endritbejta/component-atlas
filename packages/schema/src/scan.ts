@@ -14,18 +14,21 @@ export const SCAN_CHUNK_NODES = 2000;
 export const SCAN_PHASES = ['stabilise', 'deepScan', 'structure', 'styles'] as const;
 export type ScanPhase = (typeof SCAN_PHASES)[number];
 
+/** Scan options: what the user picked in the panel, recorded with every saved scan. */
+export const scanRequestSchema = z.object({
+  /** Scroll through the page first, so lazy content renders. Off by default: infinite scroll. */
+  deep: z.boolean(),
+  /** Leave text samples out of the snapshot. */
+  redactText: z.boolean(),
+});
+
 /**
  * Extracts a snapshot of the page. The handler streams the snapshot's nodes as
  * `chunk` progress messages (in `seq` order, `SCAN_CHUNK_NODES` each), then
  * finishes with the snapshot's metadata. The caller reassembles the snapshot.
  */
 export const scanOperation = defineOperation('scan', {
-  request: z.object({
-    /** Scroll through the page first, so lazy content renders. Off by default: infinite scroll. */
-    deep: z.boolean(),
-    /** Leave text samples out of the snapshot. */
-    redactText: z.boolean(),
-  }),
+  request: scanRequestSchema,
   progress: z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('phase'), phase: z.enum(SCAN_PHASES), done: z.number().int().nonnegative() }),
     z.object({

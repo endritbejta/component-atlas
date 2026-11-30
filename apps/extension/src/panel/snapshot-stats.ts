@@ -1,18 +1,6 @@
-import type { Snapshot } from '@component-atlas/schema';
+import type { Snapshot, SnapshotStats } from '@component-atlas/schema';
 
-export interface SnapshotStats {
-  elements: number;
-  styled: number;
-  omitted: number;
-  shadowRoots: number;
-  /** UTF-8 size of the snapshot as JSON: what storing or exporting it costs. */
-  sizeBytes: number;
-  durations: Snapshot['meta']['durations'];
-  truncated: boolean;
-  settled: boolean;
-  url: string;
-}
-
+/** What the panel shows about a snapshot; saved with the scan, so a saved scan shows it without its nodes. */
 export function snapshotStats({ meta, nodes }: Snapshot): SnapshotStats {
   return {
     elements: nodes.length,
@@ -23,6 +11,6 @@ export function snapshotStats({ meta, nodes }: Snapshot): SnapshotStats {
     durations: meta.durations,
     truncated: meta.truncated,
     settled: meta.settled,
-    url: meta.url,
+    viewport: meta.viewport,
   };
 }

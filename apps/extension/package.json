@@ -14,8 +14,10 @@
   "dependencies": {
     "@component-atlas/engine": "workspace:*",
     "@component-atlas/extractor": "workspace:*",
+    "@component-atlas/inventory": "workspace:*",
     "@component-atlas/messaging": "workspace:*",
     "@component-atlas/schema": "workspace:*",
+    "@component-atlas/storage": "workspace:*",
     "@tanstack/react-virtual": "3.14.28",
     "react": "19.3.1",
     "react-dom": "19.3.1"

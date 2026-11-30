@@ -6,10 +6,12 @@ import {
   type PageAnalysis,
   type ScanErrorCode,
   type ScanRequest,
-  type Snapshot,
+  type ScanTimings,
 } from '@component-atlas/schema';
+import { pageIdentity } from '@component-atlas/storage';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { EngineClient } from '../engine/engine-client';
+import { describeScan, type ScanDraft } from './history/scan-record';
 import { PageClient } from './page-client';
 import { PageConnection } from './page-connection';
 import { scanTab, type ScanStep } from './scan-tab';
@@ -27,24 +29,13 @@ export interface ScanFailure {
   fileAccessOff: boolean;
 }
 
-/** Wall-clock time of one scan, in ms, from the click to the analysed result. */
-export interface ScanTimings {
-  total: number;
-  /** In the page: settling, both extraction passes. */
-  extract: number;
-  /** Injection, the port, and streaming and reassembling the snapshot. */
-  transfer: number;
-  /** The engine call: copying the snapshot to the worker, validation, analysis, and back. */
-  analyse: number;
-  /** The engine's own share of `analyse`. */
-  engine: number;
-}
-
 export interface ScanOutcome {
-  snapshot: Snapshot;
+  /** What the history keeps of the scan: its page, settings, statistics and timings. */
+  record: ScanDraft;
   analysis: PageAnalysis;
   page: PageClient;
-  timings: ScanTimings;
+  /** False for a page with no history identity (a `data:` URL, say): it is shown but not saved. */
+  saveable: boolean;
 }
 
 export type ScanState =
@@ -93,6 +84,7 @@ export function useScan() {
     const { signal } = controller;
     setState({ status: 'scanning', step: null });
     const startedAt = performance.now();
+    const scannedAt = Date.now();
     try {
       const tabId = await resolveTargetTabId();
       let page = connection.current;
@@ -106,23 +98,34 @@ export function useScan() {
           setState({ status: 'scanning', step });
         },
       });
-      const scannedAt = performance.now();
+      const extractedAt = performance.now();
       setState({ status: 'scanning', step: { stage: 'analysing', nodes: snapshot.nodes.length } });
       const analysis = await (engine.current ??= new EngineClient()).analyze(snapshot, { signal });
       const analysedAt = performance.now();
 
       const extract = snapshot.meta.durations.total;
-      const outcome: ScanOutcome = {
+      const timings: ScanTimings = {
+        total: analysedAt - startedAt,
+        extract,
+        transfer: Math.max(0, extractedAt - startedAt - extract),
+        analyse: analysedAt - extractedAt,
+        engine: analysis.timings.total,
+      };
+      const identity = pageIdentity(snapshot.meta.url);
+      const record = await describeScan({
+        scanId,
+        page: identity ?? { key: snapshot.meta.url, origin: snapshot.meta.url },
+        request,
         snapshot,
         analysis,
+        timings,
+        scannedAt,
+      });
+      const outcome: ScanOutcome = {
+        record,
+        analysis,
         page: new PageClient(page, scanId),
-        timings: {
-          total: analysedAt - startedAt,
-          extract,
-          transfer: Math.max(0, scannedAt - startedAt - extract),
-          analyse: analysedAt - scannedAt,
-          engine: analysis.timings.total,
-        },
+        saveable: identity !== null,
       };
       if (signal.aborted) return;
       setState({ status: 'done', outcome, pageGone: page.closed });

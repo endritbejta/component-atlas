@@ -5,15 +5,17 @@ components (cards, buttons, navs, forms) by grouping repeated DOM structures. It
 Manifest V3 extension with its UI in the side panel. It has no backend, and it sends no page data
 anywhere.
 
-> **Status:** task 7, engine v2. A scan in the side panel extracts a versioned snapshot of the
-> page, runs the engine on it in a Web Worker and lists the page's components: clusters of
-> near-duplicate atoms, with their parts folded in, a deterministic name and category, their
-> variants and a confidence score. Hovering, pinning or X-raying a component outlines all of its
-> instances on the page through an overlay; selecting a variant outlines only its instances. A
-> Playwright CLI captures the same snapshots into a frozen fixture corpus, `pnpm atlas` reports
-> the engine over it, `pnpm label` edits ground-truth labels and `pnpm atlas eval` scores the
-> engine against them, names included, with a regression rule. Thumbnails, persistence,
-> overrides and export come next.
+> **Status:** task 8, local history, overrides and export. A scan in the side panel extracts a
+> versioned snapshot of the page, runs the engine on it in a Web Worker and lists the page's
+> components: clusters of near-duplicate atoms, with their parts folded in, a deterministic name
+> and category, their variants and a confidence score. Hovering, pinning or X-raying a component
+> outlines all of its instances on the page through an overlay; selecting a variant outlines only
+> its instances. Every scan is saved in IndexedDB, and the panel lists, reopens and deletes past
+> scans. The user can rename, hide, merge and split components; these overrides survive rescans.
+> The inventory exports as versioned JSON and as Markdown. A Playwright CLI captures the same
+> snapshots into a frozen fixture corpus, `pnpm atlas` reports the engine over it, `pnpm label`
+> edits ground-truth labels and `pnpm atlas eval` scores the engine against them, names included,
+> with a regression rule. Thumbnails come next.
 
 ## Architecture
 
@@ -26,7 +28,10 @@ anywhere.
  │    one chrome.tabs.connect port, kept open ────▶   scan            → extractPage + RegistryBuilder
  │    scanTab(): SnapshotAssembler ◀── chunks ────┘   highlight(.clear), scrollTo, measure → Overlay
  │    PageClient (scanId) ── highlight… ──────────▶   page.changed (subscription)  ElementRegistry
- └─ EngineClient ── workerTransport ──▶ engine.worker.ts: serveEngine → analyzeSnapshot
+ ├─ EngineClient ── workerTransport ──▶ engine.worker.ts: serveEngine → analyzeSnapshot
+ ├─ AtlasStore (packages/storage) ──▶ IndexedDB on the extension's origin: pages, scans,
+ │                                     analyses, override logs
+ └─ applyOverrides(analysis, log) (packages/inventory) ──▶ the inventory listed and exported
 ```
 
 - **A scan** runs `extractPage()` from `packages/extractor` in the page, then streams the
@@ -53,6 +58,10 @@ anywhere.
   Worker, a worker's `self` or any MessagePort) and `createMemoryTransportPair` (tests). Messages
   route by exact operation name, so dotted names such as `highlight.clear` share a port with
   `highlight`.
+- **History, overrides and export** run in the panel itself: IndexedDB is on the extension's
+  origin, and applying overrides and serialising an export are cheap, pure functions. So they
+  add no panel–worker–content operation and no message schema; see
+  [Local history](#local-history), [Overrides](#overrides) and [Export](#export).
 - **Permissions** are only `activeTab`, `scripting`, `storage` and `sidePanel`: no host
   permissions, and no content script in the manifest. The toolbar click grants `activeTab` for
   the current tab, and the grant is lost when the tab navigates to another origin. Browser pages,
@@ -61,17 +70,19 @@ anywhere.
 
 ## Packages
 
-| Path                 | Role                                                                                                                                                                    | May use the DOM?                |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| `packages/schema`    | Shared types and Zod schemas: `defineOperation`, `scanOperation`, the snapshot format (`NodeRecord`), the engine's `PageAnalysis`, ARIA role tables                     | no                              |
-| `packages/messaging` | Runs operations over a `Transport`: `callOperation`, `handleOperation`, `OperationError`                                                                                | no (worker-safe)                |
-| `packages/extractor` | DOM → `Snapshot`: stabilise, pass 1 (structure), pass 2 (styles). Content script and Playwright                                                                         | yes                             |
-| `packages/engine`    | `Snapshot` → `PageAnalysis`: wrapper collapsing, class normalisation, candidates, fingerprints, atoms, clustering, parts, naming, variants, confidence. Worker and Node | **never** (no Node APIs either) |
-| `apps/extension`     | WXT + React MV3 extension: `src/entrypoints`, `src/panel` (inventory UI), `src/content` (registry, overlay), `src/engine` (worker), `src/messaging`                     | yes                             |
-| `tools/capture`      | `pnpm capture`: Playwright CLI that injects the extractor bundle and writes `fixtures/pages/<slug>`                                                                     | —                               |
-| `tools/atlas`        | `pnpm atlas`: engine reports and `eval` over fixtures; owns the fixture layout (snapshots, labels, eval corpus, baseline)                                               | —                               |
-| `tools/eval`         | Pure detection metrics (B-cubed, ARI, cluster matching, split/merge errors, name rate), the baseline and the regression rule                                            | no (no Node APIs either)        |
-| `tools/label`        | `pnpm label`: local labelling tool (Node server + Vite/React app) that reads snapshots and writes `labels.json`                                                         | the app only                    |
+| Path                 | Role                                                                                                                                                                                        | May use the DOM?                 |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `packages/schema`    | Shared types and Zod schemas: `defineOperation`, `scanOperation`, the snapshot format (`NodeRecord`), the engine's `PageAnalysis`, history records, overrides, the export, ARIA role tables | no                               |
+| `packages/messaging` | Runs operations over a `Transport`: `callOperation`, `handleOperation`, `OperationError`                                                                                                    | no (worker-safe)                 |
+| `packages/extractor` | DOM → `Snapshot`: stabilise, pass 1 (structure), pass 2 (styles). Content script and Playwright                                                                                             | yes                              |
+| `packages/engine`    | `Snapshot` → `PageAnalysis`: wrapper collapsing, class normalisation, candidates, fingerprints, atoms, clustering, parts, naming, variants, confidence. Worker and Node                     | **never** (no Node APIs either)  |
+| `packages/inventory` | `PageAnalysis` + override log → the inventory: re-attachment, rename, hide, merge, split, and the JSON and Markdown exports. Never seen by the engine                                       | **never** (no Node APIs either)  |
+| `packages/storage`   | `AtlasStore`, the local history, and its IndexedDB implementation: migrations, retention, typed errors                                                                                      | no (IndexedDB only, worker-safe) |
+| `apps/extension`     | WXT + React MV3 extension: `src/entrypoints`, `src/panel` (inventory UI), `src/content` (registry, overlay), `src/engine` (worker), `src/messaging`                                         | yes                              |
+| `tools/capture`      | `pnpm capture`: Playwright CLI that injects the extractor bundle and writes `fixtures/pages/<slug>`                                                                                         | —                                |
+| `tools/atlas`        | `pnpm atlas`: engine reports and `eval` over fixtures; owns the fixture layout (snapshots, labels, eval corpus, baseline)                                                                   | —                                |
+| `tools/eval`         | Pure detection metrics (B-cubed, ARI, cluster matching, split/merge errors, name rate), the baseline and the regression rule                                                                | no (no Node APIs either)         |
+| `tools/label`        | `pnpm label`: local labelling tool (Node server + Vite/React app) that reads snapshots and writes `labels.json`                                                                             | the app only                     |
 
 Boundary rules, enforced by tooling:
 
@@ -218,6 +229,28 @@ Done means `pnpm install`, `pnpm build`, `pnpm typecheck`, `pnpm lint` and `pnpm
   ATLAS_LIVE=1 pnpm --filter @component-atlas/extension exec playwright test live
   ```
 
+- **History, override and export tests.** Storage runs against `fake-indexeddb`: saving and
+  listing by page and site, retention per page and by size, eviction order, a scan larger than the
+  cap, deleting scans and pruning pages, clearing a site, override logs surviving eviction,
+  corrupt records, quota errors (evict and retry, give up with nothing to evict, stop after three
+  evictions), the shipped migration's stores and indexes, a two-step migration over existing
+  records, a too-new database and a migration list with a gap. The override layer has
+  specifications of each override, chains across a rescan, re-attachment by atoms and by
+  fingerprint, one-to-one fallback, and every unmatched reason, plus fast-check properties on
+  random pages, sessions and rescans: deterministic and pure, idempotent per override, every
+  override attached or unmatched, 100% re-attachment by id to an unchanged page, one owner per
+  atom with figures recomputed from atoms, and exports that round-trip through their schema byte
+  for byte. The exports have golden files (`packages/inventory/src/export/__golden__/`, update
+  with `pnpm test:unit -u`). `tools/atlas/src/overrides-corpus.test.ts` renames every component
+  of every corpus page, hides every third, and checks that a rescan takes all of them back by id
+  and that the export validates.
+- **Persistence tests (Playwright)**, `apps/extension/e2e/persistence.spec.ts`: a rename survives
+  closing the panel, reopening it (which shows the saved scan, read-only) and rescanning; the JSON
+  export downloads, validates against `inventoryExportSchema` and is byte-identical when exported
+  again, and the Markdown export downloads; hiding takes a component out of the list until it is
+  shown or the hide is undone; and the history lists scans, opens an older one that the unchanged
+  page outlines, says a scan no longer matches after the page changed, deletes a scan and clears
+  the site.
 - **Smoke tests (Playwright)** live in `apps/extension/e2e`. They launch Playwright's Chromium with
   the unpacked build in a persistent profile. Branded Chrome ignores `--load-extension`, so
   Playwright's Chromium is needed. A toolbar click is simulated with CDP
@@ -266,7 +299,9 @@ category, the root, the confidence band (its inputs on hover), the medoid's coar
 variants (click one to outline only its instances on the page, click it again for all), the
 parts with their names (instances, the share of the component's instances that contain each, and
 any outside them), the member atoms (the medoid first) and the instances with their positions.
-Thumbnails, persistence, renames and overrides, and export are later tasks.
+With the live scan shown, the detail view also renames the component, marks it "not a
+component", merges another into it, and splits a variant or an atom off it; see
+[Overrides](#overrides). Thumbnails are a later task.
 
 The panel suggests a rescan once 5% of the scanned nodes have changed, and says so when the page
 navigates or reloads. Thresholds and names live in `apps/extension/src/config.ts`.
@@ -287,6 +322,108 @@ navigates or reloads. Thresholds and names live in `apps/extension/src/config.ts
   measure. The overlay listens to nothing while it has no boxes, and is removed when the last
   panel disconnects. Known limit: it draws under the browser's top layer (modal dialogs,
   popovers).
+
+## Local history
+
+Every finished scan is saved in IndexedDB on the extension's origin (`packages/storage`). It is
+not `chrome.storage`: a page's analysis is 56 KB (median) to 186 KB on the corpus, too much for
+it. The panel talks to the `AtlasStore` interface only, so a server-backed store can replace
+IndexedDB in the platform phase without the panel changing.
+
+- **Records** (`packages/schema/src/history.ts`, the plan's §7 scaled down): a **page** (its
+  normalised URL, origin + path, with query and fragment dropped, so no query string is ever
+  stored), a **scan** (time, engine and extractor versions, a hash of the scan options and engine
+  settings, a hash of the snapshot's nodes, the counts, snapshot statistics and timings, its size)
+  and the scan's **analysis**, stored apart so listing history never loads one. A **site** is an
+  origin; it has no record of its own yet. Snapshot nodes are not kept: they hold text samples,
+  and the analysis is what the inventory needs.
+- **Schema versions.** `MIGRATIONS` in `packages/storage/src/idb/migrations.ts` builds the
+  database: each migration runs once, in order, in the upgrade transaction. A change to a store,
+  an index or a stored record's shape is a new migration at the end. A database newer than the
+  build reports `version_too_new`. Every record is checked against its Zod schema when it is
+  read; one that no longer fits is reported as `corrupt_record`, never handed to the UI.
+- **Retention** (`HISTORY_RETENTION` in `apps/extension/src/config.ts`): the latest 20 scans per
+  page (the plan's FR-10 number), and at most 100 MB in all. Beyond either, the oldest scans go
+  first, possibly of other pages; the scan just saved never does. A page record goes once it has
+  neither scans nor overrides. Overrides are never evicted.
+- **Errors** are typed (`StorageError`: `quota_exceeded`, `too_large`, `not_found`,
+  `corrupt_record`, `version_too_new`, `blocked`, `unavailable`). On a full disk a save evicts the
+  oldest scan and retries, at most three times, then fails with `quota_exceeded`. The panel shows
+  every storage failure in a notice above the inventory and keeps the scan on screen.
+
+The **History** button lists the saved scans of the current page and of the rest of its site.
+**Open** shows a scan of this page read-only, with a notice. Its instances can be outlined only
+while the panel's live scan has the same snapshot hash: extraction is deterministic, so the node
+ids are then the same, and the live page outlines them. Otherwise the notice says so, and
+instances read "not on the live page". **Delete** removes one scan; **Clear site data** removes
+every scan and override of the site, after a confirmation. A panel reopened on a page it scanned
+before shows the latest saved scan until the next scan.
+
+## Overrides
+
+The user's corrections are an override log per page (`packages/schema/src/overrides.ts`):
+**rename**, **hide** ("not a component"), **merge** one component into another, and **split** a
+variant or an atom off a component. They are a separate layer: `applyOverrides(analysis, log)` in
+`packages/inventory` applies them on top of the engine's output. It is pure and deterministic,
+and the engine never sees an override. Overrides apply in log order, each to what the ones before
+it left, and each reports one outcome: attached (and how) or unmatched (and why).
+
+**Re-attachment.** An override keeps a ref to its component: its id (the medoid atom's id, which
+derives from the atom's shape hash and style signature), its member atom ids, the shape hashes of
+those atoms, its root and class tokens, and its name. On a rescan the ref resolves in tiers
+(`packages/inventory/src/resolve.ts`, thresholds in `config.ts`):
+
+1. **id**: the component with the same id. On an unchanged page every override attaches here;
+   a corpus test checks this on all 20 pages.
+2. **atoms**: member-atom Jaccard ≥ 0.5, for when clustering regrouped atoms and the medoid moved.
+3. **fingerprint**: the same root tag and role, and a score ≥ 0.75 from shape-hash Jaccard (0.7)
+   and class-token Jaccard (0.3, left out when either side has none), for when a style change
+   gave every atom a new id.
+
+The fallback tiers are one to one: two refs never fall back onto the same component. A ref
+resolves once per application, so later overrides on it mean the same component. An override that
+finds nothing is listed as **unmatched** in the overrides bar with its reason (`target_missing`,
+`source_missing`, `atoms_missing`, `split_invalid`, `name_taken`), and can be removed there. It is
+never dropped silently.
+
+**Semantics.** A rename must be a free PascalCase name (`product card` → `ProductCard`). A merge
+keeps the target's id, name, medoid, category and confidence. The merged-in default variant takes
+its old component's name as its label. A split takes the chosen atoms into a new component whose
+id is its most frequent atom's, named after the component and the variant (`ButtonDanger`). The
+medoid always stays, and so does at least one atom. A split-off component has no parts: which parts
+sit in which instances needs the page tree. Figures (instances, counts, variants) are always
+recomputed from member atoms. Applying is idempotent per override: an override id seen before in
+the log changes nothing. An override whose result already holds (a hide of a hidden component, a
+merge or split already made) attaches as a no-op.
+
+**In the panel.** Edited rows carry an `edited` badge, and the detail view says "Renamed by you;
+it was ProductCard", "Merged in by you: …" or "Split off … by you". Hidden components leave the
+list (and exports) until the **Hidden** toggle shows them; **Show again** removes the hide. The
+overrides bar counts the page's overrides, lists unmatched ones, and has **Undo** for the last
+one. Overrides apply to saved scans too, but a saved scan is read-only.
+
+## Export
+
+**JSON** and **Markdown** in the inventory bar download what the panel shows, overrides applied,
+through a Blob URL and an anchor click, so no `downloads` permission is needed. Files are named
+after the page and the scan's time: `component-atlas-shop.example.com-shoes-20261129T101500Z.json`.
+
+- **JSON** follows `inventoryExportSchema` in `packages/schema/src/export.ts`:
+  `"schema": "component-atlas/inventory"`, `"schemaVersion": 1`, then the page (origin and path,
+  viewport), the scan (id, time, engine and extractor versions, settings hash, element count,
+  truncation), override counts, the visible components and the hidden ones' ids and names. Each
+  component has its id, name, where the name came from (`engine`, `user` or `split`) with the
+  engine's evidence, category, confidence, instance count, structure, root, style signature, class
+  tokens, scope ids, member atoms, variants, parts and the user's edits. Schemas are strict: a
+  field the version does not define fails validation. A breaking change bumps `schemaVersion`.
+- **Markdown** is rendered from the JSON document: a table per category (name, instances,
+  variants, confidence), then a section per component (category, name source, structure, style,
+  variants, parts, edits), then the hidden ones.
+- **Deterministic.** The same scan and overrides give byte-identical files: the timestamp is the
+  scan's, never the export's, key order is fixed and numbers use a fixed locale.
+- **Privacy.** An export holds what the inventory needs and no more page content: no text
+  samples, no node ids or rects, no URL query or fragment. What it does hold from the page is
+  structural: tag names, class tokens, `data-testid` values and naming signals built from them.
 
 ## Detection engine (v2)
 
