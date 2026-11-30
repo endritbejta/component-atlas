@@ -36,8 +36,9 @@ measured or met yet; says on what).
   10 score exactly as before (macro F1 0.709 against the baseline). The new pages are larger and
   denser (shop-gymshark, news-npr, saas-stripe) and split one site class into several components
   where the layouts differ (news-techcrunch, news-npr), which the engine merges.
-- **The baseline still covers the original 10 pages.** `fixtures/eval-baseline.json` is updated
-  only with the user's go-ahead (`pnpm atlas eval --update-baseline`).
+- **The baseline covers all 20 pages** (macro F1 0.667, engine 0.3.0), so the regression rule
+  now guards the new pages too. The original 10 pages kept their recorded scores. Update it only
+  with the user's go-ahead (`pnpm atlas eval --update-baseline`).
 - **Item 13: the submission**, which needs the publisher's developer account, and three things
   only the publisher can decide or supply:
   - the icons (16, 32, 48 and 128 px): the package has none, and the listing needs the 128 px one;
