@@ -8,7 +8,9 @@ export const USAGE = `Usage:
   pnpm atlas report --all [--pages <dir>] [--repeat 5]   one line per page, median engine time
   pnpm atlas classes <fixture-dir> | --all [--pages <dir>] [--top 40]   how class names are normalised
   pnpm atlas eval [--page <slug>] [--update-baseline]   detection metrics against labels; exits 1 on regression
-  pnpm atlas schema [--write]   checks (or rewrites) the export's published JSON Schema; exits 1 when it drifted`;
+  pnpm atlas schema [--write]   checks (or rewrites) the export's published JSON Schema; exits 1 when it drifted
+  pnpm atlas select <fixture-dir> <css-selector>   snapshot nodes a selector matches, for writing labels
+  pnpm atlas check-labels [--page <slug>]   checks every labels.json against its snapshot; exits 1 on a problem`;
 
 /** Fixtures to read: one directory, or every fixture under a pages directory. */
 export type FixtureSelection = { kind: 'one'; dir: string } | { kind: 'all'; pagesDir: string };
@@ -18,7 +20,9 @@ export type Command =
   | { kind: 'summary'; target: { kind: 'all'; pagesDir: string }; repeat: number }
   | { kind: 'classes'; target: FixtureSelection; top: number }
   | { kind: 'eval'; page: string | undefined; updateBaseline: boolean }
-  | { kind: 'schema'; write: boolean };
+  | { kind: 'schema'; write: boolean }
+  | { kind: 'select'; dir: string; selector: string }
+  | { kind: 'check-labels'; page: string | undefined };
 
 const DEFAULT_TOP = { report: 30, classes: 40 } as const;
 const DEFAULT_REPEAT = 5;
@@ -44,6 +48,7 @@ export function parseCommand(argv: readonly string[], cwd: string): Command {
     throw new AtlasError('bad_args', error instanceof Error ? error.message : String(error));
   }
   const { values, positionals } = parsed;
+  if (positionals[0] === 'select') return parseSelect(positionals.slice(1), values, cwd);
   const [verb, dir, ...extra] = positionals;
   if (extra.length > 0) throw new AtlasError('bad_args', `unexpected arguments: ${extra.join(' ')}`);
   if (verb === 'schema') {
@@ -55,6 +60,14 @@ export function parseCommand(argv: readonly string[], cwd: string): Command {
     return { kind: 'schema', write: values.write };
   }
   if (values.write) throw new AtlasError('bad_args', '--write works with schema');
+  if (verb === 'check-labels') {
+    const stray = [dir, values.all ? '--all' : undefined, values.pages, values.top, values.repeat].some(
+      (value) => value !== undefined,
+    );
+    if (stray || values['update-baseline'])
+      throw new AtlasError('bad_args', 'check-labels takes only --page <slug>');
+    return { kind: 'check-labels', page: values.page };
+  }
   if (verb === 'eval') {
     // The eval corpus manifest names the pages; directories and report flags do not apply.
     const stray = [dir, values.all ? '--all' : undefined, values.pages, values.top, values.repeat].some(
@@ -67,7 +80,10 @@ export function parseCommand(argv: readonly string[], cwd: string): Command {
     throw new AtlasError('bad_args', '--page and --update-baseline work with eval');
   }
   if (verb !== 'report' && verb !== 'classes')
-    throw new AtlasError('bad_args', 'expected `report`, `classes`, `eval` or `schema`');
+    throw new AtlasError(
+      'bad_args',
+      'expected `report`, `classes`, `eval`, `schema`, `select` or `check-labels`',
+    );
   if (values.all === (dir !== undefined)) {
     throw new AtlasError('bad_args', 'give either a fixture directory or --all');
   }
@@ -88,6 +104,16 @@ export function parseCommand(argv: readonly string[], cwd: string): Command {
   }
   if (values.top !== undefined) throw new AtlasError('bad_args', '--top works with a single fixture');
   return { kind: 'summary', target, repeat: positiveInt('--repeat', values.repeat, DEFAULT_REPEAT) };
+}
+
+/** A selector may hold spaces, so `select` takes exactly two positionals and no flags. */
+function parseSelect(positionals: readonly string[], values: Record<string, unknown>, cwd: string): Command {
+  const flagged = Object.values(values).some((value) => value !== undefined && value !== false);
+  const [dir, selector, ...extra] = positionals;
+  if (dir === undefined || selector === undefined || extra.length > 0 || flagged) {
+    throw new AtlasError('bad_args', 'select takes a fixture directory and one quoted CSS selector');
+  }
+  return { kind: 'select', dir: path.resolve(cwd, dir), selector };
 }
 
 function positiveInt(flag: string, value: string | undefined, fallback: number): number {

@@ -1,0 +1,197 @@
+{
+  "labelsVersion": 1,
+  "snapshot": {
+    "sha256": "1af0cbf839c2840f22f0ba9f8e86b52a0d84a49ac91780f97432c5eeb4105fc2",
+    "nodeCount": 1496,
+    "extractorVersion": "0.1.0"
+  },
+  "status": "draft",
+  "reviewedBy": null,
+  "components": [
+    {
+      "id": "announcement-bar",
+      "name": "AnnouncementBar",
+      "synonyms": ["Banner", "TopBanner"],
+      "category": "layout",
+      "instances": [5],
+      "notes": "Draft: aside.announcement-bar"
+    },
+    {
+      "id": "site-header",
+      "name": "Header",
+      "synonyms": ["Navigation", "NavBar", "SiteHeader"],
+      "category": "layout",
+      "instances": [15],
+      "notes": "Draft: header.navigation (node 15)"
+    },
+    {
+      "id": "nav-item",
+      "name": "NavItem",
+      "synonyms": ["NavigationMenuItem", "NavLink"],
+      "category": "navigation",
+      "instances": [22, 25, 28, 31, 34],
+      "notes": "Draft: li.hds-navigation-menu__item in the menu list: Products, Solutions, Developers, Resources, Pricing (menu triggers and a link are variants)"
+    },
+    {
+      "id": "button",
+      "name": "Button",
+      "synonyms": ["CTAButton", "PrimaryButton", "LinkButton"],
+      "category": "control",
+      "instances": [39, 42, 93, 96, 755, 804, 816, 912, 1073, 1190, 1193, 1271, 1312, 1315, 1475],
+      "notes": "Draft: .hds-button with a text label: Sign in, Contact sales, Get started, Register now, Stripe for …, Read the story, View developer docs, Start now, newsletter submit (primary, secondary and compact are variants)"
+    },
+    {
+      "id": "icon-button",
+      "name": "IconButton",
+      "synonyms": ["Button", "CarouselButton"],
+      "category": "control",
+      "instances": [13, 844, 855, 866, 918, 920, 1260, 1262],
+      "notes": "Draft: square icon-only buttons: announcement dismiss, customer story expand (+), carousel arrows (.hds-ui-button and 40×40 .hds-button)"
+    },
+    {
+      "id": "logo-item",
+      "name": "LogoItem",
+      "synonyms": ["CustomerLogo", "Logo"],
+      "category": "media",
+      "instances": [109, 113, 117, 121, 125, 128, 132, 136, 140, 143, 147, 150, 154, 158, 162, 166, 170, 174, 178, 182, 186, 190, 194, 197, 201, 205, 209, 212, 216, 219, 223, 227, 231, 235, 239, 243],
+      "notes": "Draft: li.logo-carousel__item (the carousel repeats its logos; all rendered items)"
+    },
+    {
+      "id": "bento-card",
+      "name": "BentoCard",
+      "synonyms": ["SolutionCard", "FeatureCard", "Card"],
+      "category": "card",
+      "instances": [256, 566, 643, 706, 717, 728],
+      "notes": "Draft: button.modular-solutions-bento-card (sizes are variants)"
+    },
+    {
+      "id": "payment-method-item",
+      "name": "PaymentMethodItem",
+      "synonyms": ["RadioOption", "ListItem"],
+      "category": "list-item",
+      "instances": [418, 435, 445, 451, 457],
+      "notes": "Draft: .payments-graphic__checkout-payment-methods-item in the checkout mock-up"
+    },
+    {
+      "id": "stat-tab",
+      "name": "StatTab",
+      "synonyms": ["Stat", "StatItem", "Tab"],
+      "category": "control",
+      "instances": [772, 776, 780, 785],
+      "notes": "Draft: button.stats-menu__stat (135+, $1.9T, 99.999%, 200M+)"
+    },
+    {
+      "id": "section-header",
+      "name": "SectionHeader",
+      "synonyms": ["SectionIntro", "Header"],
+      "category": "layout",
+      "instances": [800, 908, 1069],
+      "notes": "Draft: header.section-header: title, CTA button and description"
+    },
+    {
+      "id": "customer-story",
+      "name": "CustomerStory",
+      "synonyms": ["AccordionItem", "StoryRow"],
+      "category": "list-item",
+      "instances": [809, 837, 848, 859],
+      "notes": "Draft: div.customer-stories__customer (the open Hertz story is a variant)"
+    },
+    {
+      "id": "feature-detail",
+      "name": "FeatureDetail",
+      "synonyms": ["Feature", "FeatureItem"],
+      "category": "card",
+      "instances": [873, 884, 895, 1085, 1096, 1107, 1221, 1231, 1241],
+      "notes": "Draft: div.feature-detail: icon, bold lead-in, text, arrow link (with and without icon are variants)"
+    },
+    {
+      "id": "arrow-link",
+      "name": "ArrowLink",
+      "synonyms": ["CalloutLink", "LearnMoreLink", "TextLink"],
+      "category": "control",
+      "instances": [9, 880, 891, 902, 1092, 1103, 1114, 1128, 1139, 1150, 1161, 1227, 1237, 1247, 1325, 1337, 1457],
+      "notes": "Draft: a.hds-link--callout (\"Learn more\", \"View services\", \"Read the guide\"); the fake links inside cards are card parts"
+    },
+    {
+      "id": "case-study-card",
+      "name": "CaseStudyCard",
+      "synonyms": ["StoryCard", "CustomerCard", "Card"],
+      "category": "card",
+      "instances": [926, 940, 954, 968, 982, 996, 1010, 1024],
+      "notes": "Draft: a.case-study-card (carousel slides past the viewport included)"
+    },
+    {
+      "id": "program-card",
+      "name": "ProgramCard",
+      "synonyms": ["StartupsProgramCard", "PromoCard", "Card"],
+      "category": "card",
+      "instances": [1037, 1053],
+      "notes": "Draft: a.startups-program-card: Stripe Startups program, Stripe Atlas"
+    },
+    {
+      "id": "testimonial-card",
+      "name": "TestimonialCard",
+      "synonyms": ["QuoteCard", "Testimonial"],
+      "category": "card",
+      "instances": [1121, 1132, 1143, 1154],
+      "notes": "Draft: div.testimonial-card (one visible, the rest in the carousel)"
+    },
+    {
+      "id": "customer-tab",
+      "name": "CustomerTab",
+      "synonyms": ["LogoTab", "Tab"],
+      "category": "navigation",
+      "instances": [1171, 1174, 1177, 1180],
+      "notes": "Draft: logo buttons under the testimonial carousel: mindbody, Jobber, Substack, Lightspeed"
+    },
+    {
+      "id": "scale-stat",
+      "name": "Stat",
+      "synonyms": ["StatItem", "Metric"],
+      "category": "content",
+      "instances": [1206, 1209, 1212],
+      "notes": "Draft: .developers-scale-subsection__stats-grid-item"
+    },
+    {
+      "id": "book-button",
+      "name": "BookButton",
+      "synonyms": ["Button", "LinkButton"],
+      "category": "control",
+      "instances": [1295, 1299],
+      "notes": "Draft: a.book-button in Book of the week"
+    },
+    {
+      "id": "cta-feature-card",
+      "name": "CtaFeatureCard",
+      "synonyms": ["FeatureCard", "Card"],
+      "category": "card",
+      "instances": [1317, 1329],
+      "notes": "Draft: .footer-cta-section__feature-card"
+    },
+    {
+      "id": "footer",
+      "name": "Footer",
+      "synonyms": ["SiteFooter"],
+      "category": "layout",
+      "instances": [1349],
+      "notes": "Draft: footer"
+    },
+    {
+      "id": "footer-link-group",
+      "name": "FooterLinkGroup",
+      "synonyms": ["FooterColumn", "LinkGroup"],
+      "category": "navigation",
+      "instances": [1353, 1387, 1413, 1423, 1428, 1444, 1451, 1456],
+      "notes": "Draft: div.footer-links-block"
+    },
+    {
+      "id": "footer-link",
+      "name": "FooterLink",
+      "synonyms": ["NavLink"],
+      "category": "navigation",
+      "instances": [1355, 1356, 1357, 1358, 1359, 1360, 1361, 1362, 1363, 1364, 1365, 1366, 1367, 1368, 1369, 1370, 1371, 1372, 1373, 1374, 1375, 1376, 1377, 1378, 1379, 1380, 1381, 1382, 1383, 1384, 1385, 1389, 1390, 1391, 1392, 1393, 1394, 1395, 1396, 1397, 1398, 1399, 1400, 1401, 1402, 1403, 1404, 1405, 1406, 1407, 1408, 1409, 1410, 1411, 1412, 1415, 1416, 1417, 1418, 1419, 1420, 1421, 1425, 1426, 1427, 1430, 1431, 1432, 1433, 1434, 1435, 1436, 1437, 1438, 1439, 1440, 1441, 1442, 1446, 1447, 1448, 1449, 1450, 1453, 1454],
+      "notes": "Draft: a.footer-links-block__item"
+    }
+  ],
+  "notes": "Draft from the screenshot (which stops at 10,000 px of 15,036) and the DOM; the events carousel, book of the week, footer CTA and footer are labelled from their structure and classes. Stripe names most components in its classes (hds-button, case-study-card, testimonial-card, feature-detail), and the names follow them. The bento cards hold product mock-ups made of real DOM; only the checkout payment-method rows are labelled inside them, and the reviewer should decide whether more of the mock-ups count. Section headings and the hero copy are typography. The logo carousel renders its logos twice for its loop; all 36 rendered items are labelled. Left out: the newsletter form and the locale button in the footer."
+}

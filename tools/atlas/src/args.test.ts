@@ -38,6 +38,26 @@ describe('parseCommand', () => {
     expect(() => parseCommand(['eval', '--write'], '/repo')).toThrow(/--write works with schema/);
   });
 
+  it('reads a selector query, keeping a selector with spaces whole', () => {
+    expect(parseCommand(['select', 'fixtures/pages/news-hn', 'tr.athing > td a'], cwd)).toEqual({
+      kind: 'select',
+      dir: path.resolve(cwd, 'fixtures/pages/news-hn'),
+      selector: 'tr.athing > td a',
+    });
+    expect(() => parseCommand(['select', 'x'], cwd)).toThrow(/one quoted CSS selector/);
+    expect(() => parseCommand(['select', 'x', 'a', '--all'], cwd)).toThrow(/one quoted CSS selector/);
+  });
+
+  it('checks every labels file or one page', () => {
+    expect(parseCommand(['check-labels'], cwd)).toEqual({ kind: 'check-labels', page: undefined });
+    expect(parseCommand(['check-labels', '--page', 'news-hn'], cwd)).toEqual({
+      kind: 'check-labels',
+      page: 'news-hn',
+    });
+    expect(() => parseCommand(['check-labels', '--all'], cwd)).toThrow(/check-labels takes only/);
+    expect(() => parseCommand(['check-labels', 'x'], cwd)).toThrow(/check-labels takes only/);
+  });
+
   it.each([
     ['no verb', []],
     ['an unknown verb', ['print', 'x']],

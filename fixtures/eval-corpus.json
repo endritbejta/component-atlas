@@ -2,13 +2,23 @@
   "pages": [
     { "slug": "shop-books-toscrape", "category": "ecommerce", "split": "tuning" },
     { "slug": "shop-scrapeme-woo", "category": "ecommerce", "split": "held-out" },
+    { "slug": "shop-allbirds", "category": "ecommerce", "split": "held-out" },
+    { "slug": "shop-gymshark", "category": "ecommerce", "split": "tuning" },
     { "slug": "saas-linear", "category": "saas", "split": "tuning" },
     { "slug": "saas-nuxt", "category": "saas", "split": "tuning" },
+    { "slug": "saas-stripe", "category": "saas", "split": "tuning" },
+    { "slug": "saas-tailwindcss", "category": "saas", "split": "held-out" },
     { "slug": "docs-python", "category": "docs", "split": "tuning" },
     { "slug": "docs-vue", "category": "docs", "split": "held-out" },
+    { "slug": "docs-angular", "category": "docs", "split": "tuning" },
+    { "slug": "docs-svelte", "category": "docs", "split": "tuning" },
     { "slug": "news-hn", "category": "news", "split": "tuning" },
     { "slug": "news-bbc", "category": "news", "split": "tuning" },
+    { "slug": "news-npr", "category": "news", "split": "tuning" },
+    { "slug": "news-techcrunch", "category": "news", "split": "held-out" },
     { "slug": "dash-adminlte", "category": "dashboard", "split": "tuning" },
-    { "slug": "dash-shadcn", "category": "dashboard", "split": "held-out" }
+    { "slug": "dash-shadcn", "category": "dashboard", "split": "held-out" },
+    { "slug": "dash-mui", "category": "dashboard", "split": "tuning" },
+    { "slug": "dash-vuestic", "category": "dashboard", "split": "tuning" }
   ]
 }

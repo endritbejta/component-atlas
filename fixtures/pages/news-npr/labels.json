@@ -1,0 +1,181 @@
+{
+  "labelsVersion": 1,
+  "snapshot": {
+    "sha256": "83c99dd634d1402c035d137289d06f8cca48b900274972fde0d9e053d15bf234",
+    "nodeCount": 2707,
+    "extractorVersion": "0.1.0"
+  },
+  "status": "draft",
+  "reviewedBy": null,
+  "components": [
+    {
+      "id": "site-header",
+      "name": "Header",
+      "synonyms": ["NavBar", "SiteHeader", "Navigation"],
+      "category": "layout",
+      "instances": [50],
+      "notes": "Draft: header.npr-header"
+    },
+    {
+      "id": "utility-link",
+      "name": "UtilityLink",
+      "synonyms": ["HeaderLink", "NavLink"],
+      "category": "navigation",
+      "instances": [58, 62, 66, 69],
+      "notes": "Draft: li in ul.navigation__top-level: Newsletters, Sign In, NPR Shop, Get NPR+"
+    },
+    {
+      "id": "donate-button",
+      "name": "DonateButton",
+      "synonyms": ["Button", "CTAButton"],
+      "category": "control",
+      "instances": [74],
+      "notes": "Draft: a.donation-links__button"
+    },
+    {
+      "id": "nav-item",
+      "name": "NavItem",
+      "synonyms": ["MenuItem", "NavLink"],
+      "category": "navigation",
+      "instances": [80, 84, 88, 92, 96],
+      "notes": "Draft: li.menu__item in the main menu (with submenu is a variant)"
+    },
+    {
+      "id": "live-player",
+      "name": "LivePlayer",
+      "synonyms": ["AudioPlayer", "Player"],
+      "category": "content",
+      "instances": [19],
+      "notes": "Draft: section.npr-player (24 hour program stream)"
+    },
+    {
+      "id": "player-link",
+      "name": "PlayerLink",
+      "synonyms": ["PlayerButton", "TextButton"],
+      "category": "control",
+      "instances": [40, 44, 48],
+      "notes": "Draft: buttons in ul.player-extras: Hourly News, Listen Live, My Playlist"
+    },
+    {
+      "id": "promo-card",
+      "name": "PromoCard",
+      "synonyms": ["StoryCard", "ArticleCard", "CPromoCard"],
+      "category": "card",
+      "instances": [147, 172, 198, 219, 237, 272, 306, 335, 353, 387, 621, 676, 700, 722, 786, 811, 867, 889, 914, 982, 1013, 1068, 1092, 1197, 1214, 1247, 1264, 1319, 1402, 1433, 1464, 1479, 1510, 1682, 1713, 1744, 1775, 1790, 1815, 1870, 1926, 2003, 2059, 2160, 2215, 2239, 2298, 2329, 2361, 2393, 2424, 2465, 2489, 2513],
+      "notes": "Draft: article.c-promo-card--presentation-default (image beside, image above and no image are variants)"
+    },
+    {
+      "id": "featured-promo-card",
+      "name": "FeaturedPromoCard",
+      "synonyms": ["LeadStoryCard", "HeroCard", "CPromoCard"],
+      "category": "card",
+      "instances": [111, 403, 565, 936, 1157, 1343, 1948, 2114, 2563],
+      "notes": "Draft: article.c-promo-card--presentation-media-focused: large image with headline and teaser"
+    },
+    {
+      "id": "related-link",
+      "name": "RelatedLink",
+      "synonyms": ["SpikeLink", "RelatedStory"],
+      "category": "list-item",
+      "instances": [136, 140, 168, 190, 194, 612, 616],
+      "notes": "Draft: article.c-promo-card__spike: related headlines under a card"
+    },
+    {
+      "id": "eyebrow-badge",
+      "name": "Badge",
+      "synonyms": ["Tag", "CategoryBadge"],
+      "category": "indicator",
+      "instances": [149, 813, 891],
+      "notes": "Draft: span.c-promo-card__eyebrow-tag: REVIEW, AUDIO STORY"
+    },
+    {
+      "id": "listen-button",
+      "name": "ListenButton",
+      "synonyms": ["PlayButton", "AudioButton"],
+      "category": "control",
+      "instances": [260, 294, 375, 425, 592, 648, 749, 839, 963, 1040, 1123, 1181, 1234, 1291, 1370, 1421, 1452, 1498, 1529, 1701, 1732, 1763, 1842, 1898, 1975, 2031, 2086, 2141, 2187, 2266, 2317, 2349, 2381, 2412, 2443, 2538],
+      "notes": "Draft: button.audio-module-listen (duration pill)"
+    },
+    {
+      "id": "queue-button",
+      "name": "AddToPlaylistButton",
+      "synonyms": ["QueueButton", "IconButton"],
+      "category": "control",
+      "instances": [266, 300, 381, 431, 598, 654, 755, 845, 969, 1046, 1129, 1187, 1240, 1297, 1376, 1427, 1458, 1504, 1535, 1707, 1738, 1769, 1848, 1904, 1981, 2037, 2092, 2147, 2193, 2272, 2323, 2355, 2387, 2418, 2449, 2544],
+      "notes": "Draft: button.audio-module-queue (icon-only and with \"Playlist\" are variants)"
+    },
+    {
+      "id": "audio-tool",
+      "name": "AudioToolButton",
+      "synonyms": ["IconButton", "AudioTool"],
+      "category": "control",
+      "instances": [605, 661, 665, 670, 762, 766, 771, 852, 856, 861, 976, 1053, 1057, 1062, 1136, 1140, 1145, 1304, 1308, 1313, 1383, 1855, 1859, 1864, 1911, 1915, 1920, 1988, 2044, 2048, 2053, 2099, 2103, 2108, 2154, 2200, 2204, 2209, 2279, 2283, 2288, 2551, 2555],
+      "notes": "Draft: li.audio-tool: transcript, download, embed"
+    },
+    {
+      "id": "short-video-card",
+      "name": "ShortVideoCard",
+      "synonyms": ["VideoCard", "ShortsItem", "VerticalVideo"],
+      "category": "card",
+      "instances": [444, 456, 468, 480, 492, 504, 516, 528, 540],
+      "notes": "Draft: li.vertical-video-playlist__item in NPR Shorts (slides past the viewport included)"
+    },
+    {
+      "id": "carousel-arrow",
+      "name": "CarouselArrow",
+      "synonyms": ["IconButton", "NextButton"],
+      "category": "control",
+      "instances": [1540, 1804, 2454],
+      "notes": "Draft: button.area-carousel-arrow"
+    },
+    {
+      "id": "video-feature",
+      "name": "VideoFeature",
+      "synonyms": ["VideoPlayerCard", "PromoCard"],
+      "category": "card",
+      "instances": [1549],
+      "notes": "Draft: div.promocard without a c-promo-card: the Tiny Desk player with its playlist (node 1549)"
+    },
+    {
+      "id": "playlist-item",
+      "name": "VideoPlaylistItem",
+      "synonyms": ["PlaylistItem", "ListItem"],
+      "category": "list-item",
+      "instances": [1618, 1623, 1628, 1633, 1638, 1643, 1648, 1653, 1658, 1663],
+      "notes": "Draft: li.playlist-item beside the video player"
+    },
+    {
+      "id": "more-link",
+      "name": "PillLink",
+      "synonyms": ["MoreButton", "Chip"],
+      "category": "control",
+      "instances": [2589, 2592, 2595],
+      "notes": "Draft: a.more-button: news, culture, music"
+    },
+    {
+      "id": "footer",
+      "name": "Footer",
+      "synonyms": ["SiteFooter"],
+      "category": "layout",
+      "instances": [2597],
+      "notes": "Draft: footer"
+    },
+    {
+      "id": "footer-column",
+      "name": "FooterColumn",
+      "synonyms": ["FooterModule", "LinkGroup"],
+      "category": "navigation",
+      "instances": [2600, 2613, 2632, 2647, 2660],
+      "notes": "Draft: div.npr-footer__module (the wide legal row is a variant)"
+    },
+    {
+      "id": "footer-link",
+      "name": "FooterLink",
+      "synonyms": ["NavLink"],
+      "category": "navigation",
+      "instances": [2603, 2605, 2607, 2609, 2611, 2616, 2618, 2620, 2622, 2624, 2626, 2628, 2630, 2635, 2637, 2639, 2641, 2643, 2645, 2650, 2652, 2654, 2656, 2658, 2662, 2664, 2666, 2668, 2670],
+      "notes": "Draft: li.npr-footer__item"
+    }
+  ],
+  "notes": "Draft from the screenshot (which stops at 10,000 px of 15,774) and the DOM; everything below is labelled from structure and classes, all instances included. NPR renders stories with one article.c-promo-card and names two presentations in its classes; they are labelled as two components (PromoCard for presentation-default, FeaturedPromoCard for presentation-media-focused) with the class name as a synonym. Within PromoCard, image position and size vary by slot and are treated as variants: the reviewer should decide whether the small text-only cards deserve their own component. Audio controls are labelled at the button level (listen, add to playlist, the round tool buttons), not as a wrapper. Left out: sponsor messages (aside.ad-wrap), the cookie banner, the station finder box, the JW video player chrome and the section title bars."
+}

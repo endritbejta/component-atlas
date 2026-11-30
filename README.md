@@ -178,6 +178,7 @@ pnpm --filter @component-atlas/extension exec playwright install chromium
 | `pnpm atlas …`                                 | Engine reports over fixtures; see [Detection](#detection-engine-v2)         |
 | `pnpm atlas eval`                              | Detection metrics against labels; see [Evaluation](#evaluation)             |
 | `pnpm label`                                   | Labelling tool at http://127.0.0.1:5178/; see [Evaluation](#evaluation)     |
+| `pnpm atlas select` / `check-labels`           | Selector → node ids; label file checks; see [Evaluation](#evaluation)       |
 | `pnpm atlas schema [--write]`                  | Checks (rewrites) the export's published JSON Schema; see [Export](#export) |
 | `pnpm bench`                                   | Scan benchmark against the plan's budgets; see [Performance](#performance)  |
 | `pnpm test:page-errors`                        | Page errors with and without the extension on the 20 corpus pages           |
@@ -806,8 +807,18 @@ Ground truth is in `fixtures/pages/<slug>/labels.json` (schema: `packages/schema
 named components, each a list of snapshot node indices, plus `status` (`draft` or `reviewed`),
 `reviewedBy`, and the sha256 of the snapshot the labels were made on. Nodes no component lists are
 "not a component". [`docs/labelling.md`](docs/labelling.md) has the labelling rules and the review
-workflow. `fixtures/eval-corpus.json` lists the evaluated pages (two each of shop, SaaS, docs, news
-and dashboard) and marks 3 of them held out from tuning.
+workflow. `fixtures/eval-corpus.json` lists the evaluated pages (all 20 corpus pages, four each of
+shop, SaaS, docs, news and dashboard, all still drafts) and marks 6 of them held out from tuning.
+
+```bash
+pnpm atlas select <fixture-dir> '<css selector>'
+pnpm atlas check-labels [--page <slug>]
+```
+
+`select` resolves a CSS selector against a frozen snapshot (tags, classes and kept attributes) and
+prints the node ids with their boxes, for writing labels from DevTools selectors without the engine.
+`check-labels` validates every `labels.json` against its snapshot and flags hidden, empty,
+off-page and doubly labelled same-box nodes; it exits 1 on a problem.
 
 ```bash
 pnpm label

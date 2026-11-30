@@ -1,0 +1,153 @@
+# Label review guide (task 11 pages)
+
+A per-page guide to the 10 draft label files added by task 11, to make the review in `pnpm label`
+fast. For each page: what is labelled, what was a judgement call, and where to look first. The
+general rules are in `docs/labelling.md`; each component's `notes` in the tool gives the selector it
+came from, which `pnpm atlas select <fixture-dir> '<selector>'` re-runs.
+
+The drafts were written from each page's screenshot and DOM only: selectors resolved against the
+frozen snapshot, never engine output. Keep the atom overlay (`A`) off until a page is reviewed.
+
+Held out from tuning: shop-allbirds, saas-tailwindcss, news-techcrunch (plus task 4's
+shop-scrapeme-woo, docs-vue, dash-shadcn).
+
+## Calls that recur across pages
+
+- **One site class, several layouts.** news-techcrunch (`loop-card`) and news-npr (`c-promo-card`)
+  render every story with one class and layout modifiers. The drafts split them by layout, as the
+  BBC draft split its cards. This is the single most consequential call for precision. If you think
+  a designer would ask for one `StoryCard` with variants, merge them.
+- **Product mock-ups** (saas-stripe bento cards, saas-tailwindcss feature demos) are labelled only
+  where units clearly repeat, as in task 4's saas-linear.
+- **Ads, cookie banners and region pop-ups** are left out everywhere. One-off promo boxes are left
+  out unless they are clearly a component.
+- **Inner scroll containers** (docs sidebars, the MUI dashboard's main area) are labelled down to
+  their last item, although the screenshot shows only the first part.
+
+## E-commerce
+
+### shop-allbirds (held out): 20 components, 262 instances
+
+Labelled: header, nav links, icon buttons, breadcrumb and items, collection hero, filter button,
+Men/Women segmented control, sort select, 34 product cards, badges, Quick add buttons, 109 colour
+swatches, FAQ accordion items, value-prop cards, footer, footer, social and legal links.
+
+- **Check first:** the colour swatches (label vs its wrapper `div`), and whether the Men/Women
+  switch and the Filter button deserve labels at all.
+- The shipping-country modal is open in the capture and is not labelled; the cart drawer and mega
+  menus are closed and not labelled. The "+N" more-colours links are left out.
+- Legal links are pinned by id (node ids 1277…1921 jump because hidden subtrees sit between them).
+
+### shop-gymshark: 20 components, 1,064 instances
+
+Labelled: announcement bar, header, nav items, search field, header icon buttons, 5 category tiles,
+11 filter groups, 5 sort radios, all 120 product cards with every tag, wishlist button, 450 swatches,
+68 "+N" links and 115 ratings; pagination block; footer columns, links, payment icons, legal links.
+
+- **Check first:** whether "+N" (MoreSwatchesLink) and the rating are components or card parts, and
+  whether the label for Pagination (one block, node 5780) is right. Its page numbers are visually
+  hidden and are not labelled.
+- The USP bar is a vertical carousel whose 11 slides are stacked and clipped; the bar is labelled,
+  not its slides (one slide sits above the page, which `check-labels` rejects).
+- Everything is exhaustive: no product was sampled.
+
+## SaaS
+
+### saas-stripe: 23 components, 233 instances
+
+Labelled from Stripe's own class names: announcement bar, header, nav items, buttons, icon buttons,
+36 logo-carousel items, 6 bento cards, payment-method rows inside the checkout mock-up, stat tabs,
+section headers, customer stories, feature details, arrow links, case-study cards, program cards,
+testimonial cards, customer logo tabs, stats, book buttons, footer CTA cards, footer groups and 85
+footer links.
+
+- **Check first:** Button vs IconButton (pinned by id: text buttons vs 40 × 40 icon ones), and the
+  mock-up depth (only the 5 payment-method rows are labelled inside the bento graphics).
+- The logo carousel renders its logos twice for its loop; all 36 rendered items are labelled.
+- Below 10,000 px (events carousel, book of the week, footer) is labelled from classes only.
+
+### saas-tailwindcss (held out): 14 components, 104 instances
+
+Utility classes only, so many components are pinned by node id or structure (see each note):
+header, nav links, GitHub link, search buttons, pill buttons, 5 code windows, 33 sponsor logos, 12
+feature cards, people rows and easing rows inside two demos, editor tabs, 15 showcase tiles, footer
+and footer links.
+
+- **Check first:** the feature cards' demos. Only the people rows (Logical properties) and easing
+  rows (Transitions) are labelled; the colour swatches, filter images, property tiles and stat bars
+  are not.
+- The showcase tiles render blank in the screenshot (images not loaded) and come from the DOM.
+- Section eyebrows, headings and the utility-class captions are treated as typography.
+
+## Docs
+
+### docs-angular: 19 components, 146 instances
+
+Labelled: nav rail and its items, two bottom icon buttons, docs sidebar, 7 sidebar groups, 50
+sidebar items, Updated/New badges, page header, the "Want to see some code?" nav card and its 2 link
+cards, table of contents and its items, 6 feature sections, 22 feature cards, callout, 5 pill links,
+cookie-popup buttons, footer and footer links.
+
+- **Check first:** the sidebar. It is fixed at 900 px, and items further down are drawn from the DOM
+  over the blank area of the screenshot. Also check FeatureSection vs FeatureCard nesting.
+- The cookie popup itself, the version picker and "Back to the top" are left out.
+
+### docs-svelte: 12 components, 115 instances
+
+Labelled: top nav, nav links, search, social links, icon buttons (font, dark mode, copy), sidebar, 9
+sidebar sections, 88 sidebar links (most below the visible part), breadcrumb, on-this-page,
+code block and pager.
+
+- **Check first:** whether the two links under the article ("Edit this page", "llms.txt") and the
+  JS/TS toggle deserve labels. They are left out.
+- A small page: most of the weight is in the 88 sidebar links.
+
+## News
+
+### news-npr: 21 components, 264 instances
+
+Labelled: header, utility links, Donate, nav items, live player and its 3 links, 54 PromoCards
+(`presentation-default`), 9 FeaturedPromoCards (`presentation-media-focused`), related links,
+eyebrow badges, 36 listen buttons, 36 add-to-playlist buttons, 43 audio tool buttons, 9 short-video
+cards, carousel arrows, the Tiny Desk video feature with 10 playlist items, pill links, footer
+columns and links.
+
+- **Check first:** PromoCard. It spans image-beside, image-above and text-only cards; consider
+  whether the small text-only ones are their own component. Then check the audio controls, which are
+  labelled at button level.
+- Everything below 10,000 px is labelled from classes. Sponsor messages, the cookie banner, the
+  station finder and the section title bars are left out.
+
+### news-techcrunch (held out): 15 components, 135 instances
+
+Labelled: header, nav items, 2 icon buttons, buttons (See More, Register Now, Subscribe…), all 74
+loop cards split by layout (8 FeaturedStoryCard, 6 StoryCard, 15 CompactStoryCard, 23 StoryRow,
+12 HeadlineItem, 10 VideoItem), 4 newsletter options, 3 collection cards, footer, social and
+footer links.
+
+- **Check first:** which `loop-card` modifiers go to which component (each note gives the rule).
+  StoryRow includes the narrow Venture rows as a size variant.
+- Dell ad creatives (several are rendered) are left out, as is the Disrupt promo box.
+
+## Dashboards
+
+### dash-mui: 22 components, 145 instances
+
+Labelled: app bar (the MUI docs template frame), buttons, icon buttons, selects, search field, side
+menu and its items, avatars, plan card, breadcrumb and items, 3 stat cards, highlighted card, 3
+chart cards, 25 chips, 23 sparklines, data grid, 20 rows, 21 checkboxes, 8 tree items, country stats
+and progress bars.
+
+- **Check first:** ChartCard (Sessions, Page views and the Users-by-country donut card together) and
+  Sparkline, which joins the stat-card sparklines with the grid's Daily Conversions charts.
+- The page is one 900 px viewport; the grid rows, tree and country card scroll inside `main` and are
+  labelled from the DOM. Left out: cookie card, notification dot, grid column headers, pagination.
+
+### dash-vuestic: 17 components, 58 instances
+
+Labelled: navbar and its items, avatars, badges, sidebar and items, breadcrumb and items, 4 chart
+cards, 4 stat cards, 2 table cards, timeline card, select, buttons, the Today/Week/Month toggle,
+9 table rows and 7 timeline items.
+
+- **Check first:** the card compositions (ChartCard groups a bar chart, a donut, a line chart and a
+  map), and whether the Support/About navbar links are NavbarItems or Buttons.
