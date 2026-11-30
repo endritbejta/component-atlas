@@ -29,9 +29,9 @@ export const scanTimingsSchema = z.object({
   total: durationMs,
   /** In the page: settling, both extraction passes. */
   extract: durationMs,
-  /** Injection, the port, and streaming and reassembling the snapshot. */
+  /** Injection, the port, and streaming the snapshot's chunks through the panel to the engine's worker. */
   transfer: durationMs,
-  /** The engine call: copying the snapshot to the worker, validation, analysis, and back. */
+  /** The engine call: reassembling and hashing the snapshot in the worker, the analysis, and back. */
   analyse: durationMs,
   /** The engine's own share of `analyse`. */
   engine: durationMs,

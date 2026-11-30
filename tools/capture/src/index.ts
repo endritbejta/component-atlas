@@ -8,6 +8,7 @@ export {
   type CaptureTarget,
   type Viewport,
 } from './capture-page';
-export { DEFAULT_VIEWPORT, FILES, REPO_ROOT } from './config';
+export { archivePage, type ArchiveMeta } from './archive-page';
+export { DEFAULT_ARCHIVE_DIR, DEFAULT_VIEWPORT, FILES, REPO_ROOT, archiveFiles } from './config';
 export { CATEGORIES, Corpus, type Category, type CorpusEntry } from './corpus';
 export { CaptureError, type CaptureErrorCode } from './errors';

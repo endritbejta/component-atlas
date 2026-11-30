@@ -1,0 +1,3628 @@
+{
+  "schema": "component-atlas/bench",
+  "version": 1,
+  "recordedAt": "2026-11-30T15:08:28.521Z",
+  "revision": "b1af9e2-dirty",
+  "machine": {
+    "label": "reference laptop",
+    "platform": "darwin",
+    "osRelease": "25.6.0",
+    "arch": "arm64",
+    "cpu": "Apple M4",
+    "cores": 10,
+    "memoryGb": 16,
+    "node": "v23.5.0",
+    "browser": "Chrome/159.0.8154.6"
+  },
+  "runsPerScenario": 5,
+  "scenarios": [
+    {
+      "id": "synthetic-5k",
+      "kind": "synthetic",
+      "url": "large-page.html?elements=5000",
+      "archiveSha256": null,
+      "elements": 5056,
+      "nodes": 5051,
+      "runs": [
+        {
+          "totalMs": 627.4000000059605,
+          "stages": {
+            "extract": 400.5,
+            "stabilise": 310.1,
+            "structure": 47.7,
+            "styles": 41.8,
+            "transfer": 147.90000000596046,
+            "analyse": 63.19999998807907,
+            "engine": 36.39999997615814,
+            "render": 15.800000011920929
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 654.4000000059605,
+          "stages": {
+            "extract": 476.6,
+            "stabilise": 415.1,
+            "structure": 25.5,
+            "styles": 35.7,
+            "transfer": 117.39999999999998,
+            "analyse": 55,
+            "engine": 34.29999998211861,
+            "render": 5.4000000059604645
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 683.0999999940395,
+          "stages": {
+            "extract": 497.2,
+            "stabilise": 413,
+            "structure": 40.5,
+            "styles": 43.4,
+            "transfer": 116.49999998807908,
+            "analyse": 56.099999994039536,
+            "engine": 34.900000005960464,
+            "render": 13.300000011920929
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 681.7000000178814,
+          "stages": {
+            "extract": 498.6,
+            "stabilise": 415.6,
+            "structure": 40.9,
+            "styles": 42,
+            "transfer": 118.10000001788137,
+            "analyse": 56.099999994039536,
+            "engine": 34.80000001192093,
+            "render": 8.900000005960464
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 724,
+          "stages": {
+            "extract": 504.1,
+            "stabilise": 417.1,
+            "structure": 42.7,
+            "styles": 44,
+            "transfer": 153.29999997615812,
+            "analyse": 60.80000001192093,
+            "engine": 36.20000001788139,
+            "render": 5.800000011920929
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 681.7000000178814,
+          "p95": 724,
+          "min": 627.4000000059605,
+          "max": 724
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 497.2,
+            "p95": 504.1,
+            "min": 400.5,
+            "max": 504.1
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 415.1,
+            "p95": 417.1,
+            "min": 310.1,
+            "max": 417.1
+          },
+          "structure": {
+            "runs": 5,
+            "median": 40.9,
+            "p95": 47.7,
+            "min": 25.5,
+            "max": 47.7
+          },
+          "styles": {
+            "runs": 5,
+            "median": 42,
+            "p95": 44,
+            "min": 35.7,
+            "max": 44
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 118.10000001788137,
+            "p95": 153.29999997615812,
+            "min": 116.49999998807908,
+            "max": 153.29999997615812
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 56.099999994039536,
+            "p95": 63.19999998807907,
+            "min": 55,
+            "max": 63.19999998807907
+          },
+          "engine": {
+            "runs": 5,
+            "median": 34.900000005960464,
+            "p95": 36.39999997615814,
+            "min": 34.29999998211861,
+            "max": 36.39999997615814
+          },
+          "render": {
+            "runs": 5,
+            "median": 8.900000005960464,
+            "p95": 15.800000011920929,
+            "min": 5.4000000059604645,
+            "max": 15.800000011920929
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 2000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "synthetic-20k",
+      "kind": "synthetic",
+      "url": "large-page.html?elements=20000",
+      "archiveSha256": null,
+      "elements": 20045,
+      "nodes": 20040,
+      "runs": [
+        {
+          "totalMs": 1171.800000011921,
+          "stages": {
+            "extract": 559.7,
+            "stabilise": 311.4,
+            "structure": 111.8,
+            "styles": 135.6,
+            "transfer": 413.29999999999995,
+            "analyse": 180.2000000178814,
+            "engine": 111.2000000178814,
+            "render": 18.599999994039536
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 1207.199999988079,
+          "stages": {
+            "extract": 675.9,
+            "stabilise": 415,
+            "structure": 111.5,
+            "styles": 149.1,
+            "transfer": 347.5000000059605,
+            "analyse": 176.39999997615814,
+            "engine": 109.60000002384186,
+            "render": 7.4000000059604645
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 1160.300000011921,
+          "stages": {
+            "extract": 641.7,
+            "stabilise": 413.2,
+            "structure": 86,
+            "styles": 141.8,
+            "transfer": 348.79999999999995,
+            "analyse": 162.80000001192093,
+            "engine": 103.2000000178814,
+            "render": 7
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 1187.4000000059605,
+          "stages": {
+            "extract": 667.8,
+            "stabilise": 415.6,
+            "structure": 106.2,
+            "styles": 145.7,
+            "transfer": 346.8000000238419,
+            "analyse": 165.69999998807907,
+            "engine": 105.5,
+            "render": 7.0999999940395355
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 1187.2000000178814,
+          "stages": {
+            "extract": 666.7,
+            "stabilise": 414.1,
+            "structure": 103.6,
+            "styles": 148.8,
+            "transfer": 351.9000000238418,
+            "analyse": 162.39999997615814,
+            "engine": 103,
+            "render": 6.200000017881393
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 1187.2000000178814,
+          "p95": 1207.199999988079,
+          "min": 1160.300000011921,
+          "max": 1207.199999988079
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 666.7,
+            "p95": 675.9,
+            "min": 559.7,
+            "max": 675.9
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 414.1,
+            "p95": 415.6,
+            "min": 311.4,
+            "max": 415.6
+          },
+          "structure": {
+            "runs": 5,
+            "median": 106.2,
+            "p95": 111.8,
+            "min": 86,
+            "max": 111.8
+          },
+          "styles": {
+            "runs": 5,
+            "median": 145.7,
+            "p95": 149.1,
+            "min": 135.6,
+            "max": 149.1
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 348.79999999999995,
+            "p95": 413.29999999999995,
+            "min": 346.8000000238419,
+            "max": 413.29999999999995
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 165.69999998807907,
+            "p95": 180.2000000178814,
+            "min": 162.39999997615814,
+            "max": 180.2000000178814
+          },
+          "engine": {
+            "runs": 5,
+            "median": 105.5,
+            "p95": 111.2000000178814,
+            "min": 103,
+            "max": 111.2000000178814
+          },
+          "render": {
+            "runs": 5,
+            "median": 7.0999999940395355,
+            "p95": 18.599999994039536,
+            "min": 6.200000017881393,
+            "max": 18.599999994039536
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 6000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "shop-books-toscrape",
+      "kind": "corpus",
+      "url": "https://books.toscrape.com/",
+      "archiveSha256": "184ae815a723bb90e8d28624b81ec03b1b5db24a4067fa0780bdb25cfdb05a1b",
+      "elements": 542,
+      "nodes": 522,
+      "runs": [
+        {
+          "totalMs": 425.40000000596046,
+          "stages": {
+            "extract": 330,
+            "stabilise": 308,
+            "structure": 13.8,
+            "styles": 7.6,
+            "transfer": 60.599999994039536,
+            "analyse": 21.80000001192093,
+            "engine": 10.300000011920929,
+            "render": 13
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 379.19999998807907,
+          "stages": {
+            "extract": 324.5,
+            "stabilise": 310,
+            "structure": 7.7,
+            "styles": 6.7,
+            "transfer": 32.099999994039536,
+            "analyse": 20,
+            "engine": 9.900000005960464,
+            "render": 2.5999999940395355
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 389.89999997615814,
+          "stages": {
+            "extract": 331.4,
+            "stabilise": 311.3,
+            "structure": 8.8,
+            "styles": 10.9,
+            "transfer": 34.499999976158165,
+            "analyse": 21.400000005960464,
+            "engine": 10.599999994039536,
+            "render": 2.5999999940395355
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 398,
+          "stages": {
+            "extract": 331.2,
+            "stabilise": 311.4,
+            "structure": 8.7,
+            "styles": 10.8,
+            "transfer": 30.10000001192094,
+            "analyse": 20.900000005960464,
+            "engine": 9.5,
+            "render": 15.799999982118607
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 398,
+          "stages": {
+            "extract": 333.7,
+            "stabilise": 311.1,
+            "structure": 12.4,
+            "styles": 9.7,
+            "transfer": 31.499999988079082,
+            "analyse": 19.200000017881393,
+            "engine": 9.400000005960464,
+            "render": 13.599999994039536
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 398,
+          "p95": 425.40000000596046,
+          "min": 379.19999998807907,
+          "max": 425.40000000596046
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 331.2,
+            "p95": 333.7,
+            "min": 324.5,
+            "max": 333.7
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 311.1,
+            "p95": 311.4,
+            "min": 308,
+            "max": 311.4
+          },
+          "structure": {
+            "runs": 5,
+            "median": 8.8,
+            "p95": 13.8,
+            "min": 7.7,
+            "max": 13.8
+          },
+          "styles": {
+            "runs": 5,
+            "median": 9.7,
+            "p95": 10.9,
+            "min": 6.7,
+            "max": 10.9
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 32.099999994039536,
+            "p95": 60.599999994039536,
+            "min": 30.10000001192094,
+            "max": 60.599999994039536
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 20.900000005960464,
+            "p95": 21.80000001192093,
+            "min": 19.200000017881393,
+            "max": 21.80000001192093
+          },
+          "engine": {
+            "runs": 5,
+            "median": 9.900000005960464,
+            "p95": 10.599999994039536,
+            "min": 9.400000005960464,
+            "max": 10.599999994039536
+          },
+          "render": {
+            "runs": 5,
+            "median": 13,
+            "p95": 15.799999982118607,
+            "min": 2.5999999940395355,
+            "max": 15.799999982118607
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 2000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "shop-scrapeme-woo",
+      "kind": "corpus",
+      "url": "https://scrapeme.live/shop/",
+      "archiveSha256": "d5bb3e3fd206e760b4a00290c46835dd68ed83e50b57944d6853650691bcfe4e",
+      "elements": 392,
+      "nodes": 293,
+      "runs": [
+        {
+          "totalMs": 435.59999999403954,
+          "stages": {
+            "extract": 327.5,
+            "stabilise": 310.1,
+            "structure": 9.9,
+            "styles": 7.1,
+            "transfer": 63.29999998211861,
+            "analyse": 21.700000017881393,
+            "engine": 11.199999988079071,
+            "render": 23.099999994039536
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 372.19999998807907,
+          "stages": {
+            "extract": 323,
+            "stabilise": 307.8,
+            "structure": 7.7,
+            "styles": 7,
+            "transfer": 23.799999982118607,
+            "analyse": 20.099999994039536,
+            "engine": 10.899999976158142,
+            "render": 5.300000011920929
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 377.5,
+          "stages": {
+            "extract": 324.2,
+            "stabilise": 311.6,
+            "structure": 6.4,
+            "styles": 6.1,
+            "transfer": 27.200000005960476,
+            "analyse": 21.5,
+            "engine": 11.599999994039536,
+            "render": 4.5999999940395355
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 375.2999999821186,
+          "stages": {
+            "extract": 324.1,
+            "stabilise": 310.9,
+            "structure": 6.9,
+            "styles": 6.1,
+            "transfer": 25.699999982118584,
+            "analyse": 20.900000005960464,
+            "engine": 11.400000005960464,
+            "render": 4.5999999940395355
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 373.5,
+          "stages": {
+            "extract": 322.5,
+            "stabilise": 309.5,
+            "structure": 6.7,
+            "styles": 6,
+            "transfer": 26.19999998807907,
+            "analyse": 20.200000017881393,
+            "engine": 10.400000005960464,
+            "render": 4.5999999940395355
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 375.2999999821186,
+          "p95": 435.59999999403954,
+          "min": 372.19999998807907,
+          "max": 435.59999999403954
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 324.1,
+            "p95": 327.5,
+            "min": 322.5,
+            "max": 327.5
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 310.1,
+            "p95": 311.6,
+            "min": 307.8,
+            "max": 311.6
+          },
+          "structure": {
+            "runs": 5,
+            "median": 6.9,
+            "p95": 9.9,
+            "min": 6.4,
+            "max": 9.9
+          },
+          "styles": {
+            "runs": 5,
+            "median": 6.1,
+            "p95": 7.1,
+            "min": 6,
+            "max": 7.1
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 26.19999998807907,
+            "p95": 63.29999998211861,
+            "min": 23.799999982118607,
+            "max": 63.29999998211861
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 20.900000005960464,
+            "p95": 21.700000017881393,
+            "min": 20.099999994039536,
+            "max": 21.700000017881393
+          },
+          "engine": {
+            "runs": 5,
+            "median": 11.199999988079071,
+            "p95": 11.599999994039536,
+            "min": 10.400000005960464,
+            "max": 11.599999994039536
+          },
+          "render": {
+            "runs": 5,
+            "median": 4.5999999940395355,
+            "p95": 23.099999994039536,
+            "min": 4.5999999940395355,
+            "max": 23.099999994039536
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 2000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "shop-allbirds",
+      "kind": "corpus",
+      "url": "https://www.allbirds.com/collections/mens",
+      "archiveSha256": "5c9349fe7287331ca13cee56b200560ad0ad7158d1b5d222dc2323d901f10f2c",
+      "elements": 4351,
+      "nodes": 1894,
+      "runs": [
+        {
+          "totalMs": 515.0999999940395,
+          "stages": {
+            "extract": 359.3,
+            "stabilise": 307.6,
+            "structure": 19.4,
+            "styles": 31.4,
+            "transfer": 89.4999999821186,
+            "analyse": 37.900000005960464,
+            "engine": 21.599999994039536,
+            "render": 28.400000005960464
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 475.80000001192093,
+          "stages": {
+            "extract": 361,
+            "stabilise": 308.6,
+            "structure": 23.9,
+            "styles": 28.3,
+            "transfer": 69.19999998807907,
+            "analyse": 37.20000001788139,
+            "engine": 20,
+            "render": 8.400000005960464
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 482.40000000596046,
+          "stages": {
+            "extract": 359.5,
+            "stabilise": 308.1,
+            "structure": 20.9,
+            "styles": 30.1,
+            "transfer": 81.30000001192093,
+            "analyse": 33.19999998807907,
+            "engine": 19.80000001192093,
+            "render": 8.400000005960464
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 466.40000000596046,
+          "stages": {
+            "extract": 359.7,
+            "stabilise": 310,
+            "structure": 21.3,
+            "styles": 28.2,
+            "transfer": 62.30000000000001,
+            "analyse": 36.900000005960464,
+            "engine": 21.200000017881393,
+            "render": 7.5
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 485.40000000596046,
+          "stages": {
+            "extract": 368.1,
+            "stabilise": 308.8,
+            "structure": 28.2,
+            "styles": 30.6,
+            "transfer": 77.7000000119209,
+            "analyse": 33.30000001192093,
+            "engine": 19.299999982118607,
+            "render": 6.299999982118607
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 482.40000000596046,
+          "p95": 515.0999999940395,
+          "min": 466.40000000596046,
+          "max": 515.0999999940395
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 359.7,
+            "p95": 368.1,
+            "min": 359.3,
+            "max": 368.1
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 308.6,
+            "p95": 310,
+            "min": 307.6,
+            "max": 310
+          },
+          "structure": {
+            "runs": 5,
+            "median": 21.3,
+            "p95": 28.2,
+            "min": 19.4,
+            "max": 28.2
+          },
+          "styles": {
+            "runs": 5,
+            "median": 30.1,
+            "p95": 31.4,
+            "min": 28.2,
+            "max": 31.4
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 77.7000000119209,
+            "p95": 89.4999999821186,
+            "min": 62.30000000000001,
+            "max": 89.4999999821186
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 36.900000005960464,
+            "p95": 37.900000005960464,
+            "min": 33.19999998807907,
+            "max": 37.900000005960464
+          },
+          "engine": {
+            "runs": 5,
+            "median": 20,
+            "p95": 21.599999994039536,
+            "min": 19.299999982118607,
+            "max": 21.599999994039536
+          },
+          "render": {
+            "runs": 5,
+            "median": 8.400000005960464,
+            "p95": 28.400000005960464,
+            "min": 6.299999982118607,
+            "max": 28.400000005960464
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 2000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "shop-gymshark",
+      "kind": "corpus",
+      "url": "https://www.gymshark.com/collections/all-products/mens",
+      "archiveSha256": "46885b590cdab729c7c3937c7cdf177c4863e6771741cd382f79df14180bf9fb",
+      "elements": 5603,
+      "nodes": 3360,
+      "runs": [
+        {
+          "totalMs": 552.5,
+          "stages": {
+            "extract": 403.6,
+            "stabilise": 342.8,
+            "structure": 28.7,
+            "styles": 31.3,
+            "transfer": 80.09999998807905,
+            "analyse": 52.80000001192093,
+            "engine": 32.60000002384186,
+            "render": 16
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 565.2000000178814,
+          "stages": {
+            "extract": 407.2,
+            "stabilise": 339.5,
+            "structure": 33.3,
+            "styles": 33.7,
+            "transfer": 103.10000001192094,
+            "analyse": 48.80000001192093,
+            "engine": 31.299999982118607,
+            "render": 6.0999999940395355
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 547.7999999821186,
+          "stages": {
+            "extract": 406.9,
+            "stabilise": 342.9,
+            "structure": 32.8,
+            "styles": 30.8,
+            "transfer": 83.50000000596049,
+            "analyse": 52.39999997615814,
+            "engine": 31.799999982118607,
+            "render": 5
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 566,
+          "stages": {
+            "extract": 402.5,
+            "stabilise": 336.4,
+            "structure": 35,
+            "styles": 30.4,
+            "transfer": 98.09999999403954,
+            "analyse": 49.400000005960464,
+            "engine": 31.69999998807907,
+            "render": 16
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 565.1999999880791,
+          "stages": {
+            "extract": 406.8,
+            "stabilise": 340.9,
+            "structure": 33.8,
+            "styles": 31.5,
+            "transfer": 100.19999999999999,
+            "analyse": 47.69999998807907,
+            "engine": 31.900000005960464,
+            "render": 10.5
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 565.1999999880791,
+          "p95": 566,
+          "min": 547.7999999821186,
+          "max": 566
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 406.8,
+            "p95": 407.2,
+            "min": 402.5,
+            "max": 407.2
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 340.9,
+            "p95": 342.9,
+            "min": 336.4,
+            "max": 342.9
+          },
+          "structure": {
+            "runs": 5,
+            "median": 33.3,
+            "p95": 35,
+            "min": 28.7,
+            "max": 35
+          },
+          "styles": {
+            "runs": 5,
+            "median": 31.3,
+            "p95": 33.7,
+            "min": 30.4,
+            "max": 33.7
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 98.09999999403954,
+            "p95": 103.10000001192094,
+            "min": 80.09999998807905,
+            "max": 103.10000001192094
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 49.400000005960464,
+            "p95": 52.80000001192093,
+            "min": 47.69999998807907,
+            "max": 52.80000001192093
+          },
+          "engine": {
+            "runs": 5,
+            "median": 31.799999982118607,
+            "p95": 32.60000002384186,
+            "min": 31.299999982118607,
+            "max": 32.60000002384186
+          },
+          "render": {
+            "runs": 5,
+            "median": 10.5,
+            "p95": 16,
+            "min": 5,
+            "max": 16
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 6000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "saas-linear",
+      "kind": "corpus",
+      "url": "https://linear.app/",
+      "archiveSha256": "e634ae49b171f84e5e7c7c507140cded40d36673d3bc86c4b0a5ff418c83e0a1",
+      "elements": 4869,
+      "nodes": 1895,
+      "runs": [
+        {
+          "totalMs": 489.2000000178814,
+          "stages": {
+            "extract": 338.8,
+            "stabilise": 305.6,
+            "structure": 14.4,
+            "styles": 18.2,
+            "transfer": 90.50000001192092,
+            "analyse": 43.5,
+            "engine": 26.099999994039536,
+            "render": 16.400000005960464
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 473,
+          "stages": {
+            "extract": 339.6,
+            "stabilise": 310.2,
+            "structure": 13.5,
+            "styles": 15.6,
+            "transfer": 76.2000000119209,
+            "analyse": 50.19999998807907,
+            "engine": 25.900000005960464,
+            "render": 7
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 469.09999999403954,
+          "stages": {
+            "extract": 340.4,
+            "stabilise": 310.6,
+            "structure": 12,
+            "styles": 17.5,
+            "transfer": 75.89999998211863,
+            "analyse": 46.099999994039536,
+            "engine": 25.80000001192093,
+            "render": 6.700000017881393
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 452,
+          "stages": {
+            "extract": 338,
+            "stabilise": 312.4,
+            "structure": 11.2,
+            "styles": 14.3,
+            "transfer": 65.09999999403954,
+            "analyse": 39.30000001192093,
+            "engine": 23.19999998807907,
+            "render": 9.599999994039536
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 471.19999998807907,
+          "stages": {
+            "extract": 337.6,
+            "stabilise": 309.1,
+            "structure": 11.1,
+            "styles": 17.2,
+            "transfer": 81.49999999403951,
+            "analyse": 46.20000001788139,
+            "engine": 26.19999998807907,
+            "render": 5.899999976158142
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 471.19999998807907,
+          "p95": 489.2000000178814,
+          "min": 452,
+          "max": 489.2000000178814
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 338.8,
+            "p95": 340.4,
+            "min": 337.6,
+            "max": 340.4
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 310.2,
+            "p95": 312.4,
+            "min": 305.6,
+            "max": 312.4
+          },
+          "structure": {
+            "runs": 5,
+            "median": 12,
+            "p95": 14.4,
+            "min": 11.1,
+            "max": 14.4
+          },
+          "styles": {
+            "runs": 5,
+            "median": 17.2,
+            "p95": 18.2,
+            "min": 14.3,
+            "max": 18.2
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 76.2000000119209,
+            "p95": 90.50000001192092,
+            "min": 65.09999999403954,
+            "max": 90.50000001192092
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 46.099999994039536,
+            "p95": 50.19999998807907,
+            "min": 39.30000001192093,
+            "max": 50.19999998807907
+          },
+          "engine": {
+            "runs": 5,
+            "median": 25.900000005960464,
+            "p95": 26.19999998807907,
+            "min": 23.19999998807907,
+            "max": 26.19999998807907
+          },
+          "render": {
+            "runs": 5,
+            "median": 7,
+            "p95": 16.400000005960464,
+            "min": 5.899999976158142,
+            "max": 16.400000005960464
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 2000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "saas-stripe",
+      "kind": "corpus",
+      "url": "https://stripe.com/",
+      "archiveSha256": "6454be39d326e5988a444dbc4bbc9cefe292a7b0d19b0ee2666d88035ee6a1d2",
+      "elements": 3059,
+      "nodes": 1512,
+      "runs": [
+        {
+          "totalMs": 455.89999997615814,
+          "stages": {
+            "extract": 339.1,
+            "stabilise": 309.5,
+            "structure": 15.6,
+            "styles": 13.5,
+            "transfer": 60.79999997615812,
+            "analyse": 38.5,
+            "engine": 25.099999994039536,
+            "render": 17.5
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 466.69999998807907,
+          "stages": {
+            "extract": 345,
+            "stabilise": 306.2,
+            "structure": 23.7,
+            "styles": 14.7,
+            "transfer": 71.09999999403954,
+            "analyse": 40.30000001192093,
+            "engine": 25.400000005960464,
+            "render": 10.299999982118607
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 465.40000000596046,
+          "stages": {
+            "extract": 346.6,
+            "stabilise": 311.3,
+            "structure": 20.9,
+            "styles": 14.1,
+            "transfer": 65.80000000596044,
+            "analyse": 39.5,
+            "engine": 24.5,
+            "render": 13.5
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 454.2999999821186,
+          "stages": {
+            "extract": 341.6,
+            "stabilise": 308.7,
+            "structure": 21.3,
+            "styles": 11.3,
+            "transfer": 64.19999998211858,
+            "analyse": 42.30000001192093,
+            "engine": 27.299999982118607,
+            "render": 6.199999988079071
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 467.59999999403954,
+          "stages": {
+            "extract": 343.9,
+            "stabilise": 307.4,
+            "structure": 22,
+            "styles": 14.1,
+            "transfer": 74.99999997615816,
+            "analyse": 40.20000001788139,
+            "engine": 24.599999994039536,
+            "render": 8.5
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 465.40000000596046,
+          "p95": 467.59999999403954,
+          "min": 454.2999999821186,
+          "max": 467.59999999403954
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 343.9,
+            "p95": 346.6,
+            "min": 339.1,
+            "max": 346.6
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 308.7,
+            "p95": 311.3,
+            "min": 306.2,
+            "max": 311.3
+          },
+          "structure": {
+            "runs": 5,
+            "median": 21.3,
+            "p95": 23.7,
+            "min": 15.6,
+            "max": 23.7
+          },
+          "styles": {
+            "runs": 5,
+            "median": 14.1,
+            "p95": 14.7,
+            "min": 11.3,
+            "max": 14.7
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 65.80000000596044,
+            "p95": 74.99999997615816,
+            "min": 60.79999997615812,
+            "max": 74.99999997615816
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 40.20000001788139,
+            "p95": 42.30000001192093,
+            "min": 38.5,
+            "max": 42.30000001192093
+          },
+          "engine": {
+            "runs": 5,
+            "median": 25.099999994039536,
+            "p95": 27.299999982118607,
+            "min": 24.5,
+            "max": 27.299999982118607
+          },
+          "render": {
+            "runs": 5,
+            "median": 10.299999982118607,
+            "p95": 17.5,
+            "min": 6.199999988079071,
+            "max": 17.5
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 2000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "saas-tailwindcss",
+      "kind": "corpus",
+      "url": "https://tailwindcss.com/",
+      "archiveSha256": "fc0a949e39b874f178edf6ae36fbcecdd186525223fda3b2429630ca5ed3be2a",
+      "elements": 2432,
+      "nodes": 1681,
+      "runs": [
+        {
+          "totalMs": 521.3999999761581,
+          "stages": {
+            "extract": 356.2,
+            "stabilise": 309.8,
+            "structure": 28,
+            "styles": 17.8,
+            "transfer": 86.30000000000001,
+            "analyse": 60.599999994039536,
+            "engine": 44.20000001788139,
+            "render": 18.299999982118607
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 493.19999998807907,
+          "stages": {
+            "extract": 350.9,
+            "stabilise": 309.1,
+            "structure": 23.3,
+            "styles": 18.1,
+            "transfer": 71.60000000000002,
+            "analyse": 64.19999998807907,
+            "engine": 46.30000001192093,
+            "render": 6.5
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 481.2999999821186,
+          "stages": {
+            "extract": 343.8,
+            "stabilise": 307.7,
+            "structure": 18,
+            "styles": 17.8,
+            "transfer": 68.69999999999999,
+            "analyse": 62.400000005960464,
+            "engine": 44.900000005960464,
+            "render": 6.399999976158142
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 490.09999999403954,
+          "stages": {
+            "extract": 353.1,
+            "stabilise": 312.9,
+            "structure": 23.4,
+            "styles": 16.5,
+            "transfer": 67.30000000596044,
+            "analyse": 63.39999997615814,
+            "engine": 44.79999998211861,
+            "render": 6.300000011920929
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 519.9000000059605,
+          "stages": {
+            "extract": 353.7,
+            "stabilise": 309.5,
+            "structure": 26.5,
+            "styles": 17.1,
+            "transfer": 73.30000000000001,
+            "analyse": 86.09999999403954,
+            "engine": 66,
+            "render": 6.800000011920929
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 493.19999998807907,
+          "p95": 521.3999999761581,
+          "min": 481.2999999821186,
+          "max": 521.3999999761581
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 353.1,
+            "p95": 356.2,
+            "min": 343.8,
+            "max": 356.2
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 309.5,
+            "p95": 312.9,
+            "min": 307.7,
+            "max": 312.9
+          },
+          "structure": {
+            "runs": 5,
+            "median": 23.4,
+            "p95": 28,
+            "min": 18,
+            "max": 28
+          },
+          "styles": {
+            "runs": 5,
+            "median": 17.8,
+            "p95": 18.1,
+            "min": 16.5,
+            "max": 18.1
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 71.60000000000002,
+            "p95": 86.30000000000001,
+            "min": 67.30000000596044,
+            "max": 86.30000000000001
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 63.39999997615814,
+            "p95": 86.09999999403954,
+            "min": 60.599999994039536,
+            "max": 86.09999999403954
+          },
+          "engine": {
+            "runs": 5,
+            "median": 44.900000005960464,
+            "p95": 66,
+            "min": 44.20000001788139,
+            "max": 66
+          },
+          "render": {
+            "runs": 5,
+            "median": 6.5,
+            "p95": 18.299999982118607,
+            "min": 6.300000011920929,
+            "max": 18.299999982118607
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 2000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "saas-nuxt",
+      "kind": "corpus",
+      "url": "https://nuxt.com/",
+      "archiveSha256": "a24ddff7a84027b366ab9dfc305a2737ed02899ce10dcfd729e364dc037c2eea",
+      "elements": 1350,
+      "nodes": 1047,
+      "runs": [
+        {
+          "totalMs": 489.09999999403954,
+          "stages": {
+            "extract": 343.6,
+            "stabilise": 309.8,
+            "structure": 22.1,
+            "styles": 11.1,
+            "transfer": 86.49999999403951,
+            "analyse": 34.70000001788139,
+            "engine": 19.30000001192093,
+            "render": 24.299999982118607
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 434.69999998807907,
+          "stages": {
+            "extract": 335.9,
+            "stabilise": 311.4,
+            "structure": 14.1,
+            "styles": 10.1,
+            "transfer": 57.10000000000002,
+            "analyse": 36,
+            "engine": 19.19999998807907,
+            "render": 5.699999988079071
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 449.59999999403954,
+          "stages": {
+            "extract": 342.4,
+            "stabilise": 310.9,
+            "structure": 19.5,
+            "styles": 11.4,
+            "transfer": 61.60000000000002,
+            "analyse": 38.5,
+            "engine": 20.099999994039536,
+            "render": 7.0999999940395355
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 448.09999999403954,
+          "stages": {
+            "extract": 338.3,
+            "stabilise": 307.4,
+            "structure": 19.6,
+            "styles": 11.2,
+            "transfer": 56.39999998807906,
+            "analyse": 37.5,
+            "engine": 20.599999994039536,
+            "render": 15.900000005960464
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 449.09999999403954,
+          "stages": {
+            "extract": 331.4,
+            "stabilise": 309.3,
+            "structure": 11.2,
+            "styles": 10.6,
+            "transfer": 67.69999999403956,
+            "analyse": 38.70000001788139,
+            "engine": 21.400000005960464,
+            "render": 11.299999982118607
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 449.09999999403954,
+          "p95": 489.09999999403954,
+          "min": 434.69999998807907,
+          "max": 489.09999999403954
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 338.3,
+            "p95": 343.6,
+            "min": 331.4,
+            "max": 343.6
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 309.8,
+            "p95": 311.4,
+            "min": 307.4,
+            "max": 311.4
+          },
+          "structure": {
+            "runs": 5,
+            "median": 19.5,
+            "p95": 22.1,
+            "min": 11.2,
+            "max": 22.1
+          },
+          "styles": {
+            "runs": 5,
+            "median": 11.1,
+            "p95": 11.4,
+            "min": 10.1,
+            "max": 11.4
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 61.60000000000002,
+            "p95": 86.49999999403951,
+            "min": 56.39999998807906,
+            "max": 86.49999999403951
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 37.5,
+            "p95": 38.70000001788139,
+            "min": 34.70000001788139,
+            "max": 38.70000001788139
+          },
+          "engine": {
+            "runs": 5,
+            "median": 20.099999994039536,
+            "p95": 21.400000005960464,
+            "min": 19.19999998807907,
+            "max": 21.400000005960464
+          },
+          "render": {
+            "runs": 5,
+            "median": 11.299999982118607,
+            "p95": 24.299999982118607,
+            "min": 5.699999988079071,
+            "max": 24.299999982118607
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 2000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "docs-vue",
+      "kind": "corpus",
+      "url": "https://vuejs.org/guide/introduction.html",
+      "archiveSha256": "b917cfa58db4c8b4f2e1fd9423afdb615f2fb6dd7fa72fb86c76b83c4cce6689",
+      "elements": 1243,
+      "nodes": 728,
+      "runs": [
+        {
+          "totalMs": 448.2999999821186,
+          "stages": {
+            "extract": 335.3,
+            "stabilise": 308.3,
+            "structure": 17.5,
+            "styles": 9,
+            "transfer": 71.9999999821186,
+            "analyse": 25.5,
+            "engine": 12,
+            "render": 15.5
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 416.2999999821186,
+          "stages": {
+            "extract": 335.2,
+            "stabilise": 310,
+            "structure": 14.1,
+            "styles": 10.8,
+            "transfer": 38.39999999403955,
+            "analyse": 25.900000005960464,
+            "engine": 12.700000017881393,
+            "render": 16.799999982118607
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 397.90000000596046,
+          "stages": {
+            "extract": 332.4,
+            "stabilise": 308.6,
+            "structure": 11.9,
+            "styles": 11.8,
+            "transfer": 36.50000000596049,
+            "analyse": 24.599999994039536,
+            "engine": 12.099999994039536,
+            "render": 4.4000000059604645
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 409.40000000596046,
+          "stages": {
+            "extract": 334,
+            "stabilise": 309.4,
+            "structure": 13.1,
+            "styles": 11.2,
+            "transfer": 46.30000001192093,
+            "analyse": 24.69999998807907,
+            "engine": 11.199999988079071,
+            "render": 4.4000000059604645
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 399.89999997615814,
+          "stages": {
+            "extract": 332.9,
+            "stabilise": 308.5,
+            "structure": 13.5,
+            "styles": 10.7,
+            "transfer": 33.19999999403956,
+            "analyse": 26.599999994039536,
+            "engine": 13.5,
+            "render": 7.199999988079071
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 409.40000000596046,
+          "p95": 448.2999999821186,
+          "min": 397.90000000596046,
+          "max": 448.2999999821186
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 334,
+            "p95": 335.3,
+            "min": 332.4,
+            "max": 335.3
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 308.6,
+            "p95": 310,
+            "min": 308.3,
+            "max": 310
+          },
+          "structure": {
+            "runs": 5,
+            "median": 13.5,
+            "p95": 17.5,
+            "min": 11.9,
+            "max": 17.5
+          },
+          "styles": {
+            "runs": 5,
+            "median": 10.8,
+            "p95": 11.8,
+            "min": 9,
+            "max": 11.8
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 38.39999999403955,
+            "p95": 71.9999999821186,
+            "min": 33.19999999403956,
+            "max": 71.9999999821186
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 25.5,
+            "p95": 26.599999994039536,
+            "min": 24.599999994039536,
+            "max": 26.599999994039536
+          },
+          "engine": {
+            "runs": 5,
+            "median": 12.099999994039536,
+            "p95": 13.5,
+            "min": 11.199999988079071,
+            "max": 13.5
+          },
+          "render": {
+            "runs": 5,
+            "median": 7.199999988079071,
+            "p95": 16.799999982118607,
+            "min": 4.4000000059604645,
+            "max": 16.799999982118607
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 2000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "docs-angular",
+      "kind": "corpus",
+      "url": "https://angular.dev/overview",
+      "archiveSha256": "dec00928d669f9d2bc3ddefcaa0fb40399186c556a9f8e1144e2fdf5b25975f0",
+      "elements": 936,
+      "nodes": 547,
+      "runs": [
+        {
+          "totalMs": 457.59999999403954,
+          "stages": {
+            "extract": 333.8,
+            "stabilise": 308.8,
+            "structure": 15.3,
+            "styles": 9.1,
+            "transfer": 72.09999997615813,
+            "analyse": 34.70000001788139,
+            "engine": 17.099999994039536,
+            "render": 17
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 379.59999999403954,
+          "stages": {
+            "extract": 315.9,
+            "stabilise": 307.2,
+            "structure": 3.8,
+            "styles": 4.8,
+            "transfer": 35.799999988079094,
+            "analyse": 22.599999994039536,
+            "engine": 12.5,
+            "render": 5.300000011920929
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 399.40000000596046,
+          "stages": {
+            "extract": 329.8,
+            "stabilise": 309.4,
+            "structure": 10.1,
+            "styles": 10,
+            "transfer": 30.500000011920918,
+            "analyse": 27.19999998807907,
+            "engine": 14.400000005960464,
+            "render": 11.900000005960464
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 414.7999999821186,
+          "stages": {
+            "extract": 333.4,
+            "stabilise": 312.5,
+            "structure": 11,
+            "styles": 9.4,
+            "transfer": 38.299999988079094,
+            "analyse": 27.700000017881393,
+            "engine": 14.200000017881393,
+            "render": 15.399999976158142
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 399.80000001192093,
+          "stages": {
+            "extract": 333.4,
+            "stabilise": 310.1,
+            "structure": 13.2,
+            "styles": 9.7,
+            "transfer": 32.20000002384188,
+            "analyse": 28.69999998807907,
+            "engine": 16.099999994039536,
+            "render": 5.5
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 399.80000001192093,
+          "p95": 457.59999999403954,
+          "min": 379.59999999403954,
+          "max": 457.59999999403954
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 333.4,
+            "p95": 333.8,
+            "min": 315.9,
+            "max": 333.8
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 309.4,
+            "p95": 312.5,
+            "min": 307.2,
+            "max": 312.5
+          },
+          "structure": {
+            "runs": 5,
+            "median": 11,
+            "p95": 15.3,
+            "min": 3.8,
+            "max": 15.3
+          },
+          "styles": {
+            "runs": 5,
+            "median": 9.4,
+            "p95": 10,
+            "min": 4.8,
+            "max": 10
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 35.799999988079094,
+            "p95": 72.09999997615813,
+            "min": 30.500000011920918,
+            "max": 72.09999997615813
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 27.700000017881393,
+            "p95": 34.70000001788139,
+            "min": 22.599999994039536,
+            "max": 34.70000001788139
+          },
+          "engine": {
+            "runs": 5,
+            "median": 14.400000005960464,
+            "p95": 17.099999994039536,
+            "min": 12.5,
+            "max": 17.099999994039536
+          },
+          "render": {
+            "runs": 5,
+            "median": 11.900000005960464,
+            "p95": 17,
+            "min": 5.300000011920929,
+            "max": 17
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 2000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "docs-python",
+      "kind": "corpus",
+      "url": "https://docs.python.org/3/library/functions.html",
+      "archiveSha256": "5a19986083d1763ff393a583de923b1a0622c79f24da2ca8170ad0904fe7f1e9",
+      "elements": 7340,
+      "nodes": 7023,
+      "runs": [
+        {
+          "totalMs": 707.3000000119209,
+          "stages": {
+            "extract": 420.7,
+            "stabilise": 307.4,
+            "structure": 59.4,
+            "styles": 53.3,
+            "transfer": 181.89999999403955,
+            "analyse": 85.59999999403954,
+            "engine": 53.79999998211861,
+            "render": 19.100000023841858
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 673.8999999761581,
+          "stages": {
+            "extract": 424,
+            "stabilise": 311.9,
+            "structure": 56.6,
+            "styles": 55.1,
+            "transfer": 159.89999997615814,
+            "analyse": 83.5,
+            "engine": 51.900000005960464,
+            "render": 6.5
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 656,
+          "stages": {
+            "extract": 414.6,
+            "stabilise": 309.3,
+            "structure": 48.5,
+            "styles": 56.5,
+            "transfer": 152.69999998211858,
+            "analyse": 82.5,
+            "engine": 51.5,
+            "render": 6.200000017881393
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 653.1999999880791,
+          "stages": {
+            "extract": 416.2,
+            "stabilise": 311.2,
+            "structure": 53.9,
+            "styles": 51,
+            "transfer": 149.10000001192094,
+            "analyse": 81.5,
+            "engine": 51.19999998807907,
+            "render": 6.399999976158142
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 673.3000000119209,
+          "stages": {
+            "extract": 414.6,
+            "stabilise": 313,
+            "structure": 49.5,
+            "styles": 51.6,
+            "transfer": 165.30000000596044,
+            "analyse": 86.80000001192093,
+            "engine": 53.400000005960464,
+            "render": 6.5999999940395355
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 673.3000000119209,
+          "p95": 707.3000000119209,
+          "min": 653.1999999880791,
+          "max": 707.3000000119209
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 416.2,
+            "p95": 424,
+            "min": 414.6,
+            "max": 424
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 311.2,
+            "p95": 313,
+            "min": 307.4,
+            "max": 313
+          },
+          "structure": {
+            "runs": 5,
+            "median": 53.9,
+            "p95": 59.4,
+            "min": 48.5,
+            "max": 59.4
+          },
+          "styles": {
+            "runs": 5,
+            "median": 53.3,
+            "p95": 56.5,
+            "min": 51,
+            "max": 56.5
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 159.89999997615814,
+            "p95": 181.89999999403955,
+            "min": 149.10000001192094,
+            "max": 181.89999999403955
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 83.5,
+            "p95": 86.80000001192093,
+            "min": 81.5,
+            "max": 86.80000001192093
+          },
+          "engine": {
+            "runs": 5,
+            "median": 51.900000005960464,
+            "p95": 53.79999998211861,
+            "min": 51.19999998807907,
+            "max": 53.79999998211861
+          },
+          "render": {
+            "runs": 5,
+            "median": 6.5,
+            "p95": 19.100000023841858,
+            "min": 6.200000017881393,
+            "max": 19.100000023841858
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 6000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "docs-svelte",
+      "kind": "corpus",
+      "url": "https://svelte.dev/docs/svelte/overview",
+      "archiveSha256": "ef8ee3c77b556f7e07f20767e9d2ddbed9ea078df9eccf15e7825cadf31f7f13",
+      "elements": 584,
+      "nodes": 343,
+      "runs": [
+        {
+          "totalMs": 434.69999998807907,
+          "stages": {
+            "extract": 328.6,
+            "stabilise": 309.2,
+            "structure": 11.1,
+            "styles": 7.6,
+            "transfer": 64.7000000119209,
+            "analyse": 21.299999982118607,
+            "engine": 10.900000005960464,
+            "render": 20.099999994039536
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 375,
+          "stages": {
+            "extract": 323.4,
+            "stabilise": 308.3,
+            "structure": 7.6,
+            "styles": 7.2,
+            "transfer": 27.100000000000023,
+            "analyse": 20.399999976158142,
+            "engine": 11.099999994039536,
+            "render": 4.100000023841858
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 381.90000000596046,
+          "stages": {
+            "extract": 319.6,
+            "stabilise": 311.8,
+            "structure": 4.4,
+            "styles": 3.2,
+            "transfer": 25.09999998807905,
+            "analyse": 19.600000023841858,
+            "engine": 10,
+            "render": 17.599999994039536
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 373.30000001192093,
+          "stages": {
+            "extract": 321.2,
+            "stabilise": 307.6,
+            "structure": 6.8,
+            "styles": 6.4,
+            "transfer": 28.200000005960476,
+            "analyse": 20.099999994039536,
+            "engine": 10.700000017881393,
+            "render": 3.800000011920929
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 370.40000000596046,
+          "stages": {
+            "extract": 325.6,
+            "stabilise": 312.6,
+            "structure": 6.3,
+            "styles": 6.4,
+            "transfer": 25.80000000596044,
+            "analyse": 15.800000011920929,
+            "engine": 8.400000005960464,
+            "render": 3.199999988079071
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 375,
+          "p95": 434.69999998807907,
+          "min": 370.40000000596046,
+          "max": 434.69999998807907
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 323.4,
+            "p95": 328.6,
+            "min": 319.6,
+            "max": 328.6
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 309.2,
+            "p95": 312.6,
+            "min": 307.6,
+            "max": 312.6
+          },
+          "structure": {
+            "runs": 5,
+            "median": 6.8,
+            "p95": 11.1,
+            "min": 4.4,
+            "max": 11.1
+          },
+          "styles": {
+            "runs": 5,
+            "median": 6.4,
+            "p95": 7.6,
+            "min": 3.2,
+            "max": 7.6
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 27.100000000000023,
+            "p95": 64.7000000119209,
+            "min": 25.09999998807905,
+            "max": 64.7000000119209
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 20.099999994039536,
+            "p95": 21.299999982118607,
+            "min": 15.800000011920929,
+            "max": 21.299999982118607
+          },
+          "engine": {
+            "runs": 5,
+            "median": 10.700000017881393,
+            "p95": 11.099999994039536,
+            "min": 8.400000005960464,
+            "max": 11.099999994039536
+          },
+          "render": {
+            "runs": 5,
+            "median": 4.100000023841858,
+            "p95": 20.099999994039536,
+            "min": 3.199999988079071,
+            "max": 20.099999994039536
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 2000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "news-hn",
+      "kind": "corpus",
+      "url": "https://news.ycombinator.com/",
+      "archiveSha256": "9f0ce7614c6772aaf60674eda387c8821551ac1293e47e35345f84c179b8554a",
+      "elements": 784,
+      "nodes": 776,
+      "runs": [
+        {
+          "totalMs": 442.30000001192093,
+          "stages": {
+            "extract": 338.9,
+            "stabilise": 311.9,
+            "structure": 17.7,
+            "styles": 8.5,
+            "transfer": 68.30000001788142,
+            "analyse": 22.899999976158142,
+            "engine": 8.900000005960464,
+            "render": 12.200000017881393
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 414.39999997615814,
+          "stages": {
+            "extract": 336.5,
+            "stabilise": 311.9,
+            "structure": 12.5,
+            "styles": 11.9,
+            "transfer": 41.69999998807907,
+            "analyse": 21.400000005960464,
+            "engine": 8.699999988079071,
+            "render": 14.799999982118607
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 416.09999999403954,
+          "stages": {
+            "extract": 335.7,
+            "stabilise": 311.2,
+            "structure": 12.9,
+            "styles": 11.3,
+            "transfer": 55.200000005960476,
+            "analyse": 22.299999982118607,
+            "engine": 8.799999982118607,
+            "render": 2.9000000059604645
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 378.80000001192093,
+          "stages": {
+            "extract": 319.4,
+            "stabilise": 310,
+            "structure": 3.8,
+            "styles": 5.4,
+            "transfer": 37.60000000000002,
+            "analyse": 19.30000001192093,
+            "engine": 7.899999976158142,
+            "render": 2.5
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 374.80000001192093,
+          "stages": {
+            "extract": 318.3,
+            "stabilise": 309,
+            "structure": 4,
+            "styles": 5.1,
+            "transfer": 33.89999998807906,
+            "analyse": 20.200000017881393,
+            "engine": 8.400000005960464,
+            "render": 2.4000000059604645
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 414.39999997615814,
+          "p95": 442.30000001192093,
+          "min": 374.80000001192093,
+          "max": 442.30000001192093
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 335.7,
+            "p95": 338.9,
+            "min": 318.3,
+            "max": 338.9
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 311.2,
+            "p95": 311.9,
+            "min": 309,
+            "max": 311.9
+          },
+          "structure": {
+            "runs": 5,
+            "median": 12.5,
+            "p95": 17.7,
+            "min": 3.8,
+            "max": 17.7
+          },
+          "styles": {
+            "runs": 5,
+            "median": 8.5,
+            "p95": 11.9,
+            "min": 5.1,
+            "max": 11.9
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 41.69999998807907,
+            "p95": 68.30000001788142,
+            "min": 33.89999998807906,
+            "max": 68.30000001788142
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 21.400000005960464,
+            "p95": 22.899999976158142,
+            "min": 19.30000001192093,
+            "max": 22.899999976158142
+          },
+          "engine": {
+            "runs": 5,
+            "median": 8.699999988079071,
+            "p95": 8.900000005960464,
+            "min": 7.899999976158142,
+            "max": 8.900000005960464
+          },
+          "render": {
+            "runs": 5,
+            "median": 2.9000000059604645,
+            "p95": 14.799999982118607,
+            "min": 2.4000000059604645,
+            "max": 14.799999982118607
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 2000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "news-techcrunch",
+      "kind": "corpus",
+      "url": "https://techcrunch.com/",
+      "archiveSha256": "f489f98a9c6376182aa7a61914f127b62c32b936eedd456d965d38635d8c4c66",
+      "elements": 1973,
+      "nodes": 1401,
+      "runs": [
+        {
+          "totalMs": 507.19999998807907,
+          "stages": {
+            "extract": 357.2,
+            "stabilise": 311.1,
+            "structure": 26.9,
+            "styles": 18.5,
+            "transfer": 87.89999999403955,
+            "analyse": 39.5,
+            "engine": 24,
+            "render": 22.599999994039536
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 449.7999999821186,
+          "stages": {
+            "extract": 349.8,
+            "stabilise": 309.3,
+            "structure": 23.5,
+            "styles": 16.8,
+            "transfer": 55.19999999999999,
+            "analyse": 35.599999994039536,
+            "engine": 22.19999998807907,
+            "render": 9.199999988079071
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 476.39999997615814,
+          "stages": {
+            "extract": 351.1,
+            "stabilise": 310.8,
+            "structure": 24.4,
+            "styles": 15.6,
+            "transfer": 77.29999997615812,
+            "analyse": 41.60000002384186,
+            "engine": 25.299999982118607,
+            "render": 6.399999976158142
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 465.90000000596046,
+          "stages": {
+            "extract": 357.4,
+            "stabilise": 312.3,
+            "structure": 26.2,
+            "styles": 18.5,
+            "transfer": 60.40000001192095,
+            "analyse": 35.29999998211861,
+            "engine": 23.19999998807907,
+            "render": 12.800000011920929
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 449.09999999403954,
+          "stages": {
+            "extract": 351.8,
+            "stabilise": 313.2,
+            "structure": 22.7,
+            "styles": 15.6,
+            "transfer": 50.69999999999999,
+            "analyse": 34.099999994039536,
+            "engine": 21.900000005960464,
+            "render": 12.5
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 465.90000000596046,
+          "p95": 507.19999998807907,
+          "min": 449.09999999403954,
+          "max": 507.19999998807907
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 351.8,
+            "p95": 357.4,
+            "min": 349.8,
+            "max": 357.4
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 311.1,
+            "p95": 313.2,
+            "min": 309.3,
+            "max": 313.2
+          },
+          "structure": {
+            "runs": 5,
+            "median": 24.4,
+            "p95": 26.9,
+            "min": 22.7,
+            "max": 26.9
+          },
+          "styles": {
+            "runs": 5,
+            "median": 16.8,
+            "p95": 18.5,
+            "min": 15.6,
+            "max": 18.5
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 60.40000001192095,
+            "p95": 87.89999999403955,
+            "min": 50.69999999999999,
+            "max": 87.89999999403955
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 35.599999994039536,
+            "p95": 41.60000002384186,
+            "min": 34.099999994039536,
+            "max": 41.60000002384186
+          },
+          "engine": {
+            "runs": 5,
+            "median": 23.19999998807907,
+            "p95": 25.299999982118607,
+            "min": 21.900000005960464,
+            "max": 25.299999982118607
+          },
+          "render": {
+            "runs": 5,
+            "median": 12.5,
+            "p95": 22.599999994039536,
+            "min": 6.399999976158142,
+            "max": 22.599999994039536
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 2000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "news-bbc",
+      "kind": "corpus",
+      "url": "https://www.bbc.com/news",
+      "archiveSha256": "5a41880cbecd4767bf33f83e11cefac195df7f4b24909da2971625dee75b6c2a",
+      "elements": 1459,
+      "nodes": 1046,
+      "runs": [
+        {
+          "totalMs": 551.1999999880791,
+          "stages": {
+            "extract": 430.7,
+            "stabilise": 411,
+            "structure": 9.9,
+            "styles": 9.3,
+            "transfer": 73.80000000000001,
+            "analyse": 28.400000005960464,
+            "engine": 14.100000023841858,
+            "render": 18.299999982118607
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 581.1000000238419,
+          "stages": {
+            "extract": 496,
+            "stabilise": 468.2,
+            "structure": 18,
+            "styles": 9.5,
+            "transfer": 45.70000001788139,
+            "analyse": 29.099999994039536,
+            "engine": 14.299999982118607,
+            "render": 10.300000011920929
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 581.7000000178814,
+          "stages": {
+            "extract": 491.9,
+            "stabilise": 462.1,
+            "structure": 19.5,
+            "styles": 10,
+            "transfer": 55.19999999403956,
+            "analyse": 29.5,
+            "engine": 14.800000011920929,
+            "render": 5.100000023841858
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 583.8999999761581,
+          "stages": {
+            "extract": 485,
+            "stabilise": 467.5,
+            "structure": 8.1,
+            "styles": 9.3,
+            "transfer": 59.19999998807907,
+            "analyse": 34.19999998807907,
+            "engine": 15.099999994039536,
+            "render": 5.5
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 535.5,
+          "stages": {
+            "extract": 444.5,
+            "stabilise": 418.8,
+            "structure": 18.9,
+            "styles": 6.6,
+            "transfer": 41.80000001192093,
+            "analyse": 27.19999998807907,
+            "engine": 13.699999988079071,
+            "render": 22
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 581.1000000238419,
+          "p95": 583.8999999761581,
+          "min": 535.5,
+          "max": 583.8999999761581
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 485,
+            "p95": 496,
+            "min": 430.7,
+            "max": 496
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 462.1,
+            "p95": 468.2,
+            "min": 411,
+            "max": 468.2
+          },
+          "structure": {
+            "runs": 5,
+            "median": 18,
+            "p95": 19.5,
+            "min": 8.1,
+            "max": 19.5
+          },
+          "styles": {
+            "runs": 5,
+            "median": 9.3,
+            "p95": 10,
+            "min": 6.6,
+            "max": 10
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 55.19999999403956,
+            "p95": 73.80000000000001,
+            "min": 41.80000001192093,
+            "max": 73.80000000000001
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 29.099999994039536,
+            "p95": 34.19999998807907,
+            "min": 27.19999998807907,
+            "max": 34.19999998807907
+          },
+          "engine": {
+            "runs": 5,
+            "median": 14.299999982118607,
+            "p95": 15.099999994039536,
+            "min": 13.699999988079071,
+            "max": 15.099999994039536
+          },
+          "render": {
+            "runs": 5,
+            "median": 10.300000011920929,
+            "p95": 22,
+            "min": 5.100000023841858,
+            "max": 22
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 2000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "news-npr",
+      "kind": "corpus",
+      "url": "https://www.npr.org/",
+      "archiveSha256": "b5286e97d0d9f71221a6ed38a25bd105ac0caacef623beae75a5f2fcef01584a",
+      "elements": 5478,
+      "nodes": 1331,
+      "runs": [
+        {
+          "totalMs": 488.40000000596046,
+          "stages": {
+            "extract": 339.5,
+            "stabilise": 309.9,
+            "structure": 15.4,
+            "styles": 13.5,
+            "transfer": 87,
+            "analyse": 35.900000005960464,
+            "engine": 17.599999994039536,
+            "render": 26
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 448,
+          "stages": {
+            "extract": 349.2,
+            "stabilise": 310.7,
+            "structure": 23.4,
+            "styles": 14.7,
+            "transfer": 53.200000005960476,
+            "analyse": 32.599999994039536,
+            "engine": 17.400000005960464,
+            "render": 13
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 465.59999999403954,
+          "stages": {
+            "extract": 348.2,
+            "stabilise": 310.5,
+            "structure": 23.7,
+            "styles": 13.6,
+            "transfer": 71.80000000000001,
+            "analyse": 31.899999976158142,
+            "engine": 17.69999998807907,
+            "render": 13.700000017881393
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 424.30000001192093,
+          "stages": {
+            "extract": 340.2,
+            "stabilise": 311.3,
+            "structure": 14.5,
+            "styles": 14.1,
+            "transfer": 47.99999998807908,
+            "analyse": 29.30000001192093,
+            "engine": 17.19999998807907,
+            "render": 6.800000011920929
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 450.90000000596046,
+          "stages": {
+            "extract": 349.5,
+            "stabilise": 310.5,
+            "structure": 24.1,
+            "styles": 14.7,
+            "transfer": 66.19999998807907,
+            "analyse": 29.900000005960464,
+            "engine": 16.299999982118607,
+            "render": 5.300000011920929
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 450.90000000596046,
+          "p95": 488.40000000596046,
+          "min": 424.30000001192093,
+          "max": 488.40000000596046
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 348.2,
+            "p95": 349.5,
+            "min": 339.5,
+            "max": 349.5
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 310.5,
+            "p95": 311.3,
+            "min": 309.9,
+            "max": 311.3
+          },
+          "structure": {
+            "runs": 5,
+            "median": 23.4,
+            "p95": 24.1,
+            "min": 14.5,
+            "max": 24.1
+          },
+          "styles": {
+            "runs": 5,
+            "median": 14.1,
+            "p95": 14.7,
+            "min": 13.5,
+            "max": 14.7
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 66.19999998807907,
+            "p95": 87,
+            "min": 47.99999998807908,
+            "max": 87
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 31.899999976158142,
+            "p95": 35.900000005960464,
+            "min": 29.30000001192093,
+            "max": 35.900000005960464
+          },
+          "engine": {
+            "runs": 5,
+            "median": 17.400000005960464,
+            "p95": 17.69999998807907,
+            "min": 16.299999982118607,
+            "max": 17.69999998807907
+          },
+          "render": {
+            "runs": 5,
+            "median": 13,
+            "p95": 26,
+            "min": 5.300000011920929,
+            "max": 26
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 6000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "dash-adminlte",
+      "kind": "corpus",
+      "url": "https://adminlte.io/themes/v3/",
+      "archiveSha256": "a7c94b753c987e80fb190f80343cd2d76cf17e067f0214b6d97fefd374cc3535",
+      "elements": 1343,
+      "nodes": 554,
+      "runs": [
+        {
+          "totalMs": 455,
+          "stages": {
+            "extract": 340.9,
+            "stabilise": 314.3,
+            "structure": 18.8,
+            "styles": 6.9,
+            "transfer": 66.10000000000002,
+            "analyse": 28.700000017881393,
+            "engine": 14.800000011920929,
+            "render": 19.299999982118607
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 408,
+          "stages": {
+            "extract": 337.2,
+            "stabilise": 313,
+            "structure": 13.9,
+            "styles": 9.9,
+            "transfer": 37.30000000000001,
+            "analyse": 27.900000005960464,
+            "engine": 15,
+            "render": 5.5999999940395355
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 400.5,
+          "stages": {
+            "extract": 331.7,
+            "stabilise": 310,
+            "structure": 13.5,
+            "styles": 8.1,
+            "transfer": 32.30000000000001,
+            "analyse": 26.599999994039536,
+            "engine": 14.5,
+            "render": 9.900000005960464
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 416.30000001192093,
+          "stages": {
+            "extract": 333.3,
+            "stabilise": 310.6,
+            "structure": 12.4,
+            "styles": 9.9,
+            "transfer": 41.90000001788138,
+            "analyse": 28.5,
+            "engine": 14.800000011920929,
+            "render": 12.599999994039536
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 399.59999999403954,
+          "stages": {
+            "extract": 335.5,
+            "stabilise": 312.1,
+            "structure": 13.2,
+            "styles": 9.7,
+            "transfer": 33.69999998807907,
+            "analyse": 25.600000023841858,
+            "engine": 14.299999982118607,
+            "render": 4.799999982118607
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 408,
+          "p95": 455,
+          "min": 399.59999999403954,
+          "max": 455
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 335.5,
+            "p95": 340.9,
+            "min": 331.7,
+            "max": 340.9
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 312.1,
+            "p95": 314.3,
+            "min": 310,
+            "max": 314.3
+          },
+          "structure": {
+            "runs": 5,
+            "median": 13.5,
+            "p95": 18.8,
+            "min": 12.4,
+            "max": 18.8
+          },
+          "styles": {
+            "runs": 5,
+            "median": 9.7,
+            "p95": 9.9,
+            "min": 6.9,
+            "max": 9.9
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 37.30000000000001,
+            "p95": 66.10000000000002,
+            "min": 32.30000000000001,
+            "max": 66.10000000000002
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 27.900000005960464,
+            "p95": 28.700000017881393,
+            "min": 25.600000023841858,
+            "max": 28.700000017881393
+          },
+          "engine": {
+            "runs": 5,
+            "median": 14.800000011920929,
+            "p95": 15,
+            "min": 14.299999982118607,
+            "max": 15
+          },
+          "render": {
+            "runs": 5,
+            "median": 9.900000005960464,
+            "p95": 19.299999982118607,
+            "min": 4.799999982118607,
+            "max": 19.299999982118607
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 2000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "dash-vuestic",
+      "kind": "corpus",
+      "url": "https://admin-demo.vuestic.dev/dashboard",
+      "archiveSha256": "404f954fa344a5739b1683de96c86e0ad1be87ad2d5821ac3297ffd19486bf0d",
+      "elements": 453,
+      "nodes": 400,
+      "runs": [
+        {
+          "totalMs": 411.5,
+          "stages": {
+            "extract": 326.9,
+            "stabilise": 305.3,
+            "structure": 13.2,
+            "styles": 7.8,
+            "transfer": 43.300000017881416,
+            "analyse": 24.299999982118607,
+            "engine": 13.400000005960464,
+            "render": 17
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 397.30000001192093,
+          "stages": {
+            "extract": 326.1,
+            "stabilise": 308,
+            "structure": 10.2,
+            "styles": 7.4,
+            "transfer": 27.80000000596044,
+            "analyse": 30.5,
+            "engine": 17.299999982118607,
+            "render": 12.900000005960464
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 398.7000000178814,
+          "stages": {
+            "extract": 326.3,
+            "stabilise": 306.7,
+            "structure": 11.8,
+            "styles": 7.6,
+            "transfer": 26.19999999999999,
+            "analyse": 27.099999994039536,
+            "engine": 15.200000017881393,
+            "render": 19.100000023841858
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 395,
+          "stages": {
+            "extract": 331.4,
+            "stabilise": 313.1,
+            "structure": 10.1,
+            "styles": 7.6,
+            "transfer": 32.50000000596049,
+            "analyse": 25.299999982118607,
+            "engine": 14.199999988079071,
+            "render": 5.800000011920929
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 395.80000001192093,
+          "stages": {
+            "extract": 327.8,
+            "stabilise": 311,
+            "structure": 8.4,
+            "styles": 8,
+            "transfer": 36.90000001788138,
+            "analyse": 25.399999976158142,
+            "engine": 13.199999988079071,
+            "render": 5.700000017881393
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 397.30000001192093,
+          "p95": 411.5,
+          "min": 395,
+          "max": 411.5
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 326.9,
+            "p95": 331.4,
+            "min": 326.1,
+            "max": 331.4
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 308,
+            "p95": 313.1,
+            "min": 305.3,
+            "max": 313.1
+          },
+          "structure": {
+            "runs": 5,
+            "median": 10.2,
+            "p95": 13.2,
+            "min": 8.4,
+            "max": 13.2
+          },
+          "styles": {
+            "runs": 5,
+            "median": 7.6,
+            "p95": 8,
+            "min": 7.4,
+            "max": 8
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 32.50000000596049,
+            "p95": 43.300000017881416,
+            "min": 26.19999999999999,
+            "max": 43.300000017881416
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 25.399999976158142,
+            "p95": 30.5,
+            "min": 24.299999982118607,
+            "max": 30.5
+          },
+          "engine": {
+            "runs": 5,
+            "median": 14.199999988079071,
+            "p95": 17.299999982118607,
+            "min": 13.199999988079071,
+            "max": 17.299999982118607
+          },
+          "render": {
+            "runs": 5,
+            "median": 12.900000005960464,
+            "p95": 19.100000023841858,
+            "min": 5.700000017881393,
+            "max": 19.100000023841858
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 2000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "dash-shadcn",
+      "kind": "corpus",
+      "url": "https://ui.shadcn.com/examples/dashboard",
+      "archiveSha256": "234041e74b09a99b41ee7d2d8ee645223fff365e3e9e7f55d41c0c8c3ce5d1bd",
+      "elements": 1263,
+      "nodes": 610,
+      "runs": [
+        {
+          "totalMs": 439.80000001192093,
+          "stages": {
+            "extract": 324.5,
+            "stabilise": 305.5,
+            "structure": 10.8,
+            "styles": 7.8,
+            "transfer": 68.40000000596046,
+            "analyse": 27.80000001192093,
+            "engine": 14.699999988079071,
+            "render": 19.099999994039536
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 395.30000001192093,
+          "stages": {
+            "extract": 328.7,
+            "stabilise": 312.8,
+            "structure": 8.8,
+            "styles": 6.9,
+            "transfer": 36.10000001192094,
+            "analyse": 25.799999982118607,
+            "engine": 14,
+            "render": 4.700000017881393
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 399.30000001192093,
+          "stages": {
+            "extract": 320.1,
+            "stabilise": 310.2,
+            "structure": 5.2,
+            "styles": 4.4,
+            "transfer": 37.60000001788137,
+            "analyse": 29.899999976158142,
+            "engine": 14,
+            "render": 11.700000017881393
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 402.69999998807907,
+          "stages": {
+            "extract": 327,
+            "stabilise": 311.7,
+            "structure": 8.4,
+            "styles": 6.5,
+            "transfer": 30.5,
+            "analyse": 41,
+            "engine": 17.80000001192093,
+            "render": 4.199999988079071
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 400.5,
+          "stages": {
+            "extract": 326.5,
+            "stabilise": 312,
+            "structure": 8.2,
+            "styles": 6.1,
+            "transfer": 33,
+            "analyse": 27.5,
+            "engine": 14.900000005960464,
+            "render": 13.5
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 400.5,
+          "p95": 439.80000001192093,
+          "min": 395.30000001192093,
+          "max": 439.80000001192093
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 326.5,
+            "p95": 328.7,
+            "min": 320.1,
+            "max": 328.7
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 311.7,
+            "p95": 312.8,
+            "min": 305.5,
+            "max": 312.8
+          },
+          "structure": {
+            "runs": 5,
+            "median": 8.4,
+            "p95": 10.8,
+            "min": 5.2,
+            "max": 10.8
+          },
+          "styles": {
+            "runs": 5,
+            "median": 6.5,
+            "p95": 7.8,
+            "min": 4.4,
+            "max": 7.8
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 36.10000001192094,
+            "p95": 68.40000000596046,
+            "min": 30.5,
+            "max": 68.40000000596046
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 27.80000001192093,
+            "p95": 41,
+            "min": 25.799999982118607,
+            "max": 41
+          },
+          "engine": {
+            "runs": 5,
+            "median": 14.699999988079071,
+            "p95": 17.80000001192093,
+            "min": 14,
+            "max": 17.80000001192093
+          },
+          "render": {
+            "runs": 5,
+            "median": 11.700000017881393,
+            "p95": 19.099999994039536,
+            "min": 4.199999988079071,
+            "max": 19.099999994039536
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 2000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    },
+    {
+      "id": "dash-mui",
+      "kind": "corpus",
+      "url": "https://mui.com/material-ui/getting-started/templates/dashboard/",
+      "archiveSha256": "609e97f94649f01c53d61d2d82616329dd34b0165ed28be23350076281a5f0e7",
+      "elements": 2293,
+      "nodes": 887,
+      "runs": [
+        {
+          "totalMs": 471.09999999403954,
+          "stages": {
+            "extract": 346.8,
+            "stabilise": 314.6,
+            "structure": 21.2,
+            "styles": 10.4,
+            "transfer": 80.19999999999999,
+            "analyse": 29.400000005960464,
+            "engine": 14.800000011920929,
+            "render": 14.699999988079071
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 430.7000000178814,
+          "stages": {
+            "extract": 339.2,
+            "stabilise": 310.1,
+            "structure": 19.7,
+            "styles": 8.9,
+            "transfer": 44.80000000000001,
+            "analyse": 32,
+            "engine": 16.599999994039536,
+            "render": 14.700000017881393
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 417.19999998807907,
+          "stages": {
+            "extract": 340.5,
+            "stabilise": 309.7,
+            "structure": 20.1,
+            "styles": 10.3,
+            "transfer": 41,
+            "analyse": 30.19999998807907,
+            "engine": 16,
+            "render": 5.5
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 424.39999997615814,
+          "stages": {
+            "extract": 333.2,
+            "stabilise": 310.8,
+            "structure": 13.1,
+            "styles": 9,
+            "transfer": 52.19999997615815,
+            "analyse": 32.60000002384186,
+            "engine": 16.599999994039536,
+            "render": 6.399999976158142
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        },
+        {
+          "totalMs": 449.19999998807907,
+          "stages": {
+            "extract": 337.9,
+            "stabilise": 308.6,
+            "structure": 19.4,
+            "styles": 9.5,
+            "transfer": 59.799999988079094,
+            "analyse": 32.900000005960464,
+            "engine": 16,
+            "render": 18.599999994039536
+          },
+          "pageLongestTaskMs": 0,
+          "pageOwnLongestTaskMs": 0,
+          "panelLongestTaskMs": 0
+        }
+      ],
+      "summary": {
+        "totalMs": {
+          "runs": 5,
+          "median": 430.7000000178814,
+          "p95": 471.09999999403954,
+          "min": 417.19999998807907,
+          "max": 471.09999999403954
+        },
+        "stages": {
+          "extract": {
+            "runs": 5,
+            "median": 339.2,
+            "p95": 346.8,
+            "min": 333.2,
+            "max": 346.8
+          },
+          "stabilise": {
+            "runs": 5,
+            "median": 310.1,
+            "p95": 314.6,
+            "min": 308.6,
+            "max": 314.6
+          },
+          "structure": {
+            "runs": 5,
+            "median": 19.7,
+            "p95": 21.2,
+            "min": 13.1,
+            "max": 21.2
+          },
+          "styles": {
+            "runs": 5,
+            "median": 9.5,
+            "p95": 10.4,
+            "min": 8.9,
+            "max": 10.4
+          },
+          "transfer": {
+            "runs": 5,
+            "median": 52.19999997615815,
+            "p95": 80.19999999999999,
+            "min": 41,
+            "max": 80.19999999999999
+          },
+          "analyse": {
+            "runs": 5,
+            "median": 32,
+            "p95": 32.900000005960464,
+            "min": 29.400000005960464,
+            "max": 32.900000005960464
+          },
+          "engine": {
+            "runs": 5,
+            "median": 16,
+            "p95": 16.599999994039536,
+            "min": 14.800000011920929,
+            "max": 16.599999994039536
+          },
+          "render": {
+            "runs": 5,
+            "median": 14.699999988079071,
+            "p95": 18.599999994039536,
+            "min": 5.5,
+            "max": 18.599999994039536
+          }
+        },
+        "pageLongestTaskMs": 0,
+        "panelLongestTaskMs": 0
+      },
+      "budget": {
+        "totalMs": 2000,
+        "longTaskMs": 50
+      },
+      "failures": []
+    }
+  ]
+}

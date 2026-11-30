@@ -6,7 +6,7 @@ import {
 } from '@component-atlas/inventory';
 import type { PageAnalysis } from '@component-atlas/schema';
 import { useAtlasStore } from '../history/atlas-store';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { PAGE_CHANGED_NOTICE_RATIO } from '../../config';
 import type { ScanDraft } from '../history/scan-record';
 import type { OverridesController } from '../history/use-overrides';
@@ -15,6 +15,7 @@ import { useShortcuts } from '../inventory/use-shortcuts';
 import { useComponentEdits } from '../overrides/use-component-edits';
 import type { PageClient } from '../page-client';
 import { useThumbnails } from '../thumbnails/use-thumbnails';
+import type { ScanTimeline } from '../scan-timeline';
 import { usePageChanges } from '../use-page-changes';
 import { ComponentDetailView } from './ComponentDetailView';
 import { ExportButtons } from './ExportButtons';
@@ -33,6 +34,8 @@ export interface InventorySource {
   saved: OutlineState | null;
   /** The live scan's save to the history, which its thumbnails wait for; null when it is not saved. */
   persisted: Promise<boolean> | null;
+  /** The live scan's User Timing measures, finished once its inventory has painted; null for a saved one. */
+  timeline: ScanTimeline | null;
 }
 
 interface ScanResultViewProps {
@@ -49,7 +52,10 @@ interface ScanResultViewProps {
  * notices, the overrides bar, and the list or one component's detail.
  */
 export function ScanResultView({ source, overrides, pageGone, onRescan, onBackToLive }: ScanResultViewProps) {
-  const { analysis, page, saved, scan, persisted } = source;
+  const { analysis, page, saved, scan, persisted, timeline } = source;
+  useEffect(() => {
+    timeline?.rendered();
+  }, [timeline]);
   const readOnly = saved !== null;
   const { inventory, failure } = useMemo(() => applyLog(analysis, overrides.log), [analysis, overrides.log]);
   const store = useAtlasStore();

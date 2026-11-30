@@ -1,8 +1,8 @@
-import { inventoryExportSchema } from '@component-atlas/schema';
 import type { Page } from '@playwright/test';
 import fs from 'node:fs';
 import type { ExtensionBrowser } from './support/extension-browser';
 import { serveFixture } from './support/fixture-server';
+import { parsePublishedExport } from './support/published-schema';
 import { collectErrors, expect, test } from './support/test';
 
 /*
@@ -122,7 +122,7 @@ test('"Capture all" scrolls through the page, reports progress, restores the scr
       panel.waitForEvent('download'),
       panel.getByTestId('export-json').click(),
     ]);
-    return inventoryExportSchema.parse(JSON.parse(fs.readFileSync(await file.path(), 'utf8')));
+    return parsePublishedExport(fs.readFileSync(await file.path(), 'utf8'));
   };
   const plain = await download();
   expect(plain).toMatchObject({ schemaVersion: 2, thumbnails: false });

@@ -8,8 +8,14 @@ import {
 } from './operation';
 import { nodeRecordSchema, snapshotMetaSchema } from './snapshot';
 
-/** Nodes per `chunk` progress message. Keeps each port message well under Chrome's size limits. */
-export const SCAN_CHUNK_NODES = 2000;
+/**
+ * Nodes per `chunk` progress message. Each chunk costs a task on the page
+ * (validate, post) and one in the panel (validate on arrival, relay to the
+ * engine's worker), so this bounds both. At 2,000 the panel's tasks on a
+ * 20,000-element page reached 50-54 ms (task 10's benchmark); at 1,000 the
+ * longest is well under the 50 ms budget, and the scan takes no longer.
+ */
+export const SCAN_CHUNK_NODES = 1000;
 
 export const SCAN_PHASES = ['stabilise', 'deepScan', 'structure', 'styles'] as const;
 export type ScanPhase = (typeof SCAN_PHASES)[number];

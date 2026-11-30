@@ -42,7 +42,20 @@ export {
   type LabelledSnapshot,
   type PageLabels,
 } from './labels';
-export { analyzeOperation, type AnalyzeErrorCode } from './engine';
+export {
+  analyzeOperation,
+  snapshotChunkOperation,
+  snapshotFactsSchema,
+  type AnalyzeErrorCode,
+  type AnalyzeRequest,
+  type AnalyzeResult,
+  type SnapshotFacts,
+} from './engine';
+export {
+  EXPORT_JSON_SCHEMA_ID,
+  EXPORT_JSON_SCHEMA_PATH,
+  inventoryExportJsonSchema,
+} from './export-json-schema';
 export {
   COMPONENT_EDITS,
   EXPORT_SCHEMA,

@@ -1,0 +1,53 @@
+# MVP checklist (plan §10)
+
+Where each item of the plan's MVP definition of done stands, measured on the reference laptop
+(see `fixtures/bench/reference.json` for the machine). Updated by task 10, 2026-11-30.
+
+Status: **pass** (measured and met), **fail** (measured and not met), **blocked** (cannot be
+measured or met yet; says on what).
+
+| #   | Item (§10)                                                                                        | Target                             | Measured now                                                                                                                                                                                                                                                       | How to measure                                                                         | Status                                 |
+| --- | ------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- | -------------------------------------- |
+| 1   | A labelled corpus of 20 pages, 4 each of e-commerce, SaaS, docs, news and dashboards              | 20 pages with reviewed labels      | 20 pages captured; 10 labelled, all `draft`, none reviewed                                                                                                                                                                                                         | `pnpm atlas eval` (the `labels` column), `pnpm label`                                  | **blocked** on the user's label review |
+| 2   | B-cubed precision for clusters with 2+ instances                                                  | ≥ 0.80                             | 0.643 (macro, 10 draft pages; held-out 0.710)                                                                                                                                                                                                                      | `pnpm atlas eval`                                                                      | **blocked** on the user's label review |
+| 3   | B-cubed recall for clusters with 2+ instances                                                     | ≥ 0.70                             | 0.884 (macro, 10 draft pages; held-out 0.859)                                                                                                                                                                                                                      | `pnpm atlas eval`                                                                      | **blocked** on the user's label review |
+| 4   | High-confidence components named as a reviewer accepts                                            | ≥ 60%                              | 49% of matched components (micro), 46% (macro), all confidence bands, draft labels                                                                                                                                                                                 | `pnpm atlas eval` (`names µ`, `names M`)                                               | **blocked** on the user's label review |
+| 5   | A 5,000-element page scans in time (median of 5 runs)                                             | < 2 s                              | 682 ms median, 724 ms p95 (`large-page.html?elements=5000`, 5,056 elements); every corpus page up to 5,000 elements 375–581 ms                                                                                                                                     | `pnpm bench`                                                                           | **pass**                               |
+| 6   | A 20,000-element page scans in time (median of 5 runs)                                            | < 6 s                              | 1,187 ms median, 1,207 ms p95 (`elements=20000`, 20,045 elements); corpus pages of 5,000–7,340 elements 451–673 ms                                                                                                                                                 | `pnpm bench`                                                                           | **pass**                               |
+| 7   | No scan-induced main-thread task over 50 ms                                                       | 0 tasks > 50 ms, page and panel    | None over 50 ms in any of 110 scans (22 pages × 5), on the page or in the panel. Before task 10 the panel had 62 ms (5k) and 188 ms + 86 ms (20k) tasks                                                                                                            | `pnpm bench` (the `page` and `panel` columns)                                          | **pass**                               |
+| 8   | Zero page JavaScript errors attributable to the extension across the corpus                       | 0 on all 20 pages                  | 0 on all 20 pages (scan, hover, pin, X-ray, detail view, thumbnails, Capture all), against a baseline replaying the same scrolls; 0 errors in the panel                                                                                                            | `pnpm test:page-errors`                                                                | **pass**                               |
+| 9   | Highlights stay aligned after scrolling, window resize and inner-container scroll on all 20 pages | every outline within 1 px          | Every outline within 1 px on all 20 pages: 12,001 outline checks at first draw, after window scroll, after resize and (770 of them) after inner-container scroll, which 6 pages allow (a container holding a listed component); the synthetic page covers the rest | `pnpm test:alignment`                                                                  | **pass**                               |
+| 10  | Overrides survive a rescan of an unchanged page                                                   | 100% re-applied                    | 100%: every component of all 20 corpus pages renamed (every third hidden) re-attaches by id; a rename survives a rescan in the browser                                                                                                                             | `pnpm test:unit` (`overrides-corpus.test.ts`), `pnpm test:e2e` (`persistence.spec.ts`) | **pass**                               |
+| 11  | Exports validate against the published JSON Schema                                                | every export valid                 | `schemas/inventory-v2.schema.json` published; golden exports with and without thumbnails, and exports downloaded in the E2E tests, validate with Ajv; drift test passes                                                                                            | `pnpm atlas schema`, `pnpm test:unit`, `pnpm test:e2e`                                 | **pass**                               |
+| 12  | Install-time permissions limited to `activeTab`, `scripting`, `storage` and `sidePanel`           | exactly these, no host permissions | `component-atlas-0.0.1-chrome.zip`: exactly `activeTab`, `scripting`, `storage`, `sidePanel`; no host or optional permissions, no content scripts. Warns: no icons                                                                                                 | `pnpm zip`                                                                             | **pass** (but see `storage` below)     |
+| 13  | Chrome Web Store listing approved, with a privacy policy                                          | approved                           | Listing and privacy policy drafted (`docs/store-listing.md`, `docs/privacy-policy.md`); not submitted                                                                                                                                                              | the store's developer dashboard                                                        | **blocked** on the user (see below)    |
+
+## What blocks the blocked items
+
+- **Items 1–4: the labels.** Only 10 of the 20 pages have labels, all drafts written by the tool
+  sessions. Tuning precision or names against unreviewed drafts would fit their mistakes, so it
+  waits for the user's review (`pnpm label`, then mark each page `reviewed`). After the review:
+  label the other 10 pages, run `pnpm atlas eval`, tune against the tuning set only, and score the
+  held-out set once.
+- **Item 13: the submission**, which needs the publisher's developer account, and three things
+  only the publisher can decide or supply:
+  - the icons (16, 32, 48 and 128 px): the package has none, and the listing needs the 128 px one;
+  - the `storage` permission: requested, but nothing uses `chrome.storage` (the history is
+    IndexedDB, which needs no permission), and reviewers reject unused permissions. Remove it, or
+    keep it with a use; `docs/store-listing.md` has the details;
+  - a public URL for the privacy policy, and its contact line.
+
+## Notes on the measurements
+
+- **Scan times** are from the click to the inventory's first painted frame, with the panel in its
+  own window so the page stays visible, as it does beside the real side panel. Corpus pages are
+  replayed offline from archives recorded on 2026-11-30 (`pnpm capture --list fixtures/corpus.txt
+--archive`); the benchmark records each archive's SHA-256.
+- **Page errors** compare each page with and without the extension, both replayed from the same
+  archive; requests the archive lacks are aborted, so "Failed to load resource" console messages
+  are left out on both sides. An error naming the extension's code always counts.
+- **Alignment** compares each outline, read from the overlay's closed shadow root through CDP,
+  with its instance's `getBoundingClientRect()` as the page script measures it, for the four
+  largest components of each page and the components inside its main inner scroll container.
+  Known limit: the overlay draws under the browser's top layer, so outlines of instances in an
+  open modal `<dialog>` or popover are covered by it, although in the right place.

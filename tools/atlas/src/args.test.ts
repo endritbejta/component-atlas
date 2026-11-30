@@ -31,6 +31,13 @@ describe('parseCommand', () => {
     });
   });
 
+  it('checks or rewrites the published JSON Schema', () => {
+    expect(parseCommand(['schema'], '/repo')).toEqual({ kind: 'schema', write: false });
+    expect(parseCommand(['schema', '--write'], '/repo')).toEqual({ kind: 'schema', write: true });
+    expect(() => parseCommand(['schema', '--all'], '/repo')).toThrow(/schema takes only --write/);
+    expect(() => parseCommand(['eval', '--write'], '/repo')).toThrow(/--write works with schema/);
+  });
+
   it.each([
     ['no verb', []],
     ['an unknown verb', ['print', 'x']],

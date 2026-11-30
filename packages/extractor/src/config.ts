@@ -3,14 +3,18 @@
  * change snapshots, so bump EXTRACTOR_VERSION with them.
  */
 
-/** Recorded in every snapshot's metadata. */
-export const EXTRACTOR_VERSION = '0.1.0';
+/**
+ * Recorded in every snapshot's metadata. 0.2.0: the stability wait no longer
+ * needs `load`, and counts only the page growing or shrinking as not quiet,
+ * so busy pages are extracted sooner (the frozen corpus is still 0.1.0).
+ */
+export const EXTRACTOR_VERSION = '0.2.0';
 
 // --- Stabilise (plan §6.1) ---------------------------------------------------
 
 /** No new resource-timing entries for this long counts as network-quiet. */
 export const RESOURCE_QUIET_MS = 500;
-/** No DOM mutations for this long counts as DOM-quiet. */
+/** The element count staying within its range this long counts as DOM-quiet (see PopulationTracker). */
 export const MUTATION_QUIET_MS = 300;
 /** Give up waiting for quiet after this long and extract anyway (meta.settled = false). */
 export const STABILISE_TIMEOUT_MS = 5000;

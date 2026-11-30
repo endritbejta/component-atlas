@@ -72,6 +72,7 @@ export function App() {
           page: live.page,
           saved: null,
           persisted: live.saveable ? whenSaved(live.record.id) : null,
+          timeline: live.timeline,
         }
       );
     }
@@ -83,6 +84,7 @@ export function App() {
       page: outlines === 'live' && live ? live.page : null,
       saved: outlines,
       persisted: null,
+      timeline: null,
     };
   }, [opened, live, savedScan, openedRecord, state, whenSaved]);
 
