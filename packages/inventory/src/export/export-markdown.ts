@@ -9,7 +9,8 @@ import {
  * A readable report of an export (plan §8.3): one table per category, then a
  * short section per component with its structure, style, variants and parts.
  * Rendered from the export itself, so the two never disagree, and as
- * deterministic: fixed locale, no clock.
+ * deterministic: fixed locale, no clock. Thumbnails appear, inline as data
+ * URIs, only when the export includes them.
  */
 export function renderInventoryMarkdown(inventoryExport: InventoryExport): string {
   const { page, scan, overrides, components, hidden } = inventoryExport;
@@ -65,6 +66,9 @@ function section(component: ExportedComponent): string[] {
     lines.push(`- Parts: ${parts.join(', ')}`);
   }
   if (component.edits.length > 0) lines.push(`- Edited: ${component.edits.join(', ')}`);
+  // `undefined`: the export leaves thumbnails out, so the report says nothing about them.
+  if (component.thumbnail === null) lines.push('- Thumbnail: none captured');
+  else if (component.thumbnail) lines.push('', `![${component.name}](${component.thumbnail.dataUri})`);
   return lines;
 }
 

@@ -3,15 +3,26 @@ import {
   overrideRecordSchema,
   pageRecordSchema,
   scanRecordSchema,
+  thumbnailRecordSchema,
   type OverrideRecord,
   type PageAnalysis,
   type PageRecord,
   type ScanRecord,
+  type ThumbnailRecord,
 } from '@component-atlas/schema';
 import type { z } from 'zod';
 import { StorageError, toStorageError } from '../errors';
 import { planEviction, type RetentionPolicy } from '../retention';
-import type { AtlasStore, HistoryScope, NewOverride, NewScan, SavedScan, StorageUsage } from '../store';
+import type {
+  AtlasStore,
+  HistoryScope,
+  NewOverride,
+  NewScan,
+  NewThumbnail,
+  SavedScan,
+  SavedThumbnails,
+  StorageUsage,
+} from '../store';
 import { openDatabase } from './database';
 import { INDEXES, MIGRATIONS, STORES, type Migration } from './migrations';
 import { requestResult, runTransaction } from './request';
@@ -35,10 +46,17 @@ export interface IndexedDbStoreOptions {
 const QUOTA_EVICTIONS = 3;
 
 const ALL_STORES = Object.values(STORES);
-const SCAN_STORES = [STORES.pages, STORES.scans, STORES.analyses, STORES.overrides];
+/** What saving or deleting a scan touches: eviction may delete any scan with its analysis and thumbnails. */
+const SCAN_STORES = [STORES.pages, STORES.scans, STORES.analyses, STORES.thumbnails, STORES.overrides];
 
-/** Every key of a compound index whose first part is `first`. */
+/** Every key of a compound index whose first part is `first` and second a number. */
 const startingWith = (first: string) => IDBKeyRange.bound([first, -Infinity], [first, Infinity]);
+
+/**
+ * Every [scanId, atomId] key of one scan. An array sorts after every string
+ * and a key before any longer key it starts, so this spans all of them.
+ */
+const thumbnailsOf = (scanId: string) => IDBKeyRange.bound([scanId], [scanId, []]);
 
 const byteLength = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).byteLength;
 
@@ -64,29 +82,27 @@ class IndexedDbStore implements AtlasStore {
       );
     }
     const record = parseForWrite(scanRecordSchema, { ...scan, bytes }, 'scan');
+    const { result: evicted, freed } = await this.#makingRoom(record.id, 'save the scan', (tx) =>
+      this.#writeScan(tx, record, analysis),
+    );
+    return { scan: record, evicted: [...freed, ...evicted] };
+  }
 
-    const freed: ScanRecord[] = [];
-    for (;;) {
-      try {
-        const evicted = await this.#transaction(SCAN_STORES, 'readwrite', 'save the scan', (tx) =>
-          this.#writeScan(tx, record, analysis),
-        );
-        return { scan: record, evicted: [...freed, ...evicted] };
-      } catch (error) {
-        // A full disk: make room by evicting the oldest scans, as retention would, then try again.
-        if (
-          !(error instanceof StorageError) ||
-          error.code !== 'quota_exceeded' ||
-          freed.length >= QUOTA_EVICTIONS
-        )
-          throw error;
-        const oldest = await this.#transaction(SCAN_STORES, 'readwrite', 'make room', (tx) =>
-          this.#evictOldest(tx, record.id),
-        );
-        if (!oldest) throw error;
-        freed.push(oldest);
-      }
-    }
+  async saveThumbnails(scanId: string, thumbnails: readonly NewThumbnail[]): Promise<SavedThumbnails> {
+    const records = thumbnails.map((thumbnail) =>
+      parseForWrite(thumbnailRecordSchema, { ...thumbnail, scanId }, 'thumbnail'),
+    );
+    const { result, freed } = await this.#makingRoom(scanId, 'save the thumbnails', (tx) =>
+      this.#writeThumbnails(tx, scanId, records),
+    );
+    return { ...result, evicted: [...freed, ...result.evicted] };
+  }
+
+  listThumbnails(scanId: string): Promise<ThumbnailRecord[]> {
+    return this.#transaction([STORES.thumbnails], 'readonly', 'read the thumbnails', async (tx) => {
+      const values = await requestResult(tx.objectStore(STORES.thumbnails).getAll(thumbnailsOf(scanId)));
+      return values.map((value) => parseStored(thumbnailRecordSchema, value, 'A saved thumbnail'));
+    });
   }
 
   listScans(scope: HistoryScope): Promise<ScanRecord[]> {
@@ -127,7 +143,10 @@ class IndexedDbStore implements AtlasStore {
   clearSite(origin: string): Promise<void> {
     return this.#transaction(ALL_STORES, 'readwrite', 'clear the site', async (tx) => {
       const scans = tx.objectStore(STORES.scans);
-      const scanIds = await requestResult(scans.index(INDEXES.byOrigin).getAllKeys(startingWith(origin)));
+      // Scans are keyed by their string id.
+      const scanIds = (
+        await requestResult(scans.index(INDEXES.byOrigin).getAllKeys(startingWith(origin)))
+      ).filter((id): id is string => typeof id === 'string');
       const pageKeys = await requestResult(
         tx.objectStore(STORES.pages).index(INDEXES.byOrigin).getAllKeys(origin),
       );
@@ -137,6 +156,7 @@ class IndexedDbStore implements AtlasStore {
       await Promise.all([
         ...scanIds.map((id) => requestResult(scans.delete(id))),
         ...scanIds.map((id) => requestResult(tx.objectStore(STORES.analyses).delete(id))),
+        ...scanIds.map((id) => requestResult(tx.objectStore(STORES.thumbnails).delete(thumbnailsOf(id)))),
         ...pageKeys.map((key) => requestResult(tx.objectStore(STORES.pages).delete(key))),
         ...overrideIds.map((id) => requestResult(tx.objectStore(STORES.overrides).delete(id))),
       ]);
@@ -220,6 +240,47 @@ class IndexedDbStore implements AtlasStore {
     return evicted;
   }
 
+  async #writeThumbnails(
+    tx: IDBTransaction,
+    scanId: string,
+    records: readonly ThumbnailRecord[],
+  ): Promise<SavedThumbnails> {
+    const scans = tx.objectStore(STORES.scans);
+    const thumbnails = tx.objectStore(STORES.thumbnails);
+    const value: unknown = await requestResult(scans.get(scanId));
+    if (value === undefined) throw new StorageError('not_found', 'That scan is no longer saved.');
+    const scan = parseStored(scanRecordSchema, value, 'A saved scan');
+
+    // Image bytes per atom already stored: a thumbnail of the same atom replaces its old one.
+    const stored = new Map<string, number>();
+    for (const old of await requestResult(thumbnails.getAll(thumbnailsOf(scanId)))) {
+      const { atomId, data } = parseStored(thumbnailRecordSchema, old, 'A saved thumbnail');
+      stored.set(atomId, data.byteLength);
+    }
+    let total = [...stored.values()].reduce((sum, size) => sum + size, 0);
+    const before = total;
+
+    const saved: string[] = [];
+    const overBudget: string[] = [];
+    for (const record of records) {
+      const after = total - (stored.get(record.atomId) ?? 0) + record.data.byteLength;
+      if (after > this.#options.retention.maxThumbnailBytesPerScan) {
+        overBudget.push(record.atomId);
+        continue;
+      }
+      await requestResult(thumbnails.put(record));
+      stored.set(record.atomId, record.data.byteLength);
+      total = after;
+      saved.push(record.atomId);
+    }
+    if (saved.length === 0) return { saved, overBudget, evicted: [] };
+
+    await requestResult(scans.put({ ...scan, bytes: scan.bytes - before + total } satisfies ScanRecord));
+    const evicted = planEviction(await this.#allScans(tx), this.#options.retention, scanId);
+    await this.#deleteScans(tx, evicted);
+    return { saved, overBudget, evicted };
+  }
+
   async #evictOldest(tx: IDBTransaction, keep: string): Promise<ScanRecord | null> {
     const values = await requestResult(tx.objectStore(STORES.scans).index(INDEXES.byTime).getAll());
     const oldest = values
@@ -235,6 +296,7 @@ class IndexedDbStore implements AtlasStore {
       scans.flatMap(({ id }) => [
         requestResult(tx.objectStore(STORES.scans).delete(id)),
         requestResult(tx.objectStore(STORES.analyses).delete(id)),
+        requestResult(tx.objectStore(STORES.thumbnails).delete(thumbnailsOf(id))),
       ]),
     );
     await this.#prunePages(tx, [...new Set(scans.map(({ pageKey }) => pageKey))]);
@@ -264,6 +326,35 @@ class IndexedDbStore implements AtlasStore {
   }
 
   // --- Plumbing --------------------------------------------------------------------
+
+  /**
+   * Runs a write; on a full disk, evicts the oldest scan (never `keep`) and
+   * tries again, at most QUOTA_EVICTIONS times, then gives up with `quota_exceeded`.
+   */
+  async #makingRoom<T>(
+    keep: string,
+    doing: string,
+    write: (tx: IDBTransaction) => Promise<T>,
+  ): Promise<{ result: T; freed: ScanRecord[] }> {
+    const freed: ScanRecord[] = [];
+    for (;;) {
+      try {
+        return { result: await this.#transaction(SCAN_STORES, 'readwrite', doing, write), freed };
+      } catch (error) {
+        if (
+          !(error instanceof StorageError) ||
+          error.code !== 'quota_exceeded' ||
+          freed.length >= QUOTA_EVICTIONS
+        )
+          throw error;
+        const oldest = await this.#transaction(SCAN_STORES, 'readwrite', 'make room', (tx) =>
+          this.#evictOldest(tx, keep),
+        );
+        if (!oldest) throw error;
+        freed.push(oldest);
+      }
+    }
+  }
 
   async #transaction<T>(
     stores: readonly string[],

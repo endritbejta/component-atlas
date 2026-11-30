@@ -1,3 +1,5 @@
+import type { Positioning } from '@component-atlas/schema';
+
 /**
  * How an element moves when the window scrolls, which decides how its overlay
  * box is kept aligned:
@@ -11,7 +13,7 @@
  * Scrolling an inner container is handled separately: it moves only that
  * container's descendants, whatever their positioning.
  */
-export type Positioning = 'flow' | 'sticky' | 'fixed';
+export type { Positioning } from '@component-atlas/schema';
 
 /** The computed-style facts the classification reads. */
 export interface PositionFacts {

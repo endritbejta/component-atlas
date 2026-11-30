@@ -2,6 +2,7 @@ import {
   buildInventoryExport,
   renderInventoryMarkdown,
   serializeInventoryJson,
+  type ExportOptions,
   type ExportScan,
   type Inventory,
 } from '@component-atlas/inventory';
@@ -25,8 +26,13 @@ export function exportFilename(scan: ExportScan, format: ExportFormat): string {
 }
 
 /** Builds the export of what the panel shows and downloads it. */
-export function exportInventory(inventory: Inventory, scan: ExportScan, format: ExportFormat): void {
-  const document = buildInventoryExport(inventory, scan);
+export function exportInventory(
+  inventory: Inventory,
+  scan: ExportScan,
+  format: ExportFormat,
+  options: ExportOptions = {},
+): void {
+  const document = buildInventoryExport(inventory, scan, options);
   const text = format === 'json' ? serializeInventoryJson(document) : renderInventoryMarkdown(document);
   downloadText(exportFilename(scan, format), text, FORMATS[format].type);
 }

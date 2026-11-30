@@ -1,5 +1,5 @@
 import { REJECTION_REASONS, type PageAnalysis, type ScanRecord } from '@component-atlas/schema';
-import type { NewScan } from '../store';
+import type { NewScan, NewThumbnail } from '../store';
 
 /** An empty but valid analysis; `padding` grows it, for the size cap. */
 export function analysis(padding = 0): PageAnalysis {
@@ -54,3 +54,20 @@ export function newScan(
   };
   return { scan, analysis: analysis(padding) };
 }
+
+/** A thumbnail of `atomId` whose image is `bytes` bytes long (the bytes are not a real image). */
+export function newThumbnail(atomId: string, bytes = 100, node = 1): NewThumbnail {
+  return {
+    atomId,
+    node,
+    width: 32,
+    height: 20,
+    partial: false,
+    mime: 'image/webp',
+    data: new Uint8Array(bytes).fill(7),
+    capturedAt: 2_000,
+  };
+}
+
+/** A 16-hex-digit atom id from a small number. */
+export const atom = (n: number): string => n.toString(16).padStart(16, '0');

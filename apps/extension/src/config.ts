@@ -61,7 +61,61 @@ export const HISTORY_DATABASE_NAME = 'component-atlas';
  * some 500 to 1,800 scans and stays far under the quota Chrome gives an
  * extension without `unlimitedStorage`.
  */
-export const HISTORY_RETENTION = { maxScansPerPage: 20, maxTotalBytes: 100 * 1024 * 1024 } as const;
+export const HISTORY_RETENTION = {
+  maxScansPerPage: 20,
+  maxTotalBytes: 100 * 1024 * 1024,
+  // At THUMBNAIL_ENCODING's size a thumbnail is about 3 to 15 KB, so this holds
+  // a few hundred: every variant of a large page. Beyond it, they are shown but not saved.
+  maxThumbnailBytesPerScan: 2 * 1024 * 1024,
+} as const;
+
+// --- Thumbnails -------------------------------------------------------------------
+
+/**
+ * How the panel encodes a thumbnail: WebP, at most this many pixels on its
+ * longer side (enough for the detail view at 2x; the row scales it down).
+ */
+export const THUMBNAIL_ENCODING = { mime: 'image/webp', maxDimensionPx: 320, quality: 0.8 } as const;
+
+/**
+ * The visible tab is captured as JPEG: the browser encodes it faster than PNG
+ * and the data URL is a fraction of the size, and every thumbnail is
+ * re-encoded lossily anyway.
+ */
+export const TAB_CAPTURE_FORMAT = { format: 'jpeg', quality: 92 } as const;
+
+/**
+ * Which instance stands for a component or variant (see `representative.ts`):
+ * one at least this many CSS px on each side, among its first instances only,
+ * so a frame measures a bounded number of elements however long a list is.
+ */
+export const THUMBNAIL_SELECTION = { minSidePx: 8, candidatesPerVariant: 12 } as const;
+
+/**
+ * Chrome allows `MAX_CAPTURE_VISIBLE_TAB_CALLS_PER_SECOND` (2) captures a
+ * second per extension. The scheduler keeps to it, and retries a capture the
+ * browser still refuses for the rate this many times before giving up.
+ */
+export const CAPTURE_RATE = { maxCalls: 2, perMs: 1000, maxRetries: 3 } as const;
+
+/** A thumbnail pass runs once scrolling or resizing has been quiet this long. */
+export const LAZY_CAPTURE_QUIET_MS = 400;
+
+/** The page shows its overlay again on its own if the panel has not ended a capture by then. */
+export const OVERLAY_HIDE_LEASE_MS = 3000;
+
+/**
+ * If a hidden overlay's frame has not been painted by then (a background tab
+ * paints nothing), the capture goes ahead: a hidden tab cannot be captured anyway.
+ */
+export const PAINT_WAIT_TIMEOUT_MS = 200;
+
+/**
+ * "Capture all" scrolls to at most this many places, putting each target
+ * this far down the viewport: below a typical sticky header, with room to
+ * show the whole of it.
+ */
+export const CAPTURE_ALL = { maxStops: 60, targetTopRatio: 0.25 } as const;
 
 // --- Export ---------------------------------------------------------------------
 

@@ -7,7 +7,10 @@ import type { InventoryComponent } from '../inventory/inventory-state';
 import { summariseStyle } from '../inventory/style-summary';
 import type { ComponentEdits } from '../overrides/use-component-edits';
 import type { PageClient } from '../page-client';
+import type { ThumbnailImage } from '../thumbnails/thumbnail-session';
+import type { Thumbnails } from '../thumbnails/use-thumbnails';
 import { ComponentEditBar } from './ComponentEditBar';
+import { ThumbnailSlot } from './ThumbnailSlot';
 
 interface ComponentDetailViewProps {
   entry: InventoryComponent;
@@ -26,6 +29,7 @@ interface ComponentDetailViewProps {
   edits: ComponentEdits | null;
   /** The other components of the inventory, to merge one into this. */
   others: readonly InventoryComponent[];
+  thumbnails: Thumbnails;
 }
 
 /**
@@ -52,8 +56,15 @@ export function ComponentDetailView({
   onBack,
   edits,
   others,
+  thumbnails,
 }: ComponentDetailViewProps) {
   const { component, colour, marks } = entry;
+  const { reveal } = thumbnails;
+  const revealHere = reveal
+    ? (image: ThumbnailImage) => {
+        reveal(image, colour);
+      }
+    : undefined;
   const [rects, setRects] = useState<InstanceRect[]>(() =>
     component.instances.map(() => (page ? 'pending' : 'offline')),
   );
@@ -109,6 +120,12 @@ export function ComponentDetailView({
         {component.name}
         {marks.hidden && <span className="pill">hidden</span>}
       </h2>
+      <ThumbnailSlot
+        view={thumbnails.componentView(component)}
+        size="detail"
+        label={component.name}
+        onReveal={revealHere}
+      />
       <p className="why-name" data-testid="name-evidence">
         {describeName(component.nameEvidence, marks)}
       </p>
@@ -197,6 +214,11 @@ export function ComponentDetailView({
                 onSelectVariant(variant.id);
               }}
             >
+              <ThumbnailSlot
+                view={thumbnails.variantView(variant)}
+                size="variant"
+                label={`${component.name}, ${variant.label}`}
+              />
               <span className="label">{variant.label}</span>
               <span className="muted">
                 {formatCount(variant.instanceCount)}

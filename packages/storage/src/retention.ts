@@ -2,8 +2,13 @@
 export interface RetentionPolicy {
   /** Scans kept per page; the oldest beyond it are evicted. */
   readonly maxScansPerPage: number;
-  /** Total UTF-8 size of all scans and their analyses; the oldest scans go first beyond it. */
+  /** Total size of all scans, their analyses and thumbnails; the oldest scans go first beyond it. */
   readonly maxTotalBytes: number;
+  /**
+   * Image bytes one scan's thumbnails may take. Thumbnails beyond it are not
+   * saved, so a page with hundreds of components cannot crowd out history.
+   */
+  readonly maxThumbnailBytesPerScan: number;
 }
 
 /** What retention needs to know of a scan. */
@@ -25,7 +30,7 @@ const newestFirst = (a: RetainedScan, b: RetainedScan) =>
  */
 export function planEviction<Scan extends RetainedScan>(
   scans: readonly Scan[],
-  policy: RetentionPolicy,
+  policy: Pick<RetentionPolicy, 'maxScansPerPage' | 'maxTotalBytes'>,
   keep: string,
 ): Scan[] {
   const evicted = new Set<Scan>();

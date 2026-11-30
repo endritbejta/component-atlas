@@ -16,6 +16,7 @@ export const STORES = {
   scans: 'scans',
   analyses: 'analyses',
   overrides: 'overrides',
+  thumbnails: 'thumbnails',
 } as const;
 
 export const INDEXES = {
@@ -46,6 +47,15 @@ export const MIGRATIONS: readonly Migration[] = [
       const overrides = db.createObjectStore(STORES.overrides, { keyPath: 'id' });
       overrides.createIndex(INDEXES.byPage, ['pageKey', 'seq']);
       overrides.createIndex(INDEXES.byOrigin, 'origin');
+    },
+  },
+  {
+    version: 2,
+    description: 'thumbnails, keyed by [scanId, atomId]',
+    upgrade: (db) => {
+      // Keyed by scan first, so a scan's thumbnails are one key range: listing
+      // and deleting them needs no index, and existing scans need no change.
+      db.createObjectStore(STORES.thumbnails, { keyPath: ['scanId', 'atomId'] });
     },
   },
 ];

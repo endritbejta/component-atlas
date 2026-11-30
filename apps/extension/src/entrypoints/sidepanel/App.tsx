@@ -34,6 +34,7 @@ export function App() {
   const tabPage = useTabPage();
   const page = usePageOf(live, tabPage);
   const history = usePageHistory(store, page);
+  const { whenSaved } = history;
   const overrides = useOverrides(store, page);
 
   // A saved scan shows while it is in the page's history: deleted or evicted, the live one is back.
@@ -64,7 +65,15 @@ export function App() {
 
   const source = useMemo((): InventorySource | null => {
     if (opened === null) {
-      return live && { scan: live.record, analysis: live.analysis, page: live.page, saved: null };
+      return (
+        live && {
+          scan: live.record,
+          analysis: live.analysis,
+          page: live.page,
+          saved: null,
+          persisted: live.saveable ? whenSaved(live.record.id) : null,
+        }
+      );
     }
     if (savedScan.status !== 'ready' || !openedRecord) return null;
     const outlines = outlineState(openedRecord.snapshotHash, live, state.status === 'done' && state.pageGone);
@@ -73,8 +82,9 @@ export function App() {
       analysis: savedScan.analysis,
       page: outlines === 'live' && live ? live.page : null,
       saved: outlines,
+      persisted: null,
     };
-  }, [opened, live, savedScan, openedRecord, state]);
+  }, [opened, live, savedScan, openedRecord, state, whenSaved]);
 
   return (
     <div className="app">

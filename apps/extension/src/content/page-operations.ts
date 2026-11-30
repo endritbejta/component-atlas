@@ -5,15 +5,28 @@ import {
   type Unsubscribe,
 } from '@component-atlas/messaging';
 import {
+  captureFrameOperation,
+  captureHideOperation,
+  captureReleaseOperation,
   highlightClearOperation,
   highlightOperation,
   measureOperation,
   pageChangedOperation,
   scrollToOperation,
+  scrollWindowOperation,
+  viewportChangedOperation,
   type DocumentRect,
   type ScrollToErrorCode,
 } from '@component-atlas/schema';
-import { PAGE_CHANGE_REPORT_MS, SCROLL_SETTLE_TIMEOUT_MS } from '../config';
+import {
+  LAZY_CAPTURE_QUIET_MS,
+  PAGE_CHANGE_REPORT_MS,
+  PAINT_WAIT_TIMEOUT_MS,
+  SCROLL_SETTLE_TIMEOUT_MS,
+} from '../config';
+import { measureFrame } from './capture/measure-frame';
+import { afterNextPaint } from './capture/paint';
+import { watchViewport } from './capture/watch-viewport';
 import type { OverlayGroup } from './overlay/overlay';
 import type { PageSession } from './page-session';
 import type { ElementRegistry } from './registry/element-registry';
@@ -21,7 +34,8 @@ import { watchPageChanges } from './registry/page-changes';
 
 /**
  * Serves the operations the panel runs after a scan (highlight, measure,
- * scrollTo, page.changed) on one port. Returns a function that stops serving.
+ * scrollTo, page.changed, and the thumbnail captures' frame, overlay hiding,
+ * scrolling and viewport changes) on one port. Returns a function that stops serving.
  */
 export function servePageOperations(transport: Transport, session: PageSession): Unsubscribe {
   const { overlay } = session;
@@ -59,6 +73,45 @@ export function servePageOperations(transport: Transport, session: PageSession):
       const registry = session.registryFor(scanId);
       return { rects: nodes.map((id) => measureNode(registry, id)) };
     }),
+
+    handleOperation(transport, captureFrameOperation, ({ scanId, nodes }) =>
+      measureFrame(session.registryFor(scanId), nodes),
+    ),
+
+    handleOperation(transport, captureHideOperation, async () => {
+      const { lease, wasShowing } = session.overlayLeases.acquire();
+      if (wasShowing) await afterNextPaint(window, PAINT_WAIT_TIMEOUT_MS);
+      return { lease, scrollX, scrollY };
+    }),
+
+    handleOperation(transport, captureReleaseOperation, ({ lease }) => {
+      session.overlayLeases.release(lease);
+      return {};
+    }),
+
+    handleOperation(transport, scrollWindowOperation, async ({ x, y }) => {
+      // Instant, whatever the page's `scroll-behavior`: the capture follows at once.
+      window.scrollTo({ left: x, top: y, behavior: 'instant' });
+      await afterNextPaint(window, PAINT_WAIT_TIMEOUT_MS);
+      return { x: scrollX, y: scrollY };
+    }),
+
+    handleOperation(
+      transport,
+      viewportChangedOperation,
+      (_request, { signal, reportProgress }) =>
+        new Promise((resolve) => {
+          const stop = watchViewport(window, reportProgress, LAZY_CAPTURE_QUIET_MS);
+          signal.addEventListener(
+            'abort',
+            () => {
+              stop();
+              resolve({});
+            },
+            { once: true },
+          );
+        }),
+    ),
 
     handleOperation(transport, pageChangedOperation, ({ scanId }, { signal, reportProgress }) => {
       const registry = session.registryFor(scanId);

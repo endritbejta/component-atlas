@@ -4,7 +4,12 @@ import { applyOverrides } from '../apply-overrides';
 import type { LoggedOverride } from '../inventory';
 import { proposeHide, proposeMerge, proposeRename, proposeSplit, type Proposal } from '../propose';
 import { buildAnalysis, hex } from '../testing/analysis-builder';
-import { buildInventoryExport, serializeInventoryJson, type ExportScan } from './export-json';
+import {
+  buildInventoryExport,
+  serializeInventoryJson,
+  type ExportScan,
+  type ExportThumbnail,
+} from './export-json';
 import { renderInventoryMarkdown } from './export-markdown';
 
 function analysis(): PageAnalysis {
@@ -143,6 +148,70 @@ describe('inventory export', () => {
   it('rejects a document with a field its version does not define', () => {
     const exported = buildInventoryExport(editedInventory(), SCAN);
     expect(inventoryExportSchema.safeParse({ ...exported, extra: 1 }).success).toBe(false);
-    expect(inventoryExportSchema.safeParse({ ...exported, schemaVersion: 2 }).success).toBe(false);
+    expect(inventoryExportSchema.safeParse({ ...exported, schemaVersion: 1 }).success).toBe(false);
+  });
+});
+
+describe('inventory export with thumbnails', () => {
+  /** Tiny stand-in images: the export copies bytes, it never decodes them. */
+  const image = (seed: number, partial = false): ExportThumbnail => ({
+    width: 40 + seed,
+    height: 30,
+    partial,
+    data: new Uint8Array([seed, seed + 1, seed + 2, 0xff]),
+  });
+  // The card's medoid has none, so ProductTile takes its other atom's; Chip (merged into Button) has one,
+  // but Button's medoid comes first; Footer has none.
+  const images = new Map([
+    [hex('card-sale'), image(1)],
+    [hex('btn'), image(2)],
+    [hex('chip'), image(3, true)],
+  ]);
+  const lookup = (atomId: string) => images.get(atomId);
+
+  it('leaves them out by default: no thumbnail field, nothing in the Markdown', () => {
+    const exported = buildInventoryExport(editedInventory(), SCAN);
+    expect(exported.thumbnails).toBe(false);
+    expect(exported.components.every((component) => !('thumbnail' in component))).toBe(true);
+    expect(renderInventoryMarkdown(exported)).not.toMatch(/thumbnail|data:image/i);
+  });
+
+  it('matches the golden JSON and Markdown, with each component’s first member atom that has one', async () => {
+    const exported = buildInventoryExport(editedInventory(), SCAN, { thumbnails: lookup });
+    expect(exported.thumbnails).toBe(true);
+    const byName = Object.fromEntries(exported.components.map(({ name, thumbnail }) => [name, thumbnail]));
+    expect(byName.ProductTile).toEqual({
+      dataUri: 'data:image/webp;base64,AQID/w==',
+      width: 41,
+      height: 30,
+      partial: false,
+    });
+    expect(byName.Button?.dataUri).toBe('data:image/webp;base64,AgME/w==');
+    expect(byName.Footer).toBeNull();
+    await expect(serializeInventoryJson(exported)).toMatchFileSnapshot(
+      './__golden__/inventory-thumbnails.json',
+    );
+    await expect(renderInventoryMarkdown(exported)).toMatchFileSnapshot(
+      './__golden__/inventory-thumbnails.md',
+    );
+  });
+
+  it('validates, round-trips byte for byte, and is the same for the same inputs', () => {
+    const json = serializeInventoryJson(
+      buildInventoryExport(editedInventory(), SCAN, { thumbnails: lookup }),
+    );
+    expect(serializeInventoryJson(inventoryExportSchema.parse(JSON.parse(json)))).toBe(json);
+    const again = serializeInventoryJson(
+      buildInventoryExport(editedInventory(), SCAN, { thumbnails: lookup }),
+    );
+    expect(again).toBe(json);
+  });
+
+  it('rejects a thumbnail that is not a WebP data URI', () => {
+    const exported = buildInventoryExport(editedInventory(), SCAN, { thumbnails: lookup });
+    const [first, ...rest] = exported.components;
+    if (!first?.thumbnail) throw new Error('expected a thumbnail');
+    const png = { ...first, thumbnail: { ...first.thumbnail, dataUri: 'data:image/png;base64,AA==' } };
+    expect(inventoryExportSchema.safeParse({ ...exported, components: [png, ...rest] }).success).toBe(false);
   });
 });

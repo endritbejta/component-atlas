@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CONFIDENCE_BANDS, NAME_RULES, NAME_STRENGTHS, componentNameSchema, hash64Schema } from './analysis';
+import { THUMBNAIL_MIME } from './history';
 import { COMPONENT_CATEGORIES } from './labels';
 
 /**
@@ -10,11 +11,14 @@ import { COMPONENT_CATEGORIES } from './labels';
  * validation instead of being dropped.
  *
  * It carries what the inventory needs and nothing more of the page: no text
- * samples, no node ids, no URL query or fragment.
+ * samples, no node ids, no URL query or fragment. Thumbnails, which show page
+ * content, are in it only when the user asks for them.
+ *
+ * Version 2 added `thumbnails` and the components' `thumbnail`.
  */
 
 export const EXPORT_SCHEMA = 'component-atlas/inventory';
-export const EXPORT_SCHEMA_VERSION = 1;
+export const EXPORT_SCHEMA_VERSION = 2;
 
 const count = z.number().int().nonnegative();
 const ratio = z.number().min(0).max(1);
@@ -40,6 +44,17 @@ const exportedPartSchema = z.strictObject({
   instanceCount: count,
   /** Share of the component's instances that contain the part. */
   coverage: ratio,
+});
+
+/** `data:image/webp;base64,…`: the image itself, so the file stands alone. */
+export const THUMBNAIL_DATA_URI_PREFIX = `data:${THUMBNAIL_MIME};base64,`;
+
+const exportedThumbnailSchema = z.strictObject({
+  dataUri: z.string().startsWith(THUMBNAIL_DATA_URI_PREFIX),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  /** Only the part of a larger-than-viewport instance that was in view. */
+  partial: z.boolean(),
 });
 
 export const exportedComponentSchema = z.strictObject({
@@ -72,6 +87,12 @@ export const exportedComponentSchema = z.strictObject({
   variants: z.array(exportedVariantSchema).min(1),
   parts: z.array(exportedPartSchema),
   edits: z.array(z.enum(COMPONENT_EDITS)),
+  /**
+   * Present only when the export includes thumbnails: an image of one of its
+   * instances (of the first member atom that has one, medoid first), or null
+   * when none was captured.
+   */
+  thumbnail: exportedThumbnailSchema.nullable().optional(),
 });
 
 export const inventoryExportSchema = z.strictObject({
@@ -95,6 +116,8 @@ export const inventoryExportSchema = z.strictObject({
     truncated: z.boolean(),
   }),
   overrides: z.strictObject({ attached: count, unmatched: count }),
+  /** Whether the components carry their thumbnails. */
+  thumbnails: z.boolean(),
   /** Visible components, by instance count (descending), then id. */
   components: z.array(exportedComponentSchema),
   /** Components the user marked "not a component". */
@@ -104,4 +127,5 @@ export const inventoryExportSchema = z.strictObject({
 export type NameSource = (typeof NAME_SOURCES)[number];
 export type ComponentEdit = (typeof COMPONENT_EDITS)[number];
 export type ExportedComponent = z.infer<typeof exportedComponentSchema>;
+export type ExportedThumbnail = z.infer<typeof exportedThumbnailSchema>;
 export type InventoryExport = z.infer<typeof inventoryExportSchema>;

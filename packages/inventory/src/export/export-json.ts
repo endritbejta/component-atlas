@@ -3,11 +3,14 @@ import {
   EXPORT_SCHEMA_VERSION,
   type ComponentEdit,
   type ExportedComponent,
+  type ExportedThumbnail,
   type InventoryExport,
   type NameSource,
   type ScanRecord,
+  type ThumbnailRecord,
 } from '@component-atlas/schema';
 import type { Inventory, InventoryEntry } from '../inventory';
+import { componentThumbnail, thumbnailDataUri, type ThumbnailLookup } from '../thumbnails/thumbnails';
 
 /** What an export says about the scan it was made from. */
 export type ExportScan = Pick<
@@ -15,13 +18,29 @@ export type ExportScan = Pick<
   'id' | 'pageKey' | 'origin' | 'scannedAt' | 'engineVersion' | 'extractorVersion' | 'settingsHash'
 > & { stats: Pick<ScanRecord['stats'], 'elements' | 'truncated' | 'viewport'> };
 
+/** What an export needs of a thumbnail: the stored image and its size. */
+export type ExportThumbnail = Pick<ThumbnailRecord, 'width' | 'height' | 'partial' | 'data'>;
+
+export interface ExportOptions {
+  /**
+   * Include each component's thumbnail as a data URI. Off unless given: the
+   * images make the file many times larger, and they show page content.
+   */
+  readonly thumbnails?: ThumbnailLookup<ExportThumbnail>;
+}
+
 /**
- * The inventory as the versioned export (`component-atlas/inventory` v1).
- * Deterministic: built from the scan and the inventory alone (the timestamp
- * is the scan's), with every object's keys in a fixed order, so the same scan
- * and overrides serialise to the same bytes.
+ * The inventory as the versioned export (`component-atlas/inventory` v2).
+ * Deterministic: built from the scan, the inventory and the thumbnails alone
+ * (the timestamp is the scan's), with every object's keys in a fixed order,
+ * so the same inputs serialise to the same bytes.
  */
-export function buildInventoryExport(inventory: Inventory, scan: ExportScan): InventoryExport {
+export function buildInventoryExport(
+  inventory: Inventory,
+  scan: ExportScan,
+  options: ExportOptions = {},
+): InventoryExport {
+  const { thumbnails } = options;
   const visible = inventory.entries.filter(({ marks }) => !marks.hidden);
   const hidden = inventory.entries.filter(({ marks }) => marks.hidden);
   const attached = inventory.outcomes.filter(({ status }) => status === 'attached').length;
@@ -39,7 +58,11 @@ export function buildInventoryExport(inventory: Inventory, scan: ExportScan): In
       truncated: scan.stats.truncated,
     },
     overrides: { attached, unmatched: inventory.outcomes.length - attached },
-    components: visible.map(exportComponent),
+    thumbnails: thumbnails !== undefined,
+    components: visible.map((entry) => {
+      const exported = exportComponent(entry);
+      return thumbnails ? { ...exported, thumbnail: exportThumbnail(entry, thumbnails) } : exported;
+    }),
     hidden: hidden.map(({ component }) => ({ id: component.id, name: component.name })),
   };
 }
@@ -92,6 +115,20 @@ function exportComponent(entry: InventoryEntry): ExportedComponent {
       coverage: part.coverage,
     })),
     edits: edits(entry),
+  };
+}
+
+function exportThumbnail(
+  { component }: InventoryEntry,
+  lookup: ThumbnailLookup<ExportThumbnail>,
+): ExportedThumbnail | null {
+  const image = componentThumbnail(component, lookup);
+  if (!image) return null;
+  return {
+    dataUri: thumbnailDataUri(image.data),
+    width: image.width,
+    height: image.height,
+    partial: image.partial,
   };
 }
 

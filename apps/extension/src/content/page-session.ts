@@ -1,4 +1,6 @@
 import { OperationError } from '@component-atlas/messaging';
+import { OVERLAY_HIDE_LEASE_MS } from '../config';
+import { OverlayLeases } from './capture/overlay-leases';
 import { Overlay } from './overlay/overlay';
 import type { ElementRegistry } from './registry/element-registry';
 
@@ -9,12 +11,15 @@ import type { ElementRegistry } from './registry/element-registry';
  */
 export class PageSession {
   readonly overlay: Overlay;
+  /** Captures in progress, each hiding the overlay until it ends. */
+  readonly overlayLeases: OverlayLeases;
   #registry: ElementRegistry | null = null;
   readonly #replacedListeners = new Set<() => void>();
   #connections = 0;
 
   constructor(document: Document) {
     this.overlay = new Overlay(document, { shadowRoots: () => this.#registry?.shadowRoots() ?? [] });
+    this.overlayLeases = new OverlayLeases(this.overlay, OVERLAY_HIDE_LEASE_MS);
   }
 
   /** Makes `registry` the current scan. Outlines of the previous scan point at stale ids, so they go. */
@@ -53,7 +58,10 @@ export class PageSession {
     return () => {
       if (released) return;
       released = true;
-      if (--this.#connections === 0) this.overlay.destroy();
+      if (--this.#connections === 0) {
+        this.overlayLeases.releaseAll();
+        this.overlay.destroy();
+      }
     };
   }
 }

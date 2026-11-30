@@ -1,6 +1,6 @@
 {
   "schema": "component-atlas/inventory",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "page": {
     "url": "https://shop.example.com/category/shoes",
     "origin": "https://shop.example.com",
@@ -22,6 +22,7 @@
     "attached": 4,
     "unmatched": 1
   },
+  "thumbnails": false,
   "components": [
     {
       "id": "00651a19135e54d7",
