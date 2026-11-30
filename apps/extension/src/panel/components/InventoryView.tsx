@@ -4,6 +4,9 @@ import { useEffect, useRef, type Dispatch, type ReactNode } from 'react';
 import { INVENTORY_OVERSCAN_ROWS, INVENTORY_ROW_HEIGHT_PX } from '../../config';
 import { formatCount } from '../format';
 import type { InventoryAction, InventoryComponent, InventoryState } from '../inventory/inventory-state';
+import type { Thumbnails } from '../thumbnails/use-thumbnails';
+import { CaptureAllButton } from './CaptureAllButton';
+import { ThumbnailSlot } from './ThumbnailSlot';
 
 interface InventoryViewProps {
   state: InventoryState;
@@ -13,6 +16,7 @@ interface InventoryViewProps {
   /** Components the user hid: listed only while the Hidden toggle is on. */
   hiddenCount: number;
   searchRef: React.RefObject<HTMLInputElement | null>;
+  thumbnails: Thumbnails;
   /** More controls for the bar: the export buttons. */
   actions?: ReactNode;
 }
@@ -25,6 +29,7 @@ export function InventoryView({
   total,
   hiddenCount,
   searchRef,
+  thumbnails,
   actions,
 }: InventoryViewProps) {
   const listRef = useRef<HTMLDivElement>(null);
@@ -82,6 +87,7 @@ export function InventoryView({
             Hidden {formatCount(hiddenCount)}
           </button>
         )}
+        <CaptureAllButton thumbnails={thumbnails} />
         {actions}
       </div>
       <div className="list-head" aria-hidden="true">
@@ -122,6 +128,7 @@ export function InventoryView({
                 cursor={item.index === state.cursor}
                 pinned={state.pinned === entry.component.id}
                 dispatch={dispatch}
+                thumbnails={thumbnails}
               />
             );
           })}
@@ -138,6 +145,7 @@ interface ComponentRowProps {
   cursor: boolean;
   pinned: boolean;
   dispatch: Dispatch<InventoryAction>;
+  thumbnails: Thumbnails;
 }
 
 function ComponentRow({
@@ -147,7 +155,9 @@ function ComponentRow({
   cursor,
   pinned,
   dispatch,
+  thumbnails,
 }: ComponentRowProps) {
+  const { reveal } = thumbnails;
   return (
     <div
       id={`component-${component.id}`}
@@ -169,6 +179,18 @@ function ComponentRow({
       }}
     >
       <span className="swatch" style={{ background: colour }} />
+      <ThumbnailSlot
+        view={thumbnails.componentView(component)}
+        size="row"
+        label={component.name}
+        onReveal={
+          reveal
+            ? (image) => {
+                reveal(image, colour);
+              }
+            : undefined
+        }
+      />
       <span className="name" data-testid="component-name" title={component.descriptor}>
         {component.name}
       </span>

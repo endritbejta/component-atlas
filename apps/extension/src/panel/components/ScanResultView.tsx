@@ -5,6 +5,7 @@ import {
   type LoggedOverride,
 } from '@component-atlas/inventory';
 import type { PageAnalysis } from '@component-atlas/schema';
+import { useAtlasStore } from '../history/atlas-store';
 import { useMemo, useRef } from 'react';
 import { PAGE_CHANGED_NOTICE_RATIO } from '../../config';
 import type { ScanDraft } from '../history/scan-record';
@@ -13,6 +14,7 @@ import { useInventory } from '../inventory/use-inventory';
 import { useShortcuts } from '../inventory/use-shortcuts';
 import { useComponentEdits } from '../overrides/use-component-edits';
 import type { PageClient } from '../page-client';
+import { useThumbnails } from '../thumbnails/use-thumbnails';
 import { usePageChanges } from '../use-page-changes';
 import { ComponentDetailView } from './ComponentDetailView';
 import { ExportButtons } from './ExportButtons';
@@ -29,6 +31,8 @@ export interface InventorySource {
   page: PageClient | null;
   /** Null for the live scan; for a saved one, whether the live page can outline it. */
   saved: OutlineState | null;
+  /** The live scan's save to the history, which its thumbnails wait for; null when it is not saved. */
+  persisted: Promise<boolean> | null;
 }
 
 interface ScanResultViewProps {
@@ -45,9 +49,20 @@ interface ScanResultViewProps {
  * notices, the overrides bar, and the list or one component's detail.
  */
 export function ScanResultView({ source, overrides, pageGone, onRescan, onBackToLive }: ScanResultViewProps) {
-  const { analysis, page, saved, scan } = source;
+  const { analysis, page, saved, scan, persisted } = source;
   const readOnly = saved !== null;
   const { inventory, failure } = useMemo(() => applyLog(analysis, overrides.log), [analysis, overrides.log]);
+  const store = useAtlasStore();
+  const thumbnails = useThumbnails({
+    store,
+    scanId: scan.id,
+    entries: inventory.entries,
+    atoms: inventory.atoms,
+    page,
+    capture: !readOnly,
+    pageGone,
+    saved: persisted,
+  });
   const edits = useComponentEdits(inventory, overrides);
   const searchRef = useRef<HTMLInputElement>(null);
   const {
@@ -106,6 +121,11 @@ export function ScanResultView({ source, overrides, pageGone, onRescan, onBackTo
           Your overrides could not be applied to this scan, so it is shown without them: {failure}
         </p>
       )}
+      {thumbnails.state.storageNote && (
+        <p className="notice" role="status" data-testid="thumbnail-storage">
+          Thumbnails: {thumbnails.state.storageNote}
+        </p>
+      )}
       <OverridesBar inventory={inventory} overrides={overrides} readOnly={readOnly} />
       {openComponent ? (
         <ComponentDetailView
@@ -122,6 +142,7 @@ export function ScanResultView({ source, overrides, pageGone, onRescan, onBackTo
           }}
           edits={readOnly ? null : edits}
           others={listed.filter(({ component }) => component.id !== openComponent.component.id)}
+          thumbnails={thumbnails}
         />
       ) : (
         <InventoryView
@@ -131,7 +152,8 @@ export function ScanResultView({ source, overrides, pageGone, onRescan, onBackTo
           total={state.showHidden ? listed.length : listed.length - hiddenCount}
           hiddenCount={hiddenCount}
           searchRef={searchRef}
-          actions={<ExportButtons inventory={inventory} scan={scan} />}
+          thumbnails={thumbnails}
+          actions={<ExportButtons inventory={inventory} scan={scan} thumbnails={thumbnails.lookup} />}
         />
       )}
     </>

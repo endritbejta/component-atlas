@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { pageAnalysisSchema } from './analysis';
+import { hash64Schema, pageAnalysisSchema } from './analysis';
 import { overrideSchema } from './overrides';
 import { scanRequestSchema } from './scan';
 import { snapshotMetaSchema } from './snapshot';
@@ -77,13 +77,40 @@ export const scanRecordSchema = z.object({
   counts: z.object({ components: count, atoms: count, candidates: count }),
   stats: snapshotStatsSchema,
   timings: scanTimingsSchema,
-  /** UTF-8 size of this record and its analysis as JSON: what retention counts. */
+  /**
+   * What retention counts: the UTF-8 size of this record and its analysis as
+   * JSON, plus the bytes of its thumbnails, which arrive after the scan is saved.
+   */
   bytes: count,
 });
 
 export const analysisRecordSchema = z.object({
   scanId: z.string().min(1),
   analysis: pageAnalysisSchema,
+});
+
+/** Thumbnails are stored, displayed and exported in this one format. */
+export const THUMBNAIL_MIME = 'image/webp';
+
+/**
+ * A cropped image of one instance, captured from the visible tab. It belongs
+ * to the instance's atom, not to a component: components and variants find
+ * their thumbnail through their member atoms, so it stays right through
+ * renames, merges and splits. It holds page content, so it never leaves the
+ * browser unless the user exports it.
+ */
+export const thumbnailRecordSchema = z.object({
+  scanId: z.string().min(1),
+  atomId: hash64Schema,
+  /** The captured instance: a node id of the scan's snapshot. */
+  node: count,
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  /** The instance is larger than the viewport: the image shows only the part that was in view. */
+  partial: z.boolean(),
+  mime: z.literal(THUMBNAIL_MIME),
+  data: z.instanceof(Uint8Array).refine((data) => data.byteLength > 0, 'empty image'),
+  capturedAt: timestamp,
 });
 
 /** One entry of a page's override log; `seq` orders the log, and undo removes the highest. */
@@ -102,3 +129,4 @@ export type PageRecord = z.infer<typeof pageRecordSchema>;
 export type ScanRecord = z.infer<typeof scanRecordSchema>;
 export type AnalysisRecord = z.infer<typeof analysisRecordSchema>;
 export type OverrideRecord = z.infer<typeof overrideRecordSchema>;
+export type ThumbnailRecord = z.infer<typeof thumbnailRecordSchema>;

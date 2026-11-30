@@ -1,6 +1,7 @@
 import type { PageAnalysis, PageRecord, ScanRecord } from '@component-atlas/schema';
 import type { AtlasStore, PageIdentity } from '@component-atlas/storage';
 import { useCallback, useEffect, useState } from 'react';
+import { SaveTracker } from './save-tracker';
 import type { ScanDraft } from './scan-record';
 import { storageMessage } from './storage-message';
 
@@ -16,6 +17,8 @@ export interface PageHistory {
   /** The last failure to read or write the history, in words: a full disk, say. */
   readonly error: string | null;
   readonly save: (scan: ScanDraft, analysis: PageAnalysis) => Promise<void>;
+  /** Resolves true once `save` has stored the scan, false if it could not; the same promise per scan. */
+  readonly whenSaved: (scanId: string) => Promise<boolean>;
   readonly remove: (scanId: string) => Promise<void>;
   /** Deletes every scan and override of the current page's site. */
   readonly clearSite: () => Promise<void>;
@@ -35,6 +38,7 @@ export function usePageHistory(store: AtlasStore, page: PageIdentity | null): Pa
   const [lists, setLists] = useState<Lists | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
+  const [saves] = useState(() => new SaveTracker());
 
   useEffect(() => {
     if (pageKey === null || origin === null) return;
@@ -56,23 +60,33 @@ export function usePageHistory(store: AtlasStore, page: PageIdentity | null): Pa
     };
   }, [store, pageKey, origin, version]);
 
-  /** Runs a change, then re-reads the lists; a failure is kept for the panel to show. */
-  const change = useCallback(async (run: () => Promise<unknown>) => {
+  /** Runs a change, then re-reads the lists; a failure is kept for the panel to show. Resolves whether it worked. */
+  const change = useCallback(async (run: () => Promise<unknown>): Promise<boolean> => {
     try {
       await run();
       setError(null);
+      return true;
     } catch (failure) {
       setError(storageMessage(failure));
+      return false;
     } finally {
       setVersion((previous) => previous + 1);
     }
   }, []);
 
   const save = useCallback(
-    (scan: ScanDraft, analysis: PageAnalysis) => change(() => store.saveScan({ scan, analysis })),
+    async (scan: ScanDraft, analysis: PageAnalysis) => {
+      saves.settle(scan.id, await change(() => store.saveScan({ scan, analysis })));
+    },
+    [store, change, saves],
+  );
+  const whenSaved = useCallback((scanId: string) => saves.whenSaved(scanId), [saves]);
+  const remove = useCallback(
+    async (scanId: string) => {
+      await change(() => store.deleteScan(scanId));
+    },
     [store, change],
   );
-  const remove = useCallback((scanId: string) => change(() => store.deleteScan(scanId)), [store, change]);
   const clearSite = useCallback(async () => {
     if (origin !== null) await change(() => store.clearSite(origin));
   }, [store, origin, change]);
@@ -85,6 +99,7 @@ export function usePageHistory(store: AtlasStore, page: PageIdentity | null): Pa
     loaded: current !== null,
     error,
     save,
+    whenSaved,
     remove,
     clearSite,
   };

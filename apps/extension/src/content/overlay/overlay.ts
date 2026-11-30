@@ -67,6 +67,8 @@ export class Overlay {
   readonly #batch: FrameBatch;
   #stopWatching: (() => void) | null = null;
   #pulseTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Open suspend() calls: the overlay is invisible while any is. */
+  #suspensions = 0;
 
   constructor(
     private readonly document: Document,
@@ -105,6 +107,29 @@ export class Overlay {
     this.#pulseTimer = setTimeout(() => {
       this.#replace('pulse', []);
     }, PULSE_DURATION_MS);
+  }
+
+  /**
+   * Makes the overlay invisible, so a screenshot shows the page alone, until
+   * every suspension has been resumed. Boxes keep their places meanwhile
+   * (`visibility`, not `display`), so nothing needs measuring again after.
+   * `wasShowing`: boxes were on screen, so a frame must be painted without
+   * them before the screenshot.
+   */
+  suspend(): { wasShowing: boolean; resume: () => void } {
+    const wasShowing = this.#suspensions === 0 && this.#mounted !== null && this.#boxes.size > 0;
+    this.#suspensions++;
+    this.#applyVisibility();
+    let resumed = false;
+    return {
+      wasShowing,
+      resume: () => {
+        if (resumed) return;
+        resumed = true;
+        this.#suspensions--;
+        this.#applyVisibility();
+      },
+    };
   }
 
   /** Removes the host and every listener. The overlay can be shown again afterwards. */
@@ -177,7 +202,15 @@ export class Overlay {
     const layers = { document: layer('document'), viewport: layer('viewport') };
     // Under <html>, not <body>: body is often a flex or grid container, or replaced wholesale by SPAs.
     this.document.documentElement.append(host);
-    return (this.#mounted = { host, layers });
+    this.#mounted = { host, layers };
+    this.#applyVisibility(); // mounted mid-capture, it starts hidden
+    return this.#mounted;
+  }
+
+  #applyVisibility() {
+    const host = this.#mounted?.host;
+    if (!host) return;
+    host.style.setProperty('visibility', this.#suspensions > 0 ? 'hidden' : 'visible', 'important');
   }
 
   #flush(stale: StaleBoxes) {

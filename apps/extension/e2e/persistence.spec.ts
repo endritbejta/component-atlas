@@ -96,7 +96,7 @@ test('exports the inventory as JSON that validates, byte for byte the same each 
   // The page (host and path) and the scan's time; the fixture is served at the root.
   expect(json.name).toMatch(/^component-atlas-127\.0\.0\.1-\d+-\d{8}T\d{6}Z\.json$/);
   const exported = inventoryExportSchema.parse(JSON.parse(json.text));
-  expect(exported.schemaVersion).toBe(1);
+  expect(exported.schemaVersion).toBe(2);
   expect(exported.page).toMatchObject({
     url: `${new URL(server.url).origin}/`,
     origin: new URL(server.url).origin,

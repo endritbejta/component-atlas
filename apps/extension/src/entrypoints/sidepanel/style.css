@@ -220,13 +220,14 @@ button.link {
 
 .inventory-bar {
   display: flex;
+  flex-wrap: wrap; /* a narrow panel takes the export controls to a second line, never the search box to nothing */
   gap: 6px;
   padding: 6px 10px;
 }
 
 .search {
   flex: 1;
-  min-width: 0;
+  min-width: 140px;
   font: inherit;
   padding: 3px 6px;
   border: 1px solid var(--line);
@@ -650,4 +651,79 @@ button.danger {
   align-items: center;
   gap: 6px;
   margin-top: 12px;
+}
+
+/* --- Thumbnails ----------------------------------------------------------------- */
+
+/* One box per slot, image or placeholder, so the layout never shifts as thumbnails arrive. */
+.thumb {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+}
+.thumb img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+button.thumb {
+  cursor: zoom-in;
+}
+button.thumb:hover {
+  border-color: var(--accent);
+}
+.thumb--row {
+  width: 36px;
+  height: 20px;
+}
+.thumb--variant {
+  width: 28px;
+  height: 18px;
+}
+.thumb--detail {
+  display: flex;
+  width: 100%;
+  max-height: 180px;
+  min-height: 48px;
+  margin: 8px 0;
+}
+.thumb--detail img {
+  max-height: 178px;
+}
+/* A row's placeholder is a faint hatch; its reason is in the tooltip. */
+.thumb--row.thumb--placeholder,
+.thumb--variant.thumb--placeholder {
+  background: repeating-linear-gradient(135deg, var(--surface) 0 3px, var(--bg) 3px 6px);
+}
+.thumb--detail.thumb--placeholder {
+  padding: 8px 10px;
+  font-size: 12px;
+  text-align: center;
+}
+.variant {
+  align-items: center;
+}
+.capture-progress {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.export label {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  color: var(--muted);
 }

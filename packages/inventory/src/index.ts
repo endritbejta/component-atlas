@@ -5,7 +5,13 @@
 export { applyOverrides } from './apply-overrides';
 export { ATOM_MATCH_MIN, CLASS_WEIGHT, FINGERPRINT_MATCH_MIN, MAX_NAME_LENGTH, SHAPE_WEIGHT } from './config';
 export { InventoryError, type InventoryErrorCode } from './errors';
-export { buildInventoryExport, serializeInventoryJson, type ExportScan } from './export/export-json';
+export {
+  buildInventoryExport,
+  serializeInventoryJson,
+  type ExportOptions,
+  type ExportScan,
+  type ExportThumbnail,
+} from './export/export-json';
 export { renderInventoryMarkdown } from './export/export-markdown';
 export {
   MATCH_TIERS,
@@ -19,6 +25,13 @@ export {
   type OverrideOutcome,
 } from './inventory';
 export { toComponentName } from './names';
+export {
+  componentThumbnail,
+  firstThumbnail,
+  thumbnailDataUri,
+  variantThumbnail,
+  type ThumbnailLookup,
+} from './thumbnails/thumbnails';
 export {
   overridesOn,
   proposeHide,

@@ -5,17 +5,18 @@ components (cards, buttons, navs, forms) by grouping repeated DOM structures. It
 Manifest V3 extension with its UI in the side panel. It has no backend, and it sends no page data
 anywhere.
 
-> **Status:** task 8, local history, overrides and export. A scan in the side panel extracts a
+> **Status:** task 9, component thumbnails, the last Phase 1 inventory feature. A scan in the side panel extracts a
 > versioned snapshot of the page, runs the engine on it in a Web Worker and lists the page's
 > components: clusters of near-duplicate atoms, with their parts folded in, a deterministic name
 > and category, their variants and a confidence score. Hovering, pinning or X-raying a component
 > outlines all of its instances on the page through an overlay; selecting a variant outlines only
 > its instances. Every scan is saved in IndexedDB, and the panel lists, reopens and deletes past
 > scans. The user can rename, hide, merge and split components; these overrides survive rescans.
-> The inventory exports as versioned JSON and as Markdown. A Playwright CLI captures the same
-> snapshots into a frozen fixture corpus, `pnpm atlas` reports the engine over it, `pnpm label`
-> edits ground-truth labels and `pnpm atlas eval` scores the engine against them, names included,
-> with a regression rule. Thumbnails come next.
+> Each component and variant gets a thumbnail cropped from a capture of the visible tab, saved
+> with its scan. The inventory exports as versioned JSON and as Markdown, thumbnails optional. A
+> Playwright CLI captures the same snapshots into a frozen fixture corpus, `pnpm atlas` reports
+> the engine over it, `pnpm label` edits ground-truth labels and `pnpm atlas eval` scores the
+> engine against them, names included, with a regression rule.
 
 ## Architecture
 
@@ -28,9 +29,11 @@ anywhere.
  │    one chrome.tabs.connect port, kept open ────▶   scan            → extractPage + RegistryBuilder
  │    scanTab(): SnapshotAssembler ◀── chunks ────┘   highlight(.clear), scrollTo, measure → Overlay
  │    PageClient (scanId) ── highlight… ──────────▶   page.changed (subscription)  ElementRegistry
+ │    ThumbnailCapturer ── capture.frame/hide/… ──▶   measureFrame, OverlayLeases, scrollWindow
+ │      └─ chrome.tabs.captureVisibleTab → crop + WebP in the panel (OffscreenCanvas)
  ├─ EngineClient ── workerTransport ──▶ engine.worker.ts: serveEngine → analyzeSnapshot
  ├─ AtlasStore (packages/storage) ──▶ IndexedDB on the extension's origin: pages, scans,
- │                                     analyses, override logs
+ │                                     analyses, thumbnails, override logs
  └─ applyOverrides(analysis, log) (packages/inventory) ──▶ the inventory listed and exported
 ```
 
@@ -44,7 +47,9 @@ anywhere.
   `highlight` (a layer, coloured groups of node ids), `highlight.clear`, `scrollTo`, `measure`
   (its result is the plan's `rects`) and `page.changed`, a subscription that reports how much of
   the scanned DOM has changed. Each names its scan, so the page answers `stale_scan` instead of
-  outlining the wrong elements after a rescan or reload.
+  outlining the wrong elements after a rescan or reload. Thumbnails add `capture.frame`,
+  `capture.hide`, `capture.release`, `scrollWindow` and the `viewport.changed` subscription; see
+  [Thumbnails](#thumbnails).
 
 - **Operations** are the unit of messaging. `defineOperation()` in `packages/schema` declares one
   request → progress\* → result | error exchange, and produces the Zod schemas for both directions.
@@ -76,8 +81,8 @@ anywhere.
 | `packages/messaging` | Runs operations over a `Transport`: `callOperation`, `handleOperation`, `OperationError`                                                                                                    | no (worker-safe)                 |
 | `packages/extractor` | DOM → `Snapshot`: stabilise, pass 1 (structure), pass 2 (styles). Content script and Playwright                                                                                             | yes                              |
 | `packages/engine`    | `Snapshot` → `PageAnalysis`: wrapper collapsing, class normalisation, candidates, fingerprints, atoms, clustering, parts, naming, variants, confidence. Worker and Node                     | **never** (no Node APIs either)  |
-| `packages/inventory` | `PageAnalysis` + override log → the inventory: re-attachment, rename, hide, merge, split, and the JSON and Markdown exports. Never seen by the engine                                       | **never** (no Node APIs either)  |
-| `packages/storage`   | `AtlasStore`, the local history, and its IndexedDB implementation: migrations, retention, typed errors                                                                                      | no (IndexedDB only, worker-safe) |
+| `packages/inventory` | `PageAnalysis` + override log → the inventory: re-attachment, rename, hide, merge, split, a component's thumbnail, and the JSON and Markdown exports. Never seen by the engine              | **never** (no Node APIs either)  |
+| `packages/storage`   | `AtlasStore`, the local history (thumbnails included), and its IndexedDB implementation: migrations, retention, typed errors                                                                | no (IndexedDB only, worker-safe) |
 | `apps/extension`     | WXT + React MV3 extension: `src/entrypoints`, `src/panel` (inventory UI), `src/content` (registry, overlay), `src/engine` (worker), `src/messaging`                                         | yes                              |
 | `tools/capture`      | `pnpm capture`: Playwright CLI that injects the extractor bundle and writes `fixtures/pages/<slug>`                                                                                         | —                                |
 | `tools/atlas`        | `pnpm atlas`: engine reports and `eval` over fixtures; owns the fixture layout (snapshots, labels, eval corpus, baseline)                                                                   | —                                |
@@ -251,6 +256,28 @@ Done means `pnpm install`, `pnpm build`, `pnpm typecheck`, `pnpm lint` and `pnpm
   shown or the hide is undone; and the history lists scans, opens an older one that the unchanged
   page outlines, says a scan no longer matches after the page changed, deletes a scan and clears
   the site.
+- **Thumbnail tests.** Specifications of the representative-instance rule (document order,
+  obstructions, the edge of the view, the captured area, the partial fallback, gone and too-small
+  instances), the crop maths (device pixel ratio, scroll offsets, partial clipping, fitting), the
+  rate limiter (order, the window, retrying a rate refusal and nothing else, abort), the "Capture
+  all" planner, the capturer over a fake page (one capture per pass with the overlay hidden and
+  released, no capture when nothing is in view, `moved`, scrolling top to bottom and back, on
+  failure and abort too), the session (coalesced passes, blocking reasons, saving in order, the
+  budget note) and Chrome's capture errors; fast-check properties: every crop is whole pixels
+  inside the bitmap, a box inside the captured area loses no pixel, and the limiter never starts
+  more calls than its rate in any window, retries included. Storage tests cover the thumbnail
+  store (bytes in the scan's size, replacing an atom's, the per-scan budget, eviction with their
+  scan per page, by size, on delete and on clearing a site, corrupt records, quota retries, and
+  upgrading a version 1 database). Export tests cover JSON and Markdown with and without
+  thumbnails, with golden files for both.
+- **Thumbnail E2E**, `apps/extension/e2e/thumbnails.spec.ts`: rows say `tab_hidden` while the
+  panel's own tab is in front; with the page in front, the components in view get thumbnails
+  without the page scrolling and the rest as the user scrolls; the detail view shows one large
+  and one per variant, and clicking it scrolls to the instance; "Capture all" reports progress,
+  fills in the rest, restores the scroll position and causes no long task in the panel; the JSON
+  export validates without and with thumbnails; a past scan shows its stored thumbnails after the
+  panel restarts; and once the tab shows a protected page (`chrome://version`), missing
+  thumbnails show a placeholder with the reason.
 - **Smoke tests (Playwright)** live in `apps/extension/e2e`. They launch Playwright's Chromium with
   the unpacked build in a persistent profile. Branded Chrome ignores `--load-extension`, so
   Playwright's Chromium is needed. A toolbar click is simulated with CDP
@@ -275,7 +302,7 @@ contents`, an `<svg>` icon, a password field), that two captures give byte-ident
 ## Inventory and overlay
 
 The panel lists the top-level components, most instances first, in a virtualised list. Each row
-shows the component's colour, its name (the structure descriptor on hover), its category, a
+shows the component's colour, its thumbnail, its name (the structure descriptor on hover), its category, a
 landmark badge, the number of variants (their labels on hover), the number of member atoms and
 the instance count. Every highlight covers all of a component's instances, whichever atom each
 belongs to. The summary line
@@ -287,21 +314,21 @@ in the worker); it unfolds to the snapshot's statistics.
 | hover a row                         | transient dashed outline on every instance                      |
 | click a row, or `h`                 | pins the highlight: solid outlines with numbered badges         |
 | `›` on a row, double-click, `Enter` | detail view (pins the component): see below                     |
-| click an instance                   | scrolls the page to it and pulses its outline                   |
+| click an instance or a thumbnail    | scrolls the page to it and pulses its outline                   |
 | **X-ray**, or `x`                   | outlines every listed component at once, each in its own colour |
 | `/`                                 | search name, category, descriptor, tag, role, classes, scopes   |
 | `j` / `k`                           | move the cursor                                                 |
 | `Esc`                               | close the detail view and clear the hover and pinned highlights |
 
-The detail view shows the name with a "why this name" line (the evidence, the rule and its
+The detail view shows the thumbnail, large, then the name with a "why this name" line (the evidence, the rule and its
 strength, and the qualifier when the bare name was taken), the structure descriptor, the
 category, the root, the confidence band (its inputs on hover), the medoid's coarse style, the
-variants (click one to outline only its instances on the page, click it again for all), the
+variants with their own thumbnails (click one to outline only its instances on the page, click it again for all), the
 parts with their names (instances, the share of the component's instances that contain each, and
 any outside them), the member atoms (the medoid first) and the instances with their positions.
 With the live scan shown, the detail view also renames the component, marks it "not a
 component", merges another into it, and splits a variant or an atom off it; see
-[Overrides](#overrides). Thumbnails are a later task.
+[Overrides](#overrides).
 
 The panel suggests a rescan once 5% of the scanned nodes have changed, and says so when the page
 navigates or reloads. Thresholds and names live in `apps/extension/src/config.ts`.
@@ -334,7 +361,8 @@ IndexedDB in the platform phase without the panel changing.
   normalised URL, origin + path, with query and fragment dropped, so no query string is ever
   stored), a **scan** (time, engine and extractor versions, a hash of the scan options and engine
   settings, a hash of the snapshot's nodes, the counts, snapshot statistics and timings, its size)
-  and the scan's **analysis**, stored apart so listing history never loads one. A **site** is an
+  and the scan's **analysis**, stored apart so listing history never loads one, and its
+  **thumbnails** (see [Thumbnails](#thumbnails)). A **site** is an
   origin; it has no record of its own yet. Snapshot nodes are not kept: they hold text samples,
   and the analysis is what the inventory needs.
 - **Schema versions.** `MIGRATIONS` in `packages/storage/src/idb/migrations.ts` builds the
@@ -342,10 +370,16 @@ IndexedDB in the platform phase without the panel changing.
   an index or a stored record's shape is a new migration at the end. A database newer than the
   build reports `version_too_new`. Every record is checked against its Zod schema when it is
   read; one that no longer fits is reported as `corrupt_record`, never handed to the UI.
+  Migration 2 adds the `thumbnails` store, keyed by `[scanId, atomId]`, so a scan's thumbnails are
+  one key range; existing records need no change.
 - **Retention** (`HISTORY_RETENTION` in `apps/extension/src/config.ts`): the latest 20 scans per
-  page (the plan's FR-10 number), and at most 100 MB in all. Beyond either, the oldest scans go
-  first, possibly of other pages; the scan just saved never does. A page record goes once it has
-  neither scans nor overrides. Overrides are never evicted.
+  page (the plan's FR-10 number), and at most 100 MB in all, thumbnails included: a scan's size
+  is its record, its analysis and its thumbnails' bytes, so saving thumbnails can evict old scans
+  as saving a scan can. Beyond either limit, the oldest scans go first, with their thumbnails,
+  possibly of other pages; the scan just saved, or just given thumbnails, never does. A scan's
+  thumbnails may take at most 2 MB (`maxThumbnailBytesPerScan`); beyond it they are shown but not
+  saved, and the panel says so. A page record goes once it has neither scans nor overrides.
+  Overrides are never evicted.
 - **Errors** are typed (`StorageError`: `quota_exceeded`, `too_large`, `not_found`,
   `corrupt_record`, `version_too_new`, `blocked`, `unavailable`). On a full disk a save evicts the
   oldest scan and retries, at most three times, then fails with `quota_exceeded`. The panel shows
@@ -409,21 +443,81 @@ through a Blob URL and an anchor click, so no `downloads` permission is needed. 
 after the page and the scan's time: `component-atlas-shop.example.com-shoes-20261129T101500Z.json`.
 
 - **JSON** follows `inventoryExportSchema` in `packages/schema/src/export.ts`:
-  `"schema": "component-atlas/inventory"`, `"schemaVersion": 1`, then the page (origin and path,
+  `"schema": "component-atlas/inventory"`, `"schemaVersion": 2`, then the page (origin and path,
   viewport), the scan (id, time, engine and extractor versions, settings hash, element count,
-  truncation), override counts, the visible components and the hidden ones' ids and names. Each
+  truncation), override counts, whether thumbnails are included, the visible components and the
+  hidden ones' ids and names. Each
   component has its id, name, where the name came from (`engine`, `user` or `split`) with the
   engine's evidence, category, confidence, instance count, structure, root, style signature, class
-  tokens, scope ids, member atoms, variants, parts and the user's edits. Schemas are strict: a
-  field the version does not define fails validation. A breaking change bumps `schemaVersion`.
+  tokens, scope ids, member atoms, variants, parts and the user's edits, and, only when the user
+  ticks **Thumbnails** before exporting, its `thumbnail`: a `data:image/webp;base64,…` URI with its
+  size, or null when none was captured. Off by default: images make the file many times larger,
+  and they show page content. Schemas are strict: a field the version does not define fails
+  validation. A breaking change bumps `schemaVersion`; version 2 added the thumbnails.
 - **Markdown** is rendered from the JSON document: a table per category (name, instances,
   variants, confidence), then a section per component (category, name source, structure, style,
-  variants, parts, edits), then the hidden ones.
-- **Deterministic.** The same scan and overrides give byte-identical files: the timestamp is the
-  scan's, never the export's, key order is fixed and numbers use a fixed locale.
+  variants, parts, edits, and the thumbnail inline when the export includes them), then the
+  hidden ones.
+- **Deterministic.** The same scan, overrides and thumbnails give byte-identical files: the
+  timestamp is the scan's, never the export's, key order is fixed and numbers use a fixed locale.
 - **Privacy.** An export holds what the inventory needs and no more page content: no text
   samples, no node ids or rects, no URL query or fragment. What it does hold from the page is
-  structural: tag names, class tokens, `data-testid` values and naming signals built from them.
+  structural: tag names, class tokens, `data-testid` values and naming signals built from them,
+  plus the thumbnails, which are pictures of the page, only when the user asks for them.
+
+## Thumbnails
+
+Every component, and every variant, gets a thumbnail: a crop of one representative instance out
+of a capture of the visible tab. They need no permission beyond `activeTab`:
+`chrome.tabs.captureVisibleTab` works on the tab the toolbar click granted, for as long as the
+grant lasts. Tunables are in `apps/extension/src/config.ts` (`THUMBNAIL_*`, `CAPTURE_*`).
+
+- **Which instance** (`panel/thumbnails/representative.ts`). Among a variant's first 12
+  instances, in document order: the first that is at least 8 px on each side, in view, not
+  clipped by an overflow ancestor (an inner scroll container), not covered by another element
+  (hit-tested at five points; a sticky header, a dialog), visible (`visibility`, `opacity`), and
+  wholly inside the captured area. Only when no instance could ever fit the viewport is the
+  in-view part of the first otherwise good one taken, marked partial. The page measures; the
+  panel decides. A component shows its first member atom's thumbnail, medoid first; a variant,
+  its own. Thumbnails belong to atoms, so renames, merges and splits keep them right.
+- **When.** Without scrolling the user's page: right after the scan, whenever scrolling or
+  resizing has been quiet for 400 ms (`viewport.changed`), and when the scanned tab is shown
+  again. One capture per pass covers everything in view; with nothing new in view, no capture is
+  made. **Capture all** scrolls the page top to bottom to each component still missing, placing
+  it a quarter down the viewport (below a typical sticky header), captures at each stop, shows
+  its progress, and scrolls back to where the user was, also when it fails or is stopped. A fixed
+  element in view is never scrolled for; one out of view costs one stop. A target still not
+  capturable at its own stop is reported, not retried.
+- **How** (`capturer.ts`). The page hides the overlay under a lease (`visibility: hidden`, back
+  on its own after 3 s if the panel goes away) and answers once a frame without it has been
+  painted, with the scroll offsets: if they moved since measuring, the capture is dropped and the
+  next pass measures again. The panel captures (JPEG 92), decodes with `createImageBitmap`, and
+  for each crop draws the device pixels of the instance (CSS px × `devicePixelRatio`, clipped to
+  the bitmap) onto an `OffscreenCanvas` at most 320 px on the longer side, and encodes WebP at
+  quality 0.8 with `convertToBlob`. Decoding and encoding run off the main thread; nothing is
+  drawn or encoded in the page. A thumbnail is about 1 to 8 KB.
+- **Rate.** Chrome allows two captures a second per extension
+  (`MAX_CAPTURE_VISIBLE_TAB_CALLS_PER_SECOND`). `RateLimiter` runs captures one at a time and
+  starts at most two in any second; a capture Chrome still refuses for its rate is retried up to
+  three times.
+- **Placeholders.** A slot never stays empty: it shows the image or a hatched placeholder whose
+  tooltip (and `data-reason`) says why: `pending` (not in view yet: scroll, or Capture all),
+  `not_on_page`, `not_visible` (too small, clipped, covered or invisible, even after Capture
+  all), `tab_hidden` (the scanned tab is not the one showing), `no_access` (Chrome refused: a
+  protected page, or the `activeTab` grant ended), `page_gone` (navigated or reloaded),
+  `failed`, and, on a saved scan, `not_captured`.
+- **Stored** with the scan (`AtlasStore.saveThumbnails`, after the scan itself is saved): a past
+  scan shows its thumbnails and captures nothing. Their bytes count toward the history's size cap
+  and a 2 MB budget per scan; see [Local history](#local-history).
+- **Privacy.** Thumbnails are pictures of the page, so they may show anything it showed. They
+  stay in the extension's IndexedDB on this device and are never sent anywhere. They are deleted
+  with their scan (by **Delete**, by retention, or with **Clear site data**), and they leave the
+  browser only in an export the user makes with **Thumbnails** ticked.
+- **Known limits.** A capture shows what the browser painted, so an instance under a cover that
+  takes no pointer events (missed by the hit test), or inside a shadow root scrolled on its own,
+  may come out partly hidden. Content that only loads well after scrolling may show unloaded in a
+  Capture all stop. In Playwright's headless Chromium the emulated viewport is larger than what
+  is captured, so the captured area is clipped to the bitmap rather than assumed to be the viewport.
 
 ## Detection engine (v2)
 
