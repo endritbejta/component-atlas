@@ -1,0 +1,465 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:component-atlas:inventory:v2",
+  "title": "Component Atlas inventory export, version 2",
+  "description": "One page's UI components, with the user's overrides applied, as the Component Atlas extension exports them (\"schema\": \"component-atlas/inventory\", \"schemaVersion\": 2). Generated from packages/schema/src/export.ts; do not edit by hand.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "component-atlas/inventory"
+    },
+    "schemaVersion": {
+      "type": "number",
+      "const": 2
+    },
+    "page": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "origin": {
+          "type": "string",
+          "minLength": 1
+        },
+        "viewport": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "url",
+        "origin",
+        "viewport"
+      ],
+      "additionalProperties": false
+    },
+    "scan": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scannedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        },
+        "engineVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "extractorVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "settingsHash": {
+          "type": "string",
+          "minLength": 1
+        },
+        "elements": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "scannedAt",
+        "engineVersion",
+        "extractorVersion",
+        "settingsHash",
+        "elements",
+        "truncated"
+      ],
+      "additionalProperties": false
+    },
+    "overrides": {
+      "type": "object",
+      "properties": {
+        "attached": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "unmatched": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "attached",
+        "unmatched"
+      ],
+      "additionalProperties": false
+    },
+    "thumbnails": {
+      "type": "boolean"
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z0-9]*$"
+          },
+          "nameSource": {
+            "type": "string",
+            "enum": [
+              "engine",
+              "user",
+              "split"
+            ]
+          },
+          "nameEvidence": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "rule": {
+                    "type": "string",
+                    "enum": [
+                      "custom-element",
+                      "test-id",
+                      "aria",
+                      "content",
+                      "class",
+                      "context",
+                      "class-name",
+                      "geometry",
+                      "structure"
+                    ]
+                  },
+                  "strength": {
+                    "type": "string",
+                    "enum": [
+                      "strong",
+                      "weak",
+                      "fallback"
+                    ]
+                  },
+                  "signal": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "rule",
+                  "strength",
+                  "signal"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "layout",
+              "navigation",
+              "card",
+              "list-item",
+              "control",
+              "form",
+              "media",
+              "indicator",
+              "content",
+              "other"
+            ]
+          },
+          "confidence": {
+            "type": "object",
+            "properties": {
+              "band": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
+              "score": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "band",
+              "score"
+            ],
+            "additionalProperties": false
+          },
+          "instanceCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "structure": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tag": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "landmark": {
+            "type": "boolean"
+          },
+          "style": {
+            "type": "string",
+            "minLength": 1
+          },
+          "classTokens": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scopeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "atoms": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$"
+            }
+          },
+          "variants": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{16}$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "differences": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "instanceCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "differences",
+                "instanceCount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{16}$"
+                },
+                "name": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Za-z0-9]*$"
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "layout",
+                    "navigation",
+                    "card",
+                    "list-item",
+                    "control",
+                    "form",
+                    "media",
+                    "indicator",
+                    "content",
+                    "other"
+                  ]
+                },
+                "structure": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "instanceCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "coverage": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "category",
+                "structure",
+                "instanceCount",
+                "coverage"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "edits": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "renamed",
+                "merged",
+                "split"
+              ]
+            }
+          },
+          "thumbnail": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "dataUri": {
+                    "type": "string",
+                    "pattern": "^data:image\\/webp;base64,"
+                  },
+                  "width": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "height": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "partial": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "dataUri",
+                  "width",
+                  "height",
+                  "partial"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nameSource",
+          "nameEvidence",
+          "category",
+          "confidence",
+          "instanceCount",
+          "structure",
+          "tag",
+          "role",
+          "landmark",
+          "style",
+          "classTokens",
+          "scopeIds",
+          "atoms",
+          "variants",
+          "parts",
+          "edits"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "hidden": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z0-9]*$"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "page",
+    "scan",
+    "overrides",
+    "thumbnails",
+    "components",
+    "hidden"
+  ],
+  "additionalProperties": false
+}

@@ -10,9 +10,66 @@ import { throwIfCancelled } from './errors';
 import type { Clock } from './host';
 
 /**
- * Waits until the page has loaded and gone quiet (plan §6.1): readyState is
- * `complete`, no resource has finished for RESOURCE_QUIET_MS and the DOM has
- * not changed for MUTATION_QUIET_MS. Gives up after STABILISE_TIMEOUT_MS.
+ * Tracks whether the DOM has stopped growing or shrinking: the element count
+ * leaving the range it has already been in. Churn that keeps the count within
+ * that range (a ticker swapping one span for another, a carousel, an animated
+ * SVG changing attributes, a hydration that replaces a subtree with the same
+ * number of elements) does not count: an animated page never stops it, so
+ * waiting for it only ever ran into the timeout (task 10's benchmark: Stripe's
+ * marquee and Tailwind's animated SVG kept the scan waiting 5 s).
+ */
+export class PopulationTracker {
+  #count = 0;
+  #low = 0;
+  #high = 0;
+  #lastChange: number;
+
+  constructor(startedAt: number) {
+    this.#lastChange = startedAt;
+  }
+
+  /** Records that `delta` elements were added (positive) or removed (negative) at `at`. */
+  change(delta: number, at: number): void {
+    if (delta === 0) return;
+    this.#count += delta;
+    if (this.#count > this.#high || this.#count < this.#low) {
+      this.#high = Math.max(this.#high, this.#count);
+      this.#low = Math.min(this.#low, this.#count);
+      this.#lastChange = at;
+    }
+  }
+
+  /** When the element count last reached a new high or low. */
+  get lastChange(): number {
+    return this.#lastChange;
+  }
+}
+
+/** Elements a batch of mutations added, minus those it removed, whole subtrees included. */
+export function elementDelta(records: readonly MutationRecord[]): number {
+  let delta = 0;
+  for (const record of records) {
+    for (const node of record.addedNodes) delta += subtreeElements(node);
+    for (const node of record.removedNodes) delta -= subtreeElements(node);
+  }
+  return delta;
+}
+
+function subtreeElements(node: Node): number {
+  return node.nodeType === 1 ? 1 + (node as Element).getElementsByTagName('*').length : 0;
+}
+
+/**
+ * Waits until the page has loaded and gone quiet (plan §6.1): the document is
+ * parsed, no resource has finished for RESOURCE_QUIET_MS and the element count
+ * has not left its range for MUTATION_QUIET_MS (see PopulationTracker). Gives
+ * up after STABILISE_TIMEOUT_MS.
+ *
+ * The plan asks for `readyState === 'complete'`. A page whose `load` never
+ * fires (a request that never finishes: NPR, TechCrunch and Allbirds in the
+ * corpus) then always waited the full timeout. Everything `load` waits for
+ * that changes the page, images and frames, finishes as a resource, which the
+ * resource-quiet rule waits for anyway; so a parsed document is enough.
  *
  * @returns whether the page settled before the timeout
  */
@@ -23,20 +80,20 @@ export async function waitForStability(
 ): Promise<boolean> {
   const view = document.defaultView;
   const started = clock.now();
-  let lastMutation = started;
-  const mutations = new MutationObserver(() => {
-    lastMutation = clock.now();
+  const population = new PopulationTracker(started);
+  const mutations = new MutationObserver((records) => {
+    population.change(elementDelta(records), clock.now());
   });
-  mutations.observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+  mutations.observe(document, { subtree: true, childList: true });
 
   try {
     for (;;) {
       throwIfCancelled(signal);
       const now = clock.now();
       const quiet =
-        document.readyState === 'complete' &&
+        document.readyState !== 'loading' &&
         now - lastResourceEnd(view) >= RESOURCE_QUIET_MS &&
-        now - lastMutation >= MUTATION_QUIET_MS;
+        now - population.lastChange >= MUTATION_QUIET_MS;
       if (quiet) return true;
       if (now - started >= STABILISE_TIMEOUT_MS) return false;
       await clock.sleep(STABILISE_POLL_MS);

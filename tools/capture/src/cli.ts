@@ -2,6 +2,8 @@ import { chromium, type Browser } from '@playwright/test';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { USAGE, parseCommand, type Command } from './args';
+import { archivePage } from './archive-page';
+import type { CaptureOutput } from './args';
 import { capturePage, type CaptureTarget } from './capture-page';
 import { Corpus } from './corpus';
 import { CaptureError } from './errors';
@@ -30,12 +32,25 @@ async function captureOne(
   );
 }
 
+/** Records one page's network archive. Logs one summary line. */
+async function archiveOne(
+  browser: Browser,
+  slug: string,
+  target: CaptureTarget,
+  outDir: string,
+): Promise<void> {
+  const meta = await archivePage(browser, slug, target, outDir);
+  console.log(`✓ ${slug}: archive ${kb(meta.bytes)} (${meta.finalUrl})`);
+}
+
+const CAPTURE: Record<CaptureOutput, typeof captureOne> = { fixture: captureOne, archive: archiveOne };
+
 async function run(command: Command): Promise<number> {
   const browser = await chromium.launch({ channel: 'chromium' });
   try {
     if (command.kind === 'single') {
-      const { slug, url, viewport, deep, outDir } = command;
-      await captureOne(browser, slug, { url, viewport, deep }, outDir);
+      const { slug, url, viewport, deep, output, outDir } = command;
+      await CAPTURE[output](browser, slug, { url, viewport, deep }, outDir);
       return 0;
     }
 
@@ -45,7 +60,7 @@ async function run(command: Command): Promise<number> {
     const failures: string[] = [];
     for (const entry of entries) {
       try {
-        await captureOne(
+        await CAPTURE[command.output](
           browser,
           entry.slug,
           { url: entry.url, viewport: command.viewport, deep: entry.deep },
@@ -58,8 +73,11 @@ async function run(command: Command): Promise<number> {
         console.error(`✗ ${entry.slug}: ${describe(error)}`);
       }
     }
-    const today = new Date().toISOString().slice(0, 10);
-    await fs.writeFile(command.listPath, corpus.withCaptured(captured, today).format());
+    // `captured` dates the snapshots; an archive leaves them as they are.
+    if (command.output === 'fixture') {
+      const today = new Date().toISOString().slice(0, 10);
+      await fs.writeFile(command.listPath, corpus.withCaptured(captured, today).format());
+    }
     console.log(
       `\n${captured.size}/${entries.length} captured into ${path.relative(process.cwd(), command.outDir)}`,
     );

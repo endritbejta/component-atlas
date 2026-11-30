@@ -5,7 +5,8 @@ components (cards, buttons, navs, forms) by grouping repeated DOM structures. It
 Manifest V3 extension with its UI in the side panel. It has no backend, and it sends no page data
 anywhere.
 
-> **Status:** task 9, component thumbnails, the last Phase 1 inventory feature. A scan in the side panel extracts a
+> **Status:** task 10, the performance pass and the label-independent MVP checks; see
+> [`docs/mvp-checklist.md`](docs/mvp-checklist.md) for where each §10 item stands. A scan in the side panel extracts a
 > versioned snapshot of the page, runs the engine on it in a Web Worker and lists the page's
 > components: clusters of near-duplicate atoms, with their parts folded in, a deterministic name
 > and category, their variants and a confidence score. Hovering, pinning or X-raying a component
@@ -16,7 +17,8 @@ anywhere.
 > with its scan. The inventory exports as versioned JSON and as Markdown, thumbnails optional. A
 > Playwright CLI captures the same snapshots into a frozen fixture corpus, `pnpm atlas` reports
 > the engine over it, `pnpm label` edits ground-truth labels and `pnpm atlas eval` scores the
-> engine against them, names included, with a regression rule.
+> engine against them, names included, with a regression rule. `pnpm bench` times scans
+> end to end against the plan's budgets, on generated pages and the corpus replayed offline.
 
 ## Architecture
 
@@ -32,16 +34,20 @@ anywhere.
  │    ThumbnailCapturer ── capture.frame/hide/… ──▶   measureFrame, OverlayLeases, scrollWindow
  │      └─ chrome.tabs.captureVisibleTab → crop + WebP in the panel (OffscreenCanvas)
  ├─ EngineClient ── workerTransport ──▶ engine.worker.ts: serveEngine → analyzeSnapshot
+ │    upload(): each scan chunk relayed ──▶   snapshot.chunk → SnapshotInbox; analyze → facts
  ├─ AtlasStore (packages/storage) ──▶ IndexedDB on the extension's origin: pages, scans,
  │                                     analyses, thumbnails, override logs
  └─ applyOverrides(analysis, log) (packages/inventory) ──▶ the inventory listed and exported
 ```
 
 - **A scan** runs `extractPage()` from `packages/extractor` in the page, then streams the
-  snapshot's nodes to the panel as `chunk` progress messages and finishes with a `scanId` and the
-  metadata. While it streams, the page script indexes the same nodes into an element registry.
-  The panel reassembles and checks the snapshot (chunk order, node count), sends it to the engine
-  in a Web Worker (`analyze`), and lists the result. The worker runs on the extension's origin,
+  snapshot's nodes to the panel as `chunk` progress messages of 1,000 nodes and finishes with a
+  `scanId` and the metadata. While it streams, the page script indexes the same nodes into an
+  element registry. The panel relays each chunk, as it arrives, to the engine in a Web Worker
+  (`snapshot.chunk`); the worker reassembles and checks the snapshot (chunk order, node count),
+  and `analyze` returns the analysis with the snapshot's hash and statistics, which the history
+  keeps. The panel never holds, copies or serialises the whole snapshot, so no panel task grows
+  with the page (see [Performance](#performance)). The worker runs on the extension's origin,
   because page CSP can forbid workers in content scripts.
 - **After the scan** the same port carries the page operations (`packages/schema/src/page.ts`):
   `highlight` (a layer, coloured groups of node ids), `highlight.clear`, `scrollTo`, `measure`
@@ -122,8 +128,11 @@ a change to the format itself bumps `SNAPSHOT_VERSION`, and the corpus is re-cap
 
 All thresholds live in `packages/extractor/src/config.ts`. In order:
 
-1. **Stabilise.** Wait for `readyState === 'complete'`, 500 ms without a new resource and 300 ms
-   without a DOM mutation, giving up after 5 s (`meta.settled = false`). A deep scan then scrolls
+1. **Stabilise.** Wait for a parsed document (`readyState` past `loading`), 500 ms without a new
+   resource and 300 ms in which the element count stayed within the range it had already been
+   in (churn that swaps elements or changes attributes, as animations do, never ends, so it is
+   not waited for), giving up after 5 s (`meta.settled = false`). Extractor 0.2.0; until then it
+   waited for `load` and for any mutation to stop, which busy pages never did. A deep scan then scrolls
    one viewport every 400 ms (at most 15 screens, or until the page stops growing), restores the
    scroll position and waits again.
 2. **Pass 1, structure.** A `TreeWalker` per tree; each shadow root is walked right after its host,
@@ -169,6 +178,11 @@ pnpm --filter @component-atlas/extension exec playwright install chromium
 | `pnpm atlas …`                                 | Engine reports over fixtures; see [Detection](#detection-engine-v2)         |
 | `pnpm atlas eval`                              | Detection metrics against labels; see [Evaluation](#evaluation)             |
 | `pnpm label`                                   | Labelling tool at http://127.0.0.1:5178/; see [Evaluation](#evaluation)     |
+| `pnpm atlas schema [--write]`                  | Checks (rewrites) the export's published JSON Schema; see [Export](#export) |
+| `pnpm bench`                                   | Scan benchmark against the plan's budgets; see [Performance](#performance)  |
+| `pnpm test:page-errors`                        | Page errors with and without the extension on the 20 corpus pages           |
+| `pnpm test:alignment`                          | Overlay alignment on the 20 corpus pages                                    |
+| `pnpm zip`                                     | Builds the store package and checks its manifest; see the store listing     |
 
 Done means `pnpm install`, `pnpm build`, `pnpm typecheck`, `pnpm lint` and `pnpm test` all pass.
 
@@ -289,6 +303,37 @@ Done means `pnpm install`, `pnpm build`, `pnpm typecheck`, `pnpm lint` and `pnpm
   `extractor-basics.html` (shadow roots, hidden dialog and popover, a 250-item run, `display:
 contents`, an `<svg>` icon, a password field), that two captures give byte-identical nodes, and
   the performance budget: ~5,000 elements in under 1 s with no long task.
+
+- **Benchmark, page-error and alignment tooling tests (Vitest).** Specifications of the
+  benchmark's statistics (nearest-rank p95, the median of odd and even counts), long-task
+  attribution (the window, page scripts that fill a task, tasks no script is named for), the
+  results file (budgets by size, failures, comparison only on the same recording), page-error
+  attribution (baseline runs pooled, the extension's own scripts always blamed, failed requests
+  ignored), the store-manifest check, the schema drift check and Ajv over the golden exports.
+- **Corpus suites (Playwright, opt-in)** replay the 20 corpus pages from their archives (record
+  them first, see [Fixture corpus](#fixture-corpus)). `corpus-errors.spec.ts` scans each page,
+  hovers, pins, X-rays, opens the detail view and runs Capture all, recording every window
+  scroll, then loads the same page as a baseline in which the extension is installed but never
+  clicked (it has no content script, so it touches nothing; a differently launched browser fails
+  bot checks such as Cloudflare Turnstile differently), replays the same scrolls at the same
+  times (pages react to scrolling: infinite-scroll loaders, lazy ad slots) and keeps it open as
+  long. An error only the run with the extension reports (ids and numbers aside), or one naming
+  the extension's code, fails, and so does any error in the panel; failed requests, which
+  replaying aborts at random, are left out. `corpus-alignment.spec.ts` checks every outline of the four largest
+  components, and of components inside the page's main inner scroll container, within 1 px of its
+  instance's rect, as first drawn and after a window scroll, a resize and an inner-container
+  scroll. Its last test runs by default: inner scroll containers of the synthetic large page.
+
+  ```bash
+  pnpm test:page-errors
+  ```
+
+  ```bash
+  pnpm test:alignment
+  ```
+
+  `ATLAS_CORPUS=news-hn,docs-vue pnpm --filter @component-atlas/extension exec playwright test corpus`
+  runs both on some pages.
 
 ### Load the extension by hand
 
@@ -454,6 +499,15 @@ after the page and the scan's time: `component-atlas-shop.example.com-shoes-2026
   size, or null when none was captured. Off by default: images make the file many times larger,
   and they show page content. Schemas are strict: a field the version does not define fails
   validation. A breaking change bumps `schemaVersion`; version 2 added the thumbnails.
+- **Published JSON Schema.** [`schemas/inventory-v2.schema.json`](schemas/inventory-v2.schema.json)
+  (draft 2020-12, `$id` `urn:component-atlas:inventory:v2`) is what consumers outside this
+  repository validate exports with. It is generated from `inventoryExportSchema` by Zod's own
+  converter (`inventoryExportJsonSchema()` in `packages/schema`), never edited by hand:
+  `pnpm atlas schema --write` rewrites it, `pnpm atlas schema` exits 1 when it drifted, and a unit
+  test fails on any byte of drift. The golden exports (with and without thumbnails), and the files
+  the E2E tests download from the panel, validate against it with Ajv. A new `schemaVersion`
+  publishes a new file beside the old one. (The plan calls the format `component-atlas/v1`; it
+  shipped as `component-atlas/inventory` version 2, so that is the published version.)
 - **Markdown** is rendered from the JSON document: a table per category (name, instances,
   variants, confidence), then a section per component (category, name source, structure, style,
   variants, parts, edits, and the thumbnail inline when the export includes them), then the
@@ -518,6 +572,75 @@ grant lasts. Tunables are in `apps/extension/src/config.ts` (`THUMBNAIL_*`, `CAP
   may come out partly hidden. Content that only loads well after scrolling may show unloaded in a
   Capture all stop. In Playwright's headless Chromium the emulated viewport is larger than what
   is captured, so the captured area is clipped to the bitmap rather than assumed to be the viewport.
+
+## Performance
+
+The plan's budgets (§10): a 5,000-element page scans in under 2 s and a 20,000-element page in
+under 6 s (median of 5 runs on the reference laptop), with no scan-induced main-thread task over
+50 ms.
+
+```bash
+pnpm bench [--runs 5] [--only synthetic|corpus|<id>,...] [--label <machine>] [--update-reference]
+```
+
+builds the extension and scans each page 5 times the way a user does (toolbar click, panel in a
+window of its own so the page stays visible, **Scan page**), in Playwright's Chromium with the
+unpacked build. Pages: `fixtures/synthetic/large-page.html?elements=5000` and `=20000`
+(storefront and admin sections built by a seeded PRNG, so a size always gives the same DOM) and
+the 20 corpus pages replayed from their archives. Times come from the panel's own User Timing
+measures (`src/panel/scan-timeline.ts`): `component-atlas:scan`, from the click to the inventory's
+first painted frame, with `:collect`, `:analyse` and `:render`, and the extractor's phases in its
+`detail`. Long tasks come from `longtask` observers on the page and in the panel, limited to the
+scan's window; on the page, a task Long Animation Frame entries attribute to the page's own
+scripts is the page's, any other is the scan's. The run is written to `fixtures/bench/latest.json`
+(versioned, with the machine, the revision and each archive's SHA-256) and compared with the
+committed `fixtures/bench/reference.json`; it exits 1 when a page misses its budget. A page's
+budget is chosen by its size; generated pages by the size they were built to.
+
+Task 10 found and fixed two causes:
+
+- **Panel tasks grew with the page.** The panel validated, structured-cloned and stringified the
+  whole snapshot in single tasks: posting it to the worker (about 110 ms at 20,000 elements) and
+  hashing it for the history (86 ms). The panel now relays each chunk to the worker as it arrives
+  (`snapshot.chunk`), the worker reassembles it and computes the hash and statistics, and chunks
+  are 1,000 nodes. On the 20,000-element page the longest panel task went from 188 ms to none
+  over 50 ms (5,000: 62 ms to none), and the scan from 1.41 s to 1.19 s.
+- **Busy pages waited 5 s to settle.** Stabilisation required `load`, which never fires on pages
+  with a request that never finishes, and a DOM with no mutation for 300 ms, which an animated
+  page never has. It now needs a parsed document and an element count that has stopped growing
+  or shrinking (`PopulationTracker` in `packages/extractor/src/stabilise.ts`). Allbirds, Stripe,
+  Tailwind, TechCrunch and NPR went from 5.2 s to about 0.5 s, with the same snapshots.
+
+Reference run (Apple M4, 10 cores, 16 GB, Chromium 159; median ms of 5 runs, and the longest
+scan-attributable task over all runs):
+
+| page                | elements | median |   p95 | budget | settle | walk + styles | transfer | analyse | render | page task | panel task |
+| ------------------- | -------: | -----: | ----: | -----: | -----: | ------------: | -------: | ------: | -----: | --------: | ---------: |
+| synthetic-5k        |    5,056 |    682 |   724 |  2,000 |    415 |            83 |      118 |      56 |      9 |         0 |          0 |
+| synthetic-20k       |   20,045 |  1,187 | 1,207 |  6,000 |    414 |           252 |      349 |     166 |      7 |         0 |          0 |
+| shop-books-toscrape |      542 |    398 |   425 |  2,000 |    311 |            18 |       32 |      21 |     13 |         0 |          0 |
+| shop-scrapeme-woo   |      392 |    375 |   436 |  2,000 |    310 |            13 |       26 |      21 |      5 |         0 |          0 |
+| shop-allbirds       |    4,351 |    482 |   515 |  2,000 |    309 |            51 |       78 |      37 |      8 |         0 |          0 |
+| shop-gymshark       |    5,603 |    565 |   566 |  6,000 |    341 |            65 |       98 |      49 |     10 |         0 |          0 |
+| saas-linear         |    4,869 |    471 |   489 |  2,000 |    310 |            29 |       76 |      46 |      7 |         0 |          0 |
+| saas-stripe         |    3,059 |    465 |   468 |  2,000 |    309 |            35 |       66 |      40 |     10 |         0 |          0 |
+| saas-tailwindcss    |    2,432 |    493 |   521 |  2,000 |    310 |            41 |       72 |      63 |      6 |         0 |          0 |
+| saas-nuxt           |    1,350 |    449 |   489 |  2,000 |    310 |            31 |       62 |      38 |     11 |         0 |          0 |
+| docs-vue            |    1,243 |    409 |   448 |  2,000 |    309 |            24 |       38 |      26 |      7 |         0 |          0 |
+| docs-angular        |      936 |    400 |   458 |  2,000 |    309 |            20 |       36 |      28 |     12 |         0 |          0 |
+| docs-python         |    7,340 |    673 |   707 |  6,000 |    311 |           107 |      160 |      84 |      6 |         0 |          0 |
+| docs-svelte         |      584 |    375 |   435 |  2,000 |    309 |            13 |       27 |      20 |      4 |         0 |          0 |
+| news-hn             |      784 |    414 |   442 |  2,000 |    311 |            21 |       42 |      21 |      3 |         0 |          0 |
+| news-techcrunch     |    1,973 |    466 |   507 |  2,000 |    311 |            41 |       60 |      36 |     12 |         0 |          0 |
+| news-bbc            |    1,459 |    581 |   584 |  2,000 |    462 |            27 |       55 |      29 |     10 |         0 |          0 |
+| news-npr            |    5,478 |    451 |   488 |  6,000 |    310 |            38 |       66 |      32 |     13 |         0 |          0 |
+| dash-adminlte       |    1,343 |    408 |   455 |  2,000 |    312 |            23 |       37 |      28 |     10 |         0 |          0 |
+| dash-vuestic        |      453 |    397 |   412 |  2,000 |    308 |            18 |       33 |      25 |     13 |         0 |          0 |
+| dash-shadcn         |    1,263 |    400 |   440 |  2,000 |    312 |            15 |       36 |      28 |     12 |         0 |          0 |
+| dash-mui            |    2,293 |    431 |   471 |  2,000 |    310 |            29 |       52 |      32 |     15 |         0 |          0 |
+
+Every page is within its budget, and no scan made a task over 50 ms on the page or in the panel.
+The settle time is the extractor's stability wait: about 310 ms on a quiet page.
 
 ## Detection engine (v2)
 
@@ -800,6 +923,20 @@ pnpm capture --list fixtures/corpus.txt --only docs-vue,news-hn
 `--list` captures every listed page (or `--only` some of them), keeps going past failures and
 writes today's date into the `captured` column of each page it captured. Captures run in
 Playwright's Chromium with a pinned locale, time zone, colour scheme and reduced motion.
+
+**Archives for offline replay.** The browser suites and the benchmark load the corpus pages
+themselves, not just their snapshots, so each page is also recorded once into a network archive:
+
+```bash
+pnpm capture --list fixtures/corpus.txt --archive
+```
+
+writes `fixtures/archives/<slug>.har.zip` (every response the page loaded while it settled and
+was scrolled to the bottom and back) and `<slug>.json` (URL, time, browser, size, SHA-256). Tests
+replay it with Playwright's `routeFromHAR` under the page's real URL, so the `activeTab` grant
+behaves as on the live site; any request the archive lacks is aborted, so nothing reaches the
+network. Archives are not committed: the 20 take 84 MB of third-party scripts, styles and images.
+Benchmark results record each archive's SHA-256 and compare only runs on the same recording.
 
 > **Third-party content.** The corpus contains captures (DOM text samples and screenshots) of
 > public third-party sites. That is fine while this repository is private. **If it is ever made

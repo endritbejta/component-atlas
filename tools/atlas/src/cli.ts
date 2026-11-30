@@ -1,10 +1,12 @@
+import path from 'node:path';
 import { analyzeSnapshot, EngineError } from '@component-atlas/engine';
 import { EvalError, formatEvalReport } from '@component-atlas/eval';
 import { USAGE, parseCommand, type Command, type FixtureSelection } from './args';
 import { classCensus, formatClassCensus } from './class-census';
 import { AtlasError } from './errors';
 import { acceptBaseline, runEval } from './eval-run';
-import { listFixtureDirs, loadFixture, type Fixture } from './fixtures';
+import { REPO_ROOT, listFixtureDirs, loadFixture, type Fixture } from './fixtures';
+import { PUBLISHED_SCHEMA_FILE, checkPublishedSchema, writePublishedSchema } from './json-schema';
 import { formatCorpusSummary, formatPageReport, type SummaryRow } from './format';
 
 async function loadSelection(target: FixtureSelection): Promise<Fixture[]> {
@@ -30,8 +32,28 @@ async function runEvalCommand(command: Extract<Command, { kind: 'eval' }>): Prom
   }
 }
 
+/** Drift exits 1, so it can gate a check the way a regression does. */
+async function runSchemaCommand({ write }: Extract<Command, { kind: 'schema' }>): Promise<void> {
+  const file = path.relative(REPO_ROOT, PUBLISHED_SCHEMA_FILE);
+  if (write) {
+    await writePublishedSchema();
+    process.stdout.write(`Wrote ${file}.\n`);
+    return;
+  }
+  const { status } = await checkPublishedSchema();
+  if (status === 'up_to_date') {
+    process.stdout.write(`${file} matches the export's Zod schema.\n`);
+    return;
+  }
+  process.stdout.write(
+    `${file} is ${status === 'missing' ? 'missing' : 'out of date'}: run \`pnpm atlas schema --write\`.\n`,
+  );
+  process.exitCode = 1;
+}
+
 async function run(command: Command): Promise<void> {
   if (command.kind === 'eval') return runEvalCommand(command);
+  if (command.kind === 'schema') return runSchemaCommand(command);
   const fixtures = await loadSelection(command.target);
   switch (command.kind) {
     case 'report': {

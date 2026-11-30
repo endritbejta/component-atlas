@@ -19,4 +19,11 @@ export {
   writeLabels,
   type StoredLabels,
 } from './labels';
+export {
+  PUBLISHED_SCHEMA_FILE,
+  checkPublishedSchema,
+  serialiseExportJsonSchema,
+  writePublishedSchema,
+  type SchemaDrift,
+} from './json-schema';
 export { selectorHint } from './selector';

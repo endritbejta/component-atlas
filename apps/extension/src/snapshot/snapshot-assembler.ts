@@ -2,10 +2,11 @@ import { OperationError } from '@component-atlas/messaging';
 import type { NodeRecord, ScanResult, Snapshot } from '@component-atlas/schema';
 
 /**
- * Rebuilds a snapshot from the `scan` operation's chunk messages. Chunks must
- * arrive in `seq` order (a port preserves order), and the finished snapshot
- * must hold exactly as many nodes as its metadata says: anything else is a
- * protocol bug, reported as `internal` rather than silently shown.
+ * Rebuilds a snapshot from its chunks, as the page's `scan` streamed them and
+ * the panel relayed them to the engine's worker. Chunks must arrive in `seq`
+ * order (ports and workers preserve order), and the finished snapshot must
+ * hold exactly as many nodes as its metadata says: anything else is a
+ * protocol bug, reported as `internal` rather than silently analysed.
  */
 export class SnapshotAssembler {
   #nodes: NodeRecord[] = [];
@@ -23,7 +24,7 @@ export class SnapshotAssembler {
     for (const node of nodes) this.#nodes.push(node);
   }
 
-  finish({ meta, chunkCount }: ScanResult): Snapshot {
+  finish({ meta, chunkCount }: Pick<ScanResult, 'meta' | 'chunkCount'>): Snapshot {
     if (chunkCount !== this.#nextSeq || meta.counts.nodes !== this.#nodes.length) {
       throw new OperationError(
         'internal',

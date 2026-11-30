@@ -14,6 +14,7 @@ import { EngineClient } from '../engine/engine-client';
 import { describeScan, type ScanDraft } from './history/scan-record';
 import { PageClient } from './page-client';
 import { PageConnection } from './page-connection';
+import { ScanTimeline } from './scan-timeline';
 import { scanTab, type ScanStep } from './scan-tab';
 import { resolveTargetTabId } from './target-tab';
 
@@ -36,6 +37,8 @@ export interface ScanOutcome {
   page: PageClient;
   /** False for a page with no history identity (a `data:` URL, say): it is shown but not saved. */
   saveable: boolean;
+  /** The scan's User Timing measures; the inventory records the last one once it has painted. */
+  timeline: ScanTimeline;
 }
 
 export type ScanState =
@@ -61,7 +64,7 @@ export function useScan() {
   const [state, setState] = useState<ScanState>({ status: 'idle' });
   const inFlight = useRef<AbortController | null>(null);
   const connection = useRef<PageConnection | null>(null);
-  const engine = useRef<EngineClient | null>(null);
+  const engineRef = useRef<EngineClient | null>(null);
   /** Stops watching the previous scan's page for a disconnect; a connection outlives its scans. */
   const stopWatchingPage = useRef<(() => void) | null>(null);
 
@@ -70,7 +73,7 @@ export function useScan() {
       inFlight.current?.abort();
       stopWatchingPage.current?.();
       connection.current?.disconnect();
-      engine.current?.dispose();
+      engineRef.current?.dispose();
     },
     [],
   );
@@ -83,7 +86,8 @@ export function useScan() {
     stopWatchingPage.current = null;
     const { signal } = controller;
     setState({ status: 'scanning', step: null });
-    const startedAt = performance.now();
+    const timeline = new ScanTimeline();
+    const { startedAt } = timeline;
     const scannedAt = Date.now();
     try {
       const tabId = await resolveTargetTabId();
@@ -92,18 +96,25 @@ export function useScan() {
         page?.disconnect();
         page = connection.current = await PageConnection.open(tabId);
       }
-      const { scanId, snapshot } = await scanTab(page, request, {
+      const engine = (engineRef.current ??= new EngineClient());
+      const upload = engine.upload();
+      const scanned = await scanTab(page, request, {
         signal,
         onStep: (step) => {
           setState({ status: 'scanning', step });
         },
+        onChunk: (seq, nodes) => {
+          upload.add(seq, nodes);
+        },
       });
+      const { scanId, meta } = scanned;
       const extractedAt = performance.now();
-      setState({ status: 'scanning', step: { stage: 'analysing', nodes: snapshot.nodes.length } });
-      const analysis = await (engine.current ??= new EngineClient()).analyze(snapshot, { signal });
+      timeline.collected(extractedAt);
+      setState({ status: 'scanning', step: { stage: 'analysing', nodes: meta.counts.nodes } });
+      const { analysis, snapshot } = await upload.analyze(scanned, { signal });
       const analysedAt = performance.now();
 
-      const extract = snapshot.meta.durations.total;
+      const extract = meta.durations.total;
       const timings: ScanTimings = {
         total: analysedAt - startedAt,
         extract,
@@ -111,11 +122,17 @@ export function useScan() {
         analyse: analysedAt - extractedAt,
         engine: analysis.timings.total,
       };
-      const identity = pageIdentity(snapshot.meta.url);
+      timeline.analysed(extractedAt, analysedAt, {
+        timings,
+        phases: meta.durations,
+        nodes: meta.counts.nodes,
+      });
+      const identity = pageIdentity(meta.url);
       const record = await describeScan({
         scanId,
-        page: identity ?? { key: snapshot.meta.url, origin: snapshot.meta.url },
+        page: identity ?? { key: meta.url, origin: meta.url },
         request,
+        meta,
         snapshot,
         analysis,
         timings,
@@ -126,6 +143,7 @@ export function useScan() {
         analysis,
         page: new PageClient(page, scanId),
         saveable: identity !== null,
+        timeline,
       };
       if (signal.aborted) return;
       setState({ status: 'done', outcome, pageGone: page.closed });

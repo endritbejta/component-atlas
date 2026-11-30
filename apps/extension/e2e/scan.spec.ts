@@ -60,7 +60,7 @@ test('scans a ~5,000-element page without a long task on the page', async ({ ext
     const panel = await extension.openPanel(tabId);
     await scan(panel);
 
-    // Extraction, Zod validation and posting the 2,000-node chunks all run on the page's main thread.
+    // Extraction, Zod validation and posting the 1,000-node chunks all run on the page's main thread.
     await expect(panel.getByTestId('stat-elements')).toHaveText('4,970');
     const longTasks = await page.evaluate(
       () => (globalThis as typeof globalThis & { longTasks?: number[] }).longTasks,

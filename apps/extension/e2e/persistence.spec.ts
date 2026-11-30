@@ -1,8 +1,8 @@
-import { inventoryExportSchema } from '@component-atlas/schema';
 import type { Page } from '@playwright/test';
 import fs from 'node:fs';
 import type { ExtensionBrowser } from './support/extension-browser';
 import { serveFixture } from './support/fixture-server';
+import { parsePublishedExport } from './support/published-schema';
 import { OverlayProbe } from './support/overlay-probe';
 import { collectErrors, expect, test } from './support/test';
 
@@ -95,7 +95,7 @@ test('exports the inventory as JSON that validates, byte for byte the same each 
   const json = await download('export-json');
   // The page (host and path) and the scan's time; the fixture is served at the root.
   expect(json.name).toMatch(/^component-atlas-127\.0\.0\.1-\d+-\d{8}T\d{6}Z\.json$/);
-  const exported = inventoryExportSchema.parse(JSON.parse(json.text));
+  const exported = parsePublishedExport(json.text);
   expect(exported.schemaVersion).toBe(2);
   expect(exported.page).toMatchObject({
     url: `${new URL(server.url).origin}/`,

@@ -1,7 +1,6 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import type { Page } from '@playwright/test';
-import { OverlayProbe, type Rect } from './support/overlay-probe';
+import { expectComponentAligned } from './support/alignment';
+import { corpusPages } from './support/corpus';
+import { OverlayProbe } from './support/overlay-probe';
 import { expect, test } from './support/test';
 
 /**
@@ -16,32 +15,20 @@ import { expect, test } from './support/test';
  * which measures every instance through the page script, and check that each
  * focus outline the overlay draws is within 1 px of that instance's rect.
  * Repeated after a window scroll and after a resize. Prints the scan timings.
+ * corpus-alignment.spec.ts runs the same check offline on all 20 pages.
  */
 const LIVE = process.env.ATLAS_LIVE;
 const DEFAULT_SLUGS = ['shop-books-toscrape', 'shop-scrapeme-woo', 'docs-python', 'news-hn', 'dash-adminlte'];
 const COMPONENTS_PER_PAGE = 4;
-const TOLERANCE_PX = 1;
 
-const corpus = new Map(
-  fs
-    .readFileSync(path.resolve(import.meta.dirname, '../../../fixtures/corpus.txt'), 'utf8')
-    .split('\n')
-    .filter((line) => line.trim() && !line.startsWith('#'))
-    .map((line) => {
-      const [slug = '', , , , url = ''] = line.trim().split(/\s+/);
-      return [slug, url] as const;
-    }),
-);
-const slugs = LIVE && LIVE !== '1' ? LIVE.split(',') : DEFAULT_SLUGS;
+const pages = corpusPages(LIVE && LIVE !== '1' ? LIVE.split(',') : DEFAULT_SLUGS);
 
 test.describe('live corpus pages', () => {
   test.skip(!LIVE, 'Set ATLAS_LIVE=1 to run against live sites.');
   test.describe.configure({ timeout: 120_000 });
 
-  for (const slug of slugs) {
+  for (const { slug, url } of pages) {
     test(slug, async ({ extension }) => {
-      const url = corpus.get(slug);
-      if (!url) throw new Error(`${slug} is not in fixtures/corpus.txt`);
       const { page, tabId } = await extension.openTab(url);
       await page.waitForLoadState('load');
       await extension.clickToolbarIcon(page);
@@ -78,8 +65,8 @@ test.describe('live corpus pages', () => {
               scrollBy(0, Math.min(1200, document.documentElement.scrollHeight / 3));
             });
           if (step === 'resized') await page.setViewportSize({ width: 1024, height: 700 });
-          const outcome = await checkComponent(panel, page, probe, index);
-          checked.push(`${name} [${step}]: ${outcome}`);
+          const { compared, instances } = await expectComponentAligned(panel, page, probe, index);
+          checked.push(`${name} [${step}]: ${compared}/${instances} instances within 1 px`);
           console.log(`[live] ${slug}: ${checked.at(-1) ?? ''}`);
         }
         await page.setViewportSize({ width: 1280, height: 720 });
@@ -90,47 +77,3 @@ test.describe('live corpus pages', () => {
     });
   }
 });
-
-/**
- * Opens component `index`'s detail view (which pins it and measures its
- * instances), then compares every visible focus outline with its instance.
- */
-async function checkComponent(panel: Page, page: Page, probe: OverlayProbe, index: number): Promise<string> {
-  const row = panel.getByTestId('component-row').nth(index);
-  await row.hover(); // the open button only shows on the hovered or selected row
-  await row.getByRole('button', { name: /^Open/ }).click();
-  const instances = panel.getByTestId('instance');
-  await expect(instances.first()).not.toHaveAttribute('data-state', 'pending');
-  const measured = await instances.evaluateAll((buttons) =>
-    buttons.map((button) => button.getAttribute('data-rect')?.split(' ').map(Number) ?? null),
-  );
-
-  let compared = 0;
-  await expect
-    .poll(async () => {
-      const [boxes, scroll] = await Promise.all([
-        probe.boxes('focus'),
-        page.evaluate(() => [scrollX, scrollY] as const),
-      ]);
-      compared = 0;
-      for (const box of boxes) {
-        const rect = measured[box.index];
-        if (!rect || (rect[2] === 0 && rect[3] === 0)) continue;
-        if (!box.rect) return `instance ${box.index + 1} has no outline`;
-        const expected: Rect = [
-          (rect[0] ?? 0) - scroll[0],
-          (rect[1] ?? 0) - scroll[1],
-          rect[2] ?? 0,
-          rect[3] ?? 0,
-        ];
-        const worst = Math.max(...box.rect.map((value, i) => Math.abs(value - (expected[i] ?? 0))));
-        if (worst > TOLERANCE_PX) return `instance ${box.index + 1} is ${worst.toFixed(1)} px off`;
-        compared++;
-      }
-      return 'aligned';
-    })
-    .toBe('aligned');
-
-  await panel.keyboard.press('Escape'); // back to the list, highlight cleared
-  return `${compared}/${measured.length} instances within ${TOLERANCE_PX} px`;
-}

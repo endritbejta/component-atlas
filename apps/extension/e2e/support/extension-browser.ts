@@ -6,6 +6,17 @@ import { BrowserCdp } from './cdp';
 
 const EXTENSION_DIR = path.resolve(import.meta.dirname, '../../.output/chrome-mv3');
 
+export interface LaunchOptions {
+  /** The pages' viewport; Playwright's default is 1280x720. */
+  viewport?: { width: number; height: number };
+  /**
+   * Block page service workers. Needed to replay a recorded page: requests a
+   * service worker answers never reach Playwright's routes. The extension's
+   * own worker is unaffected.
+   */
+  blockPageServiceWorkers?: boolean;
+}
+
 interface TargetInfo {
   type: string;
   url: string;
@@ -25,7 +36,10 @@ export class ExtensionBrowser {
   ) {}
 
   /** Launches a fresh profile, or relaunches `userDataDir` to pick up settings that need a restart. */
-  static async launch(userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'component-atlas-e2e-'))) {
+  static async launch(
+    userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'component-atlas-e2e-')),
+    options: LaunchOptions = {},
+  ) {
     if (!fs.existsSync(path.join(EXTENSION_DIR, 'manifest.json'))) {
       throw new Error(`Run \`pnpm build\` first: ${EXTENSION_DIR} is missing.`);
     }
@@ -37,6 +51,8 @@ export class ExtensionBrowser {
         '--enable-unsafe-extension-debugging', // enables the CDP Extensions domain
         '--remote-debugging-port=0', // a browser-level endpoint to call it on
       ],
+      ...(options.viewport && { viewport: options.viewport }),
+      ...(options.blockPageServiceWorkers && { serviceWorkers: 'block' as const }),
     });
     const serviceWorker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
     const extensionId = new URL(serviceWorker.url()).host;
@@ -44,10 +60,23 @@ export class ExtensionBrowser {
     return new ExtensionBrowser(context, extensionId, userDataDir, serviceWorker, cdp);
   }
 
-  /** Opens `url` in the first tab and returns the page with its chrome.tabs id. */
-  async openTab(url: string): Promise<{ page: Page; tabId: number }> {
+  /** The browser's product and version, e.g. `Chrome/159.0.8154.6`. */
+  async browserVersion(): Promise<string> {
+    const { product } = await this.cdp.send<{ product: string }>('Browser.getVersion', {});
+    return product;
+  }
+
+  /**
+   * Opens `url` in the first tab and returns the page with its chrome.tabs id.
+   * `waitUntil` as in page.goto; `domcontentloaded` for pages whose `load`
+   * may never fire (long-polling third parties).
+   */
+  async openTab(
+    url: string,
+    { waitUntil = 'load' }: { waitUntil?: 'load' | 'domcontentloaded' } = {},
+  ): Promise<{ page: Page; tabId: number }> {
     const page = this.context.pages()[0] ?? (await this.context.newPage());
-    await page.goto(url);
+    await page.goto(url, { waitUntil });
     await page.bringToFront();
     // chrome.tabs.query({ url }) would need host access we don't have, so read the active tab.
     const tabId = await this.serviceWorker.evaluate(async () => {
@@ -68,10 +97,25 @@ export class ExtensionBrowser {
     await this.cdp.send('Extensions.triggerAction', { id: this.extensionId, targetId: tab.targetId });
   }
 
-  /** Opens the side panel's page in a normal tab, aimed at `tabId`; Playwright can't drive the real side panel. */
-  async openPanel(tabId: number): Promise<Page> {
-    const panel = await this.context.newPage();
-    await panel.goto(`chrome-extension://${this.extensionId}/sidepanel.html?tabId=${tabId}`);
+  /**
+   * Opens the side panel's page in a normal tab, aimed at `tabId`; Playwright
+   * can't drive the real side panel. By default the tab opens in the page's
+   * window, which hides the page. `ownWindow` opens it in a window of its own
+   * instead, so the page stays the visible tab of its window, as it is beside
+   * the real side panel: a hidden page has its timers throttled and paints
+   * nothing, which would distort timings and thumbnails.
+   */
+  async openPanel(tabId: number, { ownWindow = false } = {}): Promise<Page> {
+    const url = `chrome-extension://${this.extensionId}/sidepanel.html?tabId=${tabId}`;
+    if (!ownWindow) {
+      const panel = await this.context.newPage();
+      await panel.goto(url);
+      return panel;
+    }
+    const opened = this.context.waitForEvent('page', (page) => page.url() === url);
+    await this.cdp.send('Target.createTarget', { url, newWindow: true });
+    const panel = await opened;
+    await panel.waitForLoadState();
     return panel;
   }
 

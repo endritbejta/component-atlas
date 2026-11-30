@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseCommand } from './args';
-import { DEFAULT_OUT_DIR } from './config';
+import { DEFAULT_ARCHIVE_DIR, DEFAULT_OUT_DIR } from './config';
 
 describe('parseCommand', () => {
   it('captures one URL with defaults', () => {
@@ -10,7 +10,22 @@ describe('parseCommand', () => {
       slug: 'example',
       viewport: { width: 1440, height: 900 },
       deep: false,
+      output: 'fixture',
       outDir: DEFAULT_OUT_DIR,
+    });
+  });
+
+  it('records archives into fixtures/archives unless told otherwise', () => {
+    expect(parseCommand(['--list', 'fixtures/corpus.txt', '--archive'], '/repo')).toMatchObject({
+      kind: 'list',
+      output: 'archive',
+      outDir: DEFAULT_ARCHIVE_DIR,
+    });
+    expect(
+      parseCommand(['https://a.test/', '--slug', 'a', '--archive', '--out', 'tmp'], '/repo'),
+    ).toMatchObject({
+      output: 'archive',
+      outDir: '/repo/tmp',
     });
   });
 

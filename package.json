@@ -16,7 +16,11 @@
     "test:e2e": "pnpm -r --workspace-concurrency=1 test:e2e",
     "capture": "tsx tools/capture/src/cli.ts",
     "atlas": "tsx tools/atlas/src/cli.ts",
-    "label": "tsx tools/label/server/main.ts"
+    "label": "tsx tools/label/server/main.ts",
+    "bench": "pnpm build && tsx apps/extension/e2e/bench/cli.ts",
+    "zip": "pnpm --filter @component-atlas/extension zip",
+    "test:page-errors": "pnpm build && ATLAS_CORPUS=1 pnpm --filter @component-atlas/extension exec playwright test corpus-errors",
+    "test:alignment": "pnpm build && ATLAS_CORPUS=1 pnpm --filter @component-atlas/extension exec playwright test corpus-alignment"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

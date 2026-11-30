@@ -33,6 +33,13 @@ export const SCROLL_SETTLE_TIMEOUT_MS = 1000;
  */
 export const OVERLAY_MEASURE_ENTRY = 'component-atlas:overlay-measure';
 
+/**
+ * Prefix of the User Timing measures each scan records in the panel
+ * (`scan-timeline.ts`): `component-atlas:scan` end to end, and one per stage
+ * (`:collect`, `:analyse`, `:render`). The benchmark reads them.
+ */
+export const SCAN_MEASURE_PREFIX = 'component-atlas:scan';
+
 // --- Page changes ---------------------------------------------------------------
 
 /** A burst of DOM mutations is reported to the panel once it has been quiet this long. */

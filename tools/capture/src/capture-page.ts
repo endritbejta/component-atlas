@@ -1,5 +1,7 @@
 import { snapshotSchema, type Snapshot } from '@component-atlas/schema';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
+// Type only: brings in the `__componentAtlas` global the bundle declares, for packages importing this one.
+import type {} from './browser-entry';
 import { extractorBundle } from './bundle';
 import { LOAD_TIMEOUT_MS, NAVIGATION_TIMEOUT_MS, SCREENSHOT_MAX_HEIGHT, SCREENSHOT_QUALITY } from './config';
 import { CaptureError } from './errors';
@@ -28,8 +30,16 @@ export interface CaptureResult {
  * pinned: viewport, pixel ratio, locale, time zone, colour scheme, motion.
  * bypassCSP lets the extractor bundle run on pages with a strict CSP.
  */
-export async function newCaptureContext(browser: Browser, viewport: Viewport): Promise<BrowserContext> {
+export async function newCaptureContext(
+  browser: Browser,
+  viewport: Viewport,
+  { recordHar }: { recordHar?: string } = {},
+): Promise<BrowserContext> {
   return browser.newContext({
+    // Archives the page's network traffic into a zip, bodies included, for offline replay.
+    ...(recordHar && {
+      recordHar: { path: recordHar, content: 'attach' as const, mode: 'minimal' as const },
+    }),
     viewport,
     deviceScaleFactor: 1,
     locale: 'en-US',

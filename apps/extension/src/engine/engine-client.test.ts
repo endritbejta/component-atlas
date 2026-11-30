@@ -3,6 +3,7 @@ import { createMemoryTransportPair, OperationError } from '@component-atlas/mess
 import { SNAPSHOT_VERSION, type NodeRecord, type Snapshot } from '@component-atlas/schema';
 import { describe, expect, it } from 'vitest';
 import { EngineClient, type EngineConnection } from './engine-client';
+import { snapshotFacts } from '../snapshot/snapshot-facts';
 import { serveEngine } from './serve-engine';
 
 /** html > body > three structurally identical <article>s, each with a heading and a paragraph. */
@@ -82,10 +83,69 @@ describe('EngineClient over the engine RPC', () => {
     const { client } = memoryEngine();
     const snapshot = cardsSnapshot();
 
+    const { analysis } = await client.analyze(snapshot);
+
+    expect(withoutTimings(analysis)).toEqual(withoutTimings(analyzeSnapshot(snapshot)));
+    expect(analysis.atoms.map((atom) => atom.instances)).toContainEqual([2, 5, 8]);
+  });
+
+  it("reports the snapshot's hash and statistics, computed where its nodes are", async () => {
+    const { client } = memoryEngine();
+    const snapshot = cardsSnapshot();
+
     const remote = await client.analyze(snapshot);
 
-    expect(withoutTimings(remote)).toEqual(withoutTimings(analyzeSnapshot(snapshot)));
-    expect(remote.atoms.map((atom) => atom.instances)).toContainEqual([2, 5, 8]);
+    expect(remote.snapshot).toEqual(await snapshotFacts(snapshot));
+    expect(remote.snapshot.stats.elements).toBe(11);
+  });
+
+  it('reassembles a snapshot streamed in several chunks, as a scan streams it', async () => {
+    const { client } = memoryEngine();
+    const snapshot = cardsSnapshot();
+    const upload = client.upload();
+    upload.add(0, snapshot.nodes.slice(0, 4));
+    upload.add(1, snapshot.nodes.slice(4, 9));
+    upload.add(2, snapshot.nodes.slice(9));
+
+    const { analysis } = await upload.analyze({ meta: snapshot.meta, chunkCount: 3 });
+
+    expect(withoutTimings(analysis)).toEqual(withoutTimings(analyzeSnapshot(snapshot)));
+  });
+
+  it('fails with `internal` when a chunk is missing or out of order', async () => {
+    const { client } = memoryEngine();
+    const snapshot = cardsSnapshot();
+    const gap = client.upload();
+    gap.add(0, snapshot.nodes.slice(0, 4));
+    gap.add(2, snapshot.nodes.slice(4));
+    const short = client.upload();
+    short.add(0, snapshot.nodes.slice(0, 4));
+
+    expect(await failureOf(gap.analyze({ meta: snapshot.meta, chunkCount: 2 }))).toMatchObject({
+      code: 'internal',
+      message: /chunk 2 arrived, expected 1/,
+    });
+    expect(await failureOf(short.analyze({ meta: snapshot.meta, chunkCount: 1 }))).toMatchObject({
+      code: 'internal',
+      message: /4\/11 nodes/,
+    });
+  });
+
+  it('drops an unfinished snapshot once another one starts streaming', async () => {
+    const { client } = memoryEngine();
+    const snapshot = cardsSnapshot();
+    const abandoned = client.upload();
+    abandoned.add(0, snapshot.nodes.slice(0, 4));
+    const next = client.upload();
+    next.add(0, snapshot.nodes);
+
+    await expect(next.analyze({ meta: snapshot.meta, chunkCount: 1 })).resolves.toMatchObject({
+      analysis: { counts: { nodes: 11 } },
+    });
+    expect(await failureOf(abandoned.analyze({ meta: snapshot.meta, chunkCount: 1 }))).toMatchObject({
+      code: 'internal',
+      message: /replaced or never sent/,
+    });
   });
 
   it('reports a broken snapshot as `invalid_snapshot`, not as a crash', async () => {
@@ -114,7 +174,9 @@ describe('EngineClient over the engine RPC', () => {
     connections[0]?.close('Engine worker failed: out of memory');
 
     expect(await failureOf(pending)).toMatchObject({ code: 'internal', message: /out of memory/ });
-    await expect(client.analyze(cardsSnapshot())).resolves.toMatchObject({ counts: { nodes: 11 } });
+    await expect(client.analyze(cardsSnapshot())).resolves.toMatchObject({
+      analysis: { counts: { nodes: 11 } },
+    });
     expect(connections).toHaveLength(2);
   });
 });

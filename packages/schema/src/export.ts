@@ -46,11 +46,19 @@ const exportedPartSchema = z.strictObject({
   coverage: ratio,
 });
 
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 /** `data:image/webp;base64,…`: the image itself, so the file stands alone. */
 export const THUMBNAIL_DATA_URI_PREFIX = `data:${THUMBNAIL_MIME};base64,`;
 
+/**
+ * A pattern rather than `startsWith`, which Zod's JSON Schema output renders
+ * as a non-standard `format` that strict validators reject.
+ */
+const thumbnailDataUri = z.string().regex(new RegExp(`^${escapeRegExp(THUMBNAIL_DATA_URI_PREFIX)}`));
+
 const exportedThumbnailSchema = z.strictObject({
-  dataUri: z.string().startsWith(THUMBNAIL_DATA_URI_PREFIX),
+  dataUri: thumbnailDataUri,
   width: z.number().int().positive(),
   height: z.number().int().positive(),
   /** Only the part of a larger-than-viewport instance that was in view. */
