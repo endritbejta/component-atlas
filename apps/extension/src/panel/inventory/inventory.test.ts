@@ -5,6 +5,7 @@ import { HighlightSync } from './highlight-sync';
 import {
   INITIAL_INVENTORY,
   desiredHighlights,
+  asEntries,
   filterInventory,
   inventoryReducer,
   toInventory,
@@ -52,40 +53,42 @@ const component = (
   ...extra,
 });
 
-const COMPONENTS = toInventory([
-  // Two atoms (with and without a badge): the instances of both are the component's.
-  component('a1', 'article(img, h3, span[price], button)', [10, 20, 30], {
-    atoms: ['a1'.padEnd(16, '0'), 'b1'.padEnd(16, '0')],
-    name: 'ProductCard',
-    category: 'card',
-    classTokens: ['product-card'],
-    variants: [
-      {
-        id: 'a1'.padEnd(16, '0'),
-        label: 'default',
-        differences: [],
-        atoms: ['a1'.padEnd(16, '0')],
-        instanceCount: 2,
-        instances: [10, 30],
-      },
-      {
-        id: 'b1'.padEnd(16, '0'),
-        label: '+ badge',
-        differences: ['+ badge'],
-        atoms: ['b1'.padEnd(16, '0')],
-        instanceCount: 1,
-        instances: [20],
-      },
-    ],
-  }),
-  component('a2', 'li(a)', [5, 6], { name: 'NavItem', category: 'navigation' }),
-  component('a3', 'nav(ul(li+))', [2], {
-    landmark: true,
-    role: 'navigation',
-    name: 'Navigation',
-    category: 'navigation',
-  }),
-]);
+const COMPONENTS = toInventory(
+  asEntries([
+    // Two atoms (with and without a badge): the instances of both are the component's.
+    component('a1', 'article(img, h3, span[price], button)', [10, 20, 30], {
+      atoms: ['a1'.padEnd(16, '0'), 'b1'.padEnd(16, '0')],
+      name: 'ProductCard',
+      category: 'card',
+      classTokens: ['product-card'],
+      variants: [
+        {
+          id: 'a1'.padEnd(16, '0'),
+          label: 'default',
+          differences: [],
+          atoms: ['a1'.padEnd(16, '0')],
+          instanceCount: 2,
+          instances: [10, 30],
+        },
+        {
+          id: 'b1'.padEnd(16, '0'),
+          label: '+ badge',
+          differences: ['+ badge'],
+          atoms: ['b1'.padEnd(16, '0')],
+          instanceCount: 1,
+          instances: [20],
+        },
+      ],
+    }),
+    component('a2', 'li(a)', [5, 6], { name: 'NavItem', category: 'navigation' }),
+    component('a3', 'nav(ul(li+))', [2], {
+      landmark: true,
+      role: 'navigation',
+      name: 'Navigation',
+      category: 'navigation',
+    }),
+  ]),
+);
 const idOf = (index: number) => COMPONENTS[index]?.component.id ?? '';
 
 const run = (...actions: InventoryAction[]): InventoryState =>

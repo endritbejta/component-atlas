@@ -1,16 +1,20 @@
 import { isOperationError } from '@component-atlas/messaging';
 import { scrollToOperation, type Atom, type DocumentRect, type NameEvidence } from '@component-atlas/schema';
+import type { ComponentMarks } from '@component-atlas/inventory';
 import { useEffect, useMemo, useState } from 'react';
 import { formatCount } from '../format';
 import type { InventoryComponent } from '../inventory/inventory-state';
 import { summariseStyle } from '../inventory/style-summary';
+import type { ComponentEdits } from '../overrides/use-component-edits';
 import type { PageClient } from '../page-client';
+import { ComponentEditBar } from './ComponentEditBar';
 
 interface ComponentDetailViewProps {
   entry: InventoryComponent;
   /** The analysis's atoms, to describe the component's members. */
   atoms: readonly Atom[];
-  page: PageClient;
+  /** Null when the live page cannot show this scan's instances. */
+  page: PageClient | null;
   /** Changes whenever the page reports DOM changes, so instance positions are measured again. */
   pageVersion: number;
   /** The variant whose instances alone are outlined, or null for all of them. */
@@ -18,10 +22,17 @@ interface ComponentDetailViewProps {
   /** Selecting the selected variant again outlines every instance again. */
   onSelectVariant: (variant: string) => void;
   onBack: () => void;
+  /** Rename, hide, merge and split; null for a saved scan, which is read-only. */
+  edits: ComponentEdits | null;
+  /** The other components of the inventory, to merge one into this. */
+  others: readonly InventoryComponent[];
 }
 
-/** `pending` until the first measure answers; `gone` once the page says the instance is no longer there. */
-type InstanceRect = DocumentRect | 'pending' | 'gone';
+/**
+ * `pending` until the first measure answers; `gone` once the page says the
+ * instance is no longer there; `offline` when no live page can be asked.
+ */
+type InstanceRect = DocumentRect | 'pending' | 'gone' | 'offline';
 
 const CONFIDENCE_COPY = { high: 'High', medium: 'Medium', low: 'Low' } as const;
 
@@ -29,18 +40,24 @@ const CONFIDENCE_COPY = { high: 'High', medium: 'Medium', low: 'Low' } as const;
  * One component: its name and why, its structure, the medoid's coarse style,
  * its confidence, its variants (selecting one outlines only its instances),
  * parts and member atoms, and its instances. Clicking an instance scrolls to
- * it and pulses it.
+ * it and pulses it. With `edits`, it also renames, hides, merges and splits.
  */
 export function ComponentDetailView({
-  entry: { component, colour },
+  entry,
   atoms,
   page,
   pageVersion,
   selectedVariant,
   onSelectVariant,
   onBack,
+  edits,
+  others,
 }: ComponentDetailViewProps) {
-  const [rects, setRects] = useState<InstanceRect[]>(() => component.instances.map(() => 'pending'));
+  const { component, colour, marks } = entry;
+  const [rects, setRects] = useState<InstanceRect[]>(() =>
+    component.instances.map(() => (page ? 'pending' : 'offline')),
+  );
+  const [editMessage, setEditMessage] = useState<string | null>(null);
   const style = useMemo(() => summariseStyle(component.styleSignature), [component.styleSignature]);
   const members = useMemo(() => {
     const byId = new Map(atoms.map((atom) => [atom.id, atom]));
@@ -48,6 +65,7 @@ export function ComponentDetailView({
   }, [atoms, component.atoms]);
 
   useEffect(() => {
+    if (!page) return;
     let current = true;
     page
       .measure(component.instances)
@@ -62,7 +80,7 @@ export function ComponentDetailView({
 
   const scrollTo = (index: number) => {
     const node = component.instances[index];
-    if (node === undefined) return;
+    if (node === undefined || !page) return;
     page.scrollTo(node, colour).catch((error: unknown) => {
       if (isOperationError(scrollToOperation, error) && error.code === 'not_on_page') {
         setRects((previous) => previous.map((rect, at) => (at === index ? 'gone' : rect)));
@@ -72,6 +90,11 @@ export function ComponentDetailView({
 
   const { confidence } = component;
   const omitted = component.instanceCount - component.instances.length;
+  const split = (atomIds: readonly string[]) => {
+    if (edits) void edits.split(component.id, atomIds).then(setEditMessage);
+  };
+  // The medoid is what the component is: it stays, and the variant holding it with it.
+  const splittable = edits !== null && component.atoms.length > 1;
   return (
     <section className="detail" data-testid="component-detail" data-component-id={component.id}>
       <header className="detail-head">
@@ -84,10 +107,26 @@ export function ComponentDetailView({
 
       <h2 className="detail-name" data-testid="detail-name">
         {component.name}
+        {marks.hidden && <span className="pill">hidden</span>}
       </h2>
       <p className="why-name" data-testid="name-evidence">
-        Why this name: {describeEvidence(component.nameEvidence)}
+        {describeName(component.nameEvidence, marks)}
       </p>
+      <EditNotes marks={marks} />
+      {edits && (
+        <ComponentEditBar
+          key={component.id}
+          entry={entry}
+          others={others}
+          edits={edits}
+          onResult={setEditMessage}
+        />
+      )}
+      {editMessage && (
+        <p className="notice" role="alert" data-testid="edit-error">
+          {editMessage}
+        </p>
+      )}
       <p className="descriptor-full">{component.descriptor}</p>
       <dl className="facts">
         <dt>Category</dt>
@@ -164,6 +203,19 @@ export function ComponentDetailView({
                 {variant.atoms.length > 1 && ` · ${formatCount(variant.atoms.length)} atoms`}
               </span>
             </button>
+            {splittable && !variant.atoms.includes(component.id) && (
+              <button
+                type="button"
+                className="link"
+                data-testid="split-variant"
+                title="Make this variant a component of its own"
+                onClick={() => {
+                  split(variant.atoms);
+                }}
+              >
+                Split off
+              </button>
+            )}
           </li>
         ))}
       </ul>
@@ -198,6 +250,19 @@ export function ComponentDetailView({
               {formatCount(atom.instanceCount)}
               {index === 0 && ' · medoid'}
             </span>
+            {splittable && index > 0 && (
+              <button
+                type="button"
+                className="link"
+                data-testid="split-atom"
+                title="Make this atom a component of its own"
+                onClick={() => {
+                  split([atom.id]);
+                }}
+              >
+                Split off
+              </button>
+            )}
           </li>
         ))}
       </ul>
@@ -215,7 +280,7 @@ export function ComponentDetailView({
                 data-node={node}
                 data-state={typeof rect === 'string' ? rect : 'present'}
                 data-rect={typeof rect === 'string' ? undefined : rect.join(' ')}
-                disabled={rect === 'gone'}
+                disabled={rect === 'gone' || rect === 'offline'}
                 onClick={() => {
                   scrollTo(index);
                 }}
@@ -223,6 +288,8 @@ export function ComponentDetailView({
                 <span className="index">{index + 1}</span>
                 {rect === 'gone' ? (
                   <span className="muted">instance no longer on page</span>
+                ) : rect === 'offline' ? (
+                  <span className="muted">not on the live page</span>
                 ) : rect === 'pending' ? (
                   <span className="muted">…</span>
                 ) : (
@@ -253,4 +320,22 @@ export function ComponentDetailView({
 function describeEvidence(evidence: NameEvidence): string {
   const qualifier = evidence.qualifier === null ? '' : `; set apart by ${evidence.qualifier}`;
   return `${evidence.signal} (${evidence.strength} ${evidence.rule} rule)${qualifier}`;
+}
+
+/** Why the component has its name: the engine's evidence, or the user's edit. */
+function describeName(evidence: NameEvidence, marks: ComponentMarks): string {
+  if (marks.renamedFrom !== null) return `Renamed by you; it was ${marks.renamedFrom}.`;
+  if (marks.splitFrom !== null) return `Split off ${marks.splitFrom} by you.`;
+  return `Why this name: ${describeEvidence(evidence)}`;
+}
+
+/** What the user's merges and splits changed, under the name. */
+function EditNotes({ marks }: { marks: ComponentMarks }) {
+  if (marks.mergedFrom.length === 0 && marks.splitInto.length === 0) return null;
+  return (
+    <p className="muted edit-notes" data-testid="edit-notes">
+      {marks.mergedFrom.length > 0 && `Merged in by you: ${marks.mergedFrom.join(', ')}. `}
+      {marks.splitInto.length > 0 && `Split off by you: ${marks.splitInto.join(', ')}.`}
+    </p>
+  );
 }

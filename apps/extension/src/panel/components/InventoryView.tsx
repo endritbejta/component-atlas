@@ -1,5 +1,6 @@
+import { isEdited } from '@component-atlas/inventory';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { useEffect, useRef, type Dispatch } from 'react';
+import { useEffect, useRef, type Dispatch, type ReactNode } from 'react';
 import { INVENTORY_OVERSCAN_ROWS, INVENTORY_ROW_HEIGHT_PX } from '../../config';
 import { formatCount } from '../format';
 import type { InventoryAction, InventoryComponent, InventoryState } from '../inventory/inventory-state';
@@ -9,11 +10,23 @@ interface InventoryViewProps {
   dispatch: Dispatch<InventoryAction>;
   visible: readonly InventoryComponent[];
   total: number;
+  /** Components the user hid: listed only while the Hidden toggle is on. */
+  hiddenCount: number;
   searchRef: React.RefObject<HTMLInputElement | null>;
+  /** More controls for the bar: the export buttons. */
+  actions?: ReactNode;
 }
 
 /** Search, the X-ray toggle and the virtualised list of components, most instances first. */
-export function InventoryView({ state, dispatch, visible, total, searchRef }: InventoryViewProps) {
+export function InventoryView({
+  state,
+  dispatch,
+  visible,
+  total,
+  hiddenCount,
+  searchRef,
+  actions,
+}: InventoryViewProps) {
   const listRef = useRef<HTMLDivElement>(null);
   // TanStack Virtual hands out new functions every render, so the React Compiler leaves this component alone.
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -55,6 +68,21 @@ export function InventoryView({ state, dispatch, visible, total, searchRef }: In
         >
           X-ray
         </button>
+        {hiddenCount > 0 && (
+          <button
+            type="button"
+            className={`toggle${state.showHidden ? ' on' : ''}`}
+            aria-pressed={state.showHidden}
+            data-testid="show-hidden"
+            title="List the components you marked “not a component”"
+            onClick={() => {
+              dispatch({ type: 'toggleHidden' });
+            }}
+          >
+            Hidden {formatCount(hiddenCount)}
+          </button>
+        )}
+        {actions}
       </div>
       <div className="list-head" aria-hidden="true">
         <span>
@@ -113,7 +141,7 @@ interface ComponentRowProps {
 }
 
 function ComponentRow({
-  entry: { component, colour },
+  entry: { component, colour, marks },
   index,
   top,
   cursor,
@@ -125,7 +153,7 @@ function ComponentRow({
       id={`component-${component.id}`}
       role="option"
       aria-selected={cursor}
-      className={`row${cursor ? ' cursor' : ''}${pinned ? ' pinned' : ''}`}
+      className={`row${cursor ? ' cursor' : ''}${pinned ? ' pinned' : ''}${marks.hidden ? ' hidden' : ''}`}
       style={{ transform: `translateY(${top}px)`, height: INVENTORY_ROW_HEIGHT_PX }}
       data-testid="component-row"
       data-component-id={component.id}
@@ -148,6 +176,12 @@ function ComponentRow({
         {component.category}
       </span>
       {component.landmark && <span className="pill">landmark</span>}
+      {marks.hidden && <span className="pill">hidden</span>}
+      {isEdited(marks) && !marks.hidden && (
+        <span className="pill edited" data-testid="edited" title="You changed this component">
+          edited
+        </span>
+      )}
       <span
         className="variant-count"
         data-testid="variant-count"

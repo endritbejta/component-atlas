@@ -4,8 +4,10 @@ export {
   NAME_STRENGTHS,
   REJECTION_REASONS,
   atomSchema,
+  componentNameSchema,
   componentSchema,
   confidenceSchema,
+  hash64Schema,
   nameEvidenceSchema,
   pageAnalysisSchema,
   partSchema,
@@ -42,6 +44,42 @@ export {
 } from './labels';
 export { analyzeOperation, type AnalyzeErrorCode } from './engine';
 export {
+  COMPONENT_EDITS,
+  EXPORT_SCHEMA,
+  EXPORT_SCHEMA_VERSION,
+  NAME_SOURCES,
+  exportedComponentSchema,
+  inventoryExportSchema,
+  type ComponentEdit,
+  type ExportedComponent,
+  type InventoryExport,
+  type NameSource,
+} from './export';
+export {
+  analysisRecordSchema,
+  overrideRecordSchema,
+  pageRecordSchema,
+  scanRecordSchema,
+  scanTimingsSchema,
+  snapshotStatsSchema,
+  type AnalysisRecord,
+  type OverrideRecord,
+  type PageRecord,
+  type ScanRecord,
+  type ScanTimings,
+  type SnapshotStats,
+} from './history';
+export {
+  OVERRIDE_KINDS,
+  UNMATCHED_REASONS,
+  componentRefSchema,
+  overrideSchema,
+  type ComponentRef,
+  type Override,
+  type OverrideKind,
+  type UnmatchedReason,
+} from './overrides';
+export {
   HIGHLIGHT_LAYERS,
   highlightClearOperation,
   highlightGroupSchema,
@@ -74,6 +112,7 @@ export {
   SCAN_CHUNK_NODES,
   SCAN_PHASES,
   scanOperation,
+  scanRequestSchema,
   type ScanErrorCode,
   type ScanPhase,
   type ScanProgress,

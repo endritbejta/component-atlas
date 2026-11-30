@@ -1,7 +1,5 @@
-import type { Snapshot } from '@component-atlas/schema';
-import { useMemo } from 'react';
+import type { SnapshotStats } from '@component-atlas/schema';
 import { formatCount, formatDuration, formatKilobytes } from '../format';
-import { snapshotStats } from '../snapshot-stats';
 
 const PHASES = [
   ['stabilise', 'Waiting for the page'],
@@ -11,9 +9,8 @@ const PHASES = [
   ['total', 'Total'],
 ] as const;
 
-export function SnapshotStatsView({ snapshot }: { snapshot: Snapshot }) {
-  const stats = useMemo(() => snapshotStats(snapshot), [snapshot]);
-
+/** The snapshot's statistics; `url` is the page's history key (origin and path). */
+export function SnapshotStatsView({ stats, url }: { stats: SnapshotStats; url: string }) {
   return (
     <section data-testid="snapshot-stats">
       <dl className="stats">
@@ -48,7 +45,7 @@ export function SnapshotStatsView({ snapshot }: { snapshot: Snapshot }) {
         {stats.omitted > 0 && `${formatCount(stats.omitted)} repeated list items counted, not extracted. `}
         {stats.shadowRoots > 0 &&
           `Includes ${formatCount(stats.shadowRoots)} shadow ${stats.shadowRoots === 1 ? 'root' : 'roots'}. `}
-        {stats.url}
+        {url}
       </p>
     </section>
   );

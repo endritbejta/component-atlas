@@ -48,3 +48,22 @@ export const INVENTORY_ROW_HEIGHT_PX = 26;
 
 /** Rows rendered beyond the visible ones, so fast scrolling shows no blank rows. */
 export const INVENTORY_OVERSCAN_ROWS = 12;
+
+// --- Local history (IndexedDB) ------------------------------------------------------
+
+/** The IndexedDB database on the extension's origin; its schema is `MIGRATIONS` in packages/storage. */
+export const HISTORY_DATABASE_NAME = 'component-atlas';
+
+/**
+ * Scans kept per page (the plan's FR-10 asks for 20), and the size all of
+ * them may take together, oldest first out. On the 20-page corpus an analysis
+ * is 56 KB (median) to 186 KB (docs-python, 7,023 elements), so the cap holds
+ * some 500 to 1,800 scans and stays far under the quota Chrome gives an
+ * extension without `unlimitedStorage`.
+ */
+export const HISTORY_RETENTION = { maxScansPerPage: 20, maxTotalBytes: 100 * 1024 * 1024 } as const;
+
+// --- Export ---------------------------------------------------------------------
+
+/** Prefix of downloaded export files: `component-atlas-shop.example.com-shoes-20261129T101500Z.json`. */
+export const EXPORT_FILE_PREFIX = 'component-atlas';

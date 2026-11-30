@@ -1,25 +1,64 @@
-import { useRef } from 'react';
+import {
+  InventoryError,
+  applyOverrides,
+  type Inventory,
+  type LoggedOverride,
+} from '@component-atlas/inventory';
+import type { PageAnalysis } from '@component-atlas/schema';
+import { useMemo, useRef } from 'react';
 import { PAGE_CHANGED_NOTICE_RATIO } from '../../config';
+import type { ScanDraft } from '../history/scan-record';
+import type { OverridesController } from '../history/use-overrides';
 import { useInventory } from '../inventory/use-inventory';
 import { useShortcuts } from '../inventory/use-shortcuts';
+import { useComponentEdits } from '../overrides/use-component-edits';
+import type { PageClient } from '../page-client';
 import { usePageChanges } from '../use-page-changes';
-import type { ScanOutcome } from '../use-scan';
 import { ComponentDetailView } from './ComponentDetailView';
+import { ExportButtons } from './ExportButtons';
 import { InventoryView } from './InventoryView';
+import { OverridesBar } from './OverridesBar';
+import { SavedScanNotice, type OutlineState } from './SavedScanNotice';
 import { ScanSummaryView } from './ScanSummaryView';
 
-interface ScanResultViewProps {
-  outcome: ScanOutcome;
-  pageGone: boolean;
-  onRescan: () => void;
+/** A scan the inventory can show: the one just made, or a saved one. */
+export interface InventorySource {
+  scan: ScanDraft;
+  analysis: PageAnalysis;
+  /** The page to outline instances on; null when the live page cannot show this scan's. */
+  page: PageClient | null;
+  /** Null for the live scan; for a saved one, whether the live page can outline it. */
+  saved: OutlineState | null;
 }
 
-/** A finished scan: its summary, page notices, and the inventory or one component's detail. */
-export function ScanResultView({ outcome, pageGone, onRescan }: ScanResultViewProps) {
-  const { analysis, page } = outcome;
+interface ScanResultViewProps {
+  source: InventorySource;
+  /** The page's override log: applied to every scan of it, editable on the live one. */
+  overrides: OverridesController;
+  pageGone: boolean;
+  onRescan: () => void;
+  onBackToLive?: (() => void) | undefined;
+}
+
+/**
+ * A scan's inventory with the user's overrides applied: its summary, page
+ * notices, the overrides bar, and the list or one component's detail.
+ */
+export function ScanResultView({ source, overrides, pageGone, onRescan, onBackToLive }: ScanResultViewProps) {
+  const { analysis, page, saved, scan } = source;
+  const readOnly = saved !== null;
+  const { inventory, failure } = useMemo(() => applyLog(analysis, overrides.log), [analysis, overrides.log]);
+  const edits = useComponentEdits(inventory, overrides);
   const searchRef = useRef<HTMLInputElement>(null);
-  const { state, dispatch, visible, inventory, openComponent, cursorComponent, highlightError } =
-    useInventory(analysis.components, page);
+  const {
+    state,
+    dispatch,
+    visible,
+    inventory: listed,
+    openComponent,
+    cursorComponent,
+    highlightError,
+  } = useInventory(inventory.entries, page);
   const change = usePageChanges(page);
   useShortcuts({
     dispatch,
@@ -28,37 +67,50 @@ export function ScanResultView({ outcome, pageGone, onRescan }: ScanResultViewPr
     cursorComponent: cursorComponent?.component.id,
     detailOpen: openComponent !== undefined,
   });
+  const hiddenCount = listed.filter(({ marks }) => marks.hidden).length;
 
   return (
     <>
-      <ScanSummaryView outcome={outcome} />
-      {pageGone ? (
+      <ScanSummaryView analysis={analysis} scan={scan} />
+      {saved !== null && (
+        <SavedScanNotice
+          scannedAt={scan.scannedAt}
+          outlines={saved}
+          onRescan={onRescan}
+          onBackToLive={onBackToLive}
+        />
+      )}
+      {saved === null && pageGone && (
         <p className="notice" role="status" data-testid="page-gone">
           The page navigated or reloaded, so highlights are off.{' '}
           <button type="button" className="link" onClick={onRescan}>
             Scan again
           </button>
         </p>
-      ) : (
-        change &&
-        change.mutatedRatio >= PAGE_CHANGED_NOTICE_RATIO && (
-          <p className="notice" role="status" data-testid="page-changed">
-            {Math.round(change.mutatedRatio * 100)}% of the page changed since the scan.{' '}
-            <button type="button" className="link" onClick={onRescan}>
-              Rescan
-            </button>
-          </p>
-        )
+      )}
+      {saved === null && !pageGone && change && change.mutatedRatio >= PAGE_CHANGED_NOTICE_RATIO && (
+        <p className="notice" role="status" data-testid="page-changed">
+          {Math.round(change.mutatedRatio * 100)}% of the page changed since the scan.{' '}
+          <button type="button" className="link" onClick={onRescan}>
+            Rescan
+          </button>
+        </p>
       )}
       {highlightError && !pageGone && (
         <p className="notice" role="status">
           Highlighting failed: {highlightError}
         </p>
       )}
+      {failure && (
+        <p className="notice" role="alert" data-testid="overrides-failed">
+          Your overrides could not be applied to this scan, so it is shown without them: {failure}
+        </p>
+      )}
+      <OverridesBar inventory={inventory} overrides={overrides} readOnly={readOnly} />
       {openComponent ? (
         <ComponentDetailView
           entry={openComponent}
-          atoms={analysis.atoms}
+          atoms={inventory.atoms}
           page={page}
           pageVersion={change?.mutatedNodes ?? 0}
           selectedVariant={state.variant}
@@ -68,16 +120,37 @@ export function ScanResultView({ outcome, pageGone, onRescan }: ScanResultViewPr
           onBack={() => {
             dispatch({ type: 'close' });
           }}
+          edits={readOnly ? null : edits}
+          others={listed.filter(({ component }) => component.id !== openComponent.component.id)}
         />
       ) : (
         <InventoryView
           state={state}
           dispatch={dispatch}
           visible={visible}
-          total={inventory.length}
+          total={state.showHidden ? listed.length : listed.length - hiddenCount}
+          hiddenCount={hiddenCount}
           searchRef={searchRef}
+          actions={<ExportButtons inventory={inventory} scan={scan} />}
         />
       )}
     </>
   );
+}
+
+/**
+ * The log applied to the analysis. An analysis that breaks its own invariants
+ * (a stored one, say) cannot take overrides: it is shown as the engine left
+ * it, which needs none of the invariants, and the panel says why.
+ */
+function applyLog(
+  analysis: PageAnalysis,
+  log: readonly LoggedOverride[],
+): { inventory: Inventory; failure: string | null } {
+  try {
+    return { inventory: applyOverrides(analysis, log), failure: null };
+  } catch (error) {
+    if (!(error instanceof InventoryError)) throw error;
+    return { inventory: applyOverrides(analysis, []), failure: error.message };
+  }
 }

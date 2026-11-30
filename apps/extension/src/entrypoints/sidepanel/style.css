@@ -11,6 +11,9 @@
   --accent-fg: #ffffff;
   --warn-bg: #fff4e5;
   --warn-fg: #7a4b00;
+  --danger: #b42318;
+  --info-bg: #eaf1ff;
+  --info-fg: #1f3f8a;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font:
     12px/1.4 system-ui,
@@ -30,6 +33,9 @@
     --accent-fg: #10131a;
     --warn-bg: #3a2c12;
     --warn-fg: #ffd28a;
+    --danger: #ff8f84;
+    --info-bg: #1d2840;
+    --info-fg: #b8cbff;
   }
 }
 
@@ -512,4 +518,136 @@ code {
   min-width: 3ch;
   color: var(--muted);
   text-align: right;
+}
+
+/* --- History, overrides and export ---------------------------------------------- */
+
+.notice.saved {
+  background: var(--info-bg);
+  color: var(--info-fg);
+}
+
+button.danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--bg);
+}
+
+.export {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.overrides {
+  margin: 6px 10px 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.overrides-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.overrides .warn {
+  color: var(--warn-fg);
+}
+
+.unmatched {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.unmatched li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.row.hidden .name {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.pill.edited {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.edit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0;
+}
+
+.rename-input {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+}
+
+.edit-notes {
+  margin: 2px 0;
+}
+
+.history {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 6px 10px 10px;
+}
+
+.history h3 {
+  margin: 10px 0 2px;
+  font-size: 12px;
+}
+
+.history-key {
+  margin: 0 0 4px;
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.scans,
+.site-pages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.scan.shown .scan-time {
+  font-weight: 600;
+}
+
+.scan .muted {
+  flex: 1;
+}
+
+.history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
 }
