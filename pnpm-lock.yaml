@@ -350,6 +350,9 @@ importers:
       '@component-atlas/schema':
         specifier: workspace:*
         version: link:../../packages/schema
+      happy-dom:
+        specifier: 21.0.4
+        version: 21.0.4
     devDependencies:
       '@component-atlas/inventory':
         specifier: workspace:*

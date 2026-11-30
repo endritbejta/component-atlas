@@ -1,0 +1,125 @@
+{
+  "labelsVersion": 1,
+  "snapshot": {
+    "sha256": "cbb261aeb524d60fd2fc989b645e2bf7a333861580f5835f49637b8e40a05fa6",
+    "nodeCount": 1696,
+    "extractorVersion": "0.1.0"
+  },
+  "status": "draft",
+  "reviewedBy": null,
+  "components": [
+    {
+      "id": "site-header",
+      "name": "Header",
+      "synonyms": ["NavBar", "SiteHeader"],
+      "category": "layout",
+      "instances": [4],
+      "notes": "Draft: the sticky top bar (node 4)"
+    },
+    {
+      "id": "nav-link",
+      "name": "NavLink",
+      "synonyms": ["NavItem", "HeaderLink"],
+      "category": "navigation",
+      "instances": [16, 17, 18, 19, 20, 21],
+      "notes": "Draft: a in the header nav: Docs, Play, Blog, Showcase, Partners, Plus (Plus is a highlighted variant)"
+    },
+    {
+      "id": "icon-link",
+      "name": "IconLink",
+      "synonyms": ["SocialLink", "GitHubLink"],
+      "category": "control",
+      "instances": [27],
+      "notes": "Draft: GitHub icon link (node 27)"
+    },
+    {
+      "id": "search-button",
+      "name": "SearchButton",
+      "synonyms": ["QuickSearch", "Search", "CommandPaletteTrigger"],
+      "category": "form",
+      "instances": [13, 50],
+      "notes": "Draft: search triggers: header ⌘K button and hero Quick search"
+    },
+    {
+      "id": "button",
+      "name": "Button",
+      "synonyms": ["PillButton", "PrimaryButton", "CTAButton"],
+      "category": "control",
+      "instances": [49, 221],
+      "notes": "Draft: black pill links: Get started, Become a sponsor"
+    },
+    {
+      "id": "code-window",
+      "name": "CodeWindow",
+      "synonyms": ["CodeBlock", "Editor", "CodeExample"],
+      "category": "content",
+      "instances": [57, 474, 1210, 1340, 1492],
+      "notes": "Draft: div.rounded-xl.bg-gray-950: hero, CSS variables, Cascade layers, Container queries and the build editor (with tabs is a variant)"
+    },
+    {
+      "id": "sponsor-tile",
+      "name": "SponsorLogo",
+      "synonyms": ["LogoTile", "Sponsor", "LogoItem"],
+      "category": "media",
+      "instances": [231, 234, 237, 240, 243, 246, 249, 252, 255, 258, 261, 264, 267, 270, 273, 276, 279, 282, 285, 288, 291, 294, 297, 300, 303, 306, 309, 312, 315, 318, 321, 324, 327],
+      "notes": "Draft: li of the sponsors grid (ul.grid > li above the features)"
+    },
+    {
+      "id": "feature-card",
+      "name": "FeatureCard",
+      "synonyms": ["Card", "FeatureDemo", "BentoCard"],
+      "category": "card",
+      "instances": [341, 401, 442, 464, 587, 1119, 1149, 1200, 1271, 1330, 1436, 1466],
+      "notes": "Draft: div.col-span-full.outline: illustration, title, text and a live demo (widths are variants)"
+    },
+    {
+      "id": "person-row",
+      "name": "PersonRow",
+      "synonyms": ["UserListItem", "ListItem", "ContactRow"],
+      "category": "list-item",
+      "instances": [1287, 1293, 1299, 1305, 1312, 1318, 1324],
+      "notes": "Draft: rows of the ltr and rtl lists in Logical properties: the first ancestor of each img.size-12 wider than 200 px"
+    },
+    {
+      "id": "easing-row",
+      "name": "EasingRow",
+      "synonyms": ["SliderRow", "TransitionDemoRow"],
+      "category": "list-item",
+      "instances": [1160, 1170, 1180, 1190],
+      "notes": "Draft: rows of the Transitions demo: the parent of each svg.size-16 curve"
+    },
+    {
+      "id": "file-tab",
+      "name": "Tab",
+      "synonyms": ["FileTab", "EditorTab"],
+      "category": "navigation",
+      "instances": [1503, 1504, 1505, 1588, 1595],
+      "notes": "Draft: button in a [aria-label=Tab Bar]: index.html, app.css, package.json, Terminal, build.css"
+    },
+    {
+      "id": "showcase-tile",
+      "name": "ShowcaseTile",
+      "synonyms": ["ShowcaseCard", "SiteThumbnail"],
+      "category": "media",
+      "instances": [1611, 1613, 1615, 1618, 1620, 1622, 1625, 1627, 1629, 1632, 1634, 1636, 1639, 1641, 1643],
+      "notes": "Draft: a.opacity-75 in the Tailwind in the wild masonry grid"
+    },
+    {
+      "id": "footer",
+      "name": "Footer",
+      "synonyms": ["SiteFooter"],
+      "category": "layout",
+      "instances": [1647],
+      "notes": "Draft: footer"
+    },
+    {
+      "id": "footer-link",
+      "name": "FooterLink",
+      "synonyms": ["NavLink"],
+      "category": "navigation",
+      "instances": [1652, 1654, 1656, 1658, 1663, 1665, 1667, 1669, 1674, 1676],
+      "notes": "Draft: li in the footer columns"
+    }
+  ],
+  "notes": "Draft from the screenshot and DOM. Tailwind utility classes name nothing, so components are pinned by structure or node id; each note says which. The twelve feature cards hold live demos made of real DOM; only clearly repeated units are labelled inside them (the people rows of Logical properties, the easing rows of Transitions) and the reviewer should decide whether more count. The showcase tiles render blank in the screenshot (their images had not loaded) and are labelled from the DOM. Section eyebrows, headings and the utility-class captions are typography. Left out: the version picker, the Mobile/sm/md/lg ruler, the colour swatches and the three-way theme switch in the footer."
+}

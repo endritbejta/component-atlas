@@ -1,0 +1,173 @@
+{
+  "labelsVersion": 1,
+  "snapshot": {
+    "sha256": "5cf4968a257098650ab5487c4601c04a78335d590d310d98c1e3bf4feed670a8",
+    "nodeCount": 1953,
+    "extractorVersion": "0.1.0"
+  },
+  "status": "draft",
+  "reviewedBy": null,
+  "components": [
+    {
+      "id": "announcement-bar",
+      "name": "AnnouncementBar",
+      "synonyms": ["Banner", "PromoBar"],
+      "category": "layout",
+      "instances": [2],
+      "notes": "Draft: the Black Friday bar (node 2)"
+    },
+    {
+      "id": "site-header",
+      "name": "Header",
+      "synonyms": ["NavBar", "SiteHeader"],
+      "category": "layout",
+      "instances": [16],
+      "notes": "Draft: [data-testid=header-desktop]: the floating bar"
+    },
+    {
+      "id": "nav-link",
+      "name": "NavLink",
+      "synonyms": ["NavItem", "MenuTrigger"],
+      "category": "navigation",
+      "instances": [22, 23, 24, 25],
+      "notes": "Draft: children of [data-testid=desktop-nav-container]: links and menu triggers"
+    },
+    {
+      "id": "icon-button",
+      "name": "IconButton",
+      "synonyms": ["HeaderIcon", "CartButton", "SearchButton"],
+      "category": "control",
+      "instances": [30, 33],
+      "notes": "Draft: header search link and cart button"
+    },
+    {
+      "id": "breadcrumb",
+      "name": "Breadcrumb",
+      "synonyms": ["Breadcrumbs"],
+      "category": "navigation",
+      "instances": [184],
+      "notes": "Draft: nav[aria-label=breadcrumbs]"
+    },
+    {
+      "id": "breadcrumb-item",
+      "name": "BreadcrumbItem",
+      "synonyms": [],
+      "category": "navigation",
+      "instances": [186, 188],
+      "notes": "Draft: li in the breadcrumbs"
+    },
+    {
+      "id": "collection-hero",
+      "name": "CollectionHero",
+      "synonyms": ["Hero", "Banner", "CollectionHeader"],
+      "category": "layout",
+      "instances": [177],
+      "notes": "Draft: the image header with breadcrumbs, title and text (node 177)"
+    },
+    {
+      "id": "filter-button",
+      "name": "FilterButton",
+      "synonyms": ["Button", "FilterToggle"],
+      "category": "control",
+      "instances": [202],
+      "notes": "Draft: the Filter (34 products) button (node 202)"
+    },
+    {
+      "id": "segmented-item",
+      "name": "SegmentedControlItem",
+      "synonyms": ["ToggleGroupItem", "Tab", "Pill"],
+      "category": "control",
+      "instances": [211, 212],
+      "notes": "Draft: a.btn in the Men/Women switch"
+    },
+    {
+      "id": "sort-select",
+      "name": "SortSelect",
+      "synonyms": ["Select", "Dropdown"],
+      "category": "form",
+      "instances": [214],
+      "notes": "Draft: select[name=sort_by]"
+    },
+    {
+      "id": "product-card",
+      "name": "ProductCard",
+      "synonyms": ["ProductTile", "Card"],
+      "category": "card",
+      "instances": [218, 246, 278, 307, 338, 368, 396, 425, 457, 479, 504, 526, 552, 585, 610, 637, 664, 689, 715, 741, 768, 797, 822, 850, 878, 907, 932, 963, 988, 1012, 1037, 1062, 1086, 1110],
+      "notes": "Draft: div.ab-qa-card (all 34 products)"
+    },
+    {
+      "id": "badge",
+      "name": "Badge",
+      "synonyms": ["Tag", "Pill", "ProductBadge"],
+      "category": "indicator",
+      "instances": [250, 311, 342, 372, 429, 461, 483, 556, 557, 589, 614, 641, 668, 693, 745, 772, 801, 826, 854, 882, 911, 936, 967, 992, 1016, 1041, 1066, 1067, 1090, 1091, 1114, 1115],
+      "notes": "Draft: badges in the corner of a card: NEW, FINAL SALE, New Color, Final Few"
+    },
+    {
+      "id": "quick-add-button",
+      "name": "QuickAddButton",
+      "synonyms": ["AddToCartButton", "Button"],
+      "category": "control",
+      "instances": [225, 255, 285, 316, 347, 377, 403, 434, 466, 488, 511, 533, 562, 594, 619, 646, 673, 698, 722, 750, 777, 806, 831, 859, 887, 916, 941, 972, 997, 1021, 1046, 1072, 1096, 1120],
+      "notes": "Draft: button.ab-qa-link"
+    },
+    {
+      "id": "color-swatch",
+      "name": "ColorSwatch",
+      "synonyms": ["Swatch", "ColorOption"],
+      "category": "form",
+      "instances": [237, 239, 241, 243, 245, 268, 270, 272, 274, 276, 297, 299, 301, 303, 305, 329, 331, 333, 335, 337, 359, 361, 363, 365, 367, 389, 391, 393, 395, 415, 417, 419, 421, 423, 447, 449, 451, 453, 455, 478, 501, 503, 523, 525, 545, 547, 549, 551, 575, 577, 579, 581, 583, 607, 609, 632, 634, 636, 659, 661, 663, 686, 688, 710, 712, 714, 734, 736, 738, 740, 763, 765, 767, 790, 792, 794, 796, 819, 821, 843, 845, 847, 849, 871, 873, 875, 877, 900, 902, 904, 906, 929, 931, 954, 956, 958, 960, 962, 985, 987, 1009, 1011, 1034, 1036, 1059, 1061, 1085, 1109, 1133],
+      "notes": "Draft: swatch labels under each card (selected is a variant)"
+    },
+    {
+      "id": "accordion-item",
+      "name": "AccordionItem",
+      "synonyms": ["FaqItem", "Disclosure"],
+      "category": "list-item",
+      "instances": [1151, 1157, 1163, 1169],
+      "notes": "Draft: children of the divide-y FAQ list"
+    },
+    {
+      "id": "value-card",
+      "name": "ValuePropCard",
+      "synonyms": ["FeatureCard", "Card"],
+      "category": "card",
+      "instances": [1177, 1181, 1185],
+      "notes": "Draft: the three white cards above the footer"
+    },
+    {
+      "id": "footer",
+      "name": "Footer",
+      "synonyms": ["SiteFooter"],
+      "category": "layout",
+      "instances": [1190],
+      "notes": "Draft: footer"
+    },
+    {
+      "id": "footer-link",
+      "name": "FooterLink",
+      "synonyms": ["NavLink"],
+      "category": "navigation",
+      "instances": [1204, 1206, 1208, 1215, 1217, 1219, 1221, 1228, 1230, 1232, 1234, 1236, 1238, 1240, 1242, 1245, 1247],
+      "notes": "Draft: li in the footer link columns"
+    },
+    {
+      "id": "social-link",
+      "name": "SocialLink",
+      "synonyms": ["SocialIcon", "IconLink"],
+      "category": "control",
+      "instances": [1252, 1255, 1258, 1261, 1264, 1267],
+      "notes": "Draft: a.social-icon"
+    },
+    {
+      "id": "legal-link",
+      "name": "LegalLink",
+      "synonyms": ["FooterLink"],
+      "category": "navigation",
+      "instances": [1277, 1325, 1720, 1898, 1920, 1921],
+      "notes": "Draft: links in the bottom bar after the copyright"
+    }
+  ],
+  "notes": "Draft from the screenshot and DOM. Product card parts (image, name, colour name, price) belong to ProductCard; the badge, the Quick add button and the colour swatches are reusable and labelled apart. The \"+N\" more-colours links are left out. The shipping-country modal is open in the capture; it is one instance and is not labelled, nor is the \"Browse this collection?\" chat bubble. The cart drawer and the mega menus are closed (off-screen or hidden) and are not labelled. The four nested header wrappers have no box of their own, so the header is labelled on its visible bar."
+}

@@ -12,7 +12,8 @@
   "dependencies": {
     "@component-atlas/engine": "workspace:*",
     "@component-atlas/eval": "workspace:*",
-    "@component-atlas/schema": "workspace:*"
+    "@component-atlas/schema": "workspace:*",
+    "happy-dom": "21.0.4"
   },
   "devDependencies": {
     "@component-atlas/inventory": "workspace:*",

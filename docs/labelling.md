@@ -48,12 +48,45 @@ and never to copy its groups: labels copied from the engine would score the engi
 - **Product mock-ups** (Linear's app screenshots made of real DOM) are rendered UI. Label their
   clearly repeated units, and say in the page notes how far you went.
 - **Hidden menus and dialogs** are not candidates and are not labelled.
+- **Visually hidden and off-screen nodes** (`sr-only` text, slides parked above the page) are not
+  labelled either: nobody sees them on the screenshot.
+
+## Writing labels from selectors
+
+Labels point at node indices; you think in DevTools selectors. `pnpm atlas select` turns one into
+the other, from the frozen snapshot alone (tags, classes and the kept attributes `type`, `href`,
+`aria-label`, `data-testid`, `name`; never text, `id` or other attributes):
+
+```bash
+pnpm atlas select fixtures/pages/news-hn 'tr.athing'
+```
+
+It prints the matching ids, ready for `instances`, and one line per match with its box, selector
+path and text, to check against the screenshot. It never runs the engine. Record the selector in
+the component's `notes` (`Draft: tr.athing`), so a reviewer can re-run it.
+
+## Checking labels
+
+```bash
+pnpm atlas check-labels [--page <slug>]
+```
+
+Checks every `labels.json` under `fixtures/pages` (in the eval corpus or not) and exits 1 on a
+problem. Beyond the schema (unique ids, no node in two components, every index in range) and the
+snapshot hash, it flags labelled nodes that are inside a hidden menu or dialog, have an empty box,
+lie above or left of the page (`sr-only`, parked slides), or share their box with a labelled
+ancestor (a wrapper and its only child labelled twice). A corpus page without labels fails too.
+`pnpm test:unit` runs the same check over the committed corpus.
 
 ## Reviewing the draft labels
 
-The 10 files in the eval corpus (`fixtures/eval-corpus.json`) are drafts. They were written from
-DOM selectors chosen while reading each screenshot, and every component's `notes` gives its
-selector. To review them:
+All 20 files in the eval corpus (`fixtures/eval-corpus.json`) are drafts, none reviewed. They were
+written from DOM selectors chosen while reading each screenshot, never from engine output, and
+every component's `notes` gives its selector. The first 10 came with task 4; the other 10
+(shop-allbirds, shop-gymshark, saas-stripe, saas-tailwindcss, docs-angular, docs-svelte, news-npr,
+news-techcrunch, dash-mui, dash-vuestic) with task 11, resolved with `pnpm atlas select`.
+`docs/label-review-guide.md` lists, per page, what was labelled, what was ambiguous and what to check
+first. To review them:
 
 ```bash
 pnpm label
@@ -69,11 +102,20 @@ Open the printed URL, then for each page:
 4. Enter your name as Reviewer and press `⇧R`. This marks the page reviewed and saves it.
 
 A page takes roughly 10–20 minutes when the draft is close, and up to an hour for the big ones
-(docs-python, saas-linear, saas-nuxt). After reviewing, run `pnpm atlas eval`: relabelled pages show
+(docs-python, saas-linear, saas-nuxt, shop-gymshark, news-npr, saas-stripe). After reviewing, run `pnpm atlas eval`: relabelled pages show
 as `relabelled`. Then run `pnpm atlas eval --update-baseline` to accept their new scores.
 
 ## Held-out pages
 
-`fixtures/eval-corpus.json` marks 3 pages `held-out` (shop-scrapeme-woo, docs-vue, dash-shadcn).
+`fixtures/eval-corpus.json` marks 6 of the 20 pages `held-out`, one or two per category:
+shop-scrapeme-woo, shop-allbirds, saas-tailwindcss, docs-vue, news-techcrunch and dash-shadcn.
+
+The first three (shop-scrapeme-woo, docs-vue, dash-shadcn) were chosen by task 4. Task 11 chose the
+other three before writing any label or running the eval, by a content-blind rule: among the new
+pages of a category, the one with the lowest `sha256(slug)`. SaaS and news had no held-out page, so
+they got saas-tailwindcss and news-techcrunch; the third slot went to the lowest hash among the new
+e-commerce, docs and dashboard pages, shop-allbirds. Do not move pages between splits after
+seeing scores.
+
 Look at the tuning set only while tuning thresholds. Check the held-out scores afterwards: a gain
 on tuning pages that does not show on held-out pages is overfitting.

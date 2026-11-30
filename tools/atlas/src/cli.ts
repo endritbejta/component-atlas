@@ -4,10 +4,13 @@ import { EvalError, formatEvalReport } from '@component-atlas/eval';
 import { USAGE, parseCommand, type Command, type FixtureSelection } from './args';
 import { classCensus, formatClassCensus } from './class-census';
 import { AtlasError } from './errors';
+import { checkLabelFiles, hasFailures } from './check-labels-run';
 import { acceptBaseline, runEval } from './eval-run';
 import { REPO_ROOT, listFixtureDirs, loadFixture, type Fixture } from './fixtures';
 import { PUBLISHED_SCHEMA_FILE, checkPublishedSchema, writePublishedSchema } from './json-schema';
 import { formatCorpusSummary, formatPageReport, type SummaryRow } from './format';
+import { formatLabelChecks, formatSelection } from './label-format';
+import { snapshotDom } from './snapshot-dom';
 
 async function loadSelection(target: FixtureSelection): Promise<Fixture[]> {
   const dirs = target.kind === 'one' ? [target.dir] : await listFixtureDirs(target.pagesDir);
@@ -51,9 +54,23 @@ async function runSchemaCommand({ write }: Extract<Command, { kind: 'schema' }>)
   process.exitCode = 1;
 }
 
+async function runSelectCommand({ dir, selector }: Extract<Command, { kind: 'select' }>): Promise<void> {
+  const { snapshot } = await loadFixture(dir);
+  process.stdout.write(formatSelection(snapshot, selector, snapshotDom(snapshot).select(selector)));
+}
+
+/** A problem exits 1, so the check can gate like the eval does. */
+async function runCheckLabelsCommand({ page }: Extract<Command, { kind: 'check-labels' }>): Promise<void> {
+  const checks = await checkLabelFiles({ page });
+  process.stdout.write(formatLabelChecks(checks));
+  if (hasFailures(checks)) process.exitCode = 1;
+}
+
 async function run(command: Command): Promise<void> {
   if (command.kind === 'eval') return runEvalCommand(command);
   if (command.kind === 'schema') return runSchemaCommand(command);
+  if (command.kind === 'select') return runSelectCommand(command);
+  if (command.kind === 'check-labels') return runCheckLabelsCommand(command);
   const fixtures = await loadSelection(command.target);
   switch (command.kind) {
     case 'report': {

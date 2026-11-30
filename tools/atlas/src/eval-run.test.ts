@@ -38,8 +38,9 @@ describe('pnpm atlas eval', () => {
   });
 
   it('rejects a page outside the eval corpus', async () => {
-    await expect(runEval({ page: 'shop-allbirds' })).rejects.toThrow(
-      'shop-allbirds is not in the eval corpus',
+    // Every captured page is in the corpus now, so the example is a slug no fixture has.
+    await expect(runEval({ page: 'shop-unlisted' })).rejects.toThrow(
+      'shop-unlisted is not in the eval corpus',
     );
   });
 });

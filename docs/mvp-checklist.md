@@ -1,17 +1,18 @@
 # MVP checklist (plan §10)
 
 Where each item of the plan's MVP definition of done stands, measured on the reference laptop
-(see `fixtures/bench/reference.json` for the machine). Updated by task 10, 2026-11-30.
+(see `fixtures/bench/reference.json` for the machine). Updated by task 10, 2026-11-30; items 1–4
+updated by task 11, 2026-11-30, with all 20 pages labelled as drafts.
 
 Status: **pass** (measured and met), **fail** (measured and not met), **blocked** (cannot be
 measured or met yet; says on what).
 
 | #   | Item (§10)                                                                                        | Target                             | Measured now                                                                                                                                                                                                                                                       | How to measure                                                                         | Status                                 |
 | --- | ------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- | -------------------------------------- |
-| 1   | A labelled corpus of 20 pages, 4 each of e-commerce, SaaS, docs, news and dashboards              | 20 pages with reviewed labels      | 20 pages captured; 10 labelled, all `draft`, none reviewed                                                                                                                                                                                                         | `pnpm atlas eval` (the `labels` column), `pnpm label`                                  | **blocked** on the user's label review |
-| 2   | B-cubed precision for clusters with 2+ instances                                                  | ≥ 0.80                             | 0.643 (macro, 10 draft pages; held-out 0.710)                                                                                                                                                                                                                      | `pnpm atlas eval`                                                                      | **blocked** on the user's label review |
-| 3   | B-cubed recall for clusters with 2+ instances                                                     | ≥ 0.70                             | 0.884 (macro, 10 draft pages; held-out 0.859)                                                                                                                                                                                                                      | `pnpm atlas eval`                                                                      | **blocked** on the user's label review |
-| 4   | High-confidence components named as a reviewer accepts                                            | ≥ 60%                              | 49% of matched components (micro), 46% (macro), all confidence bands, draft labels                                                                                                                                                                                 | `pnpm atlas eval` (`names µ`, `names M`)                                               | **blocked** on the user's label review |
+| 1   | A labelled corpus of 20 pages, 4 each of e-commerce, SaaS, docs, news and dashboards              | 20 pages with reviewed labels      | 20 pages captured and labelled (4 per category, 6 held out), all `draft`, none reviewed                                                                                                                                                                            | `pnpm atlas eval` (the `labels` column), `pnpm label`                                  | **blocked** on the user's label review |
+| 2   | B-cubed precision for clusters with 2+ instances                                                  | ≥ 0.80                             | 0.592 (macro, 20 draft pages; tuning 0.595, held-out 0.585)                                                                                                                                                                                                        | `pnpm atlas eval`                                                                      | **blocked** on the user's label review |
+| 3   | B-cubed recall for clusters with 2+ instances                                                     | ≥ 0.70                             | 0.838 (macro, 20 draft pages; tuning 0.833, held-out 0.851)                                                                                                                                                                                                        | `pnpm atlas eval`                                                                      | **blocked** on the user's label review |
+| 4   | High-confidence components named as a reviewer accepts                                            | ≥ 60%                              | 38% of matched components (micro), 37% (macro), all confidence bands, 20 draft pages                                                                                                                                                                               | `pnpm atlas eval` (`names µ`, `names M`)                                               | **blocked** on the user's label review |
 | 5   | A 5,000-element page scans in time (median of 5 runs)                                             | < 2 s                              | 682 ms median, 724 ms p95 (`large-page.html?elements=5000`, 5,056 elements); every corpus page up to 5,000 elements 375–581 ms                                                                                                                                     | `pnpm bench`                                                                           | **pass**                               |
 | 6   | A 20,000-element page scans in time (median of 5 runs)                                            | < 6 s                              | 1,187 ms median, 1,207 ms p95 (`elements=20000`, 20,045 elements); corpus pages of 5,000–7,340 elements 451–673 ms                                                                                                                                                 | `pnpm bench`                                                                           | **pass**                               |
 | 7   | No scan-induced main-thread task over 50 ms                                                       | 0 tasks > 50 ms, page and panel    | None over 50 ms in any of 110 scans (22 pages × 5), on the page or in the panel. Before task 10 the panel had 62 ms (5k) and 188 ms + 86 ms (20k) tasks                                                                                                            | `pnpm bench` (the `page` and `panel` columns)                                          | **pass**                               |
@@ -24,11 +25,19 @@ measured or met yet; says on what).
 
 ## What blocks the blocked items
 
-- **Items 1–4: the labels.** Only 10 of the 20 pages have labels, all drafts written by the tool
-  sessions. Tuning precision or names against unreviewed drafts would fit their mistakes, so it
-  waits for the user's review (`pnpm label`, then mark each page `reviewed`). After the review:
-  label the other 10 pages, run `pnpm atlas eval`, tune against the tuning set only, and score the
-  held-out set once.
+- **Items 1–4: the labels.** All 20 pages have labels, all drafts written by the tool sessions
+  from DOM selectors and screenshots, never from engine output (10 in task 4, 10 in task 11). Tuning
+  precision or names against unreviewed drafts would fit their mistakes, so it waits for the user's
+  review (`pnpm label`, then mark each page `reviewed`; `docs/label-review-guide.md` says what to
+  check first on each page). After the review: run `pnpm atlas eval`, tune against the tuning set
+  only, and score the held-out set once.
+- **The 20-page numbers are lower than the 10-page ones** (macro P 0.643 → 0.592, R 0.884 → 0.838,
+  names 46% → 37%) because the new pages were added, not because anything regressed: the original
+  10 score exactly as before (macro F1 0.709 against the baseline). The new pages are larger and
+  denser (shop-gymshark, news-npr, saas-stripe) and split one site class into several components
+  where the layouts differ (news-techcrunch, news-npr), which the engine merges.
+- **The baseline still covers the original 10 pages.** `fixtures/eval-baseline.json` is updated
+  only with the user's go-ahead (`pnpm atlas eval --update-baseline`).
 - **Item 13: the submission**, which needs the publisher's developer account, and three things
   only the publisher can decide or supply:
   - the icons (16, 32, 48 and 128 px): the package has none, and the listing needs the 128 px one;
