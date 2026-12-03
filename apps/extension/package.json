@@ -9,7 +9,8 @@
     "zip": "wxt zip && tsx scripts/verify-package.ts",
     "typecheck": "wxt prepare && tsc -p . && tsc -p e2e && tsc -p scripts",
     "postinstall": "wxt prepare",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "icons": "tsx scripts/render-icons.ts"
   },
   "dependencies": {
     "@component-atlas/engine": "workspace:*",

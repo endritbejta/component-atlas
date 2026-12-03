@@ -1,69 +1,69 @@
 {
   "baselineVersion": 1,
-  "engineVersion": "0.3.0",
+  "engineVersion": "0.4.0",
   "pages": {
     "dash-adminlte": {
       "labelsSha256": "461dc61f0d1ded35bdccdadaa99c1a29298a4534dff8463ef8c7bbcbf89deb47",
-      "precision": 0.7343,
-      "recall": 0.8136,
-      "f1": 0.7719,
-      "ari": 0.8019
+      "precision": 0.8547,
+      "recall": 0.8244,
+      "f1": 0.8393,
+      "ari": 0.898
     },
     "dash-mui": {
       "labelsSha256": "fa1a3301af5cba2115eb9cd742ecc00abb2b208254b5d620f6ad9910dec80ead",
-      "precision": 0.5508,
-      "recall": 0.7716,
-      "f1": 0.6428,
-      "ari": 0.1053
+      "precision": 0.8851,
+      "recall": 0.6345,
+      "f1": 0.7391,
+      "ari": 0.5681
     },
     "dash-shadcn": {
       "labelsSha256": "d51464eeecdc095afc2119aafee9a14c746703097ea78a5098d242f1fa59238b",
-      "precision": 0.741,
-      "recall": 0.7602,
-      "f1": 0.7505,
-      "ari": 0.5554
+      "precision": 0.8545,
+      "recall": 0.7183,
+      "f1": 0.7805,
+      "ari": 0.6272
     },
     "dash-vuestic": {
       "labelsSha256": "4b87f5f8bfdaf08b9c3df902b71a0b40cd8e11d070a9646a5dd4ec466c3b25eb",
-      "precision": 0.5847,
-      "recall": 0.7932,
-      "f1": 0.6731,
-      "ari": 0.2727
+      "precision": 0.7355,
+      "recall": 0.7599,
+      "f1": 0.7475,
+      "ari": 0.5539
     },
     "docs-angular": {
       "labelsSha256": "13be2653a60e33fdaddd814e9932020c3c2a1112babe0776c6a34cf698cbdb52",
-      "precision": 0.6571,
-      "recall": 0.7697,
-      "f1": 0.709,
-      "ari": 0.4613
+      "precision": 0.9441,
+      "recall": 0.7238,
+      "f1": 0.8194,
+      "ari": 0.613
     },
     "docs-python": {
       "labelsSha256": "994260d43786ed09dba071c1b4748908bf8102eaeef61d3e28130f44adf80075",
-      "precision": 0.141,
-      "recall": 0.9068,
-      "f1": 0.2441,
-      "ari": -0.0039
+      "precision": 0.6308,
+      "recall": 0.5196,
+      "f1": 0.5698,
+      "ari": 0.038
     },
     "docs-svelte": {
       "labelsSha256": "b93832711def42506fce577ffa430b8ef7b28b55b1ed12dfa0167fce4683cf48",
-      "precision": 0.5566,
-      "recall": 0.5681,
-      "f1": 0.5623,
-      "ari": -0.1818
+      "precision": 0.5742,
+      "recall": 0.5433,
+      "f1": 0.5583,
+      "ari": -0.2083
     },
     "docs-vue": {
       "labelsSha256": "8f14a7d39935f59eb5e31773aa89d4f5edd8d8de59b8f89876bd017d1b6ad047",
-      "precision": 0.6144,
-      "recall": 0.9053,
-      "f1": 0.732,
-      "ari": 0.6893
+      "precision": 0.8447,
+      "recall": 0.8712,
+      "f1": 0.8577,
+      "ari": 0.957
     },
     "news-bbc": {
       "labelsSha256": "68191be2c965768fcc9be6fd9193a471fd54f049b3734664349daae691291f65",
-      "precision": 0.6484,
-      "recall": 0.8544,
-      "f1": 0.7373,
-      "ari": 0.6006
+      "precision": 0.688,
+      "recall": 0.8337,
+      "f1": 0.7539,
+      "ari": 0.6201
     },
     "news-hn": {
       "labelsSha256": "8688c49048591541df9f166b8621fe4e6405eebb6cec382c4734b63eebb49388",
@@ -74,52 +74,52 @@
     },
     "news-npr": {
       "labelsSha256": "9799947681f23ce4cfbd9eb76fe1a22276473982f8364c8e595db7b622b92c36",
-      "precision": 0.3803,
-      "recall": 0.8584,
-      "f1": 0.5271,
-      "ari": 0.2208
+      "precision": 0.6236,
+      "recall": 0.7573,
+      "f1": 0.684,
+      "ari": 0.4135
     },
     "news-techcrunch": {
       "labelsSha256": "ae5df1ce40bd28fc8fa9d6783de299cec3f48e2fe31462fdc0f93cf6d64759ac",
-      "precision": 0.3119,
-      "recall": 0.8908,
-      "f1": 0.4621,
-      "ari": 0.1396
+      "precision": 0.3167,
+      "recall": 0.8402,
+      "f1": 0.46,
+      "ari": 0.1319
     },
     "saas-linear": {
       "labelsSha256": "e7d0ccebd7f29a60ecff73acceb373e10cfb1c03b42c3c84486a616bc5448a3c",
-      "precision": 0.4096,
-      "recall": 0.9461,
-      "f1": 0.5717,
-      "ari": 0.5926
+      "precision": 0.4449,
+      "recall": 0.9398,
+      "f1": 0.6039,
+      "ari": 0.6488
     },
     "saas-nuxt": {
       "labelsSha256": "de661aef5b7254fee5faeaca3c74683c962a5188eb9b9d4bc5343d47c0412782",
-      "precision": 0.374,
-      "recall": 0.8818,
-      "f1": 0.5253,
-      "ari": 0.1541
+      "precision": 0.6621,
+      "recall": 0.7687,
+      "f1": 0.7114,
+      "ari": 0.3541
     },
     "saas-stripe": {
       "labelsSha256": "a0b43d61de556dc99ad093c662e92304eef58f98d69a7e4240c109d661c79ebb",
-      "precision": 0.6659,
-      "recall": 0.8481,
-      "f1": 0.746,
-      "ari": 0.8688
+      "precision": 0.766,
+      "recall": 0.8174,
+      "f1": 0.7908,
+      "ari": 0.9141
     },
     "saas-tailwindcss": {
       "labelsSha256": "6cca87d439c4c3556f734254b13ef4eb129d880ec529c8b8f148088b52286c12",
-      "precision": 0.3507,
-      "recall": 0.9558,
-      "f1": 0.5131,
-      "ari": 0.2837
+      "precision": 0.4647,
+      "recall": 0.9237,
+      "f1": 0.6183,
+      "ari": 0.4594
     },
     "shop-allbirds": {
       "labelsSha256": "862abc00e54e57878f681bc7b74cf02c007f7d8fa623c5f24c01d56b5e89699c",
-      "precision": 0.7167,
-      "recall": 0.6824,
-      "f1": 0.6991,
-      "ari": 0.3427
+      "precision": 0.7326,
+      "recall": 0.6447,
+      "f1": 0.6859,
+      "ari": 0.2534
     },
     "shop-books-toscrape": {
       "labelsSha256": "d5f93d099ed75b4471d68574af2c82eff3ab625d2dfc73e66c006572ecd518cb",
@@ -130,17 +130,17 @@
     },
     "shop-gymshark": {
       "labelsSha256": "cb6e93b065dd2dc8ee45b65b36647d0b96e62206dc063a6f45439619fbaec3a5",
-      "precision": 0.6376,
-      "recall": 0.7804,
-      "f1": 0.7018,
-      "ari": 0.6857
+      "precision": 0.9577,
+      "recall": 0.7194,
+      "f1": 0.8216,
+      "ari": 0.9183
     },
     "shop-scrapeme-woo": {
       "labelsSha256": "15d59ee8e44313cf8613f06738adb14e270d5b4df3ce700ad657fcd2dff43a98",
-      "precision": 0.7755,
-      "recall": 0.911,
-      "f1": 0.8378,
-      "ari": 0.7835
+      "precision": 0.8929,
+      "recall": 0.9021,
+      "f1": 0.8975,
+      "ari": 0.8881
     }
   }
 }

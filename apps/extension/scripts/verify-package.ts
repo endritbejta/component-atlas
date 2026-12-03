@@ -13,16 +13,20 @@ function main(): number {
     return 1;
   }
   const [file = ''] = packages;
-  const entry = new AdmZip(path.join(OUTPUT_DIR, file)).getEntry('manifest.json');
+  const zip = new AdmZip(path.join(OUTPUT_DIR, file));
+  const entry = zip.getEntry('manifest.json');
   if (!entry) {
     console.error(`${file} has no manifest.json at its root.`);
     return 1;
   }
-  const { errors, warnings } = reviewStoreManifest(JSON.parse(entry.getData().toString('utf8')));
+  const { errors, warnings } = reviewStoreManifest(
+    JSON.parse(entry.getData().toString('utf8')),
+    (name) => zip.getEntry(name)?.getData() ?? null,
+  );
   for (const warning of warnings) console.warn(`warning: ${warning}`);
   for (const error of errors) console.error(`error: ${error}`);
   if (errors.length > 0) return 1;
-  console.log(`${file}: manifest has exactly the store permissions and no host access.`);
+  console.log(`${file}: manifest has exactly the store permissions, no host access, and its icons.`);
   return 0;
 }
 

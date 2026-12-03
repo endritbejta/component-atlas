@@ -3,12 +3,27 @@
  * §10): exactly these, no host permissions and no content script in the
  * manifest. Deliberately not read from wxt.config.ts: a permission added
  * there must fail this check until the listing, the privacy policy and this
- * list are changed with it, and the user has agreed.
+ * list are changed with it, and the user has agreed. No `storage`: the
+ * history is IndexedDB, which needs no permission, and reviewers reject
+ * permissions a package does not use.
  */
-export const STORE_PERMISSIONS = ['activeTab', 'scripting', 'storage', 'sidePanel'] as const;
+export const STORE_PERMISSIONS = ['activeTab', 'scripting', 'sidePanel'] as const;
 
 /** Icon sizes the store and Chrome's UI use; the listing needs the 128 px one. */
 export const STORE_ICON_SIZES = ['16', '32', '48', '128'] as const;
+export type StoreIconSize = (typeof STORE_ICON_SIZES)[number];
+
+/**
+ * Where each icon is, relative to the package root (and to `public/`, which
+ * WXT copies there). `pnpm icons` writes them; the manifest names them for
+ * both `icons` and the toolbar action.
+ */
+export const STORE_ICONS: Readonly<Record<StoreIconSize, string>> = {
+  '16': 'icon/16.png',
+  '32': 'icon/32.png',
+  '48': 'icon/48.png',
+  '128': 'icon/128.png',
+};
 
 export interface ManifestReview {
   /** Breaks a promise the listing makes: the package must not be submitted. */
@@ -17,8 +32,15 @@ export interface ManifestReview {
   warnings: string[];
 }
 
-/** Checks a packaged manifest.json against what the store listing and privacy policy say. */
-export function reviewStoreManifest(manifest: unknown): ManifestReview {
+/** Reads a file of the package by its manifest path; null when the package lacks it. */
+export type PackageReader = (file: string) => Uint8Array | null;
+
+/**
+ * Checks a packaged manifest.json against what the store listing and privacy
+ * policy say. With `readFile`, also checks that every icon the manifest names
+ * is in the package, as a PNG of its declared size.
+ */
+export function reviewStoreManifest(manifest: unknown, readFile?: PackageReader): ManifestReview {
   const errors: string[] = [];
   const warnings: string[] = [];
   if (typeof manifest !== 'object' || manifest === null)
@@ -42,9 +64,48 @@ export function reviewStoreManifest(manifest: unknown): ManifestReview {
       errors.push(`${name} is present: ${JSON.stringify(value)}`);
   }
 
-  const icons = field('icons');
-  const iconSizes = typeof icons === 'object' && icons !== null ? Object.keys(icons) : [];
-  const missing = STORE_ICON_SIZES.filter((size) => !iconSizes.includes(size));
+  const icons = iconMap(field('icons'));
+  const missing = STORE_ICON_SIZES.filter((size) => !(size in icons));
   if (missing.length > 0) warnings.push(`no icon of ${missing.join(', ')} px (the listing needs 128 px)`);
+  if (readFile) {
+    const action = field('action');
+    const actionIcons = iconMap(
+      typeof action === 'object' && action !== null
+        ? (action as Record<string, unknown>).default_icon
+        : undefined,
+    );
+    errors.push(...reviewIconFiles({ ...icons, ...actionIcons }, readFile));
+  }
   return { errors, warnings };
+}
+
+/** A manifest icon dictionary (`{ "16": "icon/16.png" }`), keeping only well-formed entries. */
+function iconMap(value: unknown): Record<string, string> {
+  if (typeof value !== 'object' || value === null) return {};
+  return Object.fromEntries(
+    Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+  );
+}
+
+function reviewIconFiles(icons: Readonly<Record<string, string>>, readFile: PackageReader): string[] {
+  return Object.entries(icons).flatMap(([size, file]) => {
+    const bytes = readFile(file);
+    if (!bytes) return [`icon ${file} is not in the package`];
+    const actual = pngSize(bytes);
+    if (!actual) return [`icon ${file} is not a PNG`];
+    if (String(actual.width) !== size || String(actual.height) !== size)
+      return [`icon ${file} is ${actual.width}×${actual.height}, declared as ${size} px`];
+    return [];
+  });
+}
+
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+/** A PNG's pixel size, from its IHDR chunk (always first, at a fixed offset); null if `bytes` is not a PNG. */
+export function pngSize(bytes: Uint8Array): { width: number; height: number } | null {
+  const isPng = bytes.length >= 24 && PNG_SIGNATURE.every((byte, index) => bytes[index] === byte);
+  if (!isPng) return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (String.fromCharCode(...bytes.subarray(12, 16)) !== 'IHDR') return null;
+  return { width: view.getUint32(16), height: view.getUint32(20) };
 }
