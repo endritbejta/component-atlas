@@ -30,13 +30,16 @@ export function acceptedNameCount(
   if (predictedNames.size === 0 || matches.length === 0) return null;
   let hits = 0;
   for (const match of matches) {
-    const name = predictedNames.get(match.predicted);
-    const want = accepted.get(match.truth);
-    if (name === undefined || !want) continue;
-    const key = nameKey(name);
-    if ([want.name, ...want.synonyms].some((candidate) => nameKey(candidate) === key)) hits += 1;
+    if (isAcceptedName(predictedNames.get(match.predicted), accepted.get(match.truth))) hits += 1;
   }
   return hits;
+}
+
+/** Whether one matched component's predicted name is accepted. */
+export function isAcceptedName(name: string | undefined, want: AcceptedNames | undefined): boolean {
+  if (name === undefined || !want) return false;
+  const key = nameKey(name);
+  return [want.name, ...want.synonyms].some((candidate) => nameKey(candidate) === key);
 }
 
 /**

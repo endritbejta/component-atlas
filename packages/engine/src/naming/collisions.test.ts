@@ -99,4 +99,40 @@ describe('identifiers', () => {
     expect(splitCompound('sphinxsidebar', known)).toEqual(['sphinx', 'sidebar']);
     expect(splitCompound('sortable', known)).toEqual(['sortable']);
   });
+
+  it('gives the name to the most trusted rule before the most frequent component', () => {
+    const result = resolveNameCollisions([
+      claim('cards', 'Header', { instanceCount: 12, priority: 9 }),
+      claim('banner', 'Header', { instanceCount: 1, priority: 2 }),
+    ]);
+    expect(result.map((r) => r.name)).toEqual(['Header2', 'Header']);
+  });
+
+  it('qualifies by a trait the winner lacks before an ordinal', () => {
+    const result = resolveNameCollisions([
+      claim('a', 'Card', { instanceCount: 9, traits: ['Text'] }),
+      claim('b', 'Card', { traits: ['Link', 'Image'] }),
+    ]);
+    expect(result[1]).toEqual({ name: 'LinkCard', qualifier: 'shows link' });
+  });
+
+  it('qualifies by size when the content does not tell them apart', () => {
+    const result = resolveNameCollisions([
+      claim('a', 'Card', { instanceCount: 9, area: 100 }),
+      claim('b', 'Card', { area: 250 }),
+      claim('c', 'Card', { area: 40 }),
+    ]);
+    expect(result.slice(1)).toEqual([
+      { name: 'LargeCard', qualifier: 'larger' },
+      { name: 'SmallCard', qualifier: 'smaller' },
+    ]);
+  });
+
+  it('uses a token ending in a component word of its own as the whole name', () => {
+    const result = resolveNameCollisions([
+      claim('a', 'TableRow', { instanceCount: 9 }),
+      claim('b', 'TableRow', { classTokens: ['timeline-item'] }),
+    ]);
+    expect(result[1]?.name).toBe('TimelineItem');
+  });
 });

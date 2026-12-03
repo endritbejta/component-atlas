@@ -1,6 +1,6 @@
 shop-books-toscrape  https://books.toscrape.com/
-522 nodes → 520 logical → 205 candidates → 23 atoms → 23 clusters → 6 components (+3 parts, 9 atoms)   (engine 0.3.0)
-rejected: hidden 0 · too_small 5 · too_large 4 · plain_text 100 · not_meaningful 206
+522 nodes → 520 logical → 185 candidates → 22 atoms → 22 clusters → 6 components (+2 parts, 8 atoms)   (engine 0.4.0)
+rejected: hidden 0 · too_small 5 · too_large 4 · plain_text 120 · not_meaningful 206
 
   1. SidebarLink  ×50  navigation  li [listitem]  a0b32d2066a9d48c
      name    context (weak): li inside complementary
@@ -36,7 +36,6 @@ rejected: hidden 0 · too_small 5 · too_large 4 · plain_text 100 · not_meanin
      conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · semantic 1.00 · consistency 1.00)
      sample  #137  div > ol > li > article.product_pod
      nodes   137 156 175 194 213 232 251 270 289 308 327 346 …+8
-     part    ×20 Thumbnail 11ed8ffdba42a319  img  (in 100%)
      part    ×20 ProductCard 7d2d6da39ea531a8  div(p[price], p(i), form(button))  (in 100%)
      part    ×20 Link f2d17dc3bb4fcf3f  a(img)  (in 100%)
 

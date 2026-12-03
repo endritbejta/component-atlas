@@ -91,8 +91,39 @@ export function formatEvalReport(
     '',
   );
 
+  lines.push(...formatHighConfidence(summaries), '');
   lines.push(...formatComparison(comparison, thresholds));
   return lines.join('\n').trimEnd() + '\n';
+}
+
+const ratio = (part: number, whole: number): string => (whole === 0 ? 'n/a' : pct(part / whole));
+
+/**
+ * The High band against the labels: how often a High component is a labelled
+ * one (plan §6.8 wants 90%), and how many High names a reviewer accepts
+ * (§10 wants 60%), strictly over every High component and over the matched ones.
+ */
+function formatHighConfidence(summaries: ReturnType<typeof summariseGroups>): string[] {
+  const rows = GROUPS.flatMap((group) => {
+    const stats = summaries[group.key]?.highConfidence;
+    if (!stats) return [];
+    return [
+      [
+        group.title,
+        String(stats.predicted),
+        ratio(stats.matched, stats.predicted),
+        ratio(stats.accepted, stats.predicted),
+        ratio(stats.accepted, stats.matched),
+      ],
+    ];
+  });
+  if (rows.length === 0) return [];
+  return [
+    ...table(['High confidence', 'components', 'matched', 'names (all)', 'names (matched)'], rows),
+    '',
+    'matched: High components paired with a labelled one (plan §6.8: ≥ 90%). names: High components named as ' +
+      'labelled, over all of them (plan §10: ≥ 60%) and over the matched ones.',
+  ];
 }
 
 const scoreCells = (scores: Scores | undefined): string[] =>

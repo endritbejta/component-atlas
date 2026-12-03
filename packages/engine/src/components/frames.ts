@@ -1,6 +1,6 @@
 import { INTERACTIVE_ROLES } from '@component-atlas/schema';
 import type { LogicalTree } from '../tree/logical-tree';
-import { Nesting, isUnitTag, type ClusterInstances } from './nesting';
+import { Nesting, type ClusterInstances } from './nesting';
 
 export interface FrameInput extends ClusterInstances {
   readonly landmark: boolean;
@@ -16,9 +16,10 @@ export interface FrameInput extends ClusterInstances {
  * would report every card twice.
  *
  * A frame is a generic container. Landmarks never are; nor is an interactive
- * host (the link around a story card is what the user clicks); and a list
- * item yields only to a declared unit: around a mere box (a nav link with a
- * background) the `li` is the repeated unit the list declares.
+ * host (the link around a story card is what the user clicks). A list item
+ * yields only to a declared unit, which `Nesting.fit` already decides: around
+ * a mere box (a nav link with a background) the `li` is the repeated unit the
+ * list declares.
  */
 export function findFrames(
   clusters: readonly FrameInput[],
@@ -32,8 +33,7 @@ export function findFrames(
     for (const node of cluster.instances) {
       const [nearest] = nesting.hostsOf(node);
       if (!nearest || nearest.owner === inner) continue;
-      if (nesting.fit(nearest.node, node) !== 'framed' || hostIsTheUnit(logical, nearest.node, node))
-        continue;
+      if (nesting.fit(nearest.node, node) !== 'framed' || isInteractiveHost(logical, nearest.node)) continue;
       const counts = framedBy[nearest.owner];
       counts?.set(inner, (counts.get(inner) ?? 0) + 1);
     }
@@ -53,11 +53,7 @@ export function findFrames(
   return frames;
 }
 
-function hostIsTheUnit(logical: LogicalTree, host: number, inner: number): boolean {
-  const { nodes } = logical.tree;
-  const role = nodes[host]?.role ?? null;
-  if (role === null) return false;
-  if (INTERACTIVE_ROLES.has(role)) return true;
-  const innerNode = nodes[inner];
-  return role === 'listitem' && innerNode !== undefined && !isUnitTag(innerNode);
+function isInteractiveHost(logical: LogicalTree, host: number): boolean {
+  const role = logical.tree.nodes[host]?.role ?? null;
+  return role !== null && INTERACTIVE_ROLES.has(role);
 }

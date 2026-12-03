@@ -26,3 +26,14 @@ export function sortedJaccard(first: readonly string[], second: readonly string[
   }
   return shared / (first.length + second.length - shared + prior);
 }
+
+/** Whether every value of the sorted list `part` is in the sorted list `whole`. */
+export function isSortedSubset(part: readonly string[], whole: readonly string[]): boolean {
+  let j = 0;
+  for (const value of part) {
+    while (j < whole.length && (whole[j] ?? '') < value) j += 1;
+    if (whole[j] !== value) return false;
+    j += 1;
+  }
+  return true;
+}

@@ -13,6 +13,7 @@ import {
   type EvalThresholds,
   type Predictor,
 } from '@component-atlas/eval';
+import type { EvalSplit } from '@component-atlas/schema';
 import path from 'node:path';
 import { AtlasError } from './errors';
 import { DEFAULT_PAGES_DIR, loadFixture } from './fixtures';
@@ -31,6 +32,8 @@ export interface EvalRunOptions {
   readonly baselineFile?: string;
   /** Evaluate one page of the eval corpus only. */
   readonly page?: string | undefined;
+  /** Evaluate one split only: tuning runs never print held-out scores. */
+  readonly split?: EvalSplit | undefined;
   /** Engine settings overrides, for sweeps and for the deliberately broken run in the tests. */
   readonly settings?: Partial<EngineSettings>;
   /** Defaults to the component engine with `settings`. */
@@ -52,14 +55,19 @@ export interface EvalRun {
 export async function runEval(options: EvalRunOptions = {}): Promise<EvalRun> {
   const pagesDir = options.pagesDir ?? DEFAULT_PAGES_DIR;
   const corpus = await readEvalCorpus(options.corpusFile ?? DEFAULT_EVAL_CORPUS_FILE);
-  const entries =
-    options.page === undefined ? corpus.pages : corpus.pages.filter((p) => p.slug === options.page);
+  const entries = corpus.pages.filter(
+    (p) =>
+      (options.page === undefined || p.slug === options.page) &&
+      (options.split === undefined || p.split === options.split),
+  );
   if (entries.length === 0) {
     throw new AtlasError(
       'bad_args',
-      options.page === undefined
-        ? 'the eval corpus lists no pages'
-        : `${options.page} is not in the eval corpus`,
+      options.page !== undefined
+        ? `${options.page} is not in the eval corpus`
+        : options.split !== undefined
+          ? `the eval corpus has no ${options.split} pages`
+          : 'the eval corpus lists no pages',
     );
   }
 

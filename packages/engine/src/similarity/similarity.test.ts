@@ -9,7 +9,7 @@ import {
   profileAtom,
   sharedValues,
 } from './atom-similarity';
-import { sortedJaccard } from './jaccard';
+import { isSortedSubset, sortedJaccard } from './jaccard';
 import { parseStyleSignature, styleSimilarity } from './style-similarity';
 
 const SIGNATURE = 'bg:fff fg:333 bd:box r:5-12 sh:1 fs:m fw:4 op:1';
@@ -171,7 +171,13 @@ describe('atomSimilarity', () => {
   it('scores a card with an optional badge close to the card without one', () => {
     // paths: 3 of 4 shared, with the prior 3/5; style 1; classes 1.
     const expected = (0.45 * (3 / 5) + 0.3 + 0.15) / 0.9;
-    expect(atomSimilarity(card, withBadge, DEFAULT_SETTINGS)).toBeCloseTo(expected);
+    const proper = { ...DEFAULT_SETTINGS, declaredVariantSimilarity: 0 };
+    expect(atomSimilarity(card, withBadge, proper)).toBeCloseTo(expected);
+    // Every path of the card is in the badged one, and they share a class: one component, an optional part.
+    expect(atomSimilarity(card, withBadge, DEFAULT_SETTINGS)).toBe(
+      DEFAULT_SETTINGS.declaredVariantSimilarity,
+    );
+    expect(declaredVariantPairs([card, withBadge])).toEqual([[0, 1]]);
   });
 
   it('never matches roots of a different tag or role', () => {
@@ -212,5 +218,29 @@ describe('atomSimilarity', () => {
     expect(atomSimilarity(grey, blue, DEFAULT_SETTINGS)).toBeCloseTo(
       styleSimilarity(grey.style, blue.style) ?? -1,
     );
+  });
+});
+
+describe('isSortedSubset', () => {
+  it.each<readonly [readonly string[], readonly string[], boolean]>([
+    [[], ['a'], true],
+    [['a', 'c'], ['a', 'b', 'c'], true],
+    [['a', 'd'], ['a', 'b', 'c'], false],
+    [['a', 'b', 'c'], ['a', 'c'], false],
+  ])('%j ⊆ %j is %s', (part, whole, expected) => {
+    expect(isSortedSubset(part, whole)).toBe(expected);
+  });
+});
+
+describe('optional parts', () => {
+  it('needs OPTIONAL_PARTS_MIN_PATHS paths on the smaller side: a bare link is not a part of every card', () => {
+    const small = profileAtom(
+      atomOf(candidate(8, { shapeHash: 'ffff', shingles: ['article', 'article>h3'] })),
+    );
+    const large = profileAtom(atomOf(candidate(9)));
+    expect(atomSimilarity(small, large, DEFAULT_SETTINGS)).toBeLessThan(
+      DEFAULT_SETTINGS.declaredVariantSimilarity,
+    );
+    expect(declaredVariantPairs([small, large])).toEqual([]);
   });
 });

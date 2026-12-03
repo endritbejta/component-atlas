@@ -2,6 +2,7 @@ import { REJECTION_REASONS, type RejectionReason } from '@component-atlas/schema
 import type { EngineSettings } from '../config';
 import type { LogicalTree } from '../tree/logical-tree';
 import { rejectionReason, type NodeFacts } from './rules';
+import { fillsTextElement, isTextBlock, surroundingTextLength } from './text-flow';
 
 export interface CandidateSelection {
   /** Logical node ids that are candidates, ascending. */
@@ -26,12 +27,21 @@ export function selectCandidates(logical: LogicalTree, settings: EngineSettings)
 }
 
 export function nodeFacts(logical: LogicalTree, id: number): NodeFacts {
-  const node = logical.tree.nodes[id];
+  const { nodes, subtreeSize } = logical.tree;
+  const node = nodes[id];
   if (!node) throw new RangeError(`No node ${id}`);
   const outer = logical.outerOf[id] ?? id;
+  const above = nodes[outer]?.parent ?? -1;
+  const parentId = above === -1 ? -1 : (logical.logicalOf[above] ?? above);
+  const parentNode = nodes[parentId];
   return {
     node,
     childCount: logical.childrenOf(id).length,
-    subtreeSize: logical.tree.subtreeSize[outer] ?? 1,
+    subtreeSize: subtreeSize[outer] ?? 1,
+    parent: parentNode ? { node: parentNode, childCount: logical.childrenOf(parentId).length } : null,
+    surroundingText: surroundingTextLength(logical.tree, outer),
+    textBlock: isTextBlock(logical.tree, id),
+    fillsTextElement: fillsTextElement(logical.tree, id, logical.rectTolerancePx),
+    rectTolerancePx: logical.rectTolerancePx,
   };
 }

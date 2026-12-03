@@ -44,7 +44,7 @@ describe('candidate rules (plan §6.4)', () => {
     // Size and visibility.
     ['a closed dialog', el('div', { role: 'dialog', hidden: 'dialog', style: box }), 'hidden'],
     ['a 7 × 9 dot (63 px²)', el('span', { rect: [0, 0, 7, 9], style: box }), 'too_small'],
-    ['an 8 × 8 icon (64 px²)', el('span', { rect: [0, 0, 8, 8], style: box }), null],
+    ['an 8 × 8 count badge (64 px²)', el('span', { rect: [0, 0, 8, 8], style: box, text: '3' }), null],
     ['a 401-element section', el('section', {}, ...times(400, span())), 'too_large'],
     ['a 400-element section', el('section', {}, ...times(399, span())), null],
     ['a 401-element landmark', el('nav', { role: 'navigation' }, ...times(400, span())), null],
@@ -86,5 +86,111 @@ describe('candidate rules (plan §6.4)', () => {
     ['a single-child landmark', el('nav', { role: 'navigation' }, span()), null],
   ])('%s → %s', (_, spec, verdict) => {
     expect(judge(spec)).toBe(verdict);
+  });
+});
+
+/** The verdict on node `id` (pre-order, the root is 0) of `spec`. */
+function judgeAt(spec: ElementSpec, id: number): RejectionReason | null {
+  const logical = buildLogicalTree(
+    buildSnapshotTree(buildNodes(spec)),
+    DEFAULT_SETTINGS.wrapperRectTolerancePx,
+  );
+  return rejectionReason(nodeFacts(logical, id), DEFAULT_SETTINGS);
+}
+
+const inline = (tag: string, text: string, style: Partial<StyleVector> = {}) =>
+  el(tag, { text, style: { display: 'inline', ...style } });
+const paint: Partial<StyleVector> = { backgroundColor: 'rgb(240, 240, 240)', padding: [2, 4, 2, 4] };
+const sentence = 'The function returns a new list of the items.';
+const square: [number, number, number, number] = [0, 0, 40, 40];
+
+describe('candidate rules in their surroundings', () => {
+  it.each<readonly [string, ElementSpec, number, RejectionReason | null]>([
+    // Text flow: a word of a sentence is typography, however it is painted.
+    [
+      'painted inline code in a sentence',
+      el('p', { text: sentence }, inline('code', 'len', paint)),
+      1,
+      'plain_text',
+    ],
+    [
+      'a painted count beside a short label',
+      el('li', { text: 'Inbox' }, inline('span', '3', paint)),
+      1,
+      null,
+    ],
+    [
+      'an unpainted padded word beside a label',
+      el('li', { text: 'Inbox' }, inline('em', 'new', box)),
+      1,
+      'plain_text',
+    ],
+    ['a paragraph of phrasing', el('p', {}, inline('span', sentence), inline('a', 'more')), 0, 'plain_text'],
+    [
+      'a painted paragraph (a callout)',
+      el('p', { style: paint }, inline('span', sentence), inline('a', 'more')),
+      0,
+      null,
+    ],
+    ['a definition term', el('dt', {}, inline('code', 'len'), inline('span', '(s)')), 0, 'plain_text'],
+    // Slots and faces of something else.
+    ['a table cell', el('td', { role: 'cell' }, span(), span()), 0, 'not_meaningful'],
+    [
+      'a clickable table cell (a calendar day)',
+      el('td', { role: 'cell', style: { cursor: 'pointer' } }, span(), span()),
+      0,
+      null,
+    ],
+    [
+      'the face filling a button',
+      el(
+        'button',
+        { role: 'button', rect: square },
+        el('div', { rect: square, style: paint }, span(), span()),
+      ),
+      1,
+      'not_meaningful',
+    ],
+    [
+      'the same box filling a list item',
+      el('li', { role: 'listitem', rect: square }, el('div', { rect: square, style: paint }, span(), span())),
+      1,
+      null,
+    ],
+    ['a painted empty box (a divider)', el('div', { style: paint }), 0, 'not_meaningful'],
+    ['a framed image', el('img', { role: 'img', style: box }), 0, 'not_meaningful'],
+    [
+      'a round image (an avatar)',
+      el('img', { role: 'img', style: { ...box, borderRadius: 'pill' } }),
+      0,
+      null,
+    ],
+    // A link that is a heading's whole text is the heading's typography.
+    [
+      'a link filling a heading',
+      el(
+        'h3',
+        { rect: [0, 0, 100, 20] },
+        el('a', { role: 'link', text: 'Title', rect: [0, 0, 100, 20], style: { display: 'block' } }),
+      ),
+      1,
+      'plain_text',
+    ],
+    [
+      'a link filling a heading through a bare span',
+      el(
+        'h3',
+        { rect: [0, 0, 100, 20] },
+        el(
+          'span',
+          { rect: [0, 0, 100, 20] },
+          el('a', { role: 'link', text: 'Title', rect: [0, 0, 100, 20], style: { display: 'block' } }),
+        ),
+      ),
+      2,
+      'plain_text',
+    ],
+  ])('%s → %s', (_, spec, id, verdict) => {
+    expect(judgeAt(spec, id)).toBe(verdict);
   });
 });

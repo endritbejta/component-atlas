@@ -30,6 +30,12 @@ export interface NameCandidate {
   readonly strength: NameStrength;
   /** The evidence in a few words, for the panel's "why this name": `class "nav-item"`. */
   readonly signal: string;
+  /**
+   * Position of the answering rule in the list: lower is more trusted, and
+   * wins a collision (`collisions.ts`). Rule ids are not unique positions
+   * (two rules read content), so the position is carried, not looked up.
+   */
+  readonly order: number;
 }
 
 /**
@@ -44,7 +50,7 @@ export interface NameCandidate {
 export interface NamingRule {
   readonly id: NameRule;
   readonly strength: NameStrength;
-  readonly apply: (subject: NamingSubject) => Omit<NameCandidate, 'rule' | 'strength'> | null;
+  readonly apply: (subject: NamingSubject) => Omit<NameCandidate, 'rule' | 'strength' | 'order'> | null;
 }
 
 const fromNoun = (noun: Noun, signal: string) => ({ name: noun.name, category: noun.category, signal });
@@ -72,6 +78,25 @@ const testId: NamingRule = {
     }
     return null;
   },
+};
+
+/**
+ * Plan rule 4's content signature, ahead of the roles: a list item or link
+ * showing a single wide graphic and no text is a wordmark, a logo (a
+ * customer logo wall, a sponsor strip). Icons are square; a logo is the
+ * brand's name drawn, so it is wide. A wide graphic in a plain box is more
+ * often a chart.
+ */
+const logo: NamingRule = {
+  id: 'content',
+  strength: 'strong',
+  apply: ({ root, content: c }) =>
+    (root.role === 'listitem' || root.role === 'link') &&
+    c.images + c.icons === 1 &&
+    c.wideGraphics === 1 &&
+    c.texts === 0
+      ? { name: 'Logo', category: 'media', signal: 'one wide graphic, no text' }
+      : null,
 };
 
 /** Plan rule 3: landmarks and widget roles that say what they are. */
@@ -137,15 +162,27 @@ const content: NamingRule = {
   },
 };
 
-/** Plan rule 5: the class vocabulary. A token holding a component word names it, in the author's words. */
+/**
+ * Plan rule 5: the class vocabulary. A token holding a component word names
+ * it, in the author's words. A token that is only a generic head (`item`,
+ * `link`) is qualified by the landmark around it, as the context rule would:
+ * an `item` in a nav is a NavItem.
+ */
 const classVocabulary: NamingRule = {
   id: 'class',
   strength: 'strong',
-  apply: ({ classTokens }) => {
+  apply: ({ classTokens, context: around }) => {
     const token = bestToken(classTokens, (words) => words.some((word) => VOCABULARY.has(word)));
     if (!token) return null;
     const words = meaningfulWords(token);
-    return { name: toPascalCase(words), category: categoryOf(words), signal: `class "${token}"` };
+    const prefix = around === null ? undefined : CONTEXT_PREFIXES[around];
+    const bare = words.every((word) => VOCABULARY.get(word)?.generic === true);
+    const name = toPascalCase(words);
+    return {
+      name: bare && prefix ? `${prefix}${name}` : name,
+      category: categoryOf(words),
+      signal: bare && prefix ? `class "${token}" inside ${around ?? ''}` : `class "${token}"`,
+    };
   },
 };
 
@@ -162,6 +199,20 @@ const context: NamingRule = {
     if (!prefix || !head) return null;
     return { name: `${prefix}${head}`, category: 'navigation', signal: `${root.tag} inside ${around}` };
   },
+};
+
+/**
+ * A link, or a list item holding one link, in the page footer: footer link
+ * lists are the most uniform pattern on the web, and the footer says what
+ * they are better than the site's class or test id for them
+ * (`section-item`, `footer-navigation-panel-link-returns`). Ahead of the
+ * class and test-id rules; other landmarks keep the order, since a nav's
+ * items are named in more ways (tabs, rail items, menu items).
+ */
+const footerLink: NamingRule = {
+  id: 'context',
+  strength: 'weak',
+  apply: (subject) => (subject.context === 'contentinfo' ? context.apply(subject) : null),
 };
 
 /** Any other author-written class token, as a weak name: `story-row` → StoryRow. */
@@ -212,8 +263,10 @@ const structure: NamingRule = {
 /** In order; the first rule that answers names the component. The last always answers. */
 export const NAMING_RULES: readonly NamingRule[] = [
   customElement,
+  logo,
   aria,
   content,
+  footerLink,
   testId,
   classVocabulary,
   context,
@@ -226,12 +279,18 @@ export function nameSubject(
   subject: NamingSubject,
   rules: readonly NamingRule[] = NAMING_RULES,
 ): NameCandidate {
-  for (const rule of rules) {
+  for (const [order, rule] of rules.entries()) {
     const answer = rule.apply(subject);
-    if (answer && isPascalCase(answer.name)) return { ...answer, rule: rule.id, strength: rule.strength };
+    if (answer && isPascalCase(answer.name))
+      return { ...answer, rule: rule.id, strength: rule.strength, order };
   }
   // Unreachable with NAMING_RULES, whose last rule always answers; a custom list may not.
-  return { ...fromNoun(BLOCK_NOUN, 'no rule answered'), rule: structure.id, strength: structure.strength };
+  return {
+    ...fromNoun(BLOCK_NOUN, 'no rule answered'),
+    rule: structure.id,
+    strength: structure.strength,
+    order: rules.length,
+  };
 }
 
 /**

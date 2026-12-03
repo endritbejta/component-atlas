@@ -1,6 +1,11 @@
 import type { ExactAtom } from '../atoms/exact-atoms';
-import { DECLARED_VARIANT_MAX_ATOMS, PATH_JACCARD_PRIOR, type EngineSettings } from '../config';
-import { sortedJaccard } from './jaccard';
+import {
+  DECLARED_VARIANT_MAX_ATOMS,
+  OPTIONAL_PARTS_MIN_PATHS,
+  PATH_JACCARD_PRIOR,
+  type EngineSettings,
+} from '../config';
+import { isSortedSubset, sortedJaccard } from './jaccard';
 import { packPair, unpackPairs } from './pairs';
 import {
   differsOnlyInSkin,
@@ -89,7 +94,8 @@ export const MAX_DISTINCT_SIMILARITY = 1 - 1e-9;
  * tags or roles never match: a button is not a card.
  *
  * Declared variants score at least `declaredVariantSimilarity`: atoms with
- * the same shape (which fixes tag and role), whose roots share a class token
+ * the same shape (which fixes tag and role), or with one structure adding
+ * parts to the other (`hasOptionalParts`), whose roots share a class token
  * (`btn` on `btn btn-primary` and `btn btn-success`) and whose styles differ
  * only in colour or opacity. A shared name is the author saying they are one
  * component, and a colour is the plan's example of a variant (§6.7). Without this, a
@@ -104,9 +110,22 @@ export function atomSimilarity(a: AtomProfile, b: AtomProfile, settings: Similar
 }
 
 const areDeclaredVariants = (a: AtomProfile, b: AtomProfile): boolean =>
-  a.shapeHash === b.shapeHash &&
+  (a.shapeHash === b.shapeHash || hasOptionalParts(a, b)) &&
   sharesValue(a.classTokens, b.classTokens) &&
   differsOnlyInSkin(a.style, b.style);
+
+/**
+ * One atom's structure is the other's with parts added: every path of the
+ * smaller is in the larger (plan §6.10, "optional parts": a card with and
+ * without its rating or colour list). Jaccard reads a card missing half its
+ * parts as half similar; with the author's class name on both, it is one
+ * component with an optional part.
+ */
+function hasOptionalParts(a: AtomProfile, b: AtomProfile): boolean {
+  if (a.tag !== b.tag || a.role !== b.role) return false;
+  const [part, whole] = a.paths.length <= b.paths.length ? [a, b] : [b, a];
+  return part.paths.length >= OPTIONAL_PARTS_MIN_PATHS && isSortedSubset(part.paths, whole.paths);
+}
 
 /** Whether two sorted lists have a value in common. */
 function sharesValue(a: readonly string[], b: readonly string[]): boolean {
@@ -123,20 +142,26 @@ function sharesValue(a: readonly string[], b: readonly string[]): boolean {
 }
 
 /**
- * Pairs of atoms that are declared variants, for blocking to score next to
- * its own: identical shapes can still land in different LSH buckets when
- * their deeper shingles differ. Atoms meet through a (shape, token) bucket;
- * a bucket larger than DECLARED_VARIANT_MAX_ATOMS holds a token too generic
- * to name one component, and is skipped rather than paired quadratically.
+ * Pairs of atoms that may be declared variants, for blocking to score next
+ * to its own: identical shapes can still land in different LSH buckets when
+ * their deeper shingles differ, and a card missing half its parts shares too
+ * few shingles to meet its full twin. Atoms meet through a (shape, token)
+ * bucket and through a (root, token) bucket; a bucket larger than
+ * DECLARED_VARIANT_MAX_ATOMS holds a token too generic to name one
+ * component, and is skipped rather than paired quadratically.
  */
 export function declaredVariantPairs(profiles: readonly AtomProfile[]): [number, number][] {
   const buckets = new Map<string, number[]>();
+  const add = (key: string, index: number) => {
+    const bucket = buckets.get(key);
+    if (bucket) bucket.push(index);
+    else buckets.set(key, [index]);
+  };
   profiles.forEach((profile, index) => {
     for (const token of profile.classTokens) {
-      const key = `${profile.shapeHash}|${token}`;
-      const bucket = buckets.get(key);
-      if (bucket) bucket.push(index);
-      else buckets.set(key, [index]);
+      add(`shape|${profile.shapeHash}|${token}`, index);
+      if (profile.paths.length >= OPTIONAL_PARTS_MIN_PATHS)
+        add(`root|${profile.tag}|${profile.role ?? ''}|${token}`, index);
     }
   });
   const count = profiles.length;

@@ -653,9 +653,20 @@ eval harness sweeps); the stages are exported for it too. In order (plan §6.2�
 1. **Index and collapse wrappers.** The node list is checked (ids, pre-order) and indexed. A node
    with one element child, the same rect within 1 px, no box styling, no role, no text and a
    non-custom tag collapses into its child.
-2. **Select candidates.** Visible, at least 64 px², at most 400 elements (unless a landmark), not
-   plain text, and meaningful: box styling, interactive (links only when laid out as a box),
-   semantic, two or more children, or a custom element. Rejections are counted by reason.
+2. **Select candidates** (`src/candidates`). Visible, at least 64 px², at most 400 elements
+   (unless a landmark), not plain text, and meaningful: box styling, interactive (links only when
+   laid out as a box), semantic, two or more children, or a custom element. Rejections are
+   counted by reason. Since 0.4 some meaningful-looking nodes are typography or someone else's
+   slot, and are rejected too:
+   - **Plain text** (`src/candidates/text-flow.ts`): a phrasing element laid out inline among a
+     sentence's words (inline code, a cross-reference; unpainted, any text beside it; painted, at
+     least 32 characters, so a painted count beside "Inbox" stays a badge); a paragraph of
+     phrasing only, unless painted (a callout); a definition term; a link that is a heading's,
+     paragraph's or text span's whole content (a card's headline link).
+   - **Not meaningful:** an empty painted box with no text, image or input (a divider, a chart
+     bar); a lone image, graphic or chart with nothing to click (round ones are avatars and
+     stay); a table cell, unless it has a pointer cursor (the row is the component); and the face
+     of a control, the only child filling a button or styled link.
 3. **Fingerprint.** Token `tag|role|layout|leaf`; a 64-bit Merkle shape hash at depth 3 with
    runs of equal siblings folded once (`li+`); path shingles to depth 4; a readable coarse style
    signature (`bg:fff fg:333 bd:box r:5-12 sh:1 fs:m fw:4 op:1`, colours parsed from
@@ -680,14 +691,16 @@ eval harness sweeps); the stages are exported for it too. In order (plan §6.2�
      scores 0.5, not 1. Style compares the signatures field by field: colours by CIE76 ΔE (1 up to
      2, 0 from 25), radius and font size by bucket distance, the rest by equality. Roots of a
      different tag or role score 0, and two distinct atoms never score a full 1.
-   - **Declared variants.** Atoms with the same shape hash whose roots share a class token and
+   - **Declared variants.** Atoms with the same shape hash, or where one adds parts to the
+     other (every path of the smaller, at least 3, is in the larger: a card with and without its
+     badge), whose roots share a class token and
      whose styles differ only in background, text colour or opacity score at least
      `declaredVariantSimilarity` (0.9): the author named them one component, and colour is
      the variant axis (`btn btn-primary` and `btn btn-success`, `badge-danger` and
      `badge-info`, a muted calendar `day`). Without it a colour change outweighed everything
      on small atoms, and every badge colour was its own component. Such pairs are proposed
-     through (shape, token) buckets next to LSH; a bucket of more than 32 atoms is too generic
-     and skipped.
+     through (shape, token) and (root tag and role, token) buckets next to LSH; a bucket of more
+     than 32 atoms is too generic and skipped.
    - **Blocking.** MinHash over the full shingle sets (64 seeded permutations) and LSH with 16
      bands of 4 rows propose the pairs to score; nothing compares all pairs.
    - **Linkage.** Pairs scoring at least `edgeThreshold` (0.65) become edges; instance-weighted
@@ -700,7 +713,8 @@ eval harness sweeps); the stages are exported for it too. In order (plan §6.2�
    in their Y. Parts of parts fold into the top-level ancestor. What stays top-level, and is
    tested as the boundary: landmarks; X that also appears outside Y (standalone reuse); several
    X per Y (list items); a framed X, all Y holds while X is the unit and Y is not (X drawn as a
-   box in an unboxed Y, or an `article`, `figure` or custom element in a generic Y); and atomic
+   box in an unboxed Y that is neither a list item nor a control, a control drawn as a box
+   inside a control, or an `article`, `figure` or custom element in a generic Y); and atomic
    units, unless the unit is all Y holds (the link filling a nav `li`, which is one unit with
    it). Each part records its coverage (the share of Y's instances that contain it) and how many
    of its instances fell outside.
@@ -722,7 +736,7 @@ eval harness sweeps); the stages are exported for it too. In order (plan §6.2�
    scope). The source-evidence override waits for Phase 3. Bands: high ≥ 0.80, medium ≥ 0.60,
    low below.
 
-`PageAnalysis` (engine `0.3.0`) lists the top-level `components` (name, name evidence, category,
+`PageAnalysis` (engine `0.4.0`) lists the top-level `components` (name, name evidence, category,
 variants, member atom ids, instances, parts with their names, confidence) and the member
 `atoms`, each pointing at its component. Counts give atoms, clusters, components, parts and
 frames. The output is deterministic: names, collisions and variants depend on the snapshot
@@ -741,14 +755,16 @@ evidence, or nothing. The first answer wins:
 | #   | rule             | strength | reads                                                                    | e.g.                                  |
 | --- | ---------------- | -------- | ------------------------------------------------------------------------ | ------------------------------------- |
 | 1   | `custom-element` | strong   | the tag of a custom element                                              | `<product-card>` → ProductCard        |
-| 2   | `aria`           | strong   | landmark and widget roles; a navigation's label or class                 | Header, Breadcrumb, Tabs, IconButton  |
-| 3   | `content`        | strong   | content signatures and atomic kinds                                      | image + heading + price → ProductCard |
-| 4   | `test-id`        | strong   | `data-testid`                                                            | `product-tile-3` → ProductTile        |
-| 5   | `class`          | strong   | a class token holding a vocabulary word, in the author's words           | `nav-item` → NavItem, `btn` → Button  |
-| 6   | `context`        | weak     | a link or list item inside a landmark                                    | FooterLink, NavItem                   |
-| 7   | `class-name`     | weak     | any other author-written class token                                     | `story-row` → StoryRow                |
-| 8   | `geometry`       | weak     | full width at the top or bottom, tall and narrow at a side, a small pill | Header, Footer, Sidebar, Chip         |
-| 9   | `structure`      | fallback | the root tag                                                             | `<tr>` → TableRow, `<div>` → Block    |
+| 2   | `content`        | strong   | a list item or link showing one wide graphic and no text                 | a customer logo wall → Logo           |
+| 3   | `aria`           | strong   | landmark and widget roles; a navigation's label or class                 | Header, Breadcrumb, TableRow          |
+| 4   | `content`        | strong   | content signatures and atomic kinds                                      | image + heading + price → ProductCard |
+| 5   | `context`        | weak     | a link, or a list item holding one, in the page footer                   | FooterLink                            |
+| 6   | `test-id`        | strong   | `data-testid`                                                            | `product-tile-3` → ProductTile        |
+| 7   | `class`          | strong   | a class token holding a vocabulary word, in the author's words           | `nav-item` → NavItem, `btn` → Button  |
+| 8   | `context`        | weak     | a link or list item inside a landmark                                    | FooterLink, NavItem                   |
+| 9   | `class-name`     | weak     | any other author-written class token                                     | `story-row` → StoryRow                |
+| 10  | `geometry`       | weak     | full width at the top or bottom, tall and narrow at a side, a small pill | Header, Footer, Sidebar, Chip         |
+| 11  | `structure`      | fallback | the root tag                                                             | `<tr>` → TableRow, `<div>` → Block    |
 
 Content signatures: a price with an image, a heading or a call to action ("Add to cart" in ten
 languages) is a ProductCard; a round image with a name, a UserCard; an image, a heading and text,
@@ -756,16 +772,25 @@ an ArticleCard; a painted box with a heading, a Card; a form or input group by i
 come from class tokens, test ids and tags in any convention (`product_card`, `productCard`),
 with run-together compounds split at a known word (`changelogitem` → ChangelogItem), scaffolding
 dropped (`-wrapper`, `-styled`) and abbreviations spelled out (`btn` → Button). Tokens made only of
-scaffolding (`root`, `inner-wrapper`) name nothing. The vocabulary, role and tag tables are data
+scaffolding (`root`, `inner-wrapper`) name nothing. A design-system namespace is dropped from
+tokens first (`src/naming/namespaces.ts`): a first word of at most 4 letters that starts at least
+8 distinct tokens on the page and appears nowhere else (`va-timeline-item` → TimelineItem,
+`hds-link`). A token that is only a generic head (`item`, `link`) takes the landmark around it
+(`item` in a nav → NavItem). A logo is told from an icon by its shape: at least twice as wide as
+tall. The vocabulary, role and tag tables are data
 in `src/naming/vocabulary.ts`. The extractor keeps `data-testid` but not `data-component`, so
 only test ids are read. The structure descriptor stays on every component as the fallback
 description.
 
-**Collisions** (`src/naming/collisions.ts`): among components with the same base name, the most
-frequent keeps it (then the first on the page); each other one is qualified by the first
-evidence that tells it apart: its landmark (`FooterButton`), a class token the winner lacks, or
-else an ordinal (`Card2`). A qualified name never takes one in use, so names are unique per
-page. Parts are named by the same rules, without collision resolution.
+**Collisions** (`src/naming/collisions.ts`): among components with the same base name, the one
+named by the earliest rule keeps it (the `banner` landmark is the Header, not the most frequent
+`<header>` in a card), then the most frequent, then the first on the page; each other one is
+qualified by the first evidence that tells it apart: its landmark (`FooterButton`), a class token
+the winner lacks (a token ending in a component word of its own is the whole name:
+`timeline-item` → TimelineItem), what it shows that the winner does not (`LinkCard`,
+`ImageCard`, `IconButton`, `TextButton`), its size when twice as large or small (`LargeCard`,
+`SmallCard`), or else an ordinal (`Card2`). A qualified name never takes one in use, so names are
+unique per page. Parts are named by the same rules, without collision resolution.
 
 **Extension point.** Source-component names (React fibers, Vue, Angular and Svelte scope ids,
 source maps; plan §6.12 L1–L3) arrive as a rule placed first in `NAMING_RULES`, reading
@@ -831,7 +856,7 @@ categorise and save. The Inspector shows each box's node index and structure des
 lists the shortcuts. The engine's atoms are an overlay (`A`) that is off by default.
 
 ```bash
-pnpm atlas eval [--page <slug>] [--update-baseline]
+pnpm atlas eval [--page <slug> | --split tuning|held-out] [--update-baseline]
 ```
 
 `eval` runs the engine on each labelled page and compares its top-level components with the labels
@@ -848,6 +873,12 @@ union of labelled and predicted nodes; a node missing on one side is a singleton
 - **Averages:** micro (all items pooled) and macro (mean of pages), for all pages, reviewed and
   draft labels, and the tuning and held-out sets, with the accepted-name rate micro (`names µ`,
   every matched component pooled) and macro (`names M`, the mean of the pages' rates).
+- **High confidence:** for the same groups, how many components the engine scored High, the
+  share of them matched to a labelled component (plan §6.8 asks ≥ 90%), and the share named as
+  labelled, over all High components (plan §10 asks ≥ 60%) and over the matched ones.
+
+`--split tuning` scores the tuning pages only, so a tuning loop never prints held-out scores;
+`--split held-out` is for the logged held-out checks.
 
 The regression rule compares with `fixtures/eval-baseline.json`. It exits 1 when the macro F1 over
 the pages it can compare drops by more than 0.02, or any page's F1 drops by more than 0.05
@@ -857,6 +888,46 @@ command is CI-ready but runs locally.
 
 Metrics are pure (`tools/eval`). A new predictor plugs in as another `Predictor`:
 `Snapshot → { clusters, nodeOf }`; a cluster's `name` feeds the accepted-name rate.
+
+### Engine 0.4 results (draft labels)
+
+Task 12 tuned precision and naming on the 14 tuning pages, with general rules only, and checked
+the held-out pages three times (logged in the task's notes). The precision losses were
+typography and slots reported as components, and look-alikes split by an optional part:
+
+| change (tuning macro)                                                      |     P |     R |    F1 |
+| -------------------------------------------------------------------------- | ----: | ----: | ----: |
+| engine 0.3.0                                                               | 0.595 | 0.833 | 0.667 |
+| inline prose, text blocks, table slots, control faces are not candidates   | 0.674 | 0.790 | 0.707 |
+| painted means a background, shadow or full border; decorations; text links | 0.701 | 0.779 | 0.724 |
+| optional parts make declared variants                                      | 0.715 | 0.787 | 0.735 |
+| definition terms; text links through collapsed spans                       | 0.727 | 0.780 | 0.739 |
+| lone images and graphics                                                   | 0.732 | 0.778 | 0.742 |
+| a list item takes a painted box filling it as its face                     | 0.766 | 0.766 | 0.753 |
+| so does an interactive host, unless the box is a control                   | 0.768 | 0.765 | 0.754 |
+
+| macro               | P     | R     | F1    | ARI   | names µ | High: matched | High: names / matched |
+| ------------------- | ----- | ----- | ----- | ----- | ------- | ------------- | --------------------- |
+| all pages, 0.3.0    | 0.592 | 0.838 | 0.667 | 0.467 | 38%     | 39%           | 44%                   |
+| all pages, 0.4.0    | 0.743 | 0.780 | 0.743 | 0.581 | 45%     | –             | –                     |
+| tuning (14), 0.3.0  | 0.595 | 0.833 | 0.667 | 0.468 | 36%     | 36%           | 42%                   |
+| tuning (14), 0.4.0  | 0.768 | 0.765 | 0.754 | 0.593 | 47%     | 44%           | 55%                   |
+| held-out (6), 0.3.0 | 0.585 | 0.851 | 0.666 | 0.466 | 42%     | 48%           | 49%                   |
+| held-out (6), 0.4.0 | 0.684 | 0.817 | 0.717 | 0.553 | 41%     | ≈49%          | ≈51%                  |
+
+Precision rose on both sets; recall fell less, partly because B-cubed counts an unlabelled
+prediction as perfectly recalled, so removing noise costs recall mechanically. The naming rules
+(namespaces, logos, footer links, rule-order collisions, evidence qualifiers) raised matched names
+by 10 points on the tuning pages and 2 on the held-out ones. A recalibration of the confidence
+weights and bands helped the tuning pages only and was reverted. Threshold sweeps
+(`mergeThreshold` 0.8–0.9, `styleWeight` 0.2–0.45, `classWeight` 0.15–0.3, `edgeThreshold` 0.75,
+`partContainment` 0.7 and 0.9, `minComponentInstances` 3) moved tuning F1 by at most 0.007, so the
+defaults stay. Dropping components below a confidence cut trades recall for precision; on the
+tuning pages a cut of 0.78 gives P 0.821, R 0.711, F1 0.753, but it is not a default until reviewed
+labels confirm it. The held-out High figures (≈) were rescored from the confidence inputs at the
+last held-out check, before the bands were reverted, and may differ by a component or two from
+`pnpm atlas eval`, which bands rounded scores. `docs/label-review-guide.md` lists the label errors
+tuning turned up.
 
 ### Engine v2 results (draft labels)
 

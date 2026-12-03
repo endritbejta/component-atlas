@@ -30,6 +30,21 @@ export function hasVisibleBox(style: StyleVector | undefined): boolean {
   return hasVisibleBackground(style) || hasBorder(style) || style.boxShadow || style.borderRadius !== '0';
 }
 
+/**
+ * Paint that draws a box: a background, a shadow or a border all round.
+ * Rounded corners alone paint nothing (inline code in Sphinx themes keeps the
+ * radius of a background it does not have), and a border on some sides only
+ * is an underline or a divider, not a box (`abbr` is dotted underneath).
+ */
+export function isPainted(style: StyleVector | undefined): boolean {
+  if (!style) return false;
+  return (
+    hasVisibleBackground(style) ||
+    style.boxShadow ||
+    (style.borderStyle !== 'none' && style.borderWidth.every((width) => width > 0))
+  );
+}
+
 export function hasVisibleBackground(style: StyleVector): boolean {
   // An unparseable colour is a real one we cannot read, not a transparent one, and coarseColour keeps it.
   return style.backgroundImage !== 'none' || coarseColour(style.backgroundColor) !== 'none';

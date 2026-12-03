@@ -54,7 +54,8 @@ test('lists named components with their category, variants and counts, and shows
   // The sale cards are another colour of the same card: one more atom, one more variant.
   await expect(row.getByTestId('atom-count')).toHaveText('2');
   await expect(row.getByTestId('variant-count')).toHaveText('2');
-  // The card's image box sits once in every card: a part of the card, not a component of its own.
+  // The card's image box (a placeholder showing its alt text) sits once in every card: a part of the
+  // card, not a component of its own. An empty painted box would be decoration, not a part.
   await panel.getByRole('searchbox', { name: 'Search components' }).fill('');
   const names = await panel.getByTestId('component-name').allTextContents();
   expect(names).toContain('Button'); // the Add button is a control: reused on its own
