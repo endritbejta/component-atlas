@@ -9,9 +9,11 @@ import { EngineError } from './errors';
 /**
  * Recorded in every analysis. 0.2: components (approximate clustering, parts,
  * confidence). 0.3: names, categories and variants; frames, atomic kinds and
- * declared variants in clustering.
+ * declared variants in clustering. 0.4: text-flow, slot, face and media
+ * candidate rules; optional-part variants; namespaces, logos and
+ * evidence-based collision qualifiers in naming.
  */
-export const ENGINE_VERSION = '0.3.0';
+export const ENGINE_VERSION = '0.4.0';
 
 // --- Tunable thresholds (plan §6.2, §6.4–6.8) -----------------------------------
 
@@ -142,6 +144,13 @@ export const PATH_JACCARD_PRIOR = 1;
 /** Declared-variant buckets (one shape, one class token) larger than this are skipped as too generic. */
 export const DECLARED_VARIANT_MAX_ATOMS = 32;
 
+/**
+ * Paths below the root the smaller of two atoms must have for "one structure
+ * contains the other" to read as optional parts: an empty card shell is
+ * contained in every card and says nothing.
+ */
+export const OPTIONAL_PARTS_MIN_PATHS = 3;
+
 // --- Style similarity (plan §6.5) -----------------------------------------------
 
 /**
@@ -187,6 +196,16 @@ export const CONFIDENCE_WEIGHTS = {
 export const CONFIDENCE_HIGH = 0.8;
 export const CONFIDENCE_MEDIUM = 0.6;
 
+// --- Text flow (docs/labelling.md: typography) ------------------------------------
+
+/**
+ * Characters of text around an inline element that make its line a
+ * sentence: inline code or a painted keyword inside one is typography,
+ * while a painted count beside a short label ("Inbox 3") is a badge. Also
+ * the length that makes a paragraph prose.
+ */
+export const PROSE_MIN_TEXT_LENGTH = 32;
+
 // --- Atomic units (plan §6.7) ------------------------------------------------------
 
 /** A badge is at most this tall (a pill beside a title, a counter on an icon)... */
@@ -219,6 +238,19 @@ export const GEOMETRY_SIDEBAR_MIN_HEIGHT_SHARE = 0.6;
 export const PRODUCT_CARD_MAX_PRICES = 2;
 /** A chip is pill-round and at most this tall. */
 export const CHIP_MAX_HEIGHT_PX = 40;
+/**
+ * A class prefix is a design-system namespace (`va-`, `hds-`) when it starts
+ * at least this many distinct tokens on the page and is at most
+ * NAMESPACE_MAX_LENGTH letters: a library's prefix is an abbreviation typed
+ * on every class it ships, while a section's words (`testimonial-card`,
+ * `testimonial-quote`) are long and start a handful.
+ */
+export const NAMESPACE_MIN_TOKENS = 8;
+export const NAMESPACE_MAX_LENGTH = 4;
+/** Two same-named components this many times apart in area are told apart as Large and Small. */
+export const COLLISION_SIZE_RATIO = 2;
+/** A graphic this many times wider than tall, with no text beside it, is a wordmark: a logo. */
+export const LOGO_MIN_ASPECT = 2;
 
 // --- Variants (plan §6.7) ---------------------------------------------------------
 

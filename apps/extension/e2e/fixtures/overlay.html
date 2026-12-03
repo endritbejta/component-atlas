@@ -152,7 +152,7 @@
       const cards = Number(new URLSearchParams(location.search).get('cards') ?? 24);
       // Every sixth card is on sale: the same card in another colour.
       const card = (i) =>
-        `<article class="product-card${i % 6 === 5 ? ' product-card--sale' : ''}"><div class="image"></div><h3>Product ${i}</h3><p>€${10 + i}</p><button type="button">Add</button></article>`;
+        `<article class="product-card${i % 6 === 5 ? ' product-card--sale' : ''}"><div class="image"><span>Photo</span></div><h3>Product ${i}</h3><p>€${10 + i}</p><button type="button">Add</button></article>`;
       let html = '';
       for (let start = 0; start < cards; start += PER_GRID) {
         let items = '';

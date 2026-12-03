@@ -2,7 +2,7 @@ import type { NodeRecord } from '@component-atlas/schema';
 import { describe, expect, it } from 'vitest';
 import { analyzeSnapshot } from '../analyze';
 import { PLAIN_STYLE, buildSnapshot, el, times } from '../testing/snapshot-builder';
-import { categoryOf, nameSubject } from './rules';
+import { NAMING_RULES, categoryOf, nameSubject } from './rules';
 import type { ContentFacts, NamingSubject } from './subject';
 import { meaningfulWords } from './words';
 
@@ -10,6 +10,8 @@ const NO_CONTENT: ContentFacts = {
   images: 0,
   roundImages: 0,
   icons: 0,
+  wideGraphics: 0,
+  texts: 0,
   headings: 0,
   prices: 0,
   paragraphs: 0,
@@ -179,13 +181,85 @@ describe('naming rules, one at a time', () => {
   });
 
   it('rule 7: the tag names what nothing else does, and an unknown tag is a Block', () => {
-    expect(named(subject({ root: { tag: 'tr', role: 'row' } }))).toEqual({
+    expect(named(subject({ root: { tag: 'tr' } }))).toEqual({
       name: 'TableRow',
       category: 'list-item',
       rule: 'structure',
       strength: 'fallback',
     });
     expect(named(subject({ root: { tag: 'div' } })).name).toBe('Block');
+  });
+
+  it('rule 3: a table row is a TableRow, before any class', () => {
+    expect(named(subject({ root: { tag: 'tr', role: 'row' }, classTokens: ['data-row'] })).name).toBe(
+      'TableRow',
+    );
+  });
+
+  it('rule 4: a list item or link showing one wide graphic and no text is a Logo', () => {
+    const wordmark = { images: 1, wideGraphics: 1 };
+    expect(named(subject({ root: { tag: 'li', role: 'listitem' }, content: wordmark }))).toEqual({
+      name: 'Logo',
+      category: 'media',
+      rule: 'content',
+      strength: 'strong',
+    });
+    expect(
+      named(subject({ root: { tag: 'a', role: 'link' }, content: { icons: 1, wideGraphics: 1 } })).name,
+    ).toBe('Logo');
+    // A square icon, a captioned logo or a wide graphic in a plain box (a chart) is not one.
+    expect(named(subject({ root: { tag: 'li', role: 'listitem' }, content: { images: 1 } })).name).not.toBe(
+      'Logo',
+    );
+    expect(
+      named(subject({ root: { tag: 'li', role: 'listitem' }, content: { ...wordmark, texts: 1 } })).name,
+    ).not.toBe('Logo');
+    expect(named(subject({ root: { tag: 'div' }, content: wordmark })).name).not.toBe('Logo');
+  });
+
+  it('qualifies a class token that is only a generic head by its landmark', () => {
+    expect(
+      named(subject({ root: { tag: 'li', role: 'listitem' }, classTokens: ['item'], context: 'navigation' })),
+    ).toEqual({
+      name: 'NavItem',
+      category: 'list-item',
+      rule: 'class',
+      strength: 'strong',
+    });
+    // A token with a word of its own keeps it.
+    expect(
+      named(
+        subject({ root: { tag: 'li', role: 'listitem' }, classTokens: ['menu-item'], context: 'navigation' }),
+      ).name,
+    ).toBe('MenuItem');
+  });
+
+  it('names a footer link by the footer before its classes and test ids', () => {
+    const link = { tag: 'li', role: 'listitem' };
+    const inFooter = subject({
+      root: link,
+      classTokens: ['section-item'],
+      testIds: ['footer-panel-link-returns'],
+      context: 'contentinfo',
+      content: { links: 1 },
+    });
+    expect(named(inFooter)).toEqual({
+      name: 'FooterLink',
+      category: 'navigation',
+      rule: 'context',
+      strength: 'weak',
+    });
+    // In other landmarks the classes still come first.
+    expect(
+      named(
+        subject({ root: link, classTokens: ['section-item'], context: 'navigation', content: { links: 1 } }),
+      ).name,
+    ).toBe('SectionItem');
+  });
+
+  it('reports the answering rule’s position, which collisions rank by', () => {
+    expect(nameSubject(subject({ root: { tag: 'site-nav' } })).order).toBe(0);
+    expect(nameSubject(subject({ root: { tag: 'div' } })).order).toBe(NAMING_RULES.length - 1);
   });
 
   it('runs in order: the first rule that answers wins', () => {

@@ -1,28 +1,9 @@
 dash-vuestic  https://admin-demo.vuestic.dev/dashboard
-400 nodes → 366 logical → 210 candidates → 116 atoms → 112 clusters → 29 components (+11 parts, 44 atoms)   (engine 0.3.0)
-rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 82 · not_meaningful 59
+400 nodes → 366 logical → 164 candidates → 103 atoms → 96 clusters → 24 components (+8 parts, 39 atoms)   (engine 0.4.0)
+rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 83 · not_meaningful 104
 
-  1. VaDataTableTableTd  ×14  content  td [cell]  ee391bd4df87ce43
-     name    class (strong): class "va-data-table__table-td"
-     td
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
-     classes va-data-table__table-td
-     conf    0.89 high (cohesion 1.00 · support 1.00 · separation 0.43 · semantic 1.00 · consistency 1.00)
-     sample  #273  table.va-data-table__table > tbody.va-data-table__table-tbody > tr.va-data-table__table-tr > td.va-data-table__table-td
-     nodes   273 274 276 277 279 280 282 283 285 286 288 289 …+2
-
-  2. VaTimelineItemDateCell  ×7  list-item  td [cell]  31a4f913ed16e596
-     name    class (strong): class "va-timeline-item__date-cell"
-     td
-     style   bg:none fg:778 bd:none r:0 sh:0 fs:m fw:4 op:1
-     classes va-timeline-item__date-cell
-     scope   data-v-96a7e8cc
-     conf    0.89 high (cohesion 1.00 · support 1.00 · separation 0.43 · semantic 1.00 · consistency 1.00)
-     sample  #350  table > tbody > tr.va-timeline-item > td.va-timeline-item__date-cell
-     nodes   350 358 367 375 383 391 399
-
-  3. VaDataTableTableTr  ×7  content  tr [row]  49a8c7e428482110
-     name    class (strong): class "va-data-table__table-tr"
+  1. TableRow  ×7  list-item  tr [row]  49a8c7e428482110
+     name    aria (strong): role row
      tr(td+)
      style   bg:none fg:222 bd:side r:0 sh:0 fs:m fw:4 op:1
      classes va-data-table__table-tr
@@ -30,51 +11,37 @@ rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 82 · not_meanin
      sample  #272  div.va-inner-loading > table.va-data-table__table > tbody.va-data-table__table-tbody > tr.va-data-table__table-tr
      nodes   272 275 278 281 284 287 290
 
-  4. VaTimelineItemIconCell  ×7  media  td [cell]  93865f7f98dd7221
-     name    class (strong): class "va-timeline-item__icon-cell"
-     td(div(i))
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
-     classes va-timeline-item__icon-cell
-     scope   data-v-96a7e8cc
-     conf    0.90 high (cohesion 1.00 · support 1.00 · separation 0.50 · semantic 1.00 · consistency 1.00)
-     sample  #343  table > tbody > tr.va-timeline-item > td.va-timeline-item__icon-cell
-     nodes   343 352 360 369 377 385 393
-
-  5. VaButtonContent  ×6  control  span  30642dede01e2b35
-     name    class (strong): class "va-button__content"
-     span
-     style   bg:none fg:15b bd:none r:0 sh:0 fs:s fw:7 op:1
-     classes va-button__content
-     conf    0.85 high (cohesion 0.95 · support 0.94 · separation 0.48 · semantic 1.00 · consistency 0.83)
-     sample  #143  div.va-card-title > div > button.va-button > span.va-button__content
-     nodes   143 253 255 257 259 298
-     atom    ×3 30642dede01e2b35  span | bg:none fg:15b bd:none r:0 sh:0 fs:s fw:7 op:1
-     atom    ×3 a52429f233ce12e9  span | bg:none fg:222 bd:none r:0 sh:0 fs:s fw:7 op:1
-     variant ×3 default  (1 atoms)
-     variant ×3 black text  (1 atoms)
-
-  6. Button  ×5  control  a [button]  5547dc9b0f3ecca0
-     name    aria (strong): role button
-     a[role=button](div(i, div))
-     style   bg:none fg:222 bd:side r:0 sh:0 fs:m fw:4 op:1
-     classes va-collapse__header-wrapper va-sidebar-item va-sidebar__item
-     conf    0.83 high (cohesion 1.00 · support 0.86 · separation 0.31 · semantic 1.00 · consistency 1.00)
-     sample  #55  div.va-accordion > div.va-collapse > div.va-collapse__header-wrapper > a.va-sidebar__item
-     nodes   55 62 85 99 106
-     part    ×5 VaSidebarItemContent c66966288be72e83  div(i, div)  (in 100%)
-
-  7. VaTimelineItem  ×5  list-item  tr [row]  5823fac9d7a79254
-     name    class (strong): class "va-timeline-item"
+  2. TimelineItem  ×7  list-item  tr [row]  5823fac9d7a79254
+     name    aria (strong): role row; class "timeline-item"
      tr(td(div(i)), td(div(a)), td)
      style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes va-timeline-item
      scope   data-v-96a7e8cc
-     conf    0.81 high (cohesion 1.00 · support 0.86 · separation 0.17 · semantic 1.00 · consistency 1.00)
-     sample  #351  div.va-card__content > table > tbody > tr.va-timeline-item
-     nodes   351 368 376 384 392
+     conf    0.99 high (cohesion 0.97 · support 1.00 · separation 1.00 · semantic 1.00 · consistency 1.00)
+     sample  #342  div.va-card__content > table > tbody > tr.va-timeline-item
+     nodes   342 351 359 368 376 384 392
+     atom    ×5 5823fac9d7a79254  tr(td(div(i)), td(div(a)), td) | bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
+     atom    ×2 6ef27f882899ef5f  tr(td(div(i)), td(div(a+)), td) | bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
+     variant ×5 default  (1 atoms)
+     variant ×2 no date  (1 atoms)
+     part    ×2 TimelineItemContent a13481f7f61e07d7  div(a+)  (in 29%)
 
-  8. VaCardTitle  ×5  card  div  a8b82bf4fd41fbe5
-     name    class (strong): class "va-card-title"
+  3. Button  ×6  control  a [button]  5547dc9b0f3ecca0
+     name    aria (strong): role button
+     a[role=button](div(i, div))
+     style   bg:none fg:222 bd:side r:0 sh:0 fs:m fw:4 op:1
+     classes va-collapse__header-wrapper va-sidebar-item va-sidebar__item
+     conf    0.84 high (cohesion 0.98 · support 0.94 · separation 0.30 · semantic 1.00 · consistency 1.00)
+     sample  #46  div.va-accordion > div.va-collapse > div.va-collapse__header-wrapper > a.router-link-active
+     nodes   46 55 62 85 99 106
+     atom    ×5 5547dc9b0f3ecca0  a[role=button](div(i, div)) | bg:none fg:222 bd:side r:0 sh:0 fs:m fw:4 op:1
+     atom    ×1 88150998c420a30c  a[role=button](div(i, div)) | bg:4af/1 fg:15b bd:side r:0 sh:0 fs:m fw:4 op:1
+     variant ×5 default  (1 atoms)
+     variant ×1 active, translucent  (1 atoms)
+     part    ×5 SidebarItemContent c66966288be72e83  div(i, div)  (in 83%)
+
+  4. CardTitle  ×5  card  div  a8b82bf4fd41fbe5
+     name    class (strong): class "card-title"
      div(h1)
      style   bg:none fg:222 bd:none r:5-12 sh:0 fs:xs fw:7 op:1
      classes va-card-title va-card__title
@@ -83,8 +50,8 @@ rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 82 · not_meanin
      sample  #164  div > div > div.va-card > div.va-card-title
      nodes   164 182 241 247 337
 
-  9. VaCollapse  ×5  other  div  eb76e15380bfe432
-     name    class-name (weak): class "va-collapse"
+  5. Collapse  ×5  other  div  eb76e15380bfe432
+     name    class-name (weak): class "collapse"
      div(a[role=button](div(i, div)), div)
      style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes va-collapse
@@ -92,30 +59,42 @@ rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 82 · not_meanin
      sample  #53  aside.va-sidebar > div.va-sidebar__menu > div.va-accordion > div.va-collapse
      nodes   53 60 83 97 104
 
- 10. Block  ×4  other  div  1ed8005bd1e1b58a
+  6. Block  ×4  other  div  1ed8005bd1e1b58a
      name    structure (fallback): <div>
      div(span, span)
      style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
      conf    0.74 medium (cohesion 1.00 · support 0.77 · separation 0.67 · semantic 0.00 · consistency 1.00)
      sample  #151  section > div > div > div
      nodes   151 156 173 176
-     part    ×2 Text 8ebfb9153413e986  span  (in 50%)
 
- 11. VaCard  ×4  card  div  84bdf42532c84098
-     name    class (strong): class "va-card"
+  7. Card  ×4  card  div  84bdf42532c84098
+     name    class (strong): class "card"
      div(div(section(header(…), div(…))))
      style   bg:fff fg:222 bd:none r:5-12 sh:0 fs:m fw:4 op:1
      classes va-card
-     conf    0.95 high (cohesion 1.00 · support 0.77 · separation 1.00 · semantic 1.00 · consistency 1.00)
+     conf    0.87 high (cohesion 1.00 · support 0.77 · separation 0.57 · semantic 1.00 · consistency 1.00)
      sample  #195  article > section > div > div.va-card
      nodes   195 206 217 228
      part    ×4 Header 002371d7bcd300ca  header(div[price], div(i))  (in 100%)
-     part    ×4 VaCardContent 3cd700c05ab1b1ec  div(section(header(div[price], div(…)), div(p, p(…))))  (in 100%)
+     part    ×4 CardContent 3cd700c05ab1b1ec  div(section(header(div[price], div(…)), div(p, p(…))))  (in 100%)
      part    ×4 Block 7c09e6647c7ff685  div(p, p(span))  (in 100%)
      part    ×4 Section b815b3f51497ee67  section(header(div[price], div(i)), div(p, p(span)))  (in 100%)
 
- 12. VaButton  ×3  control  button [button]  0b0c3888a1f50f59
-     name    aria (strong): role button; class "va-button"
+  8. ButtonContent  ×4  control  span  a52429f233ce12e9
+     name    class (strong): class "button__content"
+     span
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:s fw:7 op:1
+     classes va-button__content
+     conf    0.83 high (cohesion 0.98 · support 0.77 · separation 0.43 · semantic 1.00 · consistency 1.00)
+     sample  #143  div.va-card-title > div > button.va-button > span.va-button__content
+     nodes   143 253 255 257
+     atom    ×3 a52429f233ce12e9  span | bg:none fg:222 bd:none r:0 sh:0 fs:s fw:7 op:1
+     atom    ×1 30642dede01e2b35  span | bg:none fg:15b bd:none r:0 sh:0 fs:s fw:7 op:1
+     variant ×3 default  (1 atoms)
+     variant ×1 blue text  (1 atoms)
+
+  9. TextButton  ×3  control  button [button]  0b0c3888a1f50f59
+     name    aria (strong): role button; shows text
      button(span)
      style   bg:none fg:222 bd:none r:1-4 sh:0 fs:m fw:7 op:1
      classes va-button
@@ -127,8 +106,8 @@ rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 82 · not_meanin
      variant ×2 default  (1 atoms)
      variant ×1 blue text  (1 atoms)
 
- 13. VaDataTableTableTh  ×3  content  th [columnheader]  92641b13d8cb3a02
-     name    class (strong): class "va-data-table__table-th"
+ 10. DataTableTableTh  ×3  content  th [columnheader]  92641b13d8cb3a02
+     name    class (strong): class "data-table__table-th"
      th(div(span))
      style   bg:none fg:222 bd:none r:0 sh:0 fs:xs fw:7 op:1
      classes va-data-table__table-th
@@ -136,8 +115,8 @@ rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 82 · not_meanin
      sample  #306  table.va-data-table__table > thead.va-data-table__table-thead > tr.va-data-table__table-tr > th.va-data-table__table-th
      nodes   306 309 312
 
- 14. VaBadgeText  ×3  indicator  span  9f5bf7c918b80188
-     name    class (strong): class "va-badge__text"
+ 11. BadgeText  ×3  indicator  span  9f5bf7c918b80188
+     name    class (strong): class "badge__text"
      span
      style   bg:none fg:fff bd:none r:0 sh:0 fs:xs fw:7 op:1
      classes va-badge__text
@@ -145,15 +124,28 @@ rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 82 · not_meanin
      sample  #31  span.va-button__content > div.va-badge > span.va-badge__text-wrapper > span.va-badge__text
      nodes   31 322 333
 
- 15. Block2  ×2  other  div  1e88f3e5aec69348
-     name    structure (fallback): <div>; #2
+ 12. LargeBlock  ×2  other  div  1e88f3e5aec69348
+     name    structure (fallback): <div>; larger
      div(div(span, span), div[price])
      style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
      conf    0.66 medium (cohesion 1.00 · support 0.53 · separation 0.50 · semantic 0.00 · consistency 1.00)
      sample  #150  div.va-card__content > section > div > div
      nodes   150 155
 
- 16. IconButton  ×2  control  a [link]  51455472e1f464fb
+ 13. LargeCard  ×2  card  div  42cd707cb21cccac
+     name    class (strong): class "card"; larger
+     div(div(h1), div(table(tbody(…))))
+     style   unstyled
+     classes va-card
+     conf    0.71 medium (cohesion 0.95 · support 0.53 · separation 0.10 · semantic 1.00 · consistency 1.00)
+     sample  #294  article > section > div > div.va-card
+     nodes   294 336
+     atom    ×1 42cd707cb21cccac  div(div(h1), div(table(tbody(…)))) | unstyled
+     atom    ×1 61cdd385e18baec2  div(div(h1, a(span)), div(table(thead(…), tbody(…)))) | unstyled
+     variant ×1 default  (1 atoms)
+     variant ×1 + link, + span  (1 atoms)
+
+ 14. IconButton  ×2  control  a [link]  51455472e1f464fb
      name    aria (strong): link with only an icon
      a(span(svg))
      style   bg:none fg:222 bd:none r:1-4 sh:0 fs:m fw:7 op:1
@@ -161,18 +153,8 @@ rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 82 · not_meanin
      conf    0.78 medium (cohesion 1.00 · support 0.53 · separation 0.38 · semantic 1.00 · consistency 1.00)
      sample  #21  header.va-navbar > div.va-navbar__right > div.app-navbar-actions > a.va-button
      nodes   21 24
-     part    ×2 VaButtonContent c5669f86b53203f6  span(svg)  (in 100%)
 
- 17. VaDataTableTableTd2  ×2  content  td [cell]  59e86330e3160e62
-     name    class (strong): class "va-data-table__table-td"; #2
-     td(div)
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
-     classes va-data-table__table-td
-     conf    0.81 high (cohesion 1.00 · support 0.53 · separation 0.50 · semantic 1.00 · consistency 1.00)
-     sample  #317  table.va-data-table__table > tbody.va-data-table__table-tbody > tr.va-data-table__table-tr > td.va-data-table__table-td
-     nodes   317 328
-
- 18. Paragraph  ×2  content  p  6522a9b51283f4da
+ 15. Paragraph  ×2  content  p  6522a9b51283f4da
      name    structure (fallback): <p>
      p[number](i, span)
      style   bg:none fg:280 bd:none r:0 sh:0 fs:s fw:4 op:1
@@ -180,69 +162,40 @@ rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 82 · not_meanin
      sample  #169  div.va-card > div.va-card__content > section > p
      nodes   169 189
 
- 19. VaTimelineItem2  ×2  list-item  tr [row]  6ef27f882899ef5f
-     name    class (strong): class "va-timeline-item"; #2
-     tr(td(div(i)), td(div(a+)), td)
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
-     classes va-timeline-item
-     scope   data-v-96a7e8cc
-     conf    0.74 medium (cohesion 1.00 · support 0.53 · separation 0.17 · semantic 1.00 · consistency 1.00)
-     sample  #342  div.va-card__content > table > tbody > tr.va-timeline-item
-     nodes   342 359
-     part    ×2 VaTimelineItemContent a13481f7f61e07d7  div(a+)  (in 100%)
-
- 20. Button3  ×2  control  span [button]  70e0c04f573bb9ff
-     name    aria (strong): role button; #3
+ 16. Button2  ×2  control  span [button]  70e0c04f573bb9ff
+     name    aria (strong): role button; #2
      span[role=button](div(i, div(i)))
      style   bg:none fg:222 bd:side r:0 sh:0 fs:m fw:4 op:1
      classes va-collapse__header-wrapper va-sidebar-item va-sidebar__item
      conf    0.91 high (cohesion 1.00 · support 0.53 · separation 1.00 · semantic 1.00 · consistency 1.00)
      sample  #69  div.va-accordion > div.va-collapse > div.va-collapse__header-wrapper > span.va-sidebar__item
      nodes   69 77
-     part    ×2 VaSidebarItemContent b4f7013a56561a25  div(i, div(i))  (in 100%)
+     part    ×2 SidebarItemContent b4f7013a56561a25  div(i, div(i))  (in 100%)
 
- 21. Button2  ×2  control  a [button]  88150998c420a30c
-     name    aria (strong): role button; #2
-     a[role=button](div(i, div))
-     style   bg:4af/1 fg:15b bd:side r:0 sh:0 fs:m fw:4 op:1
-     classes va-collapse__header-wrapper va-sidebar-item va-sidebar__item
-     conf    0.75 medium (cohesion 0.95 · support 0.53 · separation 0.31 · semantic 1.00 · consistency 1.00)
-     sample  #46  div.va-accordion > div.va-collapse > div.va-collapse__header-wrapper > a.router-link-active
-     nodes   46 92
-     atom    ×1 88150998c420a30c  a[role=button](div(i, div)) | bg:4af/1 fg:15b bd:side r:0 sh:0 fs:m fw:4 op:1
-     atom    ×1 a03d5598229ffd39  a[role=button](div(i, div[number])) | bg:none fg:222 bd:side r:0 sh:0 fs:m fw:4 op:1
-     variant ×1 default  (1 atoms)
-     variant ×1 + number, transparent  (1 atoms)
-     part    ×2 VaSidebarItemContent f7e174438f050925  div(i, div)  (in 100%)
-
- 22. VaBadgeText2  ×2  indicator  span  9f301f62ba1be4c7
-     name    class (strong): class "va-badge__text-wrapper"; #2
-     span(span)
-     style   bg:15b fg:fff bd:box r:1-4 sh:0 fs:m fw:7 op:1
-     classes va-badge__text-wrapper
-     conf    0.77 medium (cohesion 1.00 · support 0.53 · separation 0.35 · semantic 1.00 · consistency 1.00)
-     sample  #321  tr.va-data-table__table-tr > td.va-data-table__table-td > div.va-badge > span.va-badge__text-wrapper
-     nodes   321 332
-
- 23. VaDataTableTableTh2  ×2  content  th [columnheader]  a6b21bd3673664ae
-     name    class (strong): class "va-data-table__table-th"; #2
-     th(span)
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:xs fw:7 op:1
-     classes va-data-table__table-th
-     conf    0.91 high (cohesion 1.00 · support 0.53 · separation 1.00 · semantic 1.00 · consistency 1.00)
-     sample  #265  table.va-data-table__table > thead.va-data-table__table-thead > tr.va-data-table__table-tr > th.va-data-table__table-th
-     nodes   265 268
-
- 24. VaCollapse2  ×2  other  div  c3d0fa7d04256d14
-     name    class-name (weak): class "va-collapse"; #2
+ 17. Collapse2  ×2  other  div  c3d0fa7d04256d14
+     name    class-name (weak): class "collapse"; #2
      div(span[role=button](div(i, div(…))), div)
      style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes va-collapse
-     conf    0.83 high (cohesion 1.00 · support 0.53 · separation 1.00 · semantic 0.50 · consistency 1.00)
+     conf    0.72 medium (cohesion 1.00 · support 0.53 · separation 0.45 · semantic 0.50 · consistency 1.00)
      sample  #67  aside.va-sidebar > div.va-sidebar__menu > div.va-accordion > div.va-collapse
      nodes   67 75
 
- 25. HeaderButton  ×2  control  a [link]  d0b856b2c980676b
+ 18. ImageTableRow  ×2  list-item  tr [row]  c9acaab7c4ca91fe
+     name    aria (strong): role row; shows image
+     tr(td(div), td(div[role=status](span(…))), td(div[role=list](div[role=listitem](…))))
+     style   unstyled
+     classes va-data-table__table-tr
+     conf    0.84 high (cohesion 0.95 · support 0.53 · separation 0.75 · semantic 1.00 · consistency 1.00)
+     sample  #316  div.va-inner-loading > table.va-data-table__table > tbody.va-data-table__table-tbody > tr.va-data-table__table-tr
+     nodes   316 327
+     atom    ×1 c9acaab7c4ca91fe  tr(td(div), td(div[role=status](span(…))), td(div[role=list](div[role=listitem](…)))) | unstyled
+     atom    ×1 ed69ae4654530266  tr(td(div), td(div[role=status](span(…))), td(div[role=list])) | unstyled
+     variant ×1 default  (1 atoms)
+     variant ×1 no image, no listitem  (1 atoms)
+     part    ×2 BadgeText 9f301f62ba1be4c7  span(span)  (in 100%)
+
+ 19. HeaderButton  ×2  control  a [link]  d0b856b2c980676b
      name    aria (strong): link drawn as a button; in banner
      a(span(i))
      style   bg:none fg:222 bd:none r:1-4 sh:0 fs:m fw:7 op:1
@@ -250,9 +203,21 @@ rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 82 · not_meanin
      conf    0.78 medium (cohesion 1.00 · support 0.53 · separation 0.38 · semantic 1.00 · consistency 1.00)
      sample  #15  header.va-navbar > div.va-navbar__right > div.app-navbar-actions > a.va-button
      nodes   15 18
-     part    ×2 VaButtonContent ad99725c4d8d16db  span(i)  (in 100%)
 
- 26. Sidebar  ×1  layout  aside [complementary]  4095295fe736902d  landmark
+ 20. SidebarItemContent  ×2  layout  div  f7e174438f050925
+     name    class (strong): class "sidebar-item-content"
+     div(i, div)
+     style   bg:none fg:15b bd:none r:0 sh:0 fs:m fw:4 op:1
+     classes va-sidebar-item-content va-sidebar__item__content
+     conf    0.73 medium (cohesion 0.95 · support 0.53 · separation 0.21 · semantic 1.00 · consistency 1.00)
+     sample  #47  div.va-collapse > div.va-collapse__header-wrapper > a.router-link-active > div.va-sidebar__item__content
+     nodes   47 93
+     atom    ×1 f7e174438f050925  div(i, div) | bg:none fg:15b bd:none r:0 sh:0 fs:m fw:4 op:1
+     atom    ×1 ab7b629ca5e4cf5c  div(i, div[number]) | bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
+     variant ×1 default  (1 atoms)
+     variant ×1 + div, no number  (1 atoms)
+
+ 21. Sidebar  ×1  layout  aside [complementary]  4095295fe736902d  landmark
      name    aria (strong): role complementary
      aside(div(div(div(…), div(…)+, div(…), div(…)+)))
      style   bg:fff fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
@@ -262,7 +227,7 @@ rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 82 · not_meanin
      sample  #41  div.va-layout-area > div.va-layout-fixed-wrapper > div.va-resize-observer > aside.va-sidebar
      nodes   41
 
- 27. Navigation  ×1  navigation  nav [navigation]  53cfd73fd5413298  landmark
+ 22. Navigation  ×1  navigation  nav [navigation]  53cfd73fd5413298  landmark
      name    aria (strong): role navigation
      nav(div(a, span+))
      style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
@@ -271,7 +236,7 @@ rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 82 · not_meanin
      sample  #117  div.va-layout > div.va-layout__area > div > nav
      nodes   117
 
- 28. Main  ×1  layout  main [main]  5ba0f50fa28e9ae1  landmark
+ 23. Main  ×1  layout  main [main]  5ba0f50fa28e9ae1  landmark
      name    aria (strong): role main
      main(article(h1, section(div(…)+)))
      style   bg:none fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1
@@ -280,7 +245,7 @@ rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 82 · not_meanin
      sample  #124  div > div.va-layout > div.va-layout__area > main
      nodes   124
 
- 29. Header  ×1  layout  header [banner]  9625cf64c6c2355a  landmark
+ 24. Header  ×1  layout  header [banner]  9625cf64c6c2355a  landmark
      name    aria (strong): role banner
      header(div(a(svg)), div, div(div(a(…)+, button(…)+)))
      style   bg:fff fg:222 bd:none r:0 sh:0 fs:m fw:4 op:1

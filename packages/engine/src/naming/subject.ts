@@ -2,8 +2,10 @@ import type { NodeRecord } from '@component-atlas/schema';
 import { isLandmark } from '../candidates/rules';
 import type { AtomicKind } from '../fingerprint/atomic';
 import type { Candidate } from '../fingerprint/fingerprint';
+import { LOGO_MIN_ASPECT } from '../config';
 import { hasVisibleBox } from '../normalise/style-facts';
 import type { LogicalTree } from '../tree/logical-tree';
+import { namespacePrefixes, stripNamespace } from './namespaces';
 import { PRODUCT_CTA } from './vocabulary';
 
 /** Page dimensions geometry rules measure against, in document px. */
@@ -19,6 +21,10 @@ export interface ContentFacts {
   /** Images drawn round: an avatar. */
   readonly roundImages: number;
   readonly icons: number;
+  /** Images and icons at least LOGO_MIN_ASPECT times wider than tall: wordmarks. */
+  readonly wideGraphics: number;
+  /** Nodes with text of their own. */
+  readonly texts: number;
   readonly headings: number;
   /** Nodes whose text reads as a price. */
   readonly prices: number;
@@ -40,7 +46,10 @@ export interface ContentFacts {
  */
 export interface NamingSubject {
   readonly root: NodeRecord;
-  /** Normalised class tokens every member shares; the medoid atom's when the component-wide set is empty. */
+  /**
+   * Normalised class tokens every member shares, the medoid atom's when the
+   * component-wide set is empty, without design-system namespaces (`namespaces.ts`).
+   */
   readonly classTokens: readonly string[];
   /** `data-testid` values on the instances' wrapper chains, most common first. */
   readonly testIds: readonly string[];
@@ -71,9 +80,16 @@ export interface NamingPage {
   readonly geometry: PageGeometry;
   /** For every node, the nearest landmark strictly above it, or −1. */
   readonly nearestLandmark: Int32Array;
+  /** Design-system namespace prefixes of the page's class tokens (`namespaces.ts`). */
+  readonly namespaces: ReadonlySet<string>;
 }
 
-export function namingPage(logical: LogicalTree, geometry: PageGeometry): NamingPage {
+/** @param classTokens every candidate's class tokens, to find the page's namespaces in */
+export function namingPage(
+  logical: LogicalTree,
+  geometry: PageGeometry,
+  classTokens: Iterable<string> = [],
+): NamingPage {
   const { nodes } = logical.tree;
   const nearestLandmark = new Int32Array(nodes.length).fill(-1);
   // Pre-order: a parent's entry is final before any of its children is visited.
@@ -82,12 +98,12 @@ export function namingPage(logical: LogicalTree, geometry: PageGeometry): Naming
     if (!parent) continue;
     nearestLandmark[node.id] = isLandmark(parent) ? parent.id : (nearestLandmark[parent.id] ?? -1);
   }
-  return { logical, geometry, nearestLandmark };
+  return { logical, geometry, nearestLandmark, namespaces: namespacePrefixes(classTokens) };
 }
 
 export function buildSubject(
   input: SubjectInput,
-  { logical, geometry, nearestLandmark }: NamingPage,
+  { logical, geometry, nearestLandmark, namespaces }: NamingPage,
 ): NamingSubject {
   const [representative] = input.members;
   const root = representative ? logical.tree.nodes[representative.node] : undefined;
@@ -95,7 +111,13 @@ export function buildSubject(
   let content: ContentFacts | undefined;
   return {
     root,
-    classTokens: input.classTokens.length > 0 ? input.classTokens : input.medoidClassTokens,
+    classTokens: [
+      ...new Set(
+        (input.classTokens.length > 0 ? input.classTokens : input.medoidClassTokens).map((token) =>
+          stripNamespace(token, namespaces),
+        ),
+      ),
+    ],
     testIds: testIds(input.members, logical),
     atomic: representative.atomic,
     landmark: representative.landmark,
@@ -144,6 +166,8 @@ export function contentFacts(logical: LogicalTree, root: number): ContentFacts {
     images: 0,
     roundImages: 0,
     icons: 0,
+    wideGraphics: 0,
+    texts: 0,
     headings: 0,
     prices: 0,
     paragraphs: 0,
@@ -164,6 +188,10 @@ export function contentFacts(logical: LogicalTree, root: number): ContentFacts {
       facts.images += 1;
       if (node.style?.borderRadius === 'pill') facts.roundImages += 1;
     } else if (node.leaf === 'svg' || (node.tag === 'i' && children.length === 0)) facts.icons += 1;
+    const [, , width, height] = node.rect;
+    const graphic = node.leaf === 'img' || node.leaf === 'svg' || node.tag === 'picture';
+    if (graphic && height > 0 && width >= LOGO_MIN_ASPECT * height) facts.wideGraphics += 1;
+    if (node.text.kind !== 'none') facts.texts += 1;
     if (HEADING_TAGS.has(node.tag) || node.role === 'heading') facts.headings += 1;
     if (node.text.kind === 'price') facts.prices += 1;
     if (node.tag === 'p' || node.text.kind === 'long') facts.paragraphs += 1;
@@ -186,3 +214,16 @@ const isSearchInput = (node: NodeRecord): boolean =>
   node.role === 'searchbox' ||
   SEARCH_HINT.test(node.attrs.name ?? '') ||
   SEARCH_HINT.test(node.attrs['aria-label'] ?? '');
+
+/**
+ * What a component shows, as words a colliding name can be qualified by
+ * (see `collisions.ts`): a link, an image, only an icon, only text.
+ */
+export function nameTraits({ root, content: c }: NamingSubject): string[] {
+  const traits: string[] = [];
+  if (root.role === 'link') traits.push('Link');
+  if (c.images > 0) traits.push('Image');
+  else if (c.icons > 0 && c.texts === 0) traits.push('Icon');
+  else if (c.icons === 0 && c.texts > 0) traits.push('Text');
+  return traits;
+}

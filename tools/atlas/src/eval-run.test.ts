@@ -37,6 +37,14 @@ describe('pnpm atlas eval', () => {
     expect(run.evaluation.pages.map((page) => page.slug)).toEqual(['news-hn']);
   });
 
+  it('evaluates one split on request', async () => {
+    const corpus = await runEval({ split: 'held-out' });
+    const all = await runEval();
+    const heldOut = all.evaluation.pages.filter((page) => page.split === 'held-out').map((page) => page.slug);
+    expect(corpus.evaluation.pages.map((page) => page.slug)).toEqual(heldOut);
+    expect(heldOut.length).toBeGreaterThan(0);
+  });
+
   it('rejects a page outside the eval corpus', async () => {
     // Every captured page is in the corpus now, so the example is a slug no fixture has.
     await expect(runEval({ page: 'shop-unlisted' })).rejects.toThrow(

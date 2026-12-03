@@ -5,7 +5,7 @@ import {
   resolveSettings,
   type EngineSettings,
 } from '@component-atlas/engine';
-import type { PageAnalysis, Snapshot } from '@component-atlas/schema';
+import type { ConfidenceBand, PageAnalysis, Snapshot } from '@component-atlas/schema';
 import type { Cluster } from './metrics/clustering';
 
 /** A predicted component: a top-level cluster of atoms today, a named component later. */
@@ -14,6 +14,8 @@ export interface PredictedCluster extends Cluster {
   readonly label: string;
   /** The engine's name; feeds the accepted-name rate. A predictor that names nothing leaves it out. */
   readonly name?: string;
+  /** The engine's confidence band; feeds the High-confidence stats (plan §10). Left out when not scored. */
+  readonly confidence?: ConfidenceBand;
 }
 
 export interface Prediction {
@@ -62,4 +64,5 @@ export const componentClusters = (analysis: PageAnalysis): PredictedCluster[] =>
     members: component.instances,
     label: `${component.name} ${component.descriptor}`,
     name: component.name,
+    confidence: component.confidence.band,
   }));

@@ -97,6 +97,7 @@ export const ROLE_NOUNS: Readonly<Record<string, Noun>> = {
   status: noun('Status', 'indicator'),
   table: noun('Table', 'content'),
   grid: noun('Table', 'content'),
+  row: noun('TableRow', 'list-item'),
   separator: noun('Divider', 'other'),
 };
 

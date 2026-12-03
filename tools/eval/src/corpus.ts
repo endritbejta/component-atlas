@@ -3,6 +3,7 @@ import { DEFAULT_THRESHOLDS, type EvalThresholds } from './config';
 import { adjustedRandIndex } from './metrics/ari';
 import { bcubed } from './metrics/bcubed';
 import { concatAlignments } from './metrics/clustering';
+import { poolHighConfidence, type HighConfidenceStats } from './metrics/confidence';
 import { evaluatePage, type PageEvaluation } from './page';
 import type { PredictedCluster, Predictor } from './prediction';
 import { truthClusters, type TruthCluster } from './truth';
@@ -78,6 +79,8 @@ export interface GroupSummary {
    * Names never enter P, R or F1.
    */
   readonly names: { readonly micro: number | null; readonly macro: number | null };
+  /** High-confidence components pooled over the group's pages; null when none is scored. */
+  readonly highConfidence: HighConfidenceStats | null;
 }
 
 /** Null for an empty group: no pages, no scores (not zeros, which would read as a failure). */
@@ -99,6 +102,7 @@ export function summarise(pages: readonly EvalPageResult[]): GroupSummary | null
       micro: matched === 0 ? null : accepted / matched,
       macro: rates.length === 0 ? null : rates.reduce((sum, rate) => sum + rate, 0) / rates.length,
     },
+    highConfidence: poolHighConfidence(pages.map((page) => page.evaluation.highConfidence)),
     micro: { precision: micro.precision, recall: micro.recall, f1: micro.f1, ari: adjustedRandIndex(pooled) },
     macro: {
       precision: mean((e) => e.bcubed.precision),

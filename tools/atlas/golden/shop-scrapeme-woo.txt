@@ -1,6 +1,6 @@
 shop-scrapeme-woo  https://scrapeme.live/shop/
-293 nodes → 270 logical → 152 candidates → 45 atoms → 44 clusters → 22 components (+6 parts, 29 atoms)   (engine 0.3.0)
-rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 43 · not_meaningful 43
+293 nodes → 270 logical → 136 candidates → 44 atoms → 42 clusters → 22 components (+6 parts, 30 atoms)   (engine 0.4.0)
+rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 44 · not_meaningful 58
 
   1. Button  ×16  control  a [button]  e3a92d632846f6cd
      name    aria (strong): role button
@@ -20,26 +20,17 @@ rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 43 · not_meanin
      sample  #75  div.content-area > main.site-main > ul.products > li.product
      nodes   75 85 95 105 115 125 135 145 155 165 175 185 …+4
      part    ×16 ArticleCard 564dba8ca11dfca2  a(img, h2, span(bdi[number](span)))  (in 100%)
-     part    ×16 AttachmentWoocommerceThumbnail f4b50fd28df036df  img  (in 100%)
 
-  3. NavButton  ×14  control  a [link]  749984a199bdd817
-     name    aria (strong): link drawn as a button; in navigation
-     a[number]
-     style   bg:000/1 fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
-     classes page-numbers
-     conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · semantic 1.00 · consistency 1.00)
-     sample  #59  nav.woocommerce-pagination > ul.page-numbers > li > a.page-numbers
-     nodes   59 61 63 67 69 71 73 244 246 248 252 254 …+2
-
-  4. NavLink  ×14  navigation  li [listitem]  98b71556ef719aaa
+  3. NavLink  ×14  navigation  li [listitem]  98b71556ef719aaa
      name    context (weak): li inside navigation
      li(a[number])
      style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
      conf    0.84 high (cohesion 1.00 · support 1.00 · separation 0.60 · semantic 0.50 · consistency 1.00)
      sample  #58  div.storefront-sorting > nav.woocommerce-pagination > ul.page-numbers > li
      nodes   58 60 62 66 68 70 72 243 245 247 251 253 …+2
+     part    ×14 Button 749984a199bdd817  a[number]  (in 100%)
 
-  5. WidgetTitle  ×4  card  span  2b7fa3025de29de0
+  4. WidgetTitle  ×4  card  span  2b7fa3025de29de0
      name    class (strong): class "widget-title"
      span
      style   bg:none fg:666 bd:side r:0 sh:0 fs:l fw:4 op:1
@@ -48,7 +39,7 @@ rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 43 · not_meanin
      sample  #267  div > div.widget-area > div.widget > span.gamma
      nodes   267 270 273 277
 
-  6. SidebarLink  ×4  navigation  li [listitem]  70ee07ba3db13c96
+  5. SidebarLink  ×4  navigation  li [listitem]  70ee07ba3db13c96
      name    context (weak): li inside complementary
      li(a)
      style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
@@ -56,15 +47,16 @@ rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 43 · not_meanin
      sample  #279  div.widget-area > div.widget > ul > li
      nodes   279 281 283 285
 
-  7. NavItem  ×4  navigation  li [listitem]  b8b7e229e8d33b78
+  6. NavItem  ×4  navigation  li [listitem]  b8b7e229e8d33b78
      name    context (weak): li inside navigation
      li(span[number])
      style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
      conf    0.88 high (cohesion 1.00 · support 0.77 · separation 1.00 · semantic 0.50 · consistency 1.00)
      sample  #56  div.storefront-sorting > nav.woocommerce-pagination > ul.page-numbers > li
      nodes   56 64 241 249
+     part    ×2 PageNumbers 9a67465ed1e80d8b  span[number]  (in 50%)
 
-  8. Text  ×3  content  span  f569e81400937c28
+  7. Text  ×3  content  span  f569e81400937c28
      name    structure (fallback): <span>
      span
      style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
@@ -72,7 +64,7 @@ rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 43 · not_meanin
      sample  #41  div.storefront-breadcrumb > div > nav.woocommerce-breadcrumb > span.breadcrumb-separator
      nodes   41 65 250
 
-  9. Pagination  ×2  navigation  nav [navigation]  365c0b4aaa793ad1  landmark
+  8. Pagination  ×2  navigation  nav [navigation]  365c0b4aaa793ad1  landmark
      name    aria (strong): navigation marked "Paginat"
      nav(ul(li(span[number]), li(a[number])+, li(span), li(a[number])+))
      style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
@@ -81,7 +73,19 @@ rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 43 · not_meanin
      sample  #54  div.content-area > main.site-main > div.storefront-sorting > nav.woocommerce-pagination
      nodes   54 239
      part    ×2 PageNumbers 3e2fdd502cd63374  ul(li(span[number]), li(a[number])+, li(span), li(a[number])+)  (in 100%)
-     part    ×2 PageNumbers 9a67465ed1e80d8b  span[number]  (in 100%)
+
+  9. Widget2  ×2  card  div  3a9d04e81170120c
+     name    class (strong): class "widget"; #2
+     div(span, ul(li))
+     style   unstyled
+     classes widget
+     conf    0.79 medium (cohesion 0.95 · support 0.53 · separation 0.50 · semantic 1.00 · consistency 1.00)
+     sample  #272  div.site-content > div > div.widget-area > div.widget
+     nodes   272 276
+     atom    ×1 3a9d04e81170120c  div(span, ul(li)) | unstyled
+     atom    ×1 9d52bf94611019e3  div(span, ul(li(a)+)) | unstyled
+     variant ×1 default  (1 atoms)
+     variant ×1 + link  (1 atoms)
 
  10. Widget  ×2  card  div  94c30aae1b2fd301
      name    class (strong): class "widget"
@@ -101,8 +105,8 @@ rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 43 · not_meanin
      sample  #15  div.site-search > div.widget > form.woocommerce-product-search > input.search-field
      nodes   15 264
 
- 12. NavLink2  ×2  navigation  li [listitem]  c553859a9887715c
-     name    context (weak): li inside navigation; #2
+ 12. LargeNavLink  ×2  navigation  li [listitem]  c553859a9887715c
+     name    context (weak): li inside navigation; larger
      li(a)
      style   bg:none fg:444 bd:none r:0 sh:0 fs:l fw:4 op:1
      conf    0.70 medium (cohesion 1.00 · support 0.53 · separation 0.36 · semantic 0.50 · consistency 1.00)
@@ -124,7 +128,7 @@ rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 43 · not_meanin
      div(form(select), p[role=status], nav(ul(li(…)+)))
      style   unstyled
      classes storefront-sorting
-     conf    0.88 high (cohesion 0.94 · support 0.53 · separation 1.00 · semantic 1.00 · consistency 1.00)
+     conf    0.89 high (cohesion 0.95 · support 0.53 · separation 1.00 · semantic 1.00 · consistency 1.00)
      sample  #49  div > div.content-area > main.site-main > div.storefront-sorting
      nodes   49 235
      atom    ×1 ed70144e1809db48  div(form(select), p[role=status], nav(ul(li(…)+))) | unstyled
@@ -165,7 +169,7 @@ rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 43 · not_meanin
      form[role=search](label, input, button)
      style   bg:none fg:444 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes site-search widget widget_product_search woocommerce
-     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00)
+     conf    0.77 medium (cohesion 1.00 · support 0.33 · separation 0.50 · semantic 1.00 · consistency 1.00)
      sample  #13  div > div.site-search > div.widget > form.woocommerce-product-search
      nodes   13
 
@@ -201,6 +205,6 @@ rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 43 · not_meanin
      form[role=search](label(span, input), input)
      style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes search-form widget widget_search
-     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00)
+     conf    0.77 medium (cohesion 1.00 · support 0.33 · separation 0.50 · semantic 1.00 · consistency 1.00)
      sample  #261  div > div.widget-area > div.widget > form.search-form
      nodes   261

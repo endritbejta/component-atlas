@@ -37,8 +37,20 @@ export {
   type Cluster,
 } from './metrics/clustering';
 export { isNoise, mergeErrors, splitErrors, type ClusterError, type Fragment } from './metrics/errors';
+export {
+  highConfidenceStats,
+  poolHighConfidence,
+  type HighConfidenceStats,
+  type ScoredPrediction,
+} from './metrics/confidence';
 export { matchClusters, type ClusterMatch, type ClusterMatching } from './metrics/matching';
-export { acceptedNameCount, acceptedNameRate, nameKey, type AcceptedNames } from './metrics/names';
+export {
+  acceptedNameCount,
+  acceptedNameRate,
+  isAcceptedName,
+  nameKey,
+  type AcceptedNames,
+} from './metrics/names';
 export { evaluatePage, type PageEvaluation } from './page';
 export {
   componentClusters,

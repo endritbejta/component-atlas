@@ -151,3 +151,13 @@ cards, 4 stat cards, 2 table cards, timeline card, select, buttons, the Today/We
 
 - **Check first:** the card compositions (ChartCard groups a bar chart, a donut, a line chart and a
   map), and whether the Support/About navbar links are NavbarItems or Buttons.
+
+## Suspected label errors found while tuning
+
+Found by task 12 while tuning the engine on the 14 tuning pages (engine 0.4.0). None of these
+labels was changed: they are questions for the review, with what looks wrong and why.
+
+| Page        | Component             | What looks wrong                                                                                                                                                                                                                                          | Why it matters                                                                                                                                                                                               |
+| ----------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| docs-svelte | SidebarLink (88)      | Labelled on the `a`. Every other page labels a list-item row on its `li` (shop-books-toscrape CategoryNavItem, news-bbc FooterNavLink, dash-adminlte SidebarNavItem, docs-angular SidebarItem); here the `li` is the same row with 4 px of right padding. | The engine reports the `li`, as on the other pages, so the page loses about 0.40 precision on one granularity call. Label the `li`, or relabel the other pages on their links, so the corpus says one thing. |
+| news-npr    | PillLink, RelatedLink | Labelled on the link inside an `li` (PillLink) or `article` (RelatedLink) that has the same box: the same granularity question as docs-svelte.                                                                                                            | `docs/labelling.md` says a wrapper and its only child of the same size are one box; it does not say which element to label. Settle it once in `docs/labelling.md`.                                           |

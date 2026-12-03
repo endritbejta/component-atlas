@@ -1,4 +1,4 @@
-import type { NodeRecord } from '@component-atlas/schema';
+import { INTERACTIVE_ROLES, type NodeRecord } from '@component-atlas/schema';
 import { UNIT_TAGS } from '../config';
 import { hasVisibleBox } from '../normalise/style-facts';
 import type { LogicalTree } from '../tree/logical-tree';
@@ -17,7 +17,10 @@ export interface ClusterInstances {
  * - `framed`: all the host holds, and the instance is the unit while the
  *   host is not: drawn as a box inside an unboxed host (a button alone in a
  *   form), or a declared unit tag (`article`) inside a generic one (a grid
- *   cell `li`). The host is only a frame.
+ *   cell `li`). The host is only a frame. A list item is never a frame
+ *   around a mere box (the painted link filling a nav `li`): the item is
+ *   the unit the list declares, and the box is its face, so that fit is
+ *   `whole`.
  */
 export type Fit = 'piece' | 'whole' | 'framed';
 
@@ -57,8 +60,9 @@ export class Nesting {
     const inner = nodes[node];
     const outer = nodes[host];
     if (!inner || !outer) return 'whole';
+    if (isUnitTag(inner)) return isUnitTag(outer) ? 'whole' : 'framed';
     const boxed = hasVisibleBox(inner.style) && !hasVisibleBox(outer.style);
-    return boxed || (isUnitTag(inner) && !isUnitTag(outer)) ? 'framed' : 'whole';
+    return boxed && !isUnitHost(outer, inner) ? 'framed' : 'whole';
   }
 
   /** True when every logical node from `host` down to `node` has exactly one logical child. */
@@ -72,6 +76,17 @@ export class Nesting {
     return false;
   }
 }
+
+const isControl = (node: NodeRecord): boolean => node.role !== null && INTERACTIVE_ROLES.has(node.role);
+
+/**
+ * Hosts that are the unit around a mere box: a list item (the unit its list
+ * declares) and a control (what the user clicks, its painted box its face).
+ * A painted control inside one (a button wrapped in a bare link) is still
+ * the unit itself.
+ */
+const isUnitHost = (host: NodeRecord, inner: NodeRecord): boolean =>
+  host.role === 'listitem' || (isControl(host) && !isControl(inner));
 
 /** Custom elements count as declared units: their tag is the component's own name. */
 export const isUnitTag = (node: NodeRecord): boolean => UNIT_TAGS.has(node.tag) || node.tag.includes('-');

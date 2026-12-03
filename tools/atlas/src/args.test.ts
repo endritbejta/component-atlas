@@ -38,6 +38,20 @@ describe('parseCommand', () => {
     expect(() => parseCommand(['eval', '--write'], '/repo')).toThrow(/--write works with schema/);
   });
 
+  it('reads an eval over one split, and refuses a split with a page or an unknown split', () => {
+    expect(parseCommand(['eval', '--split', 'held-out'], cwd)).toEqual({
+      kind: 'eval',
+      page: undefined,
+      split: 'held-out',
+      updateBaseline: false,
+    });
+    expect(() => parseCommand(['eval', '--split', 'tuning', '--page', 'news-hn'], cwd)).toThrow(
+      /either --page or --split/,
+    );
+    expect(() => parseCommand(['eval', '--split', 'test'], cwd)).toThrow(AtlasError);
+    expect(() => parseCommand(['report', '--all', '--split', 'tuning'], cwd)).toThrow(/work with eval/);
+  });
+
   it('reads a selector query, keeping a selector with spaces whole', () => {
     expect(parseCommand(['select', 'fixtures/pages/news-hn', 'tr.athing > td a'], cwd)).toEqual({
       kind: 'select',

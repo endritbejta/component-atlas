@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { EVAL_SPLITS, type EvalSplit } from '@component-atlas/schema';
 import { DEFAULT_PAGES_DIR } from './fixtures';
 import { AtlasError } from './errors';
 
@@ -7,7 +8,7 @@ export const USAGE = `Usage:
   pnpm atlas report <fixture-dir> [--top 30]      atoms of one page
   pnpm atlas report --all [--pages <dir>] [--repeat 5]   one line per page, median engine time
   pnpm atlas classes <fixture-dir> | --all [--pages <dir>] [--top 40]   how class names are normalised
-  pnpm atlas eval [--page <slug>] [--update-baseline]   detection metrics against labels; exits 1 on regression
+  pnpm atlas eval [--page <slug> | --split tuning|held-out] [--update-baseline]   detection metrics against labels; exits 1 on regression
   pnpm atlas schema [--write]   checks (or rewrites) the export's published JSON Schema; exits 1 when it drifted
   pnpm atlas select <fixture-dir> <css-selector>   snapshot nodes a selector matches, for writing labels
   pnpm atlas check-labels [--page <slug>]   checks every labels.json against its snapshot; exits 1 on a problem`;
@@ -19,7 +20,7 @@ export type Command =
   | { kind: 'report'; target: { kind: 'one'; dir: string }; top: number }
   | { kind: 'summary'; target: { kind: 'all'; pagesDir: string }; repeat: number }
   | { kind: 'classes'; target: FixtureSelection; top: number }
-  | { kind: 'eval'; page: string | undefined; updateBaseline: boolean }
+  | { kind: 'eval'; page: string | undefined; split: EvalSplit | undefined; updateBaseline: boolean }
   | { kind: 'schema'; write: boolean }
   | { kind: 'select'; dir: string; selector: string }
   | { kind: 'check-labels'; page: string | undefined };
@@ -40,6 +41,7 @@ export function parseCommand(argv: readonly string[], cwd: string): Command {
         top: { type: 'string' },
         repeat: { type: 'string' },
         page: { type: 'string' },
+        split: { type: 'string' },
         'update-baseline': { type: 'boolean', default: false },
         write: { type: 'boolean', default: false },
       },
@@ -73,11 +75,22 @@ export function parseCommand(argv: readonly string[], cwd: string): Command {
     const stray = [dir, values.all ? '--all' : undefined, values.pages, values.top, values.repeat].some(
       (value) => value !== undefined,
     );
-    if (stray) throw new AtlasError('bad_args', 'eval takes only --page <slug> and --update-baseline');
-    return { kind: 'eval', page: values.page, updateBaseline: values['update-baseline'] };
+    if (stray)
+      throw new AtlasError(
+        'bad_args',
+        'eval takes only --page <slug>, --split <split> and --update-baseline',
+      );
+    if (values.page !== undefined && values.split !== undefined)
+      throw new AtlasError('bad_args', 'give either --page or --split');
+    return {
+      kind: 'eval',
+      page: values.page,
+      split: values.split === undefined ? undefined : evalSplit(values.split),
+      updateBaseline: values['update-baseline'],
+    };
   }
-  if (values.page !== undefined || values['update-baseline']) {
-    throw new AtlasError('bad_args', '--page and --update-baseline work with eval');
+  if (values.page !== undefined || values.split !== undefined || values['update-baseline']) {
+    throw new AtlasError('bad_args', '--page, --split and --update-baseline work with eval');
   }
   if (verb !== 'report' && verb !== 'classes')
     throw new AtlasError(
@@ -114,6 +127,14 @@ function parseSelect(positionals: readonly string[], values: Record<string, unkn
     throw new AtlasError('bad_args', 'select takes a fixture directory and one quoted CSS selector');
   }
   return { kind: 'select', dir: path.resolve(cwd, dir), selector };
+}
+
+const isEvalSplit = (value: string): value is EvalSplit => (EVAL_SPLITS as readonly string[]).includes(value);
+
+/** Tuning runs pass `--split tuning`, so held-out scores are only seen when asked for. */
+function evalSplit(value: string): EvalSplit {
+  if (!isEvalSplit(value)) throw new AtlasError('bad_args', `--split must be ${EVAL_SPLITS.join(' or ')}`);
+  return value;
 }
 
 function positiveInt(flag: string, value: string | undefined, fallback: number): number {

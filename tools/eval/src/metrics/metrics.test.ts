@@ -4,6 +4,7 @@ import { bcubed } from './bcubed';
 import { alignClusterings, concatAlignments, type Cluster } from './clustering';
 import { isNoise, mergeErrors, splitErrors } from './errors';
 import { matchClusters } from './matching';
+import { highConfidenceStats, poolHighConfidence } from './confidence';
 import { acceptedNameRate, nameKey } from './names';
 
 const c = (id: string, ...members: number[]): Cluster => ({ id, members });
@@ -189,5 +190,42 @@ describe('accepted-name rate', () => {
     expect(acceptedNameRate(matches, accepted, new Map([['p', 'ProductTile']]))).toBe(1);
     expect(acceptedNameRate(matches, accepted, new Map([['p', 'Card']]))).toBe(0);
     expect(nameKey('Button (footer)')).toBe('buttonfooter');
+  });
+});
+
+describe('High-confidence stats', () => {
+  const accepted = new Map([
+    ['card', { name: 'ProductCard', synonyms: [] }],
+    ['link', { name: 'FooterLink', synonyms: [] }],
+  ]);
+  const matches = [
+    { truth: 'card', predicted: 'p1', overlap: 4, jaccard: 1 },
+    { truth: 'link', predicted: 'p2', overlap: 4, jaccard: 1 },
+  ];
+
+  it('counts High predictions, those that match, and those named acceptably', () => {
+    const predicted = [
+      { id: 'p1', name: 'ProductCard', confidence: 'high' as const },
+      { id: 'p2', name: 'Link', confidence: 'high' as const },
+      { id: 'p3', name: 'Block', confidence: 'high' as const },
+      { id: 'p4', name: 'FooterLink', confidence: 'medium' as const },
+    ];
+    expect(highConfidenceStats(predicted, matches, accepted)).toEqual({
+      predicted: 3,
+      matched: 2,
+      accepted: 1,
+    });
+  });
+
+  it('is null for a predictor that scores no confidence, and pools only measured pages', () => {
+    expect(highConfidenceStats([{ id: 'p1', name: 'ProductCard' }], matches, accepted)).toBeNull();
+    expect(
+      poolHighConfidence([
+        { predicted: 3, matched: 2, accepted: 1 },
+        null,
+        { predicted: 1, matched: 1, accepted: 1 },
+      ]),
+    ).toEqual({ predicted: 4, matched: 3, accepted: 2 });
+    expect(poolHighConfidence([null])).toBeNull();
   });
 });

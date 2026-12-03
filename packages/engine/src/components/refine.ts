@@ -4,7 +4,13 @@ import type { EngineSettings } from '../config';
 import type { Candidate } from '../fingerprint/fingerprint';
 import { resolveNameCollisions } from '../naming/collisions';
 import { nameSubject, type NameCandidate } from '../naming/rules';
-import { buildSubject, namingPage, type NamingSubject, type PageGeometry } from '../naming/subject';
+import {
+  buildSubject,
+  nameTraits,
+  namingPage,
+  type NamingSubject,
+  type PageGeometry,
+} from '../naming/subject';
 import { atomSimilarity, sharedValues, type AtomProfile } from '../similarity/atom-similarity';
 import type { LogicalTree } from '../tree/logical-tree';
 import { deriveVariants } from '../variants/derive';
@@ -58,7 +64,11 @@ export function refineComponents(
     settings.partContainment,
   );
 
-  const naming = namingPage(logical, page);
+  const naming = namingPage(
+    logical,
+    page,
+    atoms.flatMap((atom) => atom.members.flatMap((member) => member.classes.tokens)),
+  );
   const subjectOf = (cluster: AtomCluster): NamingSubject => buildSubject(subjectInput(cluster), naming);
   const topClusters = topLevel.map((index) => clusterAt(kept, index));
   const subjects = topClusters.map(subjectOf);
@@ -69,8 +79,11 @@ export function refineComponents(
       instanceCount: cluster.instanceCount,
       firstNode: instancesOf(cluster)[0] ?? 0,
       name: baseNames[i]?.name ?? '',
+      priority: baseNames[i]?.order ?? Number.MAX_SAFE_INTEGER,
       context: subjects[i]?.context ?? null,
       classTokens: subjects[i]?.classTokens ?? [],
+      traits: subjects[i] ? nameTraits(subjects[i]) : [],
+      area: subjects[i] ? subjects[i].root.rect[2] * subjects[i].root.rect[3] : 0,
     })),
   );
 

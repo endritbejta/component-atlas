@@ -22,6 +22,8 @@ export interface LogicalTree {
   readonly outerOf: Int32Array;
   /** Logical children of a logical node, in document order. */
   childrenOf(id: number): readonly number[];
+  /** Rects this close, in px, were treated as one box when collapsing wrappers. */
+  readonly rectTolerancePx: number;
 }
 
 export function buildLogicalTree(tree: SnapshotTree, rectTolerancePx: number): LogicalTree {
@@ -65,6 +67,7 @@ export function buildLogicalTree(tree: SnapshotTree, rectTolerancePx: number): L
     logicalOf,
     outerOf,
     childrenOf: (id) => logicalChildren.get(id) ?? [],
+    rectTolerancePx,
   };
 }
 

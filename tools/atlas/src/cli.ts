@@ -25,7 +25,7 @@ const median = (values: readonly number[]): number => {
 
 /** A regression exits 1, like any other failure, so a CI step can gate on it; bad arguments exit 2. */
 async function runEvalCommand(command: Extract<Command, { kind: 'eval' }>): Promise<void> {
-  const run = await runEval({ page: command.page });
+  const run = await runEval({ page: command.page, split: command.split });
   process.stdout.write(formatEvalReport(run.evaluation, run.comparison));
   if (command.updateBaseline) {
     await acceptBaseline(run);
