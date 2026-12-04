@@ -19,8 +19,10 @@
     "label": "tsx tools/label/server/main.ts",
     "bench": "pnpm build && tsx apps/extension/e2e/bench/cli.ts",
     "zip": "pnpm --filter @component-atlas/extension zip",
+    "store:screenshots": "pnpm build && tsx apps/extension/e2e/store/screenshots.ts",
     "test:page-errors": "pnpm build && ATLAS_CORPUS=1 pnpm --filter @component-atlas/extension exec playwright test corpus-errors",
-    "test:alignment": "pnpm build && ATLAS_CORPUS=1 pnpm --filter @component-atlas/extension exec playwright test corpus-alignment"
+    "test:alignment": "pnpm build && ATLAS_CORPUS=1 pnpm --filter @component-atlas/extension exec playwright test corpus-alignment",
+    "icons": "pnpm --filter @component-atlas/extension icons"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

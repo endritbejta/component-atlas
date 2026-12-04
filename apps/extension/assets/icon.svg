@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!--
+    Component Atlas icon, the single source for public/icon/*.png (`pnpm icons`).
+    Four tiles on a dark plate: three alike (a component found by its repeats),
+    one outlined (the instance being highlighted). Every edge sits on the 8-unit
+    grid, which is one device pixel at 16 px, so the smallest size stays crisp.
+  -->
+  <rect width="128" height="128" rx="24" fill="#1e1b4b" />
+  <rect x="24" y="24" width="32" height="32" rx="6" fill="#5eead4" />
+  <rect x="72" y="24" width="32" height="32" rx="6" fill="#5eead4" />
+  <rect x="24" y="72" width="32" height="32" rx="6" fill="#5eead4" />
+  <rect x="76" y="76" width="24" height="24" rx="3" fill="none" stroke="#fbbf24" stroke-width="8" />
+</svg>

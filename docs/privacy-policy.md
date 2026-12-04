@@ -60,12 +60,14 @@ exporting.
 
 ## Permissions, and why each is needed
 
-| Permission  | Why                                                                                                                                                                                            |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `activeTab` | Temporary access to the tab whose toolbar icon you clicked: to read its structure when you scan, and to capture thumbnails of it. No access to any other tab, and none until you click.        |
-| `scripting` | To run the scanner and the highlight overlay in that tab when you scan; nothing is injected anywhere else.                                                                                     |
-| `storage`   | Requested for the local history. (Note for review before submission: the history uses IndexedDB, which needs no permission, and no `chrome.storage` API is called. See docs/store-listing.md.) |
-| `sidePanel` | To show the inventory in Chrome's side panel next to the page.                                                                                                                                 |
+| Permission  | Why                                                                                                                                                                                     |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `activeTab` | Temporary access to the tab whose toolbar icon you clicked: to read its structure when you scan, and to capture thumbnails of it. No access to any other tab, and none until you click. |
+| `scripting` | To run the scanner and the highlight overlay in that tab when you scan; nothing is injected anywhere else.                                                                              |
+| `sidePanel` | To show the inventory in Chrome's side panel next to the page.                                                                                                                          |
+
+It asks for no other permission. The local history needs none: it is kept in the extension's own
+IndexedDB database.
 
 The extension has no host permissions: it cannot read any site on its own.
 

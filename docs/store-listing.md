@@ -2,7 +2,8 @@
 
 Everything the store's developer dashboard asks for, ready to paste. Nothing has been submitted:
 the publisher submits with their own developer account. Build the package with `pnpm zip` (see
-[Package](#package)).
+[Package](#package)) and the screenshots with `pnpm store:screenshots` (see
+[Graphics](#graphics)); what is left for the publisher is in [Ready to submit](#ready-to-submit).
 
 ## Store listing
 
@@ -47,12 +48,14 @@ the publisher submits with their own developer account. Build the package with `
 
 ## Permission justifications
 
-| Permission  | Justification for the dashboard                                                                                                                                                                                                                                         |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `activeTab` | The extension reads only the tab the user opened it on, after a click on its toolbar icon: it extracts that page's structure to find components, and captures the visible tab for component thumbnails. It needs no host permissions, and no access to any other tab.   |
-| `scripting` | The page scanner and the highlight overlay are injected with `chrome.scripting.executeScript` into the active tab when the user clicks **Scan page**. There is no content script declared in the manifest, so the extension runs on no page by itself.                  |
-| `storage`   | **Resolve before submitting.** The scan history is stored in IndexedDB on the extension's origin, which needs no permission, and no `chrome.storage` API is used. Either remove the permission or write the justification for the feature that will use it (see below). |
-| `sidePanel` | The inventory is shown in Chrome's side panel next to the page it describes, so the user can hover a component in the list and see its instances outlined on the page.                                                                                                  |
+| Permission  | Justification for the dashboard                                                                                                                                                                                                                                       |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `activeTab` | The extension reads only the tab the user opened it on, after a click on its toolbar icon: it extracts that page's structure to find components, and captures the visible tab for component thumbnails. It needs no host permissions, and no access to any other tab. |
+| `scripting` | The page scanner and the highlight overlay are injected with `chrome.scripting.executeScript` into the active tab when the user clicks **Scan page**. There is no content script declared in the manifest, so the extension runs on no page by itself.                |
+| `sidePanel` | The inventory is shown in Chrome's side panel next to the page it describes, so the user can hover a component in the list and see its instances outlined on the page.                                                                                                |
+
+No other permission is requested. The scan history is stored in IndexedDB on the extension's own
+origin, which needs no permission, so the package does not ask for `storage`.
 
 **Remote code:** No. All code is in the package; nothing is fetched or evaluated at run time.
 
@@ -65,36 +68,51 @@ lending.
 **Privacy policy URL:** publish [`docs/privacy-policy.md`](privacy-policy.md) at a stable public
 URL first (it is in a private repository), then paste that URL.
 
-### Open decision: the `storage` permission
-
-The plan (§10) lists `activeTab`, `scripting`, `storage` and `sidePanel` as the install-time
-permissions, and the manifest requests exactly those. But the code calls no `chrome.storage` API:
-the history uses IndexedDB, which any extension page can use without a permission. The store's
-policies ask for the narrowest permissions, and reviewers reject packages that request a
-permission they do not use. `storage` adds no install warning, so removing it costs users
-nothing. Changing the manifest is the publisher's decision: remove it (and update this listing,
-the privacy policy, `scripts/store-manifest.ts` and the plan), or keep it with a real use.
-
 ## Graphics
 
-| Asset                | Size                | Status                                                                                        |
-| -------------------- | ------------------- | --------------------------------------------------------------------------------------------- |
-| Extension icon       | 128×128 PNG         | **Missing.** The package has no icons yet (`pnpm zip` warns). Add 16, 32, 48 and 128 px PNGs. |
-| Screenshots (1 to 5) | 1280×800 or 640×400 | To take; see the list below.                                                                  |
-| Small promo tile     | 440×280             | Optional.                                                                                     |
-| Marquee promo tile   | 1400×560            | Optional.                                                                                     |
+| Asset                | Size                | Status                                                                                                                                     |
+| -------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Extension icon       | 128×128 PNG         | Placeholder, in the package: `apps/extension/public/icon/128.png` (with 16, 32 and 48 px), rendered from `apps/extension/assets/icon.svg`. |
+| Screenshots (1 to 5) | 1280×800 or 640×400 | Three, from `pnpm store:screenshots` into `apps/extension/.output/store-screenshots/`.                                                     |
+| Small promo tile     | 440×280             | Optional.                                                                                                                                  |
+| Marquee promo tile   | 1400×560            | Optional.                                                                                                                                  |
 
-Screenshots to take, each at 1280×800 with the side panel open on a public page whose owner would
-not object (or on the synthetic fixtures, `fixtures/synthetic/large-page.html`):
+### Icon
 
-1. **The inventory.** A shop category page scanned: the list of components with thumbnails,
-   names, categories and instance counts.
-2. **Hover outlines.** The pointer on the product card row, every card on the page outlined.
-3. **X-ray.** Every component outlined at once, each in its own colour.
-4. **Component detail.** A component with several variants: the large thumbnail, the "why this
-   name" line, the variant thumbnails and the parts.
-5. **Corrections and export.** A renamed component with its `edited` badge and the overrides bar,
-   and the JSON and Markdown export buttons.
+`apps/extension/assets/icon.svg` is the single source: four tiles on a dark plate, three alike (a
+component found by its repeats) and one outlined (the highlighted instance). Its edges sit on an
+8-unit grid, one pixel at 16 px. It is a placeholder: to replace it, edit or swap the SVG (keep the
+128×128 `viewBox`), then run
+
+```bash
+pnpm icons
+```
+
+which renders `apps/extension/public/icon/{16,32,48,128}.png` with Playwright's Chromium (the same
+SVG always gives the same bytes). Commit the PNGs: the build copies them and never needs a
+browser. The manifest names them for `icons` and the toolbar action.
+
+### Screenshots
+
+```bash
+pnpm store:screenshots
+```
+
+builds the extension, scans our own generated storefront (`fixtures/synthetic/large-page.html`,
+seeded, so no real brand, product or person appears) in Playwright's Chromium, and writes
+1280×800 PNGs to `apps/extension/.output/store-screenshots/` (git-ignored, next to the zip). Each
+is the page (880 px) beside the panel (400 px, about Chrome's default side panel width):
+
+1. `1-inventory.png`: **the inventory** after a scan and "Capture all": the components with
+   thumbnails, names, categories, variant and instance counts.
+2. `2-highlight.png`: **highlighting on the page**: the `ProductCard` row pinned, every card on
+   the page outlined and numbered.
+3. `3-detail.png`: **the component detail view**: the large thumbnail, "why this name", the
+   confidence, the style summary and the variants.
+
+The scenes and the page are fixed, so a re-run shows the same thing; only the scan time printed
+in the panel's summary line differs from run to run. More scenes (X-ray, corrections and export)
+are one entry each in `SCENES` in `apps/extension/e2e/store/screenshots.ts`.
 
 ## Package
 
@@ -103,7 +121,37 @@ pnpm zip
 ```
 
 builds the extension and writes `apps/extension/.output/component-atlas-<version>-chrome.zip`,
-then checks the packaged `manifest.json`: exactly the four permissions above, no host permissions,
-no optional permissions and no content scripts, or it exits 1. It warns about missing icons.
-Before a submission, bump `version` in `apps/extension/package.json`; the store refuses a version
-it has seen.
+then checks the packaged `manifest.json`: exactly the three permissions above, no host
+permissions, no optional permissions and no content scripts, and every icon it names in the
+package as a PNG of its declared size, or it exits 1. It warns if an icon size the store uses is
+missing. Before a submission, bump `version` in `apps/extension/package.json`; the store refuses a
+version it has seen.
+
+## Ready to submit
+
+What the repository provides, and what only the publisher can do.
+
+Done here:
+
+- [x] The package: `pnpm zip`, checked (three permissions, no host access, icons).
+- [x] The listing text, single purpose, permission justifications and data-usage answers above.
+- [x] The privacy policy text: [`docs/privacy-policy.md`](privacy-policy.md).
+- [x] A placeholder icon in all four sizes, and three screenshots (`pnpm store:screenshots`).
+
+Left for the publisher:
+
+- [ ] **A Chrome Web Store developer account**, registered (one-time fee) and verified, with the
+      publisher's contact email.
+- [ ] **The privacy policy at a public URL.** Fill in its contact line (the support email), then
+      publish `docs/privacy-policy.md` somewhere stable (the repository is private), and paste the
+      URL in the dashboard's privacy tab.
+- [ ] **The final icon**, if the placeholder is to be replaced: edit
+      `apps/extension/assets/icon.svg`, run `pnpm icons`, and use the new
+      `apps/extension/public/icon/128.png` as the store icon.
+- [ ] **The version**: bump `version` in `apps/extension/package.json` if this is not the first
+      upload, then `pnpm zip`.
+- [ ] **The upload**: `apps/extension/.output/component-atlas-<version>-chrome.zip`, then the three
+      PNGs from `apps/extension/.output/store-screenshots/` (regenerate them with
+      `pnpm store:screenshots` after any UI change), the listing text, the category and language,
+      the permission justifications and the data-usage certifications, all from this file.
+- [ ] **Submit for review**, and record the outcome in `docs/mvp-checklist.md` (item 13).

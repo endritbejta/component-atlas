@@ -5,7 +5,7 @@ components (cards, buttons, navs, forms) by grouping repeated DOM structures. It
 Manifest V3 extension with its UI in the side panel. It has no backend, and it sends no page data
 anywhere.
 
-> **Status:** task 10, the performance pass and the label-independent MVP checks; see
+> **Status:** task 14, store readiness and the Gate 1 validation kit; see
 > [`docs/mvp-checklist.md`](docs/mvp-checklist.md) for where each §10 item stands. A scan in the side panel extracts a
 > versioned snapshot of the page, runs the engine on it in a Web Worker and lists the page's
 > components: clusters of near-duplicate atoms, with their parts folded in, a deterministic name
@@ -73,8 +73,9 @@ anywhere.
   origin, and applying overrides and serialising an export are cheap, pure functions. So they
   add no panel–worker–content operation and no message schema; see
   [Local history](#local-history), [Overrides](#overrides) and [Export](#export).
-- **Permissions** are only `activeTab`, `scripting`, `storage` and `sidePanel`: no host
-  permissions, and no content script in the manifest. The toolbar click grants `activeTab` for
+- **Permissions** are only `activeTab`, `scripting` and `sidePanel`: no host permissions, and
+  no content script in the manifest. The history is IndexedDB, which needs no `storage`
+  permission. `store-manifest.test.ts` pins the set and `pnpm zip` checks the package against it. The toolbar click grants `activeTab` for
   the current tab, and the grant is lost when the tab navigates to another origin. Browser pages,
   the Chrome Web Store and other extensions' pages can never be scanned. Why the panel isn't opened
   with `openPanelOnActionClick`: see the [`activeTab` spike](docs/spikes/active-tab.md).
@@ -166,24 +167,26 @@ pnpm install
 pnpm --filter @component-atlas/extension exec playwright install chromium
 ```
 
-| Command                                        | What it does                                                                |
-| ---------------------------------------------- | --------------------------------------------------------------------------- |
-| `pnpm build`                                   | Builds the extension into `apps/extension/.output/chrome-mv3`               |
-| `pnpm typecheck`                               | `tsc` for every package                                                     |
-| `pnpm lint`                                    | ESLint (typescript-eslint `strictTypeChecked`) + Prettier check             |
-| `pnpm format`                                  | Prettier write                                                              |
-| `pnpm test`                                    | Vitest unit tests, then the Playwright smoke tests (run `pnpm build` first) |
-| `pnpm --filter @component-atlas/extension dev` | WXT dev mode with live reload                                               |
-| `pnpm capture …`                               | Captures fixture pages; see [Fixture corpus](#fixture-corpus)               |
-| `pnpm atlas …`                                 | Engine reports over fixtures; see [Detection](#detection-engine-v2)         |
-| `pnpm atlas eval`                              | Detection metrics against labels; see [Evaluation](#evaluation)             |
-| `pnpm label`                                   | Labelling tool at http://127.0.0.1:5178/; see [Evaluation](#evaluation)     |
-| `pnpm atlas select` / `check-labels`           | Selector → node ids; label file checks; see [Evaluation](#evaluation)       |
-| `pnpm atlas schema [--write]`                  | Checks (rewrites) the export's published JSON Schema; see [Export](#export) |
-| `pnpm bench`                                   | Scan benchmark against the plan's budgets; see [Performance](#performance)  |
-| `pnpm test:page-errors`                        | Page errors with and without the extension on the 20 corpus pages           |
-| `pnpm test:alignment`                          | Overlay alignment on the 20 corpus pages                                    |
-| `pnpm zip`                                     | Builds the store package and checks its manifest; see the store listing     |
+| Command                                        | What it does                                                                                       |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `pnpm build`                                   | Builds the extension into `apps/extension/.output/chrome-mv3`                                      |
+| `pnpm typecheck`                               | `tsc` for every package                                                                            |
+| `pnpm lint`                                    | ESLint (typescript-eslint `strictTypeChecked`) + Prettier check                                    |
+| `pnpm format`                                  | Prettier write                                                                                     |
+| `pnpm test`                                    | Vitest unit tests, then the Playwright smoke tests (run `pnpm build` first)                        |
+| `pnpm --filter @component-atlas/extension dev` | WXT dev mode with live reload                                                                      |
+| `pnpm capture …`                               | Captures fixture pages; see [Fixture corpus](#fixture-corpus)                                      |
+| `pnpm atlas …`                                 | Engine reports over fixtures; see [Detection](#detection-engine-v2)                                |
+| `pnpm atlas eval`                              | Detection metrics against labels; see [Evaluation](#evaluation)                                    |
+| `pnpm label`                                   | Labelling tool at http://127.0.0.1:5178/; see [Evaluation](#evaluation)                            |
+| `pnpm atlas select` / `check-labels`           | Selector → node ids; label file checks; see [Evaluation](#evaluation)                              |
+| `pnpm atlas schema [--write]`                  | Checks (rewrites) the export's published JSON Schema; see [Export](#export)                        |
+| `pnpm bench`                                   | Scan benchmark against the plan's budgets; see [Performance](#performance)                         |
+| `pnpm test:page-errors`                        | Page errors with and without the extension on the 20 corpus pages                                  |
+| `pnpm test:alignment`                          | Overlay alignment on the 20 corpus pages                                                           |
+| `pnpm zip`                                     | Builds the store package and checks its manifest and icons; see [Store](#store-package-and-gate-1) |
+| `pnpm icons`                                   | Renders the toolbar and store icons from `apps/extension/assets/icon.svg`                          |
+| `pnpm store:screenshots`                       | Builds, then writes the 1280×800 store screenshots; see [Store](#store-package-and-gate-1)         |
 
 Done means `pnpm install`, `pnpm build`, `pnpm typecheck`, `pnpm lint` and `pnpm test` all pass.
 
@@ -279,8 +282,10 @@ Done means `pnpm install`, `pnpm build`, `pnpm typecheck`, `pnpm lint` and `pnpm
   released, no capture when nothing is in view, `moved`, scrolling top to bottom and back, on
   failure and abort too), the session (coalesced passes, blocking reasons, saving in order, the
   budget note) and Chrome's capture errors; fast-check properties: every crop is whole pixels
-  inside the bitmap, a box inside the captured area loses no pixel, and the limiter never starts
-  more calls than its rate in any window, retries included. Storage tests cover the thumbnail
+  inside the bitmap, a box inside the captured area loses no pixel (boxes built in Chrome's
+  1/64 px layout units, as real rects are; a regression test keeps the degenerate box that once
+  made it flaky), and the limiter never starts more calls than its rate in any window, retries
+  included. Storage tests cover the thumbnail
   store (bytes in the scan's size, replacing an atom's, the per-scan budget, eviction with their
   scan per page, by size, on delete and on clearing a site, corrupt records, quota retries, and
   upgrading a version 1 database). Export tests cover JSON and Markdown with and without
@@ -344,6 +349,31 @@ contents`, an `<svg>` icon, a password field), that two captures give byte-ident
 3. Open a normal web page and click the Component Atlas toolbar icon. The side panel opens.
 4. Click **Scan page**. The panel lists the page's components; see
    [Inventory and overlay](#inventory-and-overlay).
+
+## Store package and Gate 1
+
+Everything for the Chrome Web Store submission and the plan's Gate 1 is in the repository except
+what only the publisher can do ([`docs/store-listing.md`](docs/store-listing.md), "Ready to
+submit").
+
+- **Package.** `pnpm zip` writes `apps/extension/.output/component-atlas-<version>-chrome.zip`
+  and checks its manifest (`apps/extension/scripts/store-manifest.ts`): exactly `activeTab`,
+  `scripting` and `sidePanel`, no host or optional permissions, no content scripts, and every
+  icon it names in the package as a PNG of its declared size.
+- **Icons.** `apps/extension/assets/icon.svg` is the one source, a placeholder: four tiles, three
+  alike and one outlined, on an 8-unit grid that is one pixel at 16 px. `pnpm icons` renders it
+  with Playwright's Chromium to `apps/extension/public/icon/{16,32,48,128}.png` (committed, so
+  the build needs no browser); the manifest uses them for `icons` and the toolbar action. To
+  replace it, edit the SVG and run `pnpm icons` again.
+- **Screenshots.** `pnpm store:screenshots` (`apps/extension/e2e/store/screenshots.ts`) builds,
+  scans the generated storefront `fixtures/synthetic/large-page.html` with the E2E harness, and
+  writes three 1280×800 PNGs, the page beside the panel, to the git-ignored
+  `apps/extension/.output/store-screenshots/`: the inventory after a scan, a component
+  highlighted on the page, and the detail view.
+- **Gate 1 users.** [`docs/gate-1-validation.md`](docs/gate-1-validation.md) is the kit for
+  "6 of 10 users would use it weekly": installing the unpacked build, a 15-minute session on the
+  tester's own sites, a neutral questionnaire and a results table. It adds no telemetry; the
+  corrections per page are read off the panel's override count.
 
 ## Inventory and overlay
 

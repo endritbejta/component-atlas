@@ -1,28 +1,78 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { reviewStoreManifest } from './store-manifest';
+import type { UserManifest } from 'wxt';
+import wxtConfig from '../wxt.config';
+import {
+  STORE_ICONS,
+  STORE_PERMISSIONS,
+  pngSize,
+  reviewStoreManifest,
+  type PackageReader,
+} from './store-manifest';
 
-const icons = { '16': 'icon/16.png', '32': 'icon/32.png', '48': 'icon/48.png', '128': 'icon/128.png' };
 const manifest = (fields: Record<string, unknown> = {}) => ({
   manifest_version: 3,
   name: 'Component Atlas',
-  permissions: ['activeTab', 'scripting', 'storage', 'sidePanel'],
-  icons,
+  permissions: ['activeTab', 'scripting', 'sidePanel'],
+  icons: STORE_ICONS,
   ...fields,
 });
 
+/** A minimal PNG header (signature + IHDR) of the given size: all pngSize reads. */
+function pngHeader(width: number, height: number): Uint8Array {
+  const bytes = new Uint8Array(33);
+  bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
+  const view = new DataView(bytes.buffer);
+  view.setUint32(16, width);
+  view.setUint32(20, height);
+  return bytes;
+}
+
+/** A package holding every store icon at its declared size, plus `overrides`. */
+const packageWith =
+  (overrides: Record<string, Uint8Array | null> = {}): PackageReader =>
+  (file) => {
+    if (file in overrides) return overrides[file] ?? null;
+    const size = Object.entries(STORE_ICONS).find(([, icon]) => icon === file)?.[0];
+    return size ? pngHeader(Number(size), Number(size)) : null;
+  };
+
+/** The manifest wxt.config.ts declares: a plain object, which this test requires so it can be read without WXT. */
+function declaredManifest(): UserManifest {
+  const { manifest } = wxtConfig;
+  if (typeof manifest !== 'object' || manifest instanceof Promise)
+    throw new Error('wxt.config.ts must declare its manifest as a plain object');
+  return manifest;
+}
+
+describe('the store permissions', () => {
+  // Pinned on purpose: adding a permission must be a deliberate change to this
+  // test, the listing and the privacy policy, never a side effect.
+  it('are exactly activeTab, scripting and sidePanel', () => {
+    expect(STORE_PERMISSIONS).toEqual(['activeTab', 'scripting', 'sidePanel']);
+  });
+
+  it('are what wxt.config.ts asks for, with no host permissions', () => {
+    const requested = declaredManifest();
+    expect([...(requested.permissions ?? [])].sort()).toEqual([...STORE_PERMISSIONS].sort());
+    expect(requested.host_permissions).toBeUndefined();
+    expect(requested.content_scripts).toBeUndefined();
+  });
+});
+
 describe('reviewStoreManifest', () => {
-  it('accepts exactly the four permissions in any order, with no host access', () => {
-    expect(
-      reviewStoreManifest(manifest({ permissions: ['sidePanel', 'storage', 'scripting', 'activeTab'] })),
-    ).toEqual({
+  it('accepts exactly the three permissions in any order, with no host access', () => {
+    expect(reviewStoreManifest(manifest({ permissions: ['sidePanel', 'scripting', 'activeTab'] }))).toEqual({
       errors: [],
       warnings: [],
     });
   });
 
   it.each([
-    [{ permissions: ['activeTab', 'scripting', 'storage', 'sidePanel', 'tabs'] }, /permissions are/],
-    [{ permissions: ['activeTab', 'scripting', 'storage'] }, /permissions are/],
+    [{ permissions: ['activeTab', 'scripting', 'sidePanel', 'storage'] }, /permissions are/],
+    [{ permissions: ['activeTab', 'scripting', 'sidePanel', 'tabs'] }, /permissions are/],
+    [{ permissions: ['activeTab', 'scripting'] }, /permissions are/],
     [{ host_permissions: ['<all_urls>'] }, /host_permissions is present/],
     [{ optional_host_permissions: ['https://*/*'] }, /optional_host_permissions is present/],
     [{ optional_permissions: ['downloads'] }, /optional_permissions is present/],
@@ -42,4 +92,50 @@ describe('reviewStoreManifest', () => {
   it('rejects something that is not a manifest', () => {
     expect(reviewStoreManifest(null).errors).toEqual(['manifest.json is not an object']);
   });
+});
+
+describe('reviewStoreManifest with the package files', () => {
+  const withAction = manifest({ action: { default_icon: STORE_ICONS } });
+
+  it('accepts icons that are in the package as PNGs of their declared size', () => {
+    expect(reviewStoreManifest(withAction, packageWith())).toEqual({ errors: [], warnings: [] });
+  });
+
+  it('rejects an icon that is missing, not a PNG or the wrong size', () => {
+    const review = reviewStoreManifest(
+      withAction,
+      packageWith({
+        'icon/16.png': null,
+        'icon/32.png': new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"/>'),
+        'icon/48.png': pngHeader(64, 64),
+      }),
+    );
+    expect(review.errors).toEqual([
+      'icon icon/16.png is not in the package',
+      'icon icon/32.png is not a PNG',
+      'icon icon/48.png is 64×64, declared as 48 px',
+    ]);
+  });
+
+  it('checks the toolbar action icons too', () => {
+    const review = reviewStoreManifest(
+      manifest({ action: { default_icon: { '16': 'action/16.png' } } }),
+      packageWith(),
+    );
+    expect(review.errors).toEqual(['icon action/16.png is not in the package']);
+  });
+});
+
+describe('the committed icons', () => {
+  const publicDir = path.resolve(import.meta.dirname, '../public');
+
+  it.each(Object.entries(STORE_ICONS))(
+    '%s px is a PNG of that size (re-render with `pnpm icons`)',
+    (size, file) => {
+      expect(pngSize(fs.readFileSync(path.join(publicDir, file)))).toEqual({
+        width: Number(size),
+        height: Number(size),
+      });
+    },
+  );
 });

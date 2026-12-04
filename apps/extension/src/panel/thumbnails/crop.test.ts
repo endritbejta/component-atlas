@@ -41,6 +41,25 @@ describe('crop maths', () => {
     expect(pixelCrop({ left: 10, top: 10, width: 0, height: 50 }, 1, bitmap)).toBeNull();
   });
 
+  // Regression: the property below used to build boxes from fractions of the
+  // area, and failed about one run in 15 on cases like this one. Its height is
+  // the smallest double and it sits an ulp above the edge, so in floating point
+  // it ends where it starts, and top × 3 rounds up to the bitmap's height.
+  it('gives nothing for a box with no extent in floating point, and a pixel for a real one at the edge', () => {
+    const bitmap = { width: 1, height: 4385 };
+    const top = 0.9999999999999998 * (4385 / 3);
+    const height = 5e-324;
+    expect(top + height).toBe(top);
+    expect(pixelCrop({ left: 0, top, width: 1 / 3, height }, 3, bitmap)).toBeNull();
+    // One layout unit (1/64 px) tall, ending on the same edge: the last row.
+    expect(pixelCrop({ left: 0, top: 4385 / 3 - 1 / 64, width: 1 / 3, height: 1 / 64 }, 3, bitmap)).toEqual({
+      x: 0,
+      y: 4384,
+      width: 1,
+      height: 1,
+    });
+  });
+
   it('takes the captured area as the viewport, or the part of it a smaller bitmap shows', () => {
     expect(capturedArea({ width: 1280, height: 720, pixelRatio: 2 }, { width: 2560, height: 1440 })).toEqual({
       width: 1280,
@@ -64,7 +83,8 @@ describe('crop maths', () => {
     const coordinate = fc.double({ min: -5000, max: 5000, noNaN: true });
     const length = fc.double({ min: 0, max: 5000, noNaN: true });
     const box = fc.record({ left: coordinate, top: coordinate, width: length, height: length });
-    const pixelRatio = fc.constantFrom(0.5, 1, 1.25, 1.5, 2, 2.625, 3);
+    // Device pixel ratios, browser zoom included: 0.9 and 1.1 are not exact in binary.
+    const pixelRatio = fc.constantFrom(0.5, 0.9, 1, 1.1, 1.25, 1.5, 2, 2.625, 3);
     const bitmap = fc.record({
       width: fc.integer({ min: 1, max: 6000 }),
       height: fc.integer({ min: 1, max: 6000 }),
@@ -87,31 +107,47 @@ describe('crop maths', () => {
       );
     });
 
+    /**
+     * Chrome lays boxes out in LayoutUnits of 1/64 CSS px, so the rects the
+     * crop gets are whole multiples of it (and at least `minSidePx` wide).
+     * Fractions of the area would also give boxes of a denormal size an ulp
+     * from its edge, so thin that `top + height === top`: boxes with no extent
+     * at all, which rightly have no pixels (see the regression test below).
+     */
+    const LAYOUT_UNIT = 1 / 64;
+    /** A start and a length of at least one layout unit, both within `extent`. */
+    const span = (extent: number) => {
+      const units = Math.floor(extent / LAYOUT_UNIT);
+      return fc
+        .integer({ min: 0, max: units - 1 })
+        .chain((start) =>
+          fc
+            .integer({ min: 1, max: units - start })
+            .map((length) => ({ start: start * LAYOUT_UNIT, length: length * LAYOUT_UNIT })),
+        );
+    };
+    const insideCapturedArea = fc.tuple(pixelRatio, bitmap).chain(([ratio, size]) => {
+      const area = capturedArea({ width: 1e5, height: 1e5, pixelRatio: ratio }, size);
+      return fc.record({
+        ratio: fc.constant(ratio),
+        size: fc.constant(size),
+        x: span(area.width),
+        y: span(area.height),
+      });
+    });
+
     it('a box inside the captured area loses no pixel: the crop covers all of it', () => {
-      const fraction = fc.double({ min: 0, max: 1, noNaN: true });
       fc.assert(
-        fc.property(
-          pixelRatio,
-          bitmap,
-          fraction,
-          fraction,
-          fraction,
-          fraction,
-          (ratio, size, fx, fy, fw, fh) => {
-            const area = capturedArea({ width: 1e5, height: 1e5, pixelRatio: ratio }, size);
-            const left = fx * area.width;
-            const top = fy * area.height;
-            const inside = { left, top, width: fw * (area.width - left), height: fh * (area.height - top) };
-            const crop = pixelCrop(inside, ratio, size);
-            if (inside.width === 0 || inside.height === 0) return;
-            expect(crop).not.toBeNull();
-            if (!crop) return;
-            expect(crop.x).toBeLessThanOrEqual(inside.left * ratio);
-            expect(crop.y).toBeLessThanOrEqual(inside.top * ratio);
-            expect(crop.x + crop.width).toBeGreaterThanOrEqual((inside.left + inside.width) * ratio - 1e-6);
-            expect(crop.y + crop.height).toBeGreaterThanOrEqual((inside.top + inside.height) * ratio - 1e-6);
-          },
-        ),
+        fc.property(insideCapturedArea, ({ ratio, size, x, y }) => {
+          const inside = { left: x.start, top: y.start, width: x.length, height: y.length };
+          const crop = pixelCrop(inside, ratio, size);
+          expect(crop).not.toBeNull();
+          if (!crop) return;
+          expect(crop.x).toBeLessThanOrEqual(inside.left * ratio);
+          expect(crop.y).toBeLessThanOrEqual(inside.top * ratio);
+          expect(crop.x + crop.width).toBeGreaterThanOrEqual((inside.left + inside.width) * ratio - 1e-6);
+          expect(crop.y + crop.height).toBeGreaterThanOrEqual((inside.top + inside.height) * ratio - 1e-6);
+        }),
       );
     });
 
