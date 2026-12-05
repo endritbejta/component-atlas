@@ -1,6 +1,7 @@
 import type { NodeRecord } from '@component-atlas/schema';
 import { describe, expect, it } from 'vitest';
 import { analyzeSnapshot } from '../analyze';
+import { resolveSettings } from '../config';
 import { PLAIN_STYLE, buildSnapshot, el, times } from '../testing/snapshot-builder';
 import { NAMING_RULES, categoryOf, nameSubject } from './rules';
 import type { ContentFacts, NamingSubject } from './subject';
@@ -51,6 +52,7 @@ const subject = (
   context: null,
   instanceCount: 3,
   childCount: 2,
+  text: null,
   page: { width: 1440, height: 4000, viewportHeight: 900 },
   ...overrides,
   root: node(overrides.root),
@@ -257,6 +259,95 @@ describe('naming rules, one at a time', () => {
     ).toBe('SectionItem');
   });
 
+  describe('text: the label the instances agree on', () => {
+    const agreed = (phrase: string, kind: 'control' | 'landmark' | 'block' = 'control') => ({
+      phrase,
+      source: 'text' as const,
+      agreeing: 3,
+      instances: 3,
+      kind,
+    });
+
+    it('names a control by its label plus its head noun, ahead of the role noun', () => {
+      expect(named(subject({ root: { tag: 'button', role: 'button' }, text: agreed('add to bag') }))).toEqual(
+        {
+          name: 'AddToCartButton',
+          category: 'control',
+          rule: 'text',
+          strength: 'strong',
+        },
+      );
+      expect(named(subject({ root: { tag: 'a', role: 'link' }, text: agreed('learn more') })).name).toBe(
+        'LearnMoreLink',
+      );
+      // A link drawn as a button is a button, as the ARIA rule says.
+      expect(
+        named(subject({ root: { tag: 'a', role: 'link' }, atomic: 'control', text: agreed('sign up') })).name,
+      ).toBe('SignUpButton');
+      expect(named(subject({ root: { tag: 'button', role: 'tab' }, text: agreed('pricing') })).name).toBe(
+        'PricingTab',
+      );
+    });
+
+    it('does not repeat the head noun the label already ends with', () => {
+      expect(named(subject({ root: { tag: 'button', role: 'button' }, text: agreed('search') })).name).toBe(
+        'SearchButton',
+      );
+      expect(
+        named(subject({ root: { tag: 'button', role: 'button' }, text: agreed('next button') })).name,
+      ).toBe('NextButton');
+    });
+
+    it('names a labelled landmark: a nav by its label, a whole name as it stands', () => {
+      const nav = { tag: 'nav', role: 'navigation' };
+      expect(
+        named(subject({ root: nav, landmark: true, text: agreed('related', 'landmark') })),
+      ).toMatchObject({
+        name: 'RelatedNav',
+        category: 'navigation',
+      });
+      expect(
+        named(subject({ root: nav, landmark: true, text: agreed('footer navigation', 'landmark') })).name,
+      ).toBe('FooterNavigation');
+      const aside = { tag: 'aside', role: 'complementary' };
+      expect(
+        named(subject({ root: aside, landmark: true, text: agreed('on this page', 'landmark') })),
+      ).toMatchObject({ name: 'TableOfContents', category: 'navigation' });
+    });
+
+    it('names a block by its aria-label only when that qualifies a component noun', () => {
+      const card = { tag: 'div', role: null };
+      expect(named(subject({ root: card, text: agreed('shopping tile', 'block') }))).toMatchObject({
+        name: 'ShoppingTile',
+        category: 'card',
+        rule: 'text',
+      });
+      // A bare noun says less than the content signature; a label without one names nothing.
+      const product = subject({
+        root: card,
+        text: agreed('product', 'block'),
+        content: { images: 1, headings: 1, prices: 1 },
+      });
+      expect(named(product)).toMatchObject({ name: 'ProductCard', rule: 'content' });
+      expect(named(subject({ root: card, text: agreed('card link', 'block') })).rule).not.toBe('text');
+    });
+
+    it('leaves breadcrumb and pagination navs to their ARIA names', () => {
+      const nav = { tag: 'nav', role: 'navigation', attrs: { 'aria-label': 'Breadcrumb' } };
+      expect(named(subject({ root: nav, landmark: true, text: agreed('breadcrumb', 'landmark') })).name).toBe(
+        'Breadcrumb',
+      );
+    });
+
+    it('steps aside for a label no language reads or that reads like a sentence', () => {
+      const button = { tag: 'button', role: 'button' };
+      expect(named(subject({ root: button, text: agreed('カートに入れる') })).name).toBe('Button');
+      expect(named(subject({ root: button, text: agreed('read the full story about sonos') })).name).toBe(
+        'Button',
+      );
+    });
+  });
+
   it('reports the answering rule’s position, which collisions rank by', () => {
     expect(nameSubject(subject({ root: { tag: 'site-nav' } })).order).toBe(0);
     expect(nameSubject(subject({ root: { tag: 'div' } })).order).toBe(NAMING_RULES.length - 1);
@@ -309,6 +400,51 @@ describe('naming in the analysis', () => {
     });
     expect(product?.nameEvidence.signal).toContain('call to action');
     expect(product?.confidence.inputs.semantic).toBe(1);
-    expect(components.find((c) => c.tag === 'button')?.name).toBe('Button');
+    // The three cards' buttons agree on their label: the call to action names them.
+    expect(components.find((c) => c.tag === 'button')).toMatchObject({
+      name: 'AddToCartButton',
+      nameEvidence: { rule: 'text', signal: 'text "add to cart" on 3 of 3' },
+    });
+  });
+
+  it('names controls by the label all instances show, but never by each instance’s own text', () => {
+    const story = (headline: string) =>
+      el('li', { role: 'listitem' }, el('a', { role: 'link', classes: ['headline'], text: headline }));
+    const share = el(
+      'button',
+      { role: 'button', attrs: { 'aria-label': 'Copy link' } },
+      el('svg', { leaf: 'svg' }),
+    );
+    const { components } = analyzeSnapshot(
+      buildSnapshot(
+        el(
+          'body',
+          {},
+          el('ul', {}, story('Sonos adds widgets'), story('Apple ships iOS'), story('Valve opens store')),
+          ...times(3, share),
+        ),
+      ),
+    );
+    const names = components.map((c) => c.name);
+    expect(names).toContain('CopyLinkButton');
+    expect(names.some((name) => /Sonos|Apple|Valve/.test(name))).toBe(false);
+  });
+
+  it('needs textNameConsensus of the instances to agree (EngineSettings)', () => {
+    const link = (text: string) => el('a', { role: 'link', text });
+    const page = buildSnapshot(el('body', {}, ...times(4, link('Learn more')), link('Learn more about AI')));
+    const nameAt = (textNameConsensus: number) =>
+      analyzeSnapshot(page, { settings: resolveSettings({ textNameConsensus }) }).components.map(
+        (c) => c.name,
+      );
+    expect(nameAt(0.8)).toContain('LearnMoreLink');
+    expect(nameAt(1)).not.toContain('LearnMoreLink');
+  });
+
+  it('is stable across rescans: the same snapshot gets the same names', () => {
+    const page = el('body', {}, ...times(4, el('a', { role: 'link', text: 'Learn more' })));
+    const first = analyzeSnapshot(buildSnapshot(page)).components.map((c) => c.name);
+    expect(analyzeSnapshot(buildSnapshot(page)).components.map((c) => c.name)).toEqual(first);
+    expect(first).toContain('LearnMoreLink');
   });
 });

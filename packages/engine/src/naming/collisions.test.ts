@@ -128,6 +128,29 @@ describe('identifiers', () => {
     ]);
   });
 
+  it('qualifies by the label its instances agree on before a number: Button2 → FilterButton', () => {
+    const result = resolveNameCollisions([
+      claim('a', 'Button', { instanceCount: 9, text: { words: 'AddToCart', phrase: 'add to cart' } }),
+      claim('b', 'Button', { instanceCount: 3, text: { words: 'Filter', phrase: 'filter' } }),
+      claim('c', 'Button', { instanceCount: 2 }),
+    ]);
+    expect(result).toEqual([
+      { name: 'Button', qualifier: null },
+      { name: 'FilterButton', qualifier: 'label "filter"' },
+      { name: 'Button2', qualifier: '#2' },
+    ]);
+  });
+
+  it('does not qualify by a label the winner shares or the name already starts with', () => {
+    const text = { words: 'Next', phrase: 'next' };
+    expect(names([claim('a', 'Button', { instanceCount: 9, text }), claim('b', 'Button', { text })])).toEqual(
+      ['Button', 'Button2'],
+    );
+    expect(
+      names([claim('a', 'NextButton', { instanceCount: 9 }), claim('b', 'NextButton', { text })]),
+    ).toEqual(['NextButton', 'NextButton2']);
+  });
+
   it('uses a token ending in a component word of its own as the whole name', () => {
     const result = resolveNameCollisions([
       claim('a', 'TableRow', { instanceCount: 9 }),

@@ -7,10 +7,12 @@ import {
   GEOMETRY_SIDEBAR_MAX_WIDTH_SHARE,
   GEOMETRY_SIDEBAR_MIN_HEIGHT_SHARE,
   PRODUCT_CARD_MAX_PRICES,
+  TEXT_NAME_MAX_WORDS,
 } from '../config';
 import { hasVisibleBox } from '../normalise/style-facts';
 import { isPascalCase, toPascalCase } from './identifier';
 import type { NamingSubject } from './subject';
+import { phraseWords } from './text-language';
 import { meaningfulWords } from './words';
 import {
   BLOCK_NOUN,
@@ -98,6 +100,61 @@ const logo: NamingRule = {
       ? { name: 'Logo', category: 'media', signal: 'one wide graphic, no text' }
       : null,
 };
+
+/**
+ * The words the instances agree on (`text-evidence.ts`), ahead of the role
+ * nouns: every control is a `button` to ARIA, but the people using the page
+ * read "Add to cart". A control's label becomes a verb or object phrase
+ * plus its head noun (`AddToCartButton`, `LearnMoreLink`), a landmark's a
+ * qualified landmark (`RelatedNav`, `TableOfContents`). A block's
+ * `aria-label` names it only when it is a qualified name already
+ * ("shopping tile"): the block has no head noun of its own to add.
+ * Breadcrumb and pagination navs keep their ARIA names, which say more than
+ * their labels.
+ */
+const text: NamingRule = {
+  id: 'text',
+  strength: 'strong',
+  apply: ({ root, atomic, text: agreed, classTokens }) => {
+    if (!agreed) return null;
+    if (root.role === 'navigation') {
+      const hints = [agreed.phrase, root.attrs['aria-label'] ?? '', ...classTokens].join(' ');
+      if (NAVIGATION_KINDS.some(([pattern]) => pattern.test(hints))) return null;
+    }
+    const phrase = phraseWords(agreed.phrase, TEXT_NAME_MAX_WORDS);
+    if (!phrase) return null;
+    const head = agreed.kind === 'control' ? controlHead(root.role, atomic) : landmarkHead(root.role);
+    const words = toPascalCase(phrase.words);
+    // A label ending in a component noun is already a name: "cookie banner", "shopping tile".
+    const last = VOCABULARY.get(phrase.words.at(-1) ?? '');
+    const named = agreed.kind !== 'control' && last !== undefined && last.generic !== true;
+    // A one-word block label is the bare noun ("product"), which the content and class rules find
+    // with more evidence; it names the block only when it qualifies the noun.
+    if (agreed.kind === 'block' && !(named && phrase.words.length > 1) && !phrase.whole) return null;
+    const name = phrase.whole || named || words.endsWith(head.name) ? words : `${words}${head.name}`;
+    const seen = agreed.instances > 1 ? ` on ${agreed.agreeing} of ${agreed.instances}` : '';
+    return {
+      name,
+      category: phrase.category ?? (named ? categoryOf(phrase.words) : head.category),
+      signal: `${agreed.source} "${agreed.phrase}"${seen}`,
+    };
+  },
+};
+
+/** What a labelled control is: a tab, a menu item, a link, or (drawn as one or not) a button. */
+function controlHead(role: string | null, atomic: NamingSubject['atomic']): Noun {
+  if (role === 'tab' || role === 'menuitem') return ROLE_NOUNS[role] ?? BLOCK_NOUN;
+  if (role === 'link' && atomic !== 'control' && atomic !== 'icon-control')
+    return { name: 'Link', category: 'navigation' };
+  return { name: 'Button', category: 'control' };
+}
+
+/** What a labelled landmark is: a nav, a sidebar, a section. */
+function landmarkHead(role: string | null): Noun {
+  if (role === 'navigation') return { name: 'Nav', category: 'navigation' };
+  if (role === 'complementary') return { name: 'Sidebar', category: 'layout' };
+  return { name: 'Section', category: 'layout' };
+}
 
 /** Plan rule 3: landmarks and widget roles that say what they are. */
 const aria: NamingRule = {
@@ -264,6 +321,7 @@ const structure: NamingRule = {
 export const NAMING_RULES: readonly NamingRule[] = [
   customElement,
   logo,
+  text,
   aria,
   content,
   footerLink,

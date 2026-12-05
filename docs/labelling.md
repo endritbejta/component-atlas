@@ -137,6 +137,15 @@ Look at them at most three times per piece of work, and log every look here with
 version and settings. `pnpm atlas eval --split fresh-held-out` shows only them; a plain
 `pnpm atlas eval` shows them too, so it counts as a look.
 
-| Look | Task | Engine | Settings | macro P / R / F1      | names µ / M | High: names all / matched        |
-| ---- | ---- | ------ | -------- | --------------------- | ----------- | -------------------------------- |
-| 1    | 15   | 0.4.0  | defaults | 0.623 / 0.747 / 0.647 | 49% / 48%   | 23% / 49% (77 High, 48% matched) |
+| Look | Task | Engine      | Settings                           | macro P / R / F1      | names µ / M | High: names all / matched        |
+| ---- | ---- | ----------- | ---------------------------------- | --------------------- | ----------- | -------------------------------- |
+| 1    | 15   | 0.4.0       | defaults                           | 0.623 / 0.747 / 0.647 | 49% / 48%   | 23% / 49% (77 High, 48% matched) |
+| 2    | 15   | 0.5.0 draft | defaults (`textNameConsensus` 0.8) | 0.623 / 0.747 / 0.647 | 47% / 46%   | 22% / 46%                        |
+| 3    | 15   | 0.5.0       | defaults (`textNameConsensus` 0.8) | 0.623 / 0.747 / 0.647 | 51% / 50%   | 25% / 51%                        |
+
+Look 2 showed the first text-naming draft losing names. Three general causes were fixed before
+look 3, each checked on the tuning pages first: a landmark is titled by its heading only when it
+has one (a docs sidebar's first section title is not its name), a label with a number inside
+("Last 7 days") shows a value and names nothing, and an "announcement" region is an
+AnnouncementBar (a tuning page has one too). Look 3 is therefore not fully independent of look 2;
+no fix reads a site's own strings.

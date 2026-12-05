@@ -2,10 +2,20 @@ import type { NodeRecord } from '@component-atlas/schema';
 import { isLandmark } from '../candidates/rules';
 import type { AtomicKind } from '../fingerprint/atomic';
 import type { Candidate } from '../fingerprint/fingerprint';
-import { LOGO_MIN_ASPECT } from '../config';
+import { DEFAULT_SETTINGS, LOGO_MIN_ASPECT, TEXT_NAME_MAX_WORDS, TEXT_NAME_MIN_INSTANCES } from '../config';
 import { hasVisibleBox } from '../normalise/style-facts';
 import type { LogicalTree } from '../tree/logical-tree';
 import { namespacePrefixes, stripNamespace } from './namespaces';
+import { toPascalCase } from './identifier';
+import { phraseWords } from './text-language';
+import {
+  agreedText,
+  blockLabel,
+  controlLabel,
+  landmarkLabel,
+  type AgreedText,
+  type LabelKind,
+} from './text-evidence';
 import { PRODUCT_CTA } from './vocabulary';
 
 /** Page dimensions geometry rules measure against, in document px. */
@@ -62,6 +72,13 @@ export interface NamingSubject {
   readonly childCount: number;
   /** Computed on first read: only the content rule needs it, and a landmark's subtree can be large. */
   readonly content: ContentFacts;
+  /**
+   * The label the instances agree on (`text-evidence.ts`): a control's
+   * accessible name, a landmark's label or a block's `aria-label`, with
+   * which kind it is. Null for form fields and when instances disagree.
+   * Computed on first read.
+   */
+  readonly text: (AgreedText & { readonly kind: LabelKind }) | null;
   readonly page: PageGeometry;
 }
 
@@ -82,6 +99,8 @@ export interface NamingPage {
   readonly nearestLandmark: Int32Array;
   /** Design-system namespace prefixes of the page's class tokens (`namespaces.ts`). */
   readonly namespaces: ReadonlySet<string>;
+  /** Share of instances that must show the same label for it to name them (`EngineSettings.textNameConsensus`). */
+  readonly textConsensus: number;
 }
 
 /** @param classTokens every candidate's class tokens, to find the page's namespaces in */
@@ -89,6 +108,7 @@ export function namingPage(
   logical: LogicalTree,
   geometry: PageGeometry,
   classTokens: Iterable<string> = [],
+  textConsensus: number = DEFAULT_SETTINGS.textNameConsensus,
 ): NamingPage {
   const { nodes } = logical.tree;
   const nearestLandmark = new Int32Array(nodes.length).fill(-1);
@@ -98,17 +118,18 @@ export function namingPage(
     if (!parent) continue;
     nearestLandmark[node.id] = isLandmark(parent) ? parent.id : (nearestLandmark[parent.id] ?? -1);
   }
-  return { logical, geometry, nearestLandmark, namespaces: namespacePrefixes(classTokens) };
+  return { logical, geometry, nearestLandmark, namespaces: namespacePrefixes(classTokens), textConsensus };
 }
 
 export function buildSubject(
   input: SubjectInput,
-  { logical, geometry, nearestLandmark, namespaces }: NamingPage,
+  { logical, geometry, nearestLandmark, namespaces, textConsensus }: NamingPage,
 ): NamingSubject {
   const [representative] = input.members;
   const root = representative ? logical.tree.nodes[representative.node] : undefined;
   if (!representative || !root) throw new RangeError('A component has no members');
   let content: ContentFacts | undefined;
+  let text: NamingSubject['text'] | undefined;
   return {
     root,
     classTokens: [
@@ -127,8 +148,58 @@ export function buildSubject(
     get content() {
       return (content ??= contentFacts(logical, representative.node));
     },
+    get text() {
+      // `??=` would recompute a null answer on every read.
+      if (text === undefined) text = memberText(input.members, logical, root, representative, textConsensus);
+      return text;
+    },
     page: geometry,
   };
+}
+
+/**
+ * Controls and landmarks have labels. Blocks (cards, list items) show
+ * content, which differs per instance, so only their `aria-label` is read.
+ * Form fields are left out: a select's or a checkbox's label names the
+ * field's value, not what the control is.
+ */
+function labelKind(root: NodeRecord, representative: Candidate): LabelKind | null {
+  const role = root.role;
+  if (role !== null && representative.landmark && LABELLED_LANDMARKS.has(role)) return 'landmark';
+  if (role !== null && CONTROL_ROLES.has(role)) return 'control';
+  if (role === null && (representative.atomic === 'control' || representative.atomic === 'icon-control'))
+    return 'control';
+  return role === null || BLOCK_ROLES.has(role) ? 'block' : null;
+}
+
+const CONTROL_ROLES: ReadonlySet<string> = new Set(['button', 'link', 'tab', 'menuitem']);
+const LABELLED_LANDMARKS: ReadonlySet<string> = new Set(['navigation', 'region', 'complementary']);
+const BLOCK_ROLES: ReadonlySet<string> = new Set(['article', 'listitem', 'group', 'figure', 'region']);
+
+const READERS = { control: controlLabel, landmark: landmarkLabel, block: blockLabel } as const;
+
+/**
+ * Control and block labels count only when TEXT_NAME_MIN_INSTANCES instances
+ * agree: a label shown once may be that instance's content ("Read Sonos
+ * review"). A landmark's label is markup naming the region, so one instance
+ * is enough.
+ */
+function memberText(
+  members: readonly Candidate[],
+  logical: LogicalTree,
+  root: NodeRecord,
+  representative: Candidate,
+  consensus: number,
+): NamingSubject['text'] {
+  const kind = labelKind(root, representative);
+  if (kind === null) return null;
+  if (kind !== 'landmark' && members.length < TEXT_NAME_MIN_INSTANCES) return null;
+  const read = READERS[kind];
+  const agreed = agreedText(
+    members.map((member) => read(logical, member.node)),
+    consensus,
+  );
+  return agreed && { ...agreed, kind };
 }
 
 function testIds(members: readonly Candidate[], logical: LogicalTree): string[] {
@@ -226,4 +297,13 @@ export function nameTraits({ root, content: c }: NamingSubject): string[] {
   else if (c.icons > 0 && c.texts === 0) traits.push('Icon');
   else if (c.icons === 0 && c.texts > 0) traits.push('Text');
   return traits;
+}
+
+/**
+ * The agreed label as words a colliding name can be qualified by
+ * (`collisions.ts`): `LearnMore`, `Related`. Null without one.
+ */
+export function textQualifier({ text }: NamingSubject): { words: string; phrase: string } | null {
+  const phrase = text && phraseWords(text.phrase, TEXT_NAME_MAX_WORDS);
+  return text && phrase ? { words: toPascalCase(phrase.words), phrase: text.phrase } : null;
 }

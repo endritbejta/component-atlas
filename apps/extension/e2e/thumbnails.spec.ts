@@ -112,7 +112,7 @@ test('"Capture all" scrolls through the page, reports progress, restores the scr
   await expect(panel.getByTestId('capture-all')).toBeVisible({ timeout: 30_000 });
 
   expect(await scrollY(page)).toBe(333);
-  for (const name of ['ProductCard', 'Header', 'HeaderButton', 'Button', 'FeedRow', 'LiveItem'])
+  for (const name of ['ProductCard', 'Header', 'AddButton', 'Button', 'FeedRow', 'LiveItem'])
     await expectThumbnail(panel, name);
   const longTasks = await panel.evaluate(() => (window as unknown as { longTasks: number[] }).longTasks);
   expect(longTasks).toEqual([]);

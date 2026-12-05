@@ -28,6 +28,12 @@ export interface NameClaim {
   readonly traits?: readonly string[];
   /** The representative's area in px², to tell a Large card from a Small one. Absent means unknown. */
   readonly area?: number;
+  /**
+   * The label the instances agree on, as name words (`LearnMore`, `Related`),
+   * and the phrase it came from: a collision is told apart by it before a
+   * number. Absent or null means none.
+   */
+  readonly text?: { readonly words: string; readonly phrase: string } | null;
 }
 
 export interface ResolvedName {
@@ -46,7 +52,8 @@ export interface ResolvedName {
  * 2. a class token the winner lacks: `Card` → `CompactCard`;
  * 3. a trait the winner lacks: `Card` → `ImageCard`, `Button` → `LinkButton`;
  * 4. its size, when it is COLLISION_SIZE_RATIO times larger or smaller: `LargeCard`, `SmallCard`;
- * 5. an ordinal, when nothing else does: `Card2`, `Card3`, in processing order.
+ * 5. the label its instances agree on, when the winner's differs: `Button` → `FilterButton`;
+ * 6. an ordinal, when nothing else does: `Card2`, `Card3`, in processing order.
  *
  * A qualified name never takes one already in use, so the result is unique
  * whatever the base names were. Deterministic: claims are processed by rule
@@ -109,6 +116,11 @@ function qualifiedNames(claim: NameClaim, winner: NameClaim | undefined): Resolv
   const size = sizeWord(claim.area, winner?.area);
   if (size)
     options.push({ name: `${size}${claim.name}`, qualifier: size === 'Large' ? 'larger' : 'smaller' });
+  const text = claim.text;
+  if (text && text.words !== winner?.text?.words && !claim.name.startsWith(text.words)) {
+    const name = text.words.endsWith(claim.name) ? text.words : `${text.words}${claim.name}`;
+    options.push({ name, qualifier: `label "${text.phrase}"` });
+  }
   return options;
 }
 
