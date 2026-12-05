@@ -100,9 +100,15 @@ async function compareOutlines(
  */
 export async function openComponent(panel: Page, index: number): Promise<(Rect | null)[]> {
   const row = panel.getByTestId('component-row').nth(index);
-  await row.scrollIntoViewIfNeeded();
-  await row.hover(); // the open button only shows on the hovered or selected row
-  await row.getByRole('button', { name: /^Open/ }).click();
+  // The open button only shows on the hovered row, and the list can move under the pointer
+  // between the hover and the click: a page that keeps loading after a scroll brings up the
+  // "page changed" notice above the list, and the pointer is then over the row before. So the
+  // hover and the click are retried together.
+  await expect(async () => {
+    await row.scrollIntoViewIfNeeded();
+    await row.hover();
+    await row.getByRole('button', { name: /^Open/ }).click({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   const instances = panel.getByTestId('instance');
   await expect(instances.first()).not.toHaveAttribute('data-state', 'pending');
   return instances.evaluateAll((buttons) =>
