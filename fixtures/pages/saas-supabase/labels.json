@@ -1,0 +1,165 @@
+{
+  "labelsVersion": 1,
+  "snapshot": {
+    "sha256": "9826f6a5d644989d441c9d90cada02f2df601d81aa2bd620a1021881f328a5f1",
+    "nodeCount": 1142,
+    "extractorVersion": "0.3.0"
+  },
+  "status": "draft",
+  "reviewedBy": null,
+  "components": [
+    {
+      "id": "announcement-bar",
+      "name": "AnnouncementBar",
+      "synonyms": ["Banner", "PromoBar", "TopBanner"],
+      "category": "layout",
+      "instances": [7],
+      "notes": "Draft: the Launch Week bar (div.grid, 1440 × 56)"
+    },
+    {
+      "id": "header",
+      "name": "Header",
+      "synonyms": ["Navbar", "Navigation", "TopNav"],
+      "category": "layout",
+      "instances": [21],
+      "notes": "Draft: the sticky nav (1440 × 65)"
+    },
+    {
+      "id": "logo",
+      "name": "Logo",
+      "synonyms": ["Brand", "HomeLink"],
+      "category": "media",
+      "instances": [26, 897],
+      "notes": "Draft: the Supabase logo links in the header and the footer"
+    },
+    {
+      "id": "nav-item",
+      "name": "NavItem",
+      "synonyms": ["NavLink", "MenuItem", "NavigationMenuItem"],
+      "category": "navigation",
+      "instances": [32, 35, 38, 41, 46, 51],
+      "notes": "Draft: li of nav[aria-label=Main]: Product, Developers, Solutions (dropdowns), Pricing, Docs, Blog"
+    },
+    {
+      "id": "button",
+      "name": "Button",
+      "synonyms": ["PrimaryButton", "SecondaryButton", "CtaButton"],
+      "category": "control",
+      "instances": [58, 63, 65, 78, 80, 677, 862, 873, 875, 928],
+      "notes": "Draft: a/button.relative.inline-flex.items-center.justify-center, plus the three header buttons (nodes 58, 63, 65, whose inline-flex is responsive): GitHub stars, Sign in, Start your project, Request a demo, Join us on Discord, View on GitHub, Subscribe (primary and outline are variants; the skip link and the dismiss icon left out)"
+    },
+    {
+      "id": "hero",
+      "name": "Hero",
+      "synonyms": ["HeroSection", "Header"],
+      "category": "layout",
+      "instances": [69],
+      "notes": "Draft: the hero header: headline, intro and the two buttons"
+    },
+    {
+      "id": "feature-card",
+      "name": "FeatureCard",
+      "synonyms": ["ProductCard", "BentoCard", "Card"],
+      "category": "card",
+      "instances": [84, 107, 122, 141, 296, 320, 343],
+      "notes": "Draft: the product panels (Postgres Database, Authentication, Edge Functions, Storage, Realtime, Vector, Data APIs): icon, title, text and an illustration; the wide database panel is a size variant"
+    },
+    {
+      "id": "customer-logo",
+      "name": "CustomerLogo",
+      "synonyms": ["Logo", "ClientLogo", "LogoItem"],
+      "category": "media",
+      "instances": [373, 375, 377, 379, 381, 383, 385, 387, 389, 391, 393, 395],
+      "notes": "Draft: li of the trusted-by logo grid"
+    },
+    {
+      "id": "tab",
+      "name": "Tab",
+      "synonyms": ["PillTab", "TabButton"],
+      "category": "navigation",
+      "instances": [404, 405, 406],
+      "notes": "Draft: Table Editor, SQL Editor, RLS Policies (pill tabs; selected is a variant)"
+    },
+    {
+      "id": "framework-tab",
+      "name": "FrameworkTab",
+      "synonyms": ["IconTab", "Tab"],
+      "category": "navigation",
+      "instances": [423, 425, 427, 429, 431, 433],
+      "notes": "Draft: icon tabs of the framework code example: React, Next.js, Flutter, Svelte, Vue, Nuxt"
+    },
+    {
+      "id": "section-header",
+      "name": "SectionHeader",
+      "synonyms": ["SectionTitle", "SectionHeading"],
+      "category": "content",
+      "instances": [542, 639],
+      "notes": "Draft: two-tone heading with a \"View all\" link on the right: templates, customer stories"
+    },
+    {
+      "id": "template-card",
+      "name": "TemplateCard",
+      "synonyms": ["ExampleCard", "Card", "StarterCard"],
+      "category": "card",
+      "instances": [549, 579, 616, 621, 626, 631],
+      "notes": "Draft: template links: logo, title, description; the two large ones add a preview (size variant)"
+    },
+    {
+      "id": "customer-story",
+      "name": "CustomerStory",
+      "synonyms": ["CustomerStoryCard", "CaseStudyCard", "StoryCard"],
+      "category": "card",
+      "instances": [646, 659, 662, 665, 668],
+      "notes": "Draft: div[role=button] panels of the customer stories accordion (Lovable expanded, the four narrow ones collapsed)"
+    },
+    {
+      "id": "tweet-card",
+      "name": "TweetCard",
+      "synonyms": ["TestimonialCard", "Testimonial", "Tweet"],
+      "category": "card",
+      "instances": [683, 694, 705, 717, 728, 739, 751, 762, 773, 785, 796, 807, 819, 830, 841],
+      "notes": "Draft: a.group/tweet-card: avatar, handle and the tweet (the outer columns are partly cut off by the page edge)"
+    },
+    {
+      "id": "footer",
+      "name": "Footer",
+      "synonyms": ["SiteFooter"],
+      "category": "layout",
+      "instances": [877],
+      "notes": "Draft: footer"
+    },
+    {
+      "id": "compliance-badge",
+      "name": "ComplianceBadge",
+      "synonyms": ["Badge", "Certification", "TrustBadge"],
+      "category": "indicator",
+      "instances": [884, 887, 890],
+      "notes": "Draft: SOC2 Type 2, HIPAA, ISO 27001 with a check icon"
+    },
+    {
+      "id": "social-link",
+      "name": "SocialLink",
+      "synonyms": ["SocialIcon", "IconLink"],
+      "category": "navigation",
+      "instances": [900, 904, 908, 912, 916, 920],
+      "notes": "Draft: Twitter, GitHub, Discord, YouTube, TikTok, Instagram icon links"
+    },
+    {
+      "id": "newsletter-form",
+      "name": "NewsletterForm",
+      "synonyms": ["SubscribeForm", "Form"],
+      "category": "form",
+      "instances": [925],
+      "notes": "Draft: footer form: text, email field, Subscribe"
+    },
+    {
+      "id": "footer-link",
+      "name": "FooterLink",
+      "synonyms": ["FooterNavLink", "Link"],
+      "category": "navigation",
+      "instances": [935, 938, 941, 944, 947, 950, 953, 956, 959, 962, 965, 971, 974, 977, 980, 983, 986, 989, 992, 995, 998, 1001, 1004, 1007, 1010, 1013, 1016, 1019, 1022, 1028, 1031, 1034, 1037, 1040, 1043, 1046, 1049, 1052, 1055, 1058, 1061, 1064, 1070, 1073, 1076, 1079, 1085, 1088, 1091, 1094, 1100, 1103, 1106, 1109, 1112, 1115, 1118, 1121, 1124, 1127],
+      "notes": "Draft: li of the footer link columns"
+    }
+  ],
+  "notes": "Draft from the screenshot and the DOM (task 15, fresh held-out). supabase.com home, Next.js and Tailwind (utility classes only, so several components are pinned by structure or node id). Product mock-ups (the storage tiles, the realtime cursor, the dashboard window, the template previews) are illustrations and not labelled. Left out: headings and paragraphs, the dismiss and theme icon buttons, the single dashboard window and code panel, the closing CTA section, the newsletter input (part of its form) and the tweet avatars (parts)."
+}

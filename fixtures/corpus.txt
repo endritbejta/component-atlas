@@ -30,3 +30,7 @@ dash-adminlte        dashboard  plain-html,bootstrap      2026-11-28  https://ad
 dash-vuestic         dashboard  vue                       2026-11-28  https://admin-demo.vuestic.dev/dashboard
 dash-shadcn          dashboard  nextjs,tailwind           2026-11-28  https://ui.shadcn.com/examples/dashboard
 dash-mui             dashboard  react,css-in-js           2026-11-28  https://mui.com/material-ui/getting-started/templates/dashboard/
+saas-supabase        saas       nextjs,tailwind           2026-12-04  https://supabase.com/
+docs-react           docs       nextjs,tailwind           2026-12-04  https://react.dev/learn
+news-verge           news       nextjs,custom             2026-12-04  https://www.theverge.com/  deep
+dash-tabler          dashboard  plain-html,bootstrap      2026-12-04  https://preview.tabler.io/

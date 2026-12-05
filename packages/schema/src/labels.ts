@@ -128,8 +128,13 @@ export const pageLabelsSchema = z
     });
   });
 
-/** Whether a page's labels may be used to tune thresholds; held-out pages expose overfitting. */
-export const EVAL_SPLITS = ['tuning', 'held-out'] as const;
+/**
+ * Whether a page's labels may be used to tune thresholds; held-out pages expose
+ * overfitting. `fresh-held-out` pages were labelled after the original held-out
+ * set had been looked at many times, so they are reported apart from it and
+ * looked at only a few times, each look logged (docs/labelling.md).
+ */
+export const EVAL_SPLITS = ['tuning', 'held-out', 'fresh-held-out'] as const;
 
 /**
  * `fixtures/eval-corpus.json`: the labelled pages and their split. Pages

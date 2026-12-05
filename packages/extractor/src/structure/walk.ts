@@ -169,7 +169,7 @@ export function* extractStructure(document: Document, options: StructureOptions)
       tag,
       role,
       classes: Array.from(element.classList),
-      attrs: pickAttributes(element),
+      attrs: pickAttributes(element, options.redactText),
       rect: documentRect(element, view),
       text: summariseText(text, options.redactText),
       leaf,

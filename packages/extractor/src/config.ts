@@ -7,8 +7,9 @@
  * Recorded in every snapshot's metadata. 0.2.0: the stability wait no longer
  * needs `load`, and counts only the page growing or shrinking as not quiet,
  * so busy pages are extracted sooner (the frozen corpus is still 0.1.0).
+ * 0.3.0: keeps the `alt` and `title` text attributes (snapshot version 2).
  */
-export const EXTRACTOR_VERSION = '0.2.0';
+export const EXTRACTOR_VERSION = '0.3.0';
 
 // --- Stabilise (plan §6.1) ---------------------------------------------------
 

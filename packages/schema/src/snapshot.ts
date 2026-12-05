@@ -2,10 +2,18 @@ import { z } from 'zod';
 
 /**
  * Version of the snapshot format below. Bump it on any change that would make
- * an old reader misread a new snapshot (or the reverse); frozen corpus
- * snapshots are re-captured, not migrated.
+ * an old reader misread a new snapshot (or the reverse). 2: the text
+ * attributes `alt` and `title` are kept (see KEPT_ATTRIBUTES).
  */
-export const SNAPSHOT_VERSION = 1;
+export const SNAPSHOT_VERSION = 2;
+
+/**
+ * Versions this reader accepts. Each version only added optional facts to
+ * the one before, so an older snapshot is a valid newer one with those facts
+ * absent: frozen corpus snapshots (version 1) are read as they are, never
+ * re-captured, because their labels point at their node ids.
+ */
+export const READABLE_SNAPSHOT_VERSIONS = [1, SNAPSHOT_VERSION] as const;
 
 /** Longest `text.sample` a snapshot may carry. */
 export const TEXT_SAMPLE_MAX_LENGTH = 40;
@@ -70,8 +78,19 @@ export const styleVectorSchema = z.object({
   aspect: z.number().int().nullable(),
 });
 
-/** Attributes kept verbatim; everything else is dropped at extraction time. */
-export const KEPT_ATTRIBUTES = ['type', 'href', 'aria-label', 'data-testid', 'name'] as const;
+/**
+ * Attributes kept verbatim; everything else is dropped at extraction time.
+ * `alt` and `title` are text a person reads (an icon's alternative, a
+ * control's tooltip), so they are kept like text samples: whitespace-collapsed,
+ * cut to TEXT_SAMPLE_MAX_LENGTH and left out when the scan redacts text.
+ */
+export const KEPT_ATTRIBUTES = ['type', 'href', 'aria-label', 'data-testid', 'name', 'alt', 'title'] as const;
+
+/** The kept attributes that are page text rather than markup (see KEPT_ATTRIBUTES). */
+export const TEXT_ATTRIBUTES = [
+  'alt',
+  'title',
+] as const satisfies readonly (typeof KEPT_ATTRIBUTES)[number][];
 
 export const nodeRecordSchema = z.object({
   /** Index in `Snapshot.nodes`. Nodes are pre-ordered: a subtree is contiguous and follows its root. */
@@ -110,7 +129,7 @@ export const nodeRecordSchema = z.object({
 const durationMs = z.number().nonnegative();
 
 export const snapshotMetaSchema = z.object({
-  snapshotVersion: z.literal(SNAPSHOT_VERSION),
+  snapshotVersion: z.literal(READABLE_SNAPSHOT_VERSIONS),
   extractorVersion: z.string().min(1),
   url: z.string(),
   viewport: z.object({ width: count, height: count }),
@@ -156,6 +175,7 @@ export type CursorKind = (typeof CURSOR_KINDS)[number];
 export type WidthRelation = (typeof WIDTH_RELATIONS)[number];
 export type BackgroundImageKind = (typeof BACKGROUND_IMAGE_KINDS)[number];
 export type KeptAttribute = (typeof KEPT_ATTRIBUTES)[number];
+export type TextAttribute = (typeof TEXT_ATTRIBUTES)[number];
 export type TextSummary = z.infer<typeof textSummarySchema>;
 export type StyleVector = z.infer<typeof styleVectorSchema>;
 export type NodeRecord = z.infer<typeof nodeRecordSchema>;

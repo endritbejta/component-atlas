@@ -1,0 +1,157 @@
+{
+  "labelsVersion": 1,
+  "snapshot": {
+    "sha256": "e1cc9c148c7797abc7d52e52d6f5665ac38eef90cac458862d0e573040db823a",
+    "nodeCount": 1888,
+    "extractorVersion": "0.3.0"
+  },
+  "status": "draft",
+  "reviewedBy": null,
+  "components": [
+    {
+      "id": "top-nav",
+      "name": "TopNav",
+      "synonyms": ["Header", "Navbar", "NavBar"],
+      "category": "layout",
+      "instances": [5],
+      "notes": "Draft: the sticky top nav (nav, 1440 × 64)"
+    },
+    {
+      "id": "logo",
+      "name": "Logo",
+      "synonyms": ["HomeLink", "Brand"],
+      "category": "media",
+      "instances": [11],
+      "notes": "Draft: the React logo link"
+    },
+    {
+      "id": "search-button",
+      "name": "SearchButton",
+      "synonyms": ["Search", "SearchBar", "SearchField"],
+      "category": "form",
+      "instances": [17],
+      "notes": "Draft: the Search button that opens the search dialog"
+    },
+    {
+      "id": "nav-link",
+      "name": "NavLink",
+      "synonyms": ["TopNavLink", "NavItem", "Tab"],
+      "category": "navigation",
+      "instances": [25, 27, 29, 31],
+      "notes": "Draft: Learn, Reference, Community, Blog (active is a variant)"
+    },
+    {
+      "id": "icon-button",
+      "name": "IconButton",
+      "synonyms": ["NavIconButton", "Button"],
+      "category": "control",
+      "instances": [34, 37, 40],
+      "notes": "Draft: dark mode, translations, GitHub"
+    },
+    {
+      "id": "sidebar",
+      "name": "Sidebar",
+      "synonyms": ["SidebarNav", "Navigation"],
+      "category": "layout",
+      "instances": [47],
+      "notes": "Draft: aside (and its same-box nav)"
+    },
+    {
+      "id": "sidebar-item",
+      "name": "SidebarItem",
+      "synonyms": ["SidebarLink", "NavItem", "MenuItem"],
+      "category": "navigation",
+      "instances": [52, 60, 63, 66, 72, 78, 86, 92, 98, 104],
+      "notes": "Draft: the row links of the sidebar (current, nested and collapsed are variants); the links, since the expanded li also holds its sub-list"
+    },
+    {
+      "id": "breadcrumb",
+      "name": "Breadcrumb",
+      "synonyms": ["Breadcrumbs"],
+      "category": "navigation",
+      "instances": [119],
+      "notes": "Draft: Learn React > above the title"
+    },
+    {
+      "id": "callout",
+      "name": "Callout",
+      "synonyms": ["YouWillLearn", "LearningGoals", "InfoBox"],
+      "category": "content",
+      "instances": [132],
+      "notes": "Draft: the \"You will learn\" box"
+    },
+    {
+      "id": "code-block",
+      "name": "CodeBlock",
+      "synonyms": ["CodeSnippet", "Code", "Sandpack"],
+      "category": "content",
+      "instances": [146, 179, 319, 377, 390, 418, 454, 603, 669, 711, 744, 797, 1000, 1069, 1085, 1124, 1395, 1504, 1617],
+      "notes": "Draft: div.sandpack--codeblock (highlighted lines are a variant)"
+    },
+    {
+      "id": "sandpack",
+      "name": "Sandpack",
+      "synonyms": ["CodePlayground", "LiveCodeEditor", "CodeSandbox", "Playground"],
+      "category": "content",
+      "instances": [230, 487, 860, 1208, 1672],
+      "notes": "Draft: div.sandpack--playground: file tab, toolbar, editor, preview and Show more"
+    },
+    {
+      "id": "file-tab",
+      "name": "FileTab",
+      "synonyms": ["Tab", "EditorTab"],
+      "category": "navigation",
+      "instances": [237, 494, 867, 1215, 1679],
+      "notes": "Draft: the App.js tab of each playground"
+    },
+    {
+      "id": "sandpack-button",
+      "name": "SandpackButton",
+      "synonyms": ["ToolbarButton", "Button", "IconButton"],
+      "category": "control",
+      "instances": [240, 242, 245, 248, 497, 499, 502, 505, 870, 872, 875, 878, 1218, 1220, 1223, 1226, 1682, 1684, 1687, 1690],
+      "notes": "Draft: Download, Reload, Clear, Fork in each playground toolbar"
+    },
+    {
+      "id": "expand-button",
+      "name": "ExpandButton",
+      "synonyms": ["ShowMoreButton", "Button"],
+      "category": "control",
+      "instances": [302, 589, 992, 1320, 1805],
+      "notes": "Draft: button.sandpack-expand: Show more under each playground"
+    },
+    {
+      "id": "diagram",
+      "name": "Diagram",
+      "synonyms": ["Figure", "Illustration", "Image"],
+      "category": "media",
+      "instances": [1343, 1352, 1369, 1378],
+      "notes": "Draft: figure: diagram image and caption, in pairs"
+    },
+    {
+      "id": "footer",
+      "name": "Footer",
+      "synonyms": ["SiteFooter"],
+      "category": "layout",
+      "instances": [1825],
+      "notes": "Draft: footer"
+    },
+    {
+      "id": "footer-link",
+      "name": "FooterLink",
+      "synonyms": ["Link", "FooterNavLink"],
+      "category": "navigation",
+      "instances": [1836, 1838, 1840, 1842, 1844, 1846, 1851, 1853, 1858, 1860, 1862, 1864, 1868, 1870, 1872, 1874, 1876],
+      "notes": "Draft: footer a.text-sm (column titles, text-md, left out)"
+    },
+    {
+      "id": "social-link",
+      "name": "SocialLink",
+      "synonyms": ["SocialIcon", "IconLink"],
+      "category": "navigation",
+      "instances": [1878, 1880, 1882, 1884],
+      "notes": "Draft: Facebook, Twitter, Bluesky, GitHub icon links"
+    }
+  ],
+  "notes": "Draft from the screenshot and the DOM (task 15, fresh held-out). react.dev Learn / Quick Start, Next.js and Tailwind. The capture stops at 10,000 px: the last figures, three code blocks, the last playground and the footer are labelled from the DOM. Code blocks and playgrounds are Sandpack: a CodeBlock is the static one, a Sandpack the live editor with its preview. Left out: headings, paragraphs, inline links and inline code (typography), the sidebar section titles, the ⌘K hints, the version link, the single Copy page button and the Next page link, the copyright text and the footer column titles."
+}

@@ -75,20 +75,41 @@ describe('resolveRole', () => {
 });
 
 describe('pickAttributes', () => {
-  it('keeps only type, href, aria-label, data-testid and name', () => {
+  it('keeps only type, href, aria-label, data-testid, name, alt and title', () => {
     const link = element(
-      '<a href="/p/1" aria-label="Shoe" data-testid="card" title="x" onclick="y" id="z"></a>',
+      '<a href="/p/1" aria-label="Shoe" data-testid="card" title="Open" onclick="y" id="z"></a>',
     );
-    expect(pickAttributes(link)).toEqual({ href: '/p/1', 'aria-label': 'Shoe', 'data-testid': 'card' });
+    expect(pickAttributes(link, false)).toEqual({
+      href: '/p/1',
+      'aria-label': 'Shoe',
+      'data-testid': 'card',
+      title: 'Open',
+    });
   });
 
   it('keeps nothing but the type of a password field', () => {
-    const password = element('<input type="password" name="pw" aria-label="Password" value="hunter2">');
-    expect(pickAttributes(password)).toEqual({ type: 'password' });
+    const password = element(
+      '<input type="password" name="pw" aria-label="Password" title="Your password" value="hunter2">',
+    );
+    expect(pickAttributes(password, false)).toEqual({ type: 'password' });
   });
 
   it('caps long values such as data: URLs', () => {
     const link = element(`<a href="data:text/plain,${'x'.repeat(1000)}"></a>`);
-    expect(pickAttributes(link).href).toHaveLength(256);
+    expect(pickAttributes(link, false).href).toHaveLength(256);
+  });
+
+  it('treats alt and title as text: collapsed and cut to the text sample length', () => {
+    const image = element(`<img alt="  Add   to\n wishlist " title="${'y'.repeat(100)}">`);
+    expect(pickAttributes(image, false)).toEqual({ alt: 'Add to wishlist', title: 'y'.repeat(40) });
+  });
+
+  it('drops an empty alt, which marks decoration', () => {
+    expect(pickAttributes(element('<img alt="">'), false)).toEqual({});
+  });
+
+  it('leaves text attributes out when the scan redacts text, and keeps the markup ones', () => {
+    const image = element('<img alt="Jane Doe" title="Jane" aria-label="Avatar">');
+    expect(pickAttributes(image, true)).toEqual({ 'aria-label': 'Avatar' });
   });
 });

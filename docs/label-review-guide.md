@@ -152,6 +152,47 @@ cards, 4 stat cards, 2 table cards, timeline card, select, buttons, the Today/We
 - **Check first:** the card compositions (ChartCard groups a bar chart, a donut, a line chart and a
   map), and whether the Support/About navbar links are NavbarItems or Buttons.
 
+## Fresh held-out pages (task 15)
+
+Four drafts added by task 15 as the `fresh-held-out` split (`docs/labelling.md`), written the same
+way: screenshot and DOM only, before the naming work they measure. Each component's `notes` gives
+its selector or node ids.
+
+### saas-supabase: 19 components, 148 instances
+
+Utility classes only, so several components are pinned by node id. Product mock-ups (storage
+tiles, realtime cursor, dashboard window, template previews) are illustrations and left out.
+
+- **Check first:** Button (10, including the three header buttons that lack the shared class) and
+  the FrameworkTab / Tab split.
+
+### docs-react: 18 components, 103 instances
+
+react.dev Learn. Sandpack code blocks: CodeBlock is the static one, Sandpack the live editor with
+its preview; their FileTab and SandpackButton parts are labelled too.
+
+- **Check first:** SidebarItem, labelled on the link (`aside li > a`), the granularity question
+  already open for docs-svelte; and whether Sandpack and CodeBlock are one component.
+
+### news-verge: 23 components, 338 instances
+
+The Verge home, captured deep; below 10,000 px it is labelled from the DOM. Every story card shares
+`duet--content-cards--content-card`; the draft splits them by layout, as for news-techcrunch:
+HeroCard, CompactStoryCard, LeadStoryCard (image-above, including the narrower river cards),
+StoryCard (thumbnail right), ShelfStoryCard, RankedStoryItem and QuickPost.
+
+- **Check first:** the card split, above all LeadStoryCard joining two widths; then CommentCount,
+  Timestamp and Avatar, labelled as small components.
+- Ads, the privacy banner, the Kicker newsletter card and the PMC network bar are left out.
+
+### dash-tabler: 30 components, 250 instances
+
+Tabler admin dashboard, plain Bootstrap. The activity feed scrolls inside its card and is labelled
+from the DOM.
+
+- **Check first:** the card families (StatCard, MiniStatCard, ChartCard, TableCard, PromoCard;
+  PromoCard joins two different-looking cards) and TableRow, which joins the five tables' rows.
+
 ## Suspected label errors found while tuning
 
 Found by task 12 while tuning the engine on the 14 tuning pages (engine 0.4.0). None of these

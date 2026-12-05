@@ -1,0 +1,35 @@
+{
+  "slug": "docs-react",
+  "url": "https://react.dev/learn",
+  "finalUrl": "https://react.dev/learn",
+  "capturedAt": "2026-12-04T17:20:47.001Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deep": false,
+  "browser": "chromium 159.0.8154.6",
+  "snapshotVersion": 2,
+  "extractorVersion": "0.3.0",
+  "screenshot": {
+    "width": 1440,
+    "height": 10000,
+    "cropped": true
+  },
+  "counts": {
+    "nodes": 1888,
+    "visited": 1937,
+    "styled": 1659,
+    "omitted": 0,
+    "shadowRoots": 0
+  },
+  "truncated": false,
+  "settled": true,
+  "durations": {
+    "stabilise": 1139.7,
+    "deepScan": 0,
+    "structure": 15.4,
+    "styles": 17.2,
+    "total": 1172.3
+  }
+}

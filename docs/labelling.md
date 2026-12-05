@@ -119,3 +119,24 @@ seeing scores.
 
 Look at the tuning set only while tuning thresholds. Check the held-out scores afterwards: a gain
 on tuning pages that does not show on held-out pages is overfitting.
+
+## Fresh held-out pages
+
+By task 15 the six held-out pages had been looked at after every tuning round, so they no longer
+measure overfitting cleanly. `fixtures/eval-corpus.json` therefore marks a third split,
+`fresh-held-out`, reported as its own group: saas-supabase, docs-react, news-verge and dash-tabler.
+
+They were chosen before any label was written: one stable public page without a login, not already
+in the corpus, for each of four categories. E-commerce was the one left out, as the only category
+that already had two held-out pages. They were captured with extractor 0.3.0 (snapshot version 2),
+so unlike the first 20 pages they carry `alt` and `title` text. Their labels are drafts, written
+from the screenshot and the DOM only, never from engine output, and committed before any naming
+change they are used to judge.
+
+Look at them at most three times per piece of work, and log every look here with the engine
+version and settings. `pnpm atlas eval --split fresh-held-out` shows only them; a plain
+`pnpm atlas eval` shows them too, so it counts as a look.
+
+| Look | Task | Engine | Settings | macro P / R / F1      | names µ / M | High: names all / matched        |
+| ---- | ---- | ------ | -------- | --------------------- | ----------- | -------------------------------- |
+| 1    | 15   | 0.4.0  | defaults | 0.623 / 0.747 / 0.647 | 49% / 48%   | 23% / 49% (77 High, 48% matched) |

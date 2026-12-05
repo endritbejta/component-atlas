@@ -112,8 +112,9 @@ snapshot is `{ meta, nodes }`:
 
 - **`nodes`** is a flat, pre-ordered `NodeRecord[]`: `id` is the index, a parent always precedes
   its children and every subtree is contiguous. Each record has `tag`, `role` (explicit or
-  implicit ARIA), raw `classes`, five kept `attrs` (`type`, `href`, `aria-label`, `data-testid`,
-  `name`), a `rect` in whole document px, a `text` summary (`kind`, `len`, a sample of at most 40
+  implicit ARIA), raw `classes`, seven kept `attrs` (`type`, `href`, `aria-label`, `data-testid`,
+  `name`, and since snapshot version 2 the text attributes `alt` and `title`, collapsed, cut to 40
+  characters and dropped when text is redacted), a `rect` in whole document px, a `text` summary (`kind`, `len`, a sample of at most 40
   characters), a `leaf` kind, style-scope ids (`data-v-*`, `_ngcontent-*`, `_nghost-*`, `svelte-*`,
   `sc-*`), and optionally a quantised `style` vector, `hidden` (closed dialog, menu or popover),
   `shadowHost` and `repeatsOmitted`.
@@ -123,7 +124,9 @@ snapshot is `{ meta, nodes }`:
 
 Captures are deterministic: two extractions of an unchanged page give byte-identical `nodes`.
 Any change that alters snapshots bumps `EXTRACTOR_VERSION` (`packages/extractor/src/config.ts`);
-a change to the format itself bumps `SNAPSHOT_VERSION`, and the corpus is re-captured.
+a change to the format itself bumps `SNAPSHOT_VERSION`. A change that only adds optional fields
+keeps the older versions readable (`READABLE_SNAPSHOT_VERSIONS`), so labelled snapshots, which are
+pinned by hash, stay valid; anything else means re-capturing the corpus.
 
 ### Extraction rules (v0)
 
@@ -886,7 +889,7 @@ categorise and save. The Inspector shows each box's node index and structure des
 lists the shortcuts. The engine's atoms are an overlay (`A`) that is off by default.
 
 ```bash
-pnpm atlas eval [--page <slug> | --split tuning|held-out] [--update-baseline]
+pnpm atlas eval [--page <slug> | --split tuning|held-out|fresh-held-out] [--update-baseline]
 ```
 
 `eval` runs the engine on each labelled page and compares its top-level components with the labels
@@ -901,14 +904,15 @@ union of labelled and predicted nodes; a node missing on one side is a singleton
   predicted), merges (a predicted component mixing labelled ones) and noise (a predicted
   component nobody labelled).
 - **Averages:** micro (all items pooled) and macro (mean of pages), for all pages, reviewed and
-  draft labels, and the tuning and held-out sets, with the accepted-name rate micro (`names µ`,
+  draft labels, and the tuning, held-out and fresh held-out sets, with the accepted-name rate micro (`names µ`,
   every matched component pooled) and macro (`names M`, the mean of the pages' rates).
 - **High confidence:** for the same groups, how many components the engine scored High, the
   share of them matched to a labelled component (plan §6.8 asks ≥ 90%), and the share named as
   labelled, over all High components (plan §10 asks ≥ 60%) and over the matched ones.
 
 `--split tuning` scores the tuning pages only, so a tuning loop never prints held-out scores;
-`--split held-out` is for the logged held-out checks.
+`--split held-out` and `--split fresh-held-out` are for the logged held-out checks (the fresh set's
+looks are logged in `docs/labelling.md`).
 
 The regression rule compares with `fixtures/eval-baseline.json`. It exits 1 when the macro F1 over
 the pages it can compare drops by more than 0.02, or any page's F1 drops by more than 0.05
