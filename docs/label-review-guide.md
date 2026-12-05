@@ -152,6 +152,47 @@ cards, 4 stat cards, 2 table cards, timeline card, select, buttons, the Today/We
 - **Check first:** the card compositions (ChartCard groups a bar chart, a donut, a line chart and a
   map), and whether the Support/About navbar links are NavbarItems or Buttons.
 
+## Fresh held-out pages (task 15)
+
+Four drafts added by task 15 as the `fresh-held-out` split (`docs/labelling.md`), written the same
+way: screenshot and DOM only, before the naming work they measure. Each component's `notes` gives
+its selector or node ids.
+
+### saas-supabase: 19 components, 148 instances
+
+Utility classes only, so several components are pinned by node id. Product mock-ups (storage
+tiles, realtime cursor, dashboard window, template previews) are illustrations and left out.
+
+- **Check first:** Button (10, including the three header buttons that lack the shared class) and
+  the FrameworkTab / Tab split.
+
+### docs-react: 18 components, 103 instances
+
+react.dev Learn. Sandpack code blocks: CodeBlock is the static one, Sandpack the live editor with
+its preview; their FileTab and SandpackButton parts are labelled too.
+
+- **Check first:** SidebarItem, labelled on the link (`aside li > a`), the granularity question
+  already open for docs-svelte; and whether Sandpack and CodeBlock are one component.
+
+### news-verge: 23 components, 338 instances
+
+The Verge home, captured deep; below 10,000 px it is labelled from the DOM. Every story card shares
+`duet--content-cards--content-card`; the draft splits them by layout, as for news-techcrunch:
+HeroCard, CompactStoryCard, LeadStoryCard (image-above, including the narrower river cards),
+StoryCard (thumbnail right), ShelfStoryCard, RankedStoryItem and QuickPost.
+
+- **Check first:** the card split, above all LeadStoryCard joining two widths; then CommentCount,
+  Timestamp and Avatar, labelled as small components.
+- Ads, the privacy banner, the Kicker newsletter card and the PMC network bar are left out.
+
+### dash-tabler: 30 components, 250 instances
+
+Tabler admin dashboard, plain Bootstrap. The activity feed scrolls inside its card and is labelled
+from the DOM.
+
+- **Check first:** the card families (StatCard, MiniStatCard, ChartCard, TableCard, PromoCard;
+  PromoCard joins two different-looking cards) and TableRow, which joins the five tables' rows.
+
 ## Suspected label errors found while tuning
 
 Found by task 12 while tuning the engine on the 14 tuning pages (engine 0.4.0). None of these
@@ -161,3 +202,16 @@ labels was changed: they are questions for the review, with what looks wrong and
 | ----------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | docs-svelte | SidebarLink (88)      | Labelled on the `a`. Every other page labels a list-item row on its `li` (shop-books-toscrape CategoryNavItem, news-bbc FooterNavLink, dash-adminlte SidebarNavItem, docs-angular SidebarItem); here the `li` is the same row with 4 px of right padding. | The engine reports the `li`, as on the other pages, so the page loses about 0.40 precision on one granularity call. Label the `li`, or relabel the other pages on their links, so the corpus says one thing. |
 | news-npr    | PillLink, RelatedLink | Labelled on the link inside an `li` (PillLink) or `article` (RelatedLink) that has the same box: the same granularity question as docs-svelte.                                                                                                            | `docs/labelling.md` says a wrapper and its only child of the same size are one box; it does not say which element to label. Settle it once in `docs/labelling.md`.                                           |
+
+### Found by task 15 (text-evidence naming, engine 0.5.0)
+
+Name questions, not grouping ones: each is a matched component whose engine name reads well but is
+not among the label's accepted names. None was fitted; the labels are unchanged.
+
+| Page        | Component                  | What looks wrong                                                                                                                                           | Why it matters                                                                                                |
+| ----------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| saas-linear | ArrowLink (`Learn more →`) | The engine calls it LearnMoreButton: the link has a painted box, and every other page's links drawn as buttons are Buttons. The label lists LearnMoreLink. | Decide whether a link with a visible box is a link or a button, once, in `docs/labelling.md`.                 |
+| news-npr    | AddToPlaylistButton        | The button's visible text is "Playlist"; the engine names it PlaylistButton. The label lists AddToPlaylistButton and QueueButton only.                     | Accepting PlaylistButton, or not, says whether a name may follow the control's own words.                     |
+| dash-shadcn | IconButton (row actions)   | The ⋯ button's accessible name is "Open menu"; the engine names it MenuButton, which the label does not list (IconButton, Button).                         | Held out: noticed at the held-out check, not used for tuning. MenuButton is the common name for this control. |
+| dash-shadcn | DragHandle                 | The handle's accessible name is "Drag to reorder"; the engine names it DragReorderButton.                                                                  | Held out, as above. DragHandle is the better name; the engine has no vocabulary for handles.                  |
+| docs-python | Sidebar (`sphinxsidebar`)  | The sidebar is a `nav` labelled "main", so the engine names it MainNav; the label accepts only Sidebar.                                                    | Sidebar, SideNav and MainNav all describe it; a synonym list would settle it.                                 |

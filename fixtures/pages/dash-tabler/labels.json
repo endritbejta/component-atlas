@@ -1,0 +1,253 @@
+{
+  "labelsVersion": 1,
+  "snapshot": {
+    "sha256": "33f2ca32f911d8a862176fc53cebcf4d773a617dfdf017cebafdb626bdf8e24d",
+    "nodeCount": 1598,
+    "extractorVersion": "0.3.0"
+  },
+  "status": "draft",
+  "reviewedBy": null,
+  "components": [
+    {
+      "id": "announcement-bar",
+      "name": "AnnouncementBar",
+      "synonyms": ["Banner", "PromoBar", "TopBar"],
+      "category": "layout",
+      "instances": [4],
+      "notes": "Draft: div.banner[aria-label=Announcement]"
+    },
+    {
+      "id": "header",
+      "name": "Header",
+      "synonyms": ["Navbar", "TopBar", "AppBar"],
+      "category": "layout",
+      "instances": [11],
+      "notes": "Draft: header.navbar"
+    },
+    {
+      "id": "logo",
+      "name": "Logo",
+      "synonyms": ["Brand", "NavbarBrand"],
+      "category": "media",
+      "instances": [14],
+      "notes": "Draft: a[aria-label=Tabler] in .navbar-brand"
+    },
+    {
+      "id": "icon-button",
+      "name": "IconButton",
+      "synonyms": ["HeaderIconButton", "NavLink", "HeaderButton"],
+      "category": "control",
+      "instances": [23, 26, 30],
+      "notes": "Draft: header a.nav-link.px-0 with only an icon: dark mode, notifications, app menu (EN, with text, left out)"
+    },
+    {
+      "id": "user-menu",
+      "name": "UserMenu",
+      "synonyms": ["ProfileMenu", "AccountMenu", "UserDropdown"],
+      "category": "navigation",
+      "instances": [35],
+      "notes": "Draft: a[aria-label=\"Open user menu\"]: avatar, name and role"
+    },
+    {
+      "id": "main-nav",
+      "name": "MainNav",
+      "synonyms": ["Navigation", "Navbar", "PrimaryNav"],
+      "category": "navigation",
+      "instances": [46],
+      "notes": "Draft: nav[aria-label=Primary]"
+    },
+    {
+      "id": "nav-item",
+      "name": "NavItem",
+      "synonyms": ["NavLink", "NavbarItem", "MenuItem"],
+      "category": "navigation",
+      "instances": [48, 53, 58, 63, 68, 73, 78, 83, 91],
+      "notes": "Draft: li.nav-item of the primary nav (dropdown toggles) and the Customize item beside it"
+    },
+    {
+      "id": "avatar",
+      "name": "Avatar",
+      "synonyms": ["UserAvatar"],
+      "category": "media",
+      "instances": [36, 348, 359, 369, 380, 391, 399, 408, 417, 426, 437, 446, 455, 464, 474, 483, 491, 500, 509, 518, 527, 536, 544, 553, 561, 569, 578, 587, 596, 604, 613, 622, 630, 639, 648, 657, 665, 673, 681, 690, 698, 734, 740, 746, 752, 758, 931, 946, 961, 976, 991, 1006],
+      "notes": "Draft: span.avatar, round photos and initials: user menu, activity feed, commits, tasks (the coloured square icon tiles of the small cards are left out)"
+    },
+    {
+      "id": "button",
+      "name": "Button",
+      "synonyms": ["PrimaryButton", "ActionsButton", "DropdownButton"],
+      "category": "control",
+      "instances": [19, 107, 108, 774, 856, 1052, 1069, 1086, 1103, 1120, 1137, 1154, 1171],
+      "notes": "Draft: .btn: All Package, New view, Create new report, Download icons, Get All Package and the 8 Actions dropdowns (primary, default and dropdown are variants)"
+    },
+    {
+      "id": "page-header",
+      "name": "PageHeader",
+      "synonyms": ["PageTitle", "Header"],
+      "category": "layout",
+      "instances": [98],
+      "notes": "Draft: div.page-header: Overview / Dashboard with its buttons"
+    },
+    {
+      "id": "welcome-card",
+      "name": "WelcomeCard",
+      "synonyms": ["Card", "GreetingCard", "HeroCard"],
+      "category": "card",
+      "instances": [114],
+      "notes": "Draft: div.card.card-gradient: Welcome back, with two mini metrics and an illustration"
+    },
+    {
+      "id": "stat-card",
+      "name": "StatCard",
+      "synonyms": ["MetricCard", "KpiCard", "Card"],
+      "category": "card",
+      "instances": [147, 163, 178, 196, 215, 234],
+      "notes": "Draft: metric cards: subheader, big number, trend and a chart or bar (Total users, Active users, Sales, Revenue, New clients, Active subscriptions); the two tall ones are a size variant"
+    },
+    {
+      "id": "mini-stat-card",
+      "name": "MiniStatCard",
+      "synonyms": ["SmallStatCard", "StatCard", "IconCard", "Card"],
+      "category": "card",
+      "instances": [255, 265, 275, 285],
+      "notes": "Draft: div.card.card-sm: coloured icon tile, count and caption (Sales, Orders, Shares, Likes)"
+    },
+    {
+      "id": "chart-card",
+      "name": "ChartCard",
+      "synonyms": ["Card", "GraphCard"],
+      "category": "card",
+      "instances": [295, 312, 705],
+      "notes": "Draft: cards with a title and a chart: Traffic summary, Locations (map), Development activity (chart above a commit table)"
+    },
+    {
+      "id": "table-card",
+      "name": "TableCard",
+      "synonyms": ["Card", "DataTable", "Table"],
+      "category": "card",
+      "instances": [777, 859, 911, 1008],
+      "notes": "Draft: cards with a card-header title and a table: Most Visited Pages, Social Media Traffic, Tasks, Invoices"
+    },
+    {
+      "id": "promo-card",
+      "name": "PromoCard",
+      "synonyms": ["CtaCard", "Card", "BannerCard"],
+      "category": "card",
+      "instances": [763, 850],
+      "notes": "Draft: promotional cards: Tabler Icons (card-stamp) and Get Tabler All Package (gradient link card); a judgement call, they look different"
+    },
+    {
+      "id": "trend",
+      "name": "Trend",
+      "synonyms": ["TrendIndicator", "Delta", "PercentageChange"],
+      "category": "indicator",
+      "instances": [126, 137, 153, 169, 189, 206, 225, 244],
+      "notes": "Draft: span.text-green/red/muted.d-inline-flex.lh-1: percentage with an up, down or flat arrow"
+    },
+    {
+      "id": "progress-bar",
+      "name": "ProgressBar",
+      "synonyms": ["Progress"],
+      "category": "indicator",
+      "instances": [129, 140, 192, 324, 872, 878, 884, 890, 896, 902, 908],
+      "notes": "Draft: div.progress: welcome card, Sales, storage (separated is a variant) and the social traffic bars"
+    },
+    {
+      "id": "period-select",
+      "name": "PeriodSelect",
+      "synonyms": ["DropdownButton", "Dropdown", "TimeRangeSelect"],
+      "category": "control",
+      "instances": [184, 202, 221, 240],
+      "notes": "Draft: \"Last 7 days\" dropdown toggles on the stat cards"
+    },
+    {
+      "id": "legend-item",
+      "name": "LegendItem",
+      "synonyms": ["Legend", "LegendButton"],
+      "category": "indicator",
+      "instances": [300, 302, 304, 329, 332, 335, 338],
+      "notes": "Draft: .legend: coloured dot and label, buttons in Traffic summary and spans with a value under the storage bar"
+    },
+    {
+      "id": "activity-item",
+      "name": "ActivityItem",
+      "synonyms": ["FeedItem", "NotificationItem", "ActivityRow"],
+      "category": "list-item",
+      "instances": [345, 356, 366, 377, 388, 396, 405, 414, 423, 434, 443, 452, 461, 471, 480, 488, 497, 506, 515, 524, 533, 541, 550, 558, 566, 575, 584, 593, 601, 610, 619, 627, 636, 645, 654, 662, 670, 678, 687, 695],
+      "notes": "Draft: children of div.divide-y in the scrollable activity card: avatar, sentence, time (unread dot is a variant)"
+    },
+    {
+      "id": "table-row",
+      "name": "TableRow",
+      "synonyms": ["Row", "TaskRow", "InvoiceRow"],
+      "category": "list-item",
+      "instances": [732, 738, 744, 750, 756, 789, 799, 809, 819, 829, 839, 868, 874, 880, 886, 892, 898, 904, 917, 932, 947, 962, 977, 992, 1036, 1053, 1070, 1087, 1104, 1121, 1138, 1155],
+      "notes": "Draft: tbody > tr of the commit, pages, social, tasks and invoices tables"
+    },
+    {
+      "id": "checkbox",
+      "name": "Checkbox",
+      "synonyms": ["FormCheck"],
+      "category": "form",
+      "instances": [919, 934, 949, 964, 979, 994, 1024, 1038, 1055, 1072, 1089, 1106, 1123, 1140, 1157],
+      "notes": "Draft: input.form-check-input: tasks, invoices and select-all"
+    },
+    {
+      "id": "sparkline",
+      "name": "Sparkline",
+      "synonyms": ["MiniChart", "TrendLine"],
+      "category": "content",
+      "instances": [797, 807, 817, 827, 837, 847],
+      "notes": "Draft: span.sparkline-sm in the Most Visited Pages rows"
+    },
+    {
+      "id": "flag",
+      "name": "Flag",
+      "synonyms": ["CountryFlag", "Icon"],
+      "category": "media",
+      "instances": [1044, 1061, 1078, 1095, 1112, 1129, 1146, 1163],
+      "notes": "Draft: span.flag in the invoice client cells"
+    },
+    {
+      "id": "input",
+      "name": "Input",
+      "synonyms": ["TextField", "FormControl", "SearchField"],
+      "category": "form",
+      "instances": [1015, 1018],
+      "notes": "Draft: input.form-control: entries count and invoice search"
+    },
+    {
+      "id": "pagination",
+      "name": "Pagination",
+      "synonyms": ["Pager"],
+      "category": "navigation",
+      "instances": [1179],
+      "notes": "Draft: nav[aria-label=\"Invoices pagination\"]"
+    },
+    {
+      "id": "page-item",
+      "name": "PageItem",
+      "synonyms": ["PageLink", "PaginationItem"],
+      "category": "navigation",
+      "instances": [1181, 1184, 1186, 1188, 1190, 1192, 1194],
+      "notes": "Draft: li.page-item (arrows, numbers; active and disabled are variants)"
+    },
+    {
+      "id": "footer",
+      "name": "Footer",
+      "synonyms": ["SiteFooter"],
+      "category": "layout",
+      "instances": [1197],
+      "notes": "Draft: footer.footer"
+    },
+    {
+      "id": "footer-link",
+      "name": "FooterLink",
+      "synonyms": ["FooterNavLink", "Link"],
+      "category": "navigation",
+      "instances": [1203, 1205, 1207, 1209, 1216],
+      "notes": "Draft: footer li.list-inline-item holding one link (the copyright line is left out)"
+    }
+  ],
+  "notes": "Draft from the screenshot and the DOM (task 15, fresh held-out). Tabler 1.8 admin dashboard, plain Bootstrap markup. The activity feed scrolls inside its card: its items below the card are labelled from the DOM. Left out: the offcanvas settings panel (hidden), the floating Customize button, the banner close button, card titles (typography), the 8 px unread and status dots, the small \"open website\" icon links and the task meta links (parts of their rows), the storage card and the activity card frame (single compositions). Table rows of the five tables are one TableRow, as on the other dashboards."
+}

@@ -1,0 +1,197 @@
+{
+  "labelsVersion": 1,
+  "snapshot": {
+    "sha256": "dd3101ce014dce763d609e2e58721a8de3278cdd6b044cfa82d0a0f891eac715",
+    "nodeCount": 3098,
+    "extractorVersion": "0.3.0"
+  },
+  "status": "draft",
+  "reviewedBy": null,
+  "components": [
+    {
+      "id": "header",
+      "name": "Header",
+      "synonyms": ["Masthead", "TopBar", "SiteHeader"],
+      "category": "layout",
+      "instances": [11],
+      "notes": "Draft: div 1440x120 under the top ad: subscribe, sign in, logo and the Top Navigation"
+    },
+    {
+      "id": "logo",
+      "name": "Logo",
+      "synonyms": ["Brand", "SiteLogo"],
+      "category": "media",
+      "instances": [22, 2998],
+      "notes": "Draft: home links holding the wordmark svg, header and footer"
+    },
+    {
+      "id": "nav-item",
+      "name": "NavItem",
+      "synonyms": ["NavLink", "MenuItem"],
+      "category": "navigation",
+      "instances": [24, 27, 30, 33, 36, 39],
+      "notes": "Draft: li of nav[aria-label=\"Top Navigation\"]: Tech, Reviews, Science, Entertainment, AI, Policy"
+    },
+    {
+      "id": "icon-button",
+      "name": "IconButton",
+      "synonyms": ["HeaderButton", "MenuButton"],
+      "category": "control",
+      "instances": [45, 49],
+      "notes": "Draft: Open Notifications and the menu button in the header"
+    },
+    {
+      "id": "hero-card",
+      "name": "HeroCard",
+      "synonyms": ["FeaturedStory", "LeadStory", "StoryCard"],
+      "category": "card",
+      "instances": [317],
+      "notes": "Draft: the top story with the large image"
+    },
+    {
+      "id": "compact-story-card",
+      "name": "CompactStoryCard",
+      "synonyms": ["StoryCard", "ArticleCard", "HeadlineCard"],
+      "category": "card",
+      "instances": [345, 366, 387, 408],
+      "notes": "Draft: the four small cards beside the hero: thumbnail and headline"
+    },
+    {
+      "id": "lead-story-card",
+      "name": "LeadStoryCard",
+      "synonyms": ["FeatureCard", "ImageStoryCard", "StoryCard"],
+      "category": "card",
+      "instances": [439, 547, 742, 850, 1505, 1551, 1574, 1934, 2008],
+      "notes": "Draft: image-above cards: the first card of each curated story set and the image cards in the river (a judgement call, the river ones are narrower)"
+    },
+    {
+      "id": "story-card",
+      "name": "StoryCard",
+      "synonyms": ["ArticleCard", "StoryItem", "NewsCard"],
+      "category": "card",
+      "instances": [463, 489, 512, 571, 594, 617, 766, 792, 815, 874, 892, 915, 1264, 1284, 1425, 1450, 1528, 1670, 1819, 1957, 1980, 2031, 2054, 2256, 2315],
+      "notes": "Draft: headline cards with a thumbnail on the right, in the story sets and the river"
+    },
+    {
+      "id": "ranked-story-item",
+      "name": "RankedStoryItem",
+      "synonyms": ["MostPopularItem", "RankedItem", "ListItem"],
+      "category": "list-item",
+      "instances": [646, 663, 680, 697, 714, 942, 960, 978, 996, 1014],
+      "notes": "Draft: li of Most Popular and Most Discussed: rank number and headline"
+    },
+    {
+      "id": "quick-post",
+      "name": "QuickPost",
+      "synonyms": ["RiverPost", "FeedItem", "ShortPost"],
+      "category": "card",
+      "instances": [1075, 1109, 1142, 1184, 1223, 1307, 1348, 1387, 1468, 1597, 1637, 1695, 1734, 1771, 1842, 1885, 2079, 2121, 2155, 2219, 2279, 2338],
+      "notes": "Draft: short posts in the Latest river: author, time, text, link and actions"
+    },
+    {
+      "id": "shelf-story-card",
+      "name": "ShelfStoryCard",
+      "synonyms": ["StoryCard", "ArticleCard", "CategoryCard"],
+      "category": "card",
+      "instances": [2391, 2408, 2430, 2452, 2484, 2506, 2531, 2556, 2593, 2615, 2637, 2659, 2691, 2713, 2735, 2760, 2794, 2816, 2840, 2865, 2897, 2919, 2941, 2963],
+      "notes": "Draft: the four image cards of each Latest from <category> shelf"
+    },
+    {
+      "id": "category-shelf",
+      "name": "CategoryShelf",
+      "synonyms": ["Section", "StoryShelf", "CategorySection"],
+      "category": "layout",
+      "instances": [2380, 2473, 2582, 2680, 2783, 2886],
+      "notes": "Draft: Latest from Tech, Reviews and the others: header with More and four cards"
+    },
+    {
+      "id": "section-header",
+      "name": "SectionHeader",
+      "synonyms": ["SectionTitle", "Heading"],
+      "category": "content",
+      "instances": [429, 537, 732, 840, 2381, 2474, 2583, 2681, 2784, 2887],
+      "notes": "Draft: section headers of the story sets and shelves: title, optional dek"
+    },
+    {
+      "id": "view-all-link",
+      "name": "ViewAllLink",
+      "synonyms": ["MoreLink", "Link"],
+      "category": "navigation",
+      "instances": [535, 640, 938],
+      "notes": "Draft: \"View all stories\" under story sets"
+    },
+    {
+      "id": "more-link",
+      "name": "MoreLink",
+      "synonyms": ["ViewAllLink", "LinkButton"],
+      "category": "navigation",
+      "instances": [2385, 2478, 2587, 2685, 2788, 2891],
+      "notes": "Draft: \"More\" links in the shelf headers"
+    },
+    {
+      "id": "tab",
+      "name": "Tab",
+      "synonyms": ["TabButton"],
+      "category": "navigation",
+      "instances": [1068, 1069],
+      "notes": "Draft: Latest / Following above the river"
+    },
+    {
+      "id": "comment-count",
+      "name": "CommentCount",
+      "synonyms": ["CommentsLink", "CommentBadge"],
+      "category": "indicator",
+      "instances": [338, 361, 382, 403, 424, 457, 484, 507, 530, 565, 589, 612, 635, 760, 787, 810, 833, 868, 910, 933, 956, 974, 992, 1010, 1028, 1100, 1133, 1175, 1214, 1255, 1303, 1339, 1378, 1416, 1444, 1496, 1524, 1547, 1570, 1593, 1628, 1661, 1689, 1725, 1762, 1808, 1838, 1876, 1923, 1953, 1976, 2002, 2027, 2050, 2073, 2112, 2146, 2208, 2247, 2275, 2304, 2334, 2365, 2425, 2447, 2469, 2501, 2526, 2551, 2576, 2610, 2632, 2654, 2676, 2708, 2730, 2755, 2777, 2811, 2835, 2860, 2882, 2914, 2936, 2958, 2980],
+      "notes": "Draft: speech-bubble icon with the comment count on cards and posts"
+    },
+    {
+      "id": "copy-link-button",
+      "name": "CopyLinkButton",
+      "synonyms": ["ShareButton", "IconButton"],
+      "category": "control",
+      "instances": [1107, 1140, 1182, 1221, 1262, 1346, 1385, 1423, 1503, 1635, 1668, 1732, 1769, 1815, 1883, 1930, 2119, 2153, 2215, 2254, 2311, 2372],
+      "notes": "Draft: link icon button on the quick posts"
+    },
+    {
+      "id": "avatar",
+      "name": "Avatar",
+      "synonyms": ["AuthorAvatar", "AuthorImage"],
+      "category": "media",
+      "instances": [1081, 1115, 1148, 1190, 1229, 1313, 1354, 1393, 1474, 1603, 1643, 1701, 1740, 1777, 1848, 1891, 2085, 2127, 2161, 2225, 2285, 2344],
+      "notes": "Draft: author photos on the quick posts"
+    },
+    {
+      "id": "timestamp",
+      "name": "Timestamp",
+      "synonyms": ["Time", "Date", "RelativeTime"],
+      "category": "content",
+      "instances": [335, 661, 678, 695, 712, 729, 953, 971, 989, 1007, 1025, 1084, 1118, 1151, 1193, 1232, 1280, 1300, 1316, 1357, 1396, 1441, 1466, 1477, 1521, 1544, 1567, 1590, 1606, 1646, 1686, 1704, 1743, 1780, 1835, 1851, 1894, 1918, 1950, 1973, 1999, 2024, 2047, 2070, 2088, 2130, 2164, 2228, 2272, 2288, 2331, 2347],
+      "notes": "Draft: span.duet--article--timestamp: relative or absolute time on cards and posts"
+    },
+    {
+      "id": "footer",
+      "name": "Footer",
+      "synonyms": ["SiteFooter"],
+      "category": "layout",
+      "instances": [2992],
+      "notes": "Draft: footer[contentinfo]; its ad slot is left out"
+    },
+    {
+      "id": "social-link",
+      "name": "SocialLink",
+      "synonyms": ["SocialIcon", "IconLink"],
+      "category": "navigation",
+      "instances": [3003, 3006, 3009, 3012, 3015],
+      "notes": "Draft: Facebook, Threads, Instagram, YouTube, RSS icons in the footer"
+    },
+    {
+      "id": "footer-link",
+      "name": "FooterLink",
+      "synonyms": ["FooterNavLink", "Link"],
+      "category": "navigation",
+      "instances": [3019, 3021, 3023, 3025, 3027, 3029, 3031, 3034, 3036, 3038, 3040, 3042, 3044, 3046, 3048, 3050, 3052],
+      "notes": "Draft: footer link list items (Manage Privacy Settings is a button in the same list)"
+    }
+  ],
+  "notes": "Draft from the screenshot and the DOM (task 15, fresh held-out). The Verge homepage, captured deep (the screenshot stops at 10000 px; the rest is labelled from the DOM). Left out: ads and their slots, the privacy banner and the skip link, the Kicker newsletter card and the hero (single compositions, the hero is kept as HeroCard only because it is a card), the Subscribe and Sign In links (one each), the More Stories button, rank numbers (parts of their items), and the PMC network bar at the bottom."
+}

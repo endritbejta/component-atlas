@@ -65,6 +65,8 @@ export const NAME_RULES = [
   'custom-element',
   /** `data-testid="product-card"`. */
   'test-id',
+  /** Words the instances agree on: a control's label ("Add to cart"), a landmark's ("Related"). */
+  'text',
   /** A landmark or widget role: navigation, banner, dialog, tablist, button. */
   'aria',
   /** A content signature or atomic kind: image + heading + price, a row of stars, a badge. */

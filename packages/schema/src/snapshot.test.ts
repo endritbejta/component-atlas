@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { nodeRecordSchema, snapshotSchema, type NodeRecord, type Snapshot } from './snapshot';
+import {
+  SNAPSHOT_VERSION,
+  nodeRecordSchema,
+  snapshotSchema,
+  type NodeRecord,
+  type Snapshot,
+} from './snapshot';
 
 const node = (overrides: Partial<NodeRecord> = {}): NodeRecord => ({
   id: 0,
@@ -18,8 +24,8 @@ const node = (overrides: Partial<NodeRecord> = {}): NodeRecord => ({
 
 const snapshot = (nodes: NodeRecord[]): Snapshot => ({
   meta: {
-    snapshotVersion: 1,
-    extractorVersion: '0.1.0',
+    snapshotVersion: SNAPSHOT_VERSION,
+    extractorVersion: '0.3.0',
     url: 'https://example.com/',
     viewport: { width: 1440, height: 900 },
     devicePixelRatio: 1,
@@ -87,10 +93,22 @@ describe('snapshot format', () => {
     expect(nodeRecordSchema.safeParse(long).success).toBe(false);
   });
 
-  it('rejects another format version', () => {
+  it('rejects a format version it cannot read', () => {
     const value = snapshot([node()]);
-    const future = { ...value, meta: { ...value.meta, snapshotVersion: 2 } };
+    const future = { ...value, meta: { ...value.meta, snapshotVersion: SNAPSHOT_VERSION + 1 } };
     expect(snapshotSchema.safeParse(future).success).toBe(false);
+  });
+
+  it('reads version 1 snapshots, which only lack the text attributes', () => {
+    const value = snapshot([node()]);
+    const frozen = { ...value, meta: { ...value.meta, snapshotVersion: 1 } };
+    expect(snapshotSchema.safeParse(frozen).success).toBe(true);
+  });
+
+  it('keeps alt and title', () => {
+    expect(nodeRecordSchema.safeParse(node({ attrs: { alt: 'Cart', title: 'Open cart' } })).success).toBe(
+      true,
+    );
   });
 
   it('rejects fractional rects, so captures stay byte-stable', () => {

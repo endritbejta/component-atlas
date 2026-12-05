@@ -1,5 +1,5 @@
 shop-scrapeme-woo  https://scrapeme.live/shop/
-293 nodes → 270 logical → 136 candidates → 44 atoms → 42 clusters → 22 components (+6 parts, 30 atoms)   (engine 0.4.0)
+293 nodes → 270 logical → 136 candidates → 44 atoms → 42 clusters → 22 components (+6 parts, 30 atoms)   (engine 0.5.0)
 rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 44 · not_meaningful 58
 
   1. Button  ×16  control  a [button]  e3a92d632846f6cd
@@ -112,7 +112,7 @@ rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 44 · not_meanin
      conf    0.70 medium (cohesion 1.00 · support 0.53 · separation 0.36 · semantic 0.50 · consistency 1.00)
      sample  #22  nav.main-navigation > div.menu > ul.nav-menu > li
      nodes   22 26
-     part    ×2 NavLink 41a1e03b70cba3a6  a  (in 100%)
+     part    ×2 HomeLink 41a1e03b70cba3a6  a  (in 100%)
 
  13. Select  ×2  form  select [combobox]  dfdd167c6ddf9d32
      name    aria (strong): role combobox
@@ -146,8 +146,8 @@ rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 44 · not_meanin
      sample  #3  body.archive > div.hfeed > header.site-header
      nodes   3
 
- 16. Navigation  ×1  navigation  nav [navigation]  2371b81a9071b954  landmark
-     name    aria (strong): role navigation
+ 16. PrimaryNavigation  ×1  navigation  nav [navigation]  2371b81a9071b954  landmark
+     name    text (strong): aria-label "primary navigation"
      nav(div(ul(li(…))), ul(li(a)))
      style   bg:none fg:444 bd:none r:0 sh:0 fs:l fw:4 op:1
      classes main-navigation

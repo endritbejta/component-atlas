@@ -11,9 +11,11 @@ import { EngineError } from './errors';
  * confidence). 0.3: names, categories and variants; frames, atomic kinds and
  * declared variants in clustering. 0.4: text-flow, slot, face and media
  * candidate rules; optional-part variants; namespaces, logos and
- * evidence-based collision qualifiers in naming.
+ * evidence-based collision qualifiers in naming. 0.5: names from the text
+ * instances agree on (control labels, landmark labels) and text collision
+ * qualifiers.
  */
-export const ENGINE_VERSION = '0.4.0';
+export const ENGINE_VERSION = '0.5.0';
 
 // --- Tunable thresholds (plan §6.2, §6.4–6.8) -----------------------------------
 
@@ -50,6 +52,12 @@ export interface EngineSettings {
    * instances sit inside the other's instances, one per parent instance.
    */
   readonly partContainment: number;
+  /**
+   * Share of a component's instances that must show the same label (a
+   * control's accessible name, a landmark's label) for that label to name
+   * it. Lower lets one instance's content become the name; 1 needs all.
+   */
+  readonly textNameConsensus: number;
 }
 
 export const DEFAULT_SETTINGS: EngineSettings = {
@@ -69,6 +77,8 @@ export const DEFAULT_SETTINGS: EngineSettings = {
   mergeThreshold: 0.85,
   // "Nearly always": macro F1 0.615 at 0.8 against 0.608 at 0.9 on the tuning pages.
   partContainment: 0.8,
+  // Four of five: a "Learn more" link set with one "Learn more about pricing" still agrees.
+  textNameConsensus: 0.8,
 };
 
 /** How a setting is checked: a count is a non-negative integer, a weight a non-negative number, a ratio in [0, 1]. */
@@ -88,6 +98,7 @@ const SETTING_KINDS: Readonly<Record<keyof EngineSettings, SettingKind>> = {
   edgeThreshold: 'ratio',
   mergeThreshold: 'ratio',
   partContainment: 'ratio',
+  textNameConsensus: 'ratio',
 };
 
 const SETTING_CHECKS: Readonly<Record<SettingKind, { test: (value: number) => boolean; expected: string }>> =
@@ -251,6 +262,13 @@ export const NAMESPACE_MAX_LENGTH = 4;
 export const COLLISION_SIZE_RATIO = 2;
 /** A graphic this many times wider than tall, with no text beside it, is a wordmark: a logo. */
 export const LOGO_MIN_ASPECT = 2;
+/**
+ * A control's label names it only when at least this many instances show it:
+ * one instance cannot tell a label from its own content.
+ */
+export const TEXT_NAME_MIN_INSTANCES = 2;
+/** A label of more words (stop words aside) is a sentence, content rather than a name. */
+export const TEXT_NAME_MAX_WORDS = 3;
 
 // --- Variants (plan §6.7) ---------------------------------------------------------
 

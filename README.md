@@ -112,8 +112,9 @@ snapshot is `{ meta, nodes }`:
 
 - **`nodes`** is a flat, pre-ordered `NodeRecord[]`: `id` is the index, a parent always precedes
   its children and every subtree is contiguous. Each record has `tag`, `role` (explicit or
-  implicit ARIA), raw `classes`, five kept `attrs` (`type`, `href`, `aria-label`, `data-testid`,
-  `name`), a `rect` in whole document px, a `text` summary (`kind`, `len`, a sample of at most 40
+  implicit ARIA), raw `classes`, seven kept `attrs` (`type`, `href`, `aria-label`, `data-testid`,
+  `name`, and since snapshot version 2 the text attributes `alt` and `title`, collapsed, cut to 40
+  characters and dropped when text is redacted), a `rect` in whole document px, a `text` summary (`kind`, `len`, a sample of at most 40
   characters), a `leaf` kind, style-scope ids (`data-v-*`, `_ngcontent-*`, `_nghost-*`, `svelte-*`,
   `sc-*`), and optionally a quantised `style` vector, `hidden` (closed dialog, menu or popover),
   `shadowHost` and `repeatsOmitted`.
@@ -123,7 +124,9 @@ snapshot is `{ meta, nodes }`:
 
 Captures are deterministic: two extractions of an unchanged page give byte-identical `nodes`.
 Any change that alters snapshots bumps `EXTRACTOR_VERSION` (`packages/extractor/src/config.ts`);
-a change to the format itself bumps `SNAPSHOT_VERSION`, and the corpus is re-captured.
+a change to the format itself bumps `SNAPSHOT_VERSION`. A change that only adds optional fields
+keeps the older versions readable (`READABLE_SNAPSHOT_VERSIONS`), so labelled snapshots, which are
+pinned by hash, stay valid; anything else means re-capturing the corpus.
 
 ### Extraction rules (v0)
 
@@ -766,7 +769,7 @@ eval harness sweeps); the stages are exported for it too. In order (plan §6.2�
    scope). The source-evidence override waits for Phase 3. Bands: high ≥ 0.80, medium ≥ 0.60,
    low below.
 
-`PageAnalysis` (engine `0.4.0`) lists the top-level `components` (name, name evidence, category,
+`PageAnalysis` (engine `0.5.0`) lists the top-level `components` (name, name evidence, category,
 variants, member atom ids, instances, parts with their names, confidence) and the member
 `atoms`, each pointing at its component. Counts give atoms, clusters, components, parts and
 frames. The output is deterministic: names, collisions and variants depend on the snapshot
@@ -786,15 +789,16 @@ evidence, or nothing. The first answer wins:
 | --- | ---------------- | -------- | ------------------------------------------------------------------------ | ------------------------------------- |
 | 1   | `custom-element` | strong   | the tag of a custom element                                              | `<product-card>` → ProductCard        |
 | 2   | `content`        | strong   | a list item or link showing one wide graphic and no text                 | a customer logo wall → Logo           |
-| 3   | `aria`           | strong   | landmark and widget roles; a navigation's label or class                 | Header, Breadcrumb, TableRow          |
-| 4   | `content`        | strong   | content signatures and atomic kinds                                      | image + heading + price → ProductCard |
-| 5   | `context`        | weak     | a link, or a list item holding one, in the page footer                   | FooterLink                            |
-| 6   | `test-id`        | strong   | `data-testid`                                                            | `product-tile-3` → ProductTile        |
-| 7   | `class`          | strong   | a class token holding a vocabulary word, in the author's words           | `nav-item` → NavItem, `btn` → Button  |
-| 8   | `context`        | weak     | a link or list item inside a landmark                                    | FooterLink, NavItem                   |
-| 9   | `class-name`     | weak     | any other author-written class token                                     | `story-row` → StoryRow                |
-| 10  | `geometry`       | weak     | full width at the top or bottom, tall and narrow at a side, a small pill | Header, Footer, Sidebar, Chip         |
-| 11  | `structure`      | fallback | the root tag                                                             | `<tr>` → TableRow, `<div>` → Block    |
+| 3   | `text`           | strong   | the label the instances agree on (see below)                             | "Add to bag" → AddToCartButton        |
+| 4   | `aria`           | strong   | landmark and widget roles; a navigation's label or class                 | Header, Breadcrumb, TableRow          |
+| 5   | `content`        | strong   | content signatures and atomic kinds                                      | image + heading + price → ProductCard |
+| 6   | `context`        | weak     | a link, or a list item holding one, in the page footer                   | FooterLink                            |
+| 7   | `test-id`        | strong   | `data-testid`                                                            | `product-tile-3` → ProductTile        |
+| 8   | `class`          | strong   | a class token holding a vocabulary word, in the author's words           | `nav-item` → NavItem, `btn` → Button  |
+| 9   | `context`        | weak     | a link or list item inside a landmark                                    | FooterLink, NavItem                   |
+| 10  | `class-name`     | weak     | any other author-written class token                                     | `story-row` → StoryRow                |
+| 11  | `geometry`       | weak     | full width at the top or bottom, tall and narrow at a side, a small pill | Header, Footer, Sidebar, Chip         |
+| 12  | `structure`      | fallback | the root tag                                                             | `<tr>` → TableRow, `<div>` → Block    |
 
 Content signatures: a price with an image, a heading or a call to action ("Add to cart" in ten
 languages) is a ProductCard; a round image with a name, a UserCard; an image, a heading and text,
@@ -812,6 +816,28 @@ in `src/naming/vocabulary.ts`. The extractor keeps `data-testid` but not `data-c
 only test ids are read. The structure descriptor stays on every component as the fallback
 description.
 
+**Names from the page's words** (`src/naming/text-evidence.ts`, `text-language.ts`). Rule 3
+reads, for every instance, a label: a control's accessible name (`aria-label` on its wrapper
+chain, else its visible text, its `title`, or its icon's `aria-label` or `alt`), a landmark's
+`aria-label` or its only heading, and a card's or list item's `aria-label`. It names the
+component only when at least `textNameConsensus` of the instances (default 0.8) show the same
+label, and, for controls and blocks, at least two instances do: a label one instance shows may be
+that instance's content. Text that holds a price, a number, a date or a sentence never becomes a
+label, nor does a phrase of more than 3 words or with a number inside ("Last 7 days" is the current
+selection), so titles, prices, names and dates never become names. The phrase becomes words: stop
+words go, counts at the edges go ("Cart (3)"), and synonyms give the same control the same name on
+every site ("Add to bag", "Buy now" → AddToCartButton; "Save for later" → WishlistButton; "On
+this page" → TableOfContents). A control adds its head noun (Button, Link, Tab, MenuItem; a link
+drawn as a button is a Button); a landmark adds Nav, Sidebar or Section unless its label ends in a
+component word (`footer navigation` → FooterNavigation); a block's label names it only when it
+already qualifies a component word ("shopping tile" → ShoppingTile). Form fields are left out
+(a select's label names its value), as are breadcrumb and pagination navs, whose ARIA names say
+more. Only English is read: a phrase in another script names nothing and the component keeps its
+structural name. Another language is one more `TextLanguage` (script test, stop words, synonyms)
+in `TEXT_LANGUAGES`; no rule changes. The evidence line says what was read and how many instances
+agreed (`aria-label "copy link" on 22 of 25`). Snapshot version 2 keeps `alt` and `title` for this;
+version 1 snapshots (the first 20 corpus pages) have `aria-label` and visible text only.
+
 **Collisions** (`src/naming/collisions.ts`): among components with the same base name, the one
 named by the earliest rule keeps it (the `banner` landmark is the Header, not the most frequent
 `<header>` in a card), then the most frequent, then the first on the page; each other one is
@@ -819,7 +845,8 @@ qualified by the first evidence that tells it apart: its landmark (`FooterButton
 the winner lacks (a token ending in a component word of its own is the whole name:
 `timeline-item` → TimelineItem), what it shows that the winner does not (`LinkCard`,
 `ImageCard`, `IconButton`, `TextButton`), its size when twice as large or small (`LargeCard`,
-`SmallCard`), or else an ordinal (`Card2`). A qualified name never takes one in use, so names are
+`SmallCard`), the label its instances agree on when the winner's differs (`FilterButton`), or
+else an ordinal (`Card2`). A qualified name never takes one in use, so names are
 unique per page. Parts are named by the same rules, without collision resolution.
 
 **Extension point.** Source-component names (React fibers, Vue, Angular and Svelte scope ids,
@@ -886,7 +913,7 @@ categorise and save. The Inspector shows each box's node index and structure des
 lists the shortcuts. The engine's atoms are an overlay (`A`) that is off by default.
 
 ```bash
-pnpm atlas eval [--page <slug> | --split tuning|held-out] [--update-baseline]
+pnpm atlas eval [--page <slug> | --split tuning|held-out|fresh-held-out] [--update-baseline]
 ```
 
 `eval` runs the engine on each labelled page and compares its top-level components with the labels
@@ -901,14 +928,15 @@ union of labelled and predicted nodes; a node missing on one side is a singleton
   predicted), merges (a predicted component mixing labelled ones) and noise (a predicted
   component nobody labelled).
 - **Averages:** micro (all items pooled) and macro (mean of pages), for all pages, reviewed and
-  draft labels, and the tuning and held-out sets, with the accepted-name rate micro (`names µ`,
+  draft labels, and the tuning, held-out and fresh held-out sets, with the accepted-name rate micro (`names µ`,
   every matched component pooled) and macro (`names M`, the mean of the pages' rates).
 - **High confidence:** for the same groups, how many components the engine scored High, the
   share of them matched to a labelled component (plan §6.8 asks ≥ 90%), and the share named as
   labelled, over all High components (plan §10 asks ≥ 60%) and over the matched ones.
 
 `--split tuning` scores the tuning pages only, so a tuning loop never prints held-out scores;
-`--split held-out` is for the logged held-out checks.
+`--split held-out` and `--split fresh-held-out` are for the logged held-out checks (the fresh set's
+looks are logged in `docs/labelling.md`).
 
 The regression rule compares with `fixtures/eval-baseline.json`. It exits 1 when the macro F1 over
 the pages it can compare drops by more than 0.02, or any page's F1 drops by more than 0.05
@@ -918,6 +946,24 @@ command is CI-ready but runs locally.
 
 Metrics are pure (`tools/eval`). A new predictor plugs in as another `Predictor`:
 `Snapshot → { clusters, nodeOf }`; a cluster's `name` feeds the accepted-name rate.
+
+### Engine 0.5 results (draft labels)
+
+Task 15 added names from the page's words (rule 3 above) and four fresh held-out pages labelled
+before the change (`docs/labelling.md`, looked at three times). Grouping is unchanged: every page's
+P, R and F1 are as under 0.4.0. Names, before → after:
+
+| set                | names µ   | names M   | High: names / all | High: names / matched |
+| ------------------ | --------- | --------- | ----------------- | --------------------- |
+| all 20 baseline    | 46% → 50% | 44% → 49% | 25% → 27%         | 54% → 60%             |
+| tuning (14)        | 47% → 53% | 45% → 52% | 24% → 27%         | 55% → 62%             |
+| held-out (6)       | 42% → 44% | 41% → 43% | 26% → 27%         | 53% → 55%             |
+| fresh held-out (4) | 49% → 51% | 48% → 50% | 23% → 25%         | 49% → 51%             |
+
+No page lost a name. The gains are smaller off the tuning pages, and names over all High
+components barely move, because only ≈46% of High components match a labelled one: an unmatched
+component cannot be named as labelled. `textNameConsensus` from 0.6 to 1 gives the same tuning
+scores; it stays at 0.8. Engine time is unchanged (194 ms against 196 ms over the 24 pages).
 
 ### Engine 0.4 results (draft labels)
 

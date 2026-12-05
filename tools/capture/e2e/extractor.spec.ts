@@ -1,4 +1,4 @@
-import type { NodeRecord, Snapshot } from '@component-atlas/schema';
+import { SNAPSHOT_VERSION, type NodeRecord, type Snapshot } from '@component-atlas/schema';
 import { test as base, chromium, expect, type Browser, type Page } from '@playwright/test';
 import { extractInPage, injectExtractor, newCaptureContext } from '../src';
 import { serveSynthetic } from './support/static-server';
@@ -164,7 +164,7 @@ test.describe('extractor on fixtures/synthetic/extractor-basics.html', () => {
 
   test('reports what it did in the metadata', () => {
     expect(snapshot.meta).toMatchObject({
-      snapshotVersion: 1,
+      snapshotVersion: SNAPSHOT_VERSION,
       viewport: VIEWPORT,
       devicePixelRatio: 1,
       // 229 records; visited adds the 50 run tails and the 2 invisible paragraphs.

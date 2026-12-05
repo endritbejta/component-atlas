@@ -1,0 +1,35 @@
+{
+  "slug": "news-verge",
+  "url": "https://www.theverge.com/",
+  "finalUrl": "https://www.theverge.com/",
+  "capturedAt": "2026-12-04T17:21:02.083Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deep": true,
+  "browser": "chromium 159.0.8154.6",
+  "snapshotVersion": 2,
+  "extractorVersion": "0.3.0",
+  "screenshot": {
+    "width": 1440,
+    "height": 10000,
+    "cropped": true
+  },
+  "counts": {
+    "nodes": 3098,
+    "visited": 3189,
+    "styled": 2811,
+    "omitted": 0,
+    "shadowRoots": 0
+  },
+  "truncated": false,
+  "settled": true,
+  "durations": {
+    "stabilise": 5873.4,
+    "deepScan": 6028.5,
+    "structure": 17.8,
+    "styles": 26.3,
+    "total": 11946.2
+  }
+}

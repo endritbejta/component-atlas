@@ -120,6 +120,7 @@ export const GROUPS = [
   { key: 'draft', title: 'draft labels', includes: (page) => page.status === 'draft' },
   { key: 'tuning', title: 'tuning set', includes: (page) => page.split === 'tuning' },
   { key: 'held-out', title: 'held-out set', includes: (page) => page.split === 'held-out' },
+  { key: 'fresh-held-out', title: 'fresh held-out set', includes: (page) => page.split === 'fresh-held-out' },
 ] as const satisfies readonly {
   key: string;
   title: string;

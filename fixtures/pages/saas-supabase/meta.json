@@ -1,0 +1,35 @@
+{
+  "slug": "saas-supabase",
+  "url": "https://supabase.com/",
+  "finalUrl": "https://supabase.com/",
+  "capturedAt": "2026-12-04T17:20:44.374Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deep": false,
+  "browser": "chromium 159.0.8154.6",
+  "snapshotVersion": 2,
+  "extractorVersion": "0.3.0",
+  "screenshot": {
+    "width": 1440,
+    "height": 7747,
+    "cropped": false
+  },
+  "counts": {
+    "nodes": 1142,
+    "visited": 1173,
+    "styled": 980,
+    "omitted": 0,
+    "shadowRoots": 1
+  },
+  "truncated": false,
+  "settled": true,
+  "durations": {
+    "stabilise": 2267,
+    "deepScan": 0,
+    "structure": 24.1,
+    "styles": 13.8,
+    "total": 2305
+  }
+}

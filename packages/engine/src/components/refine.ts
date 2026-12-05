@@ -7,6 +7,7 @@ import { nameSubject, type NameCandidate } from '../naming/rules';
 import {
   buildSubject,
   nameTraits,
+  textQualifier,
   namingPage,
   type NamingSubject,
   type PageGeometry,
@@ -68,6 +69,7 @@ export function refineComponents(
     logical,
     page,
     atoms.flatMap((atom) => atom.members.flatMap((member) => member.classes.tokens)),
+    settings.textNameConsensus,
   );
   const subjectOf = (cluster: AtomCluster): NamingSubject => buildSubject(subjectInput(cluster), naming);
   const topClusters = topLevel.map((index) => clusterAt(kept, index));
@@ -84,6 +86,7 @@ export function refineComponents(
       classTokens: subjects[i]?.classTokens ?? [],
       traits: subjects[i] ? nameTraits(subjects[i]) : [],
       area: subjects[i] ? subjects[i].root.rect[2] * subjects[i].root.rect[3] : 0,
+      text: subjects[i] ? textQualifier(subjects[i]) : null,
     })),
   );
 

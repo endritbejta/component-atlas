@@ -1,0 +1,35 @@
+{
+  "slug": "dash-tabler",
+  "url": "https://preview.tabler.io/",
+  "finalUrl": "https://preview.tabler.io/",
+  "capturedAt": "2026-12-04T17:21:04.289Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deep": false,
+  "browser": "chromium 159.0.8154.6",
+  "snapshotVersion": 2,
+  "extractorVersion": "0.3.0",
+  "screenshot": {
+    "width": 1440,
+    "height": 3708,
+    "cropped": false
+  },
+  "counts": {
+    "nodes": 1598,
+    "visited": 1642,
+    "styled": 1416,
+    "omitted": 0,
+    "shadowRoots": 0
+  },
+  "truncated": false,
+  "settled": true,
+  "durations": {
+    "stabilise": 744.1,
+    "deepScan": 0,
+    "structure": 27.4,
+    "styles": 21.2,
+    "total": 792.7
+  }
+}

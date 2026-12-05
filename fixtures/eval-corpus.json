@@ -19,6 +19,10 @@
     { "slug": "dash-adminlte", "category": "dashboard", "split": "tuning" },
     { "slug": "dash-shadcn", "category": "dashboard", "split": "held-out" },
     { "slug": "dash-mui", "category": "dashboard", "split": "tuning" },
-    { "slug": "dash-vuestic", "category": "dashboard", "split": "tuning" }
+    { "slug": "dash-vuestic", "category": "dashboard", "split": "tuning" },
+    { "slug": "saas-supabase", "category": "saas", "split": "fresh-held-out" },
+    { "slug": "docs-react", "category": "docs", "split": "fresh-held-out" },
+    { "slug": "news-verge", "category": "news", "split": "fresh-held-out" },
+    { "slug": "dash-tabler", "category": "dashboard", "split": "fresh-held-out" }
   ]
 }

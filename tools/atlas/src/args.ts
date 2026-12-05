@@ -8,7 +8,7 @@ export const USAGE = `Usage:
   pnpm atlas report <fixture-dir> [--top 30]      atoms of one page
   pnpm atlas report --all [--pages <dir>] [--repeat 5]   one line per page, median engine time
   pnpm atlas classes <fixture-dir> | --all [--pages <dir>] [--top 40]   how class names are normalised
-  pnpm atlas eval [--page <slug> | --split tuning|held-out] [--update-baseline]   detection metrics against labels; exits 1 on regression
+  pnpm atlas eval [--page <slug> | --split tuning|held-out|fresh-held-out] [--update-baseline]   detection metrics against labels; exits 1 on regression
   pnpm atlas schema [--write]   checks (or rewrites) the export's published JSON Schema; exits 1 when it drifted
   pnpm atlas select <fixture-dir> <css-selector>   snapshot nodes a selector matches, for writing labels
   pnpm atlas check-labels [--page <slug>]   checks every labels.json against its snapshot; exits 1 on a problem`;
