@@ -170,26 +170,26 @@ pnpm install
 pnpm --filter @component-atlas/extension exec playwright install chromium
 ```
 
-| Command                                        | What it does                                                                                       |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `pnpm build`                                   | Builds the extension into `apps/extension/.output/chrome-mv3`                                      |
-| `pnpm typecheck`                               | `tsc` for every package                                                                            |
-| `pnpm lint`                                    | ESLint (typescript-eslint `strictTypeChecked`) + Prettier check                                    |
-| `pnpm format`                                  | Prettier write                                                                                     |
-| `pnpm test`                                    | Vitest unit tests, then the Playwright smoke tests (run `pnpm build` first)                        |
-| `pnpm --filter @component-atlas/extension dev` | WXT dev mode with live reload                                                                      |
-| `pnpm capture …`                               | Captures fixture pages; see [Fixture corpus](#fixture-corpus)                                      |
-| `pnpm atlas …`                                 | Engine reports over fixtures; see [Detection](#detection-engine-v2)                                |
-| `pnpm atlas eval`                              | Detection metrics against labels; see [Evaluation](#evaluation)                                    |
-| `pnpm label`                                   | Labelling tool at http://127.0.0.1:5178/; see [Evaluation](#evaluation)                            |
-| `pnpm atlas select` / `check-labels`           | Selector → node ids; label file checks; see [Evaluation](#evaluation)                              |
-| `pnpm atlas schema [--write]`                  | Checks (rewrites) the export's published JSON Schema; see [Export](#export)                        |
-| `pnpm bench`                                   | Scan benchmark against the plan's budgets; see [Performance](#performance)                         |
-| `pnpm test:page-errors`                        | Page errors with and without the extension on the 20 corpus pages                                  |
-| `pnpm test:alignment`                          | Overlay alignment on the 20 corpus pages                                                           |
-| `pnpm zip`                                     | Builds the store package and checks its manifest and icons; see [Store](#store-package-and-gate-1) |
-| `pnpm icons`                                   | Renders the toolbar and store icons from `apps/extension/assets/icon.svg`                          |
-| `pnpm store:screenshots`                       | Builds, then writes the 1280×800 store screenshots; see [Store](#store-package-and-gate-1)         |
+| Command                                                | What it does                                                                                       |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `pnpm build`                                           | Builds the extension into `apps/extension/.output/chrome-mv3`                                      |
+| `pnpm typecheck`                                       | `tsc` for every package                                                                            |
+| `pnpm lint`                                            | ESLint (typescript-eslint `strictTypeChecked`) + Prettier check                                    |
+| `pnpm format`                                          | Prettier write                                                                                     |
+| `pnpm test`                                            | Vitest unit tests, then the Playwright smoke tests (run `pnpm build` first)                        |
+| `pnpm --filter @component-atlas/extension dev`         | WXT dev mode with live reload                                                                      |
+| `pnpm capture …`                                       | Captures fixture pages; see [Fixture corpus](#fixture-corpus)                                      |
+| `pnpm atlas …`                                         | Engine reports over fixtures; see [Detection](#detection-engine-v2)                                |
+| `pnpm atlas eval`                                      | Detection metrics against labels; see [Evaluation](#evaluation)                                    |
+| `pnpm label`                                           | Labelling tool at http://127.0.0.1:5178/; see [Evaluation](#evaluation)                            |
+| `pnpm atlas select` / `add-component` / `check-labels` | Selector → node ids; validated label edits; label file checks; see [Evaluation](#evaluation)       |
+| `pnpm atlas schema [--write]`                          | Checks (rewrites) the export's published JSON Schema; see [Export](#export)                        |
+| `pnpm bench`                                           | Scan benchmark against the plan's budgets; see [Performance](#performance)                         |
+| `pnpm test:page-errors`                                | Page errors with and without the extension on the 20 corpus pages                                  |
+| `pnpm test:alignment`                                  | Overlay alignment on the 20 corpus pages                                                           |
+| `pnpm zip`                                             | Builds the store package and checks its manifest and icons; see [Store](#store-package-and-gate-1) |
+| `pnpm icons`                                           | Renders the toolbar and store icons from `apps/extension/assets/icon.svg`                          |
+| `pnpm store:screenshots`                               | Builds, then writes the 1280×800 store screenshots; see [Store](#store-package-and-gate-1)         |
 
 Done means `pnpm install`, `pnpm build`, `pnpm typecheck`, `pnpm lint` and `pnpm test` all pass.
 
@@ -909,13 +909,20 @@ shop, SaaS, docs, news and dashboard, all still drafts) and marks 6 of them held
 
 ```bash
 pnpm atlas select <fixture-dir> '<css selector>'
-pnpm atlas check-labels [--page <slug>]
+pnpm atlas add-component <fixture-dir> '<css selector>' --id <id> --name <Name> --category <category> [--synonym <Name>]...
+pnpm atlas check-labels [--page <slug>] [--against <git-ref>]
 ```
 
 `select` resolves a CSS selector against a frozen snapshot (tags, classes and kept attributes) and
 prints the node ids with their boxes, for writing labels from DevTools selectors without the engine.
-`check-labels` validates every `labels.json` against its snapshot and flags hidden, empty,
-off-page and doubly labelled same-box nodes; it exits 1 on a problem.
+`add-component` writes what `select` finds into `labels.json` as a new component (or, with
+`--extend <id>`, as more instances of one), records the selector in its notes, and refuses
+anything `check-labels` would flag; `--nodes 12,40` pins ids instead of a selector and
+`--unlabelled-only` skips nodes another component already has. `check-labels` validates every
+`labels.json` against its snapshot and flags hidden, empty, off-page and doubly labelled same-box
+nodes; with `--against main` it also fails any page whose labels do not only add to those at that
+ref (a component removed, renamed or recategorised, an instance dropped, notes rewritten). It exits
+1 on a problem.
 
 ```bash
 pnpm label
@@ -964,6 +971,44 @@ command is CI-ready but runs locally.
 
 Metrics are pure (`tools/eval`). A new predictor plugs in as another `Predictor`:
 `Snapshot → { clusters, nodeOf }`; a cluster's `name` feeds the accepted-name rate.
+
+### Labelling convention (task 17, draft labels)
+
+Task 16 found that most unmatched High components were pieces inside another component that the
+drafts left out. The user ruled on what counts (`docs/labelling.md`, "Pieces inside a
+component"): buttons, table rows (and header rows repeated across tables), badges and status
+pills, inputs, chips and category tags, and links drawn as buttons are components of their own;
+icons are parts. Task 17 applied that to all 24 pages, additively (`check-labels --against main`
+passes on every page) and from the DOM and screenshots only. 12 pages gained 26 components and
+222 instances; the other 12 already followed the convention. The engine is unchanged (0.6.0), so
+the change below is the convention alone.
+
+| macro, main labels → convention | P             | R             | F1            | ARI           | High | High matched | High names / all | High names / matched | names µ / M        |
+| ------------------------------- | ------------- | ------------- | ------------- | ------------- | ---- | ------------ | ---------------- | -------------------- | ------------------ |
+| all 24                          | 0.755 → 0.776 | 0.753 → 0.740 | 0.736 → 0.742 | 0.544 → 0.552 | 289  | 62% → 66%    | 40% → 43%        | 64% → 65%            | 51 / 50 → 52 / 51% |
+| tuning (14)                     | 0.796 → 0.820 | 0.745 → 0.730 | 0.761 → 0.767 | 0.605 → 0.606 | 175  | 61% → 66%    | 39% → 45%        | 65% → 68%            | 53 / 53 → 55 / 55% |
+| held-out (6)                    | 0.723 → 0.748 | 0.795 → 0.781 | 0.738 → 0.751 | 0.556 → 0.589 | 64   | 66% → 67%    | 41% → 41%        | 62% → 60%            | 44 / 43 → 43 / 42% |
+| fresh held-out (4)              | 0.660 → 0.661 | 0.715 → 0.710 | 0.645 → 0.640 | 0.311 → 0.309 | 50   | 64% → 64%    | 40% → 40%        | 63% → 63%            | 53 / 51 → 53 / 51% |
+
+Precision rises because pieces the engine already reported as components now count as right; recall
+falls a little where the engine misses the new pieces. Per page (F1): news-npr +0.047 (caption and
+play buttons), saas-linear +0.038 (icon buttons and label chips of the drawn app), news-techcrunch
++0.078 (category tags), dash-adminlte +0.011, docs-python +0.007; news-bbc −0.025 and dash-tabler
+−0.017, whose new tags and status dots the engine does not predict at all.
+
+The engine under-reports three kinds of the newly labelled pieces, which is the next engine task:
+
+- **Text-only tags:** news-bbc CategoryTag, 17 instances, none predicted. news-techcrunch's
+  CategoryTag (52) matches, but only through one predicted `Button` holding 35 of them and 1
+  unlabelled link; 9 are not predicted and 8 sit in another cluster.
+- **Empty indicator boxes:** dash-tabler StatusDot (8 px dots), 13 instances, none predicted.
+- **Custom checkboxes:** dash-adminlte Checkbox, 6 instances, none predicted (dash-mui's 21, labelled
+  before, are not predicted either).
+- **Merged look-alikes:** news-verge's two GalleryArrow buttons join 22 CopyLinkButtons in one
+  predicted cluster; saas-linear's IconButton (21) is split five ways.
+
+The baseline (`fixtures/eval-baseline.json`) was re-recorded with the user's go-ahead on all 24
+pages, the fresh held-out pages included for the first time: engine 0.6.0, macro F1 0.742.
 
 ### Engine 0.6 results (draft labels)
 

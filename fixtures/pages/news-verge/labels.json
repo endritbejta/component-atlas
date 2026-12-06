@@ -191,6 +191,14 @@
       "category": "navigation",
       "instances": [3019, 3021, 3023, 3025, 3027, 3029, 3031, 3034, 3036, 3038, 3040, 3042, 3044, 3046, 3048, 3050, 3052],
       "notes": "Draft: footer link list items (Manage Privacy Settings is a button in the same list)"
+    },
+    {
+      "id": "gallery-arrow",
+      "name": "GalleryArrow",
+      "synonyms": ["CarouselArrow", "PrevNextButton", "IconButton"],
+      "category": "control",
+      "instances": [2191, 2193],
+      "notes": "Draft: section.duet--article--gallery > div > button. Task 17: previous and next buttons of the photo gallery in a QuickPost (below 10,000 px, labelled from the DOM)"
     }
   ],
   "notes": "Draft from the screenshot and the DOM (task 15, fresh held-out). The Verge homepage, captured deep (the screenshot stops at 10000 px; the rest is labelled from the DOM). Left out: ads and their slots, the privacy banner and the skip link, the Kicker newsletter card and the hero (single compositions, the hero is kept as HeroCard only because it is a card), the Subscribe and Sign In links (one each), the More Stories button, rank numbers (parts of their items), and the PMC network bar at the bottom."

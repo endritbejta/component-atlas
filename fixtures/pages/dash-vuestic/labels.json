@@ -143,6 +143,14 @@
       "category": "list-item",
       "instances": [342, 351, 359, 368, 376, 384, 392],
       "notes": "Draft: tr.va-timeline-item"
+    },
+    {
+      "id": "table-header-row",
+      "name": "TableHeaderRow",
+      "synonyms": ["TableHeader", "HeaderRow"],
+      "category": "list-item",
+      "instances": [264, 305],
+      "notes": "Draft: thead.va-data-table__table-thead > tr. Task 17: the header row of both data tables"
     }
   ],
   "notes": "Draft from the screenshot and DOM. Cards are compositions of one va-card and are labelled by composition: stat cards, chart cards (bar chart, donut, line chart and map), table cards and the timeline card. Card titles, legends and inline links in the timeline are parts or typography. The Today/Week/Month buttons form a segmented control and are labelled apart from the Export-style buttons."

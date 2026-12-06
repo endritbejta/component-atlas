@@ -119,6 +119,22 @@
       "category": "navigation",
       "instances": [978, 981, 984, 990, 993, 996, 1002, 1005],
       "notes": "Draft: li.relative in the footer columns"
+    },
+    {
+      "id": "badge",
+      "name": "Badge",
+      "synonyms": ["VersionBadge", "AnnouncementBadge", "Pill"],
+      "category": "indicator",
+      "instances": [11, 64],
+      "notes": "Draft: nodes 11, 64. Task 17: green outlined badges: the v4.7.0 version beside the logo and the \"Nuxt 4.7 is out\" link above the hero title"
+    },
+    {
+      "id": "bundler-toggle",
+      "name": "BundlerToggle",
+      "synonyms": ["IconButton", "ToggleButton"],
+      "category": "control",
+      "instances": [348, 351, 354],
+      "notes": "Draft: nodes 348, 351, 354. Task 17: the three bundler logo buttons (Vite, webpack, Rspack) in the \"Bundler with Vite\" ToolCard"
     }
   ],
   "notes": "Draft from the screenshot and DOM. Nuxt UI renders every button, link button and icon button as one Button component with variants. The cards are compositions of one PageCard primitive and are labelled by composition. Carousel slides outside the viewport are labelled: they are instances the page renders."

@@ -247,6 +247,22 @@
       "category": "navigation",
       "instances": [1203, 1205, 1207, 1209, 1216],
       "notes": "Draft: footer li.list-inline-item holding one link (the copyright line is left out)"
+    },
+    {
+      "id": "status-dot",
+      "name": "StatusDot",
+      "synonyms": ["Badge", "StatusBadge", "StatusIndicator"],
+      "category": "indicator",
+      "instances": [28, 355, 365, 376, 387, 1048, 1065, 1082, 1099, 1116, 1133, 1150, 1167],
+      "notes": "Draft: .badge. Task 17: 8 px coloured status dots (table rows, activity items, the notification dot)"
+    },
+    {
+      "id": "table-header-row",
+      "name": "TableHeaderRow",
+      "synonyms": ["TableHeader", "HeaderRow"],
+      "category": "list-item",
+      "instances": [727, 783, 864, 1022],
+      "notes": "Draft: table > thead > tr. Task 17: the header row of each of the four tables"
     }
   ],
   "notes": "Draft from the screenshot and the DOM (task 15, fresh held-out). Tabler 1.8 admin dashboard, plain Bootstrap markup. The activity feed scrolls inside its card: its items below the card are labelled from the DOM. Left out: the offcanvas settings panel (hidden), the floating Customize button, the banner close button, card titles (typography), the 8 px unread and status dots, the small \"open website\" icon links and the task meta links (parts of their rows), the storage card and the activity card frame (single compositions). Table rows of the five tables are one TableRow, as on the other dashboards."

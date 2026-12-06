@@ -119,6 +119,30 @@
       "category": "navigation",
       "instances": [1876, 1878, 1880, 1882, 1884, 1886, 1891, 1893, 1895, 1897, 1899, 1901, 1903, 1905, 1907, 1912, 1914, 1916, 1918, 1920, 1922, 1924, 1929, 1931, 1933, 1936, 1938, 1940, 1942, 1944, 1949, 1951, 1953, 1955, 1957],
       "notes": "Draft: li.Jmh1Wq_sectionItem"
+    },
+    {
+      "id": "label-chip",
+      "name": "LabelChip",
+      "synonyms": ["Chip", "Tag", "IssueLabel", "LabelBadge"],
+      "category": "indicator",
+      "instances": [352, 354, 525, 528, 543, 558, 573, 601, 616, 631, 634, 661, 664, 678, 692, 706, 709],
+      "notes": "Draft: div._5k-xcq_tags > :not(:first-child), button._1uFtza_labelButton. Task 17: label and pull-request chips of the drawn app (IssueCard tags after the priority icon, the issue panel labels)"
+    },
+    {
+      "id": "model-tag",
+      "name": "ModelTag",
+      "synonyms": ["Badge", "Tag"],
+      "category": "indicator",
+      "instances": [254, 1124, 1173],
+      "notes": "Draft: span.NN4GVa_modelTag. Task 17: the \"Opus 5.5\" badge beside the agent name, in both agent panels"
+    },
+    {
+      "id": "icon-button",
+      "name": "IconButton",
+      "synonyms": ["ToolbarButton", "ActionButton"],
+      "category": "control",
+      "instances": [134, 136, 142, 144, 148, 150, 152, 451, 453, 508, 510, 584, 586, 645, 647, 770, 772, 774, 777, 779, 782],
+      "notes": "Draft: button._1uFtza_buttonBase, button._1uFtza_navButton, button._1uFtza_pillButton, button.qM9FAa_iconButton, button.qM9FAa_headerButton. Task 17: icon buttons of the drawn app: issue header, previous/next, round pill actions, the chat toolbar and the board column + and ⋯ (size and outline are variants)"
     }
   ],
   "notes": "Draft from the screenshot and DOM. The product mock-ups (issue view, chat, roadmap, diff) are rendered UI; only their clearly repeated units (issue cards, app sidebar items) are labelled, and the reviewer should decide whether more of the mock-ups count."

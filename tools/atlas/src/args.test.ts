@@ -85,14 +85,87 @@ describe('parseCommand', () => {
     expect(() => parseCommand(['select', 'x', 'a', '--all'], cwd)).toThrow(/one quoted CSS selector/);
   });
 
-  it('checks every labels file or one page', () => {
-    expect(parseCommand(['check-labels'], cwd)).toEqual({ kind: 'check-labels', page: undefined });
-    expect(parseCommand(['check-labels', '--page', 'news-hn'], cwd)).toEqual({
+  it('checks every labels file or one page, optionally against a git ref', () => {
+    expect(parseCommand(['check-labels'], cwd)).toEqual({
+      kind: 'check-labels',
+      page: undefined,
+      against: undefined,
+    });
+    expect(parseCommand(['check-labels', '--page', 'news-hn', '--against', 'main'], cwd)).toEqual({
       kind: 'check-labels',
       page: 'news-hn',
+      against: 'main',
     });
+    expect(() => parseCommand(['eval', '--against', 'main'], cwd)).toThrow(
+      /--against works with check-labels/,
+    );
+    expect(() => parseCommand(['schema', '--against', 'main'], cwd)).toThrow(/schema takes only/);
     expect(() => parseCommand(['check-labels', '--all'], cwd)).toThrow(/check-labels takes only/);
     expect(() => parseCommand(['check-labels', 'x'], cwd)).toThrow(/check-labels takes only/);
+  });
+
+  it('adds a new component from a selector', () => {
+    expect(
+      parseCommand(
+        [
+          'add-component',
+          'fixtures/pages/news-hn',
+          'tr.athing td a',
+          '--id',
+          'story-link',
+          '--name',
+          'StoryLink',
+          '--category',
+          'navigation',
+          '--synonym',
+          'TitleLink',
+          '--unlabelled-only',
+        ],
+        cwd,
+      ),
+    ).toEqual({
+      kind: 'add-component',
+      dir: path.resolve(cwd, 'fixtures/pages/news-hn'),
+      source: { kind: 'selector', selector: 'tr.athing td a' },
+      target: {
+        kind: 'new',
+        id: 'story-link',
+        name: 'StoryLink',
+        synonyms: ['TitleLink'],
+        category: 'navigation',
+      },
+      notes: undefined,
+      unlabelledOnly: true,
+    });
+  });
+
+  it('extends a component from pinned node ids', () => {
+    expect(
+      parseCommand(['add-component', 'x', '--nodes', '12, 40', '--extend', 'button', '--notes', 'why'], cwd),
+    ).toEqual({
+      kind: 'add-component',
+      dir: path.resolve(cwd, 'x'),
+      source: { kind: 'nodes', nodes: [12, 40] },
+      target: { kind: 'extend', id: 'button' },
+      notes: 'why',
+      unlabelledOnly: false,
+    });
+  });
+
+  it.each([
+    [['add-component', 'x'], /either a selector or --nodes/],
+    [['add-component', 'x', 'a', '--nodes', '1', '--extend', 'b'], /either a selector or --nodes/],
+    [['add-component', 'x', '--nodes', '1,,2', '--extend', 'b'], /comma-separated node ids/],
+    [['add-component', 'x', '--nodes=-1', '--extend', 'b'], /comma-separated node ids/],
+    [['add-component', 'x', 'a', '--extend', 'b', '--name', 'B'], /--extend takes no/],
+    [['add-component', 'x', 'a', '--id', 'b', '--name', 'B'], /needs --id, --name and --category/],
+    [
+      ['add-component', 'x', 'a', '--id', 'b', '--name', 'B', '--category', 'widget'],
+      /--category must be one of/,
+    ],
+    [['add-component', 'x', 'a', 'b', '--extend', 'c'], /at most one quoted selector/],
+  ])('refuses add-component %j', (argv, message) => {
+    expect(() => parseCommand(argv, cwd)).toThrow(message);
   });
 
   it.each([

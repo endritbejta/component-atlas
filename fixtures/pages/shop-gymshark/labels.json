@@ -167,6 +167,14 @@
       "category": "navigation",
       "instances": [5930, 5931, 5932, 5933, 5934],
       "notes": "Draft: a.legal_link"
+    },
+    {
+      "id": "page-link",
+      "name": "PageLink",
+      "synonyms": ["PageItem", "PageNumber", "PaginationButton"],
+      "category": "navigation",
+      "instances": [5785, 5787, 5789, 5818],
+      "notes": "Draft: nodes 5785, 5787, 5789, 5818. Task 17: the visible page buttons of the Pagination (1, 2, 3 and the last page); the 13 collapsed ones (li.pagination_page-link-hidden, 1 px) are left out. Below 10,000 px, from the DOM"
     }
   ],
   "notes": "Draft from the screenshot (which stops at 10,000 px of 16,976) and the DOM. All 120 product cards are labelled, with every instance of their reusable parts: the discount tag, wishlist button, colour swatches, \"+N\" more-colours link and star rating. Name, fit, colour and price are card parts. The class names are CSS Modules (product-card_product-card__xxxxx); selectors in the notes drop the hash. The announcement bar is a vertical slick carousel whose 11 slides are stacked and clipped to the 48 px bar, so only one is ever visible; the bar is labelled, not its slides. Left out: the region pop-up (\"Are you in the right place?\"), the one-off -25% promo strip, the pagination numbers (visually hidden except two) and the footer feature images."
