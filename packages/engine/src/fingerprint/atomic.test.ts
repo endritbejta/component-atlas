@@ -4,9 +4,9 @@ import { buildLogicalTree } from '../tree/logical-tree';
 import { buildSnapshotTree } from '../tree/snapshot-tree';
 import { atomicKind } from './atomic';
 
-/** The atomic kind of the body's first child. */
-const kindOf = (spec: ElementSpec) => {
-  const logical = buildLogicalTree(buildSnapshotTree(buildNodes(el('body', {}, spec))), 0);
+/** The atomic kind of the first child of a body with `bodyProps`. */
+const kindOf = (spec: ElementSpec, bodyProps: Omit<ElementSpec, 'tag' | 'children'> = {}) => {
+  const logical = buildLogicalTree(buildSnapshotTree(buildNodes(el('body', bodyProps, spec))), 0);
   return atomicKind(logical, 1);
 };
 
@@ -45,5 +45,39 @@ describe('atomicKind', () => {
     expect(kindOf(el('p', {}, icon(), icon(), icon(), icon(), icon()))).toBe('rating');
     expect(kindOf(el('p', {}, icon(), icon()))).toBeNull();
     expect(kindOf(el('p', {}, icon(), icon(), el('svg', { leaf: 'svg', rect: [0, 0, 16, 16] })))).toBeNull();
+  });
+
+  it('reads a chip whose words sit in a plain label inside it as a badge', () => {
+    const style = { backgroundColor: 'rgb(246, 254, 246)', borderRadius: 'pill' as const };
+    const chip = (...children: ElementSpec[]) => el('div', { rect: [0, 0, 53, 20], style }, ...children);
+    expect(kindOf(chip(el('span', { text: '+25%' })))).toBe('badge');
+    expect(kindOf(chip(icon(), el('span', { text: 'Done' })))).toBe('badge');
+    // A painted box inside, or a label too long for a status word, is something else.
+    const painted = { backgroundColor: 'rgb(0, 0, 0)' };
+    expect(kindOf(chip(el('span', { text: 'Done', style: painted })))).toBeNull();
+    expect(kindOf(chip(el('span', { text: 'A whole sentence here' })))).toBeNull();
+  });
+
+  it('reads a boxed icon where the pointer starts as an icon control: a checkbox drawn as a span', () => {
+    const checkbox = el(
+      'span',
+      {
+        rect: [0, 0, 16, 16],
+        style: { cursor: 'pointer', borderWidth: [1, 1, 1, 1], borderStyle: 'solid', borderRadius: '1-4' },
+      },
+      el('svg', { leaf: 'svg', rect: [0, 0, 16, 16] }),
+    );
+    expect(kindOf(checkbox)).toBe('icon-control');
+    // Inherited from a clickable card, the pointer says nothing about the icon box.
+    expect(kindOf(checkbox, { style: { cursor: 'pointer' } })).toBeNull();
+  });
+
+  it('reads what the author names a control or an indicator as one', () => {
+    expect(kindOf(el('span', { text: 'World', classes: ['meta-data-tag'] }))).toBe('badge');
+    expect(kindOf(el('div', { text: 'On', classes: ['toggle-switch'] }))).toBe('control');
+    expect(kindOf(el('div', { classes: ['icheck-checkbox'] }, el('label', { rect: [0, 0, 20, 20] })))).toBe(
+      'icon-control',
+    );
+    expect(kindOf(el('div', { text: 'Ok', classes: ['button-group'] }))).toBeNull();
   });
 });

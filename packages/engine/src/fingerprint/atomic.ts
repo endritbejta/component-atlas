@@ -1,9 +1,10 @@
 import type { NodeRecord } from '@component-atlas/schema';
-import { isInteractive } from '../candidates/rules';
+import { isInteractive, type NodeFacts } from '../candidates/rules';
 import { nodeFacts } from '../candidates/select';
 import { BADGE_MAX_HEIGHT_PX, BADGE_MAX_TEXT_LENGTH, ICON_MAX_PX, RATING_MIN_ICONS } from '../config';
-import { hasBorder, hasVisibleBackground, hasVisibleBox } from '../normalise/style-facts';
+import { hasBorder, hasVisibleBackground, hasVisibleBox, isPainted } from '../normalise/style-facts';
 import type { LogicalTree } from '../tree/logical-tree';
+import { declaredKind } from './declared-kind';
 
 /**
  * Why a candidate is reused on its own wherever it sits (plan §6.7: "buttons,
@@ -14,10 +15,16 @@ import type { LogicalTree } from '../tree/logical-tree';
  * - `control`: a button, input, tab or switch, or a link drawn as a box.
  * - `icon-control`: a control whose only content is one graphic (the vote
  *   arrow, a close ×), boxed or not: an unboxed icon link is just as
- *   reusable as a button, and naming calls both IconButton.
- * - `badge`: a small, rounded, painted box with a word or number: a status
- *   pill, a counter.
+ *   reusable as a button, and naming calls both IconButton. Also a boxed
+ *   icon where the pointer cursor starts, with no role: a custom checkbox
+ *   or icon toggle drawn as a `span`.
+ * - `badge`: a small, rounded, painted box with a word or number, in its own
+ *   text or in a label inside it: a status pill, a counter, a chip.
  * - `rating`: a run of identical icons with no text: stars.
+ *
+ * A class or test id that names the node a control or an indicator
+ * (`declared-kind.ts`) makes it one too: a category tag drawn as plain text
+ * has no box or role to show it.
  */
 export type AtomicKind = 'control' | 'icon-control' | 'badge' | 'rating';
 
@@ -28,9 +35,21 @@ export function atomicKind(logical: LogicalTree, id: number): AtomicKind | null 
     if (node.leaf !== 'input' && isIconOnly(logical, id)) return 'icon-control';
     return node.role !== 'link' || hasVisibleBox(node.style) ? 'control' : null;
   }
+  const declared = declaredKind(node);
+  if (declared === 'control') return isIconOnly(logical, id) ? 'icon-control' : 'control';
+  if (declared === 'indicator') return 'badge';
+  if (isPointerStart(facts) && hasVisibleBox(node.style) && isIconOnly(logical, id)) return 'icon-control';
   if (isBadge(logical, id, node)) return 'badge';
   return isRating(logical, id, node) ? 'rating' : null;
 }
+
+/**
+ * The pointer cursor starts here: the page made this box the thing to click,
+ * as `role` would. An inherited pointer (an icon inside a card link) says
+ * nothing about the icon.
+ */
+const isPointerStart = ({ node, parent }: NodeFacts): boolean =>
+  node.style?.cursor === 'pointer' && parent?.node.style?.cursor !== 'pointer';
 
 /**
  * An image, an inline SVG, or a childless element with no text: an icon-font
@@ -68,13 +87,21 @@ function isIconOnly(logical: LogicalTree, id: number): boolean {
   }
 }
 
+/** Text in the badge itself or in plain text labels inside it (MUI's `Chip` puts its words in a `span`). */
 function isBadge(logical: LogicalTree, id: number, node: NodeRecord): boolean {
   const style = node.style;
   if (!style || style.borderRadius === '0') return false;
   if (!hasVisibleBackground(style) && !hasBorder(style)) return false;
   if (node.rect[3] > BADGE_MAX_HEIGHT_PX) return false;
-  if (node.text.kind === 'none' || node.text.len > BADGE_MAX_TEXT_LENGTH) return false;
-  return logical.childrenOf(id).every((child) => isGraphic(logical, child));
+  let text = node.text.kind === 'none' ? 0 : node.text.len;
+  for (const child of logical.childrenOf(id)) {
+    if (isGraphic(logical, child)) continue;
+    const kid = logical.tree.nodes[child];
+    const isLabel = kid?.leaf === 'text' && logical.childrenOf(child).length === 0 && !isPainted(kid.style);
+    if (!kid || !isLabel) return false;
+    text += kid.text.len;
+  }
+  return text > 0 && text <= BADGE_MAX_TEXT_LENGTH;
 }
 
 function isRating(logical: LogicalTree, id: number, node: NodeRecord): boolean {

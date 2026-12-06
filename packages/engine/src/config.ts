@@ -15,9 +15,12 @@ import { EngineError } from './errors';
  * instances agree on (control labels, landmark labels) and text collision
  * qualifiers. 0.6: confidence that predicts a real component (`standalone`,
  * collision-aware `semantic`), nested landmarks as parts, the main content
- * area left out, and `minConfidence`.
+ * area left out, and `minConfidence`. 0.7: small controls the author names
+ * (`declared-kind.ts`), chips whose text sits in a label, icon boxes where a
+ * pointer starts; a node's parts counted without the words of its text; and
+ * arrangement (flow and media placement) in similarity.
  */
-export const ENGINE_VERSION = '0.6.0';
+export const ENGINE_VERSION = '0.7.0';
 
 // --- Tunable thresholds (plan §6.2, §6.4–6.8) -----------------------------------
 
@@ -40,6 +43,11 @@ export interface EngineSettings {
   readonly styleWeight: number;
   /** Weight of class-token Jaccard; left out of the sum for a pair where either side has no tokens. */
   readonly classWeight: number;
+  /**
+   * Weight of arrangement agreement (`fingerprint/arrangement.ts`): flow
+   * direction and media placement; left out for a pair where neither shows any.
+   */
+  readonly arrangementWeight: number;
   /**
    * Floor on the similarity of declared variants: atoms of the same shape
    * whose roots share a class token. 0 turns the rule off.
@@ -78,10 +86,16 @@ export const DEFAULT_SETTINGS: EngineSettings = {
   structureWeight: 0.45,
   styleWeight: 0.3,
   classWeight: 0.15,
+  // Task 18, on the tuning pages: 0 → 0.15 → 0.3 → 0.45 gives macro P 0.820 → 0.827 → 0.827 → 0.830
+  // and F1 0.786 → 0.790 → 0.791 → 0.792. 0.3 is the plan's style weight, chosen before the held-out
+  // look: where things sit counts as much as how they are painted, and less than which parts there are.
+  arrangementWeight: 0.3,
   declaredVariantSimilarity: 0.9,
   edgeThreshold: 0.65,
   // The plan's Balanced preset merges at 0.75. On the eval's tuning pages that pulls unlabelled
   // look-alikes (plain links into buttons) into components: macro F1 0.601 at 0.75, 0.615 at 0.85.
+  // Task 18 found 0.8 better on the tuning pages (F1 0.791 → 0.797) but worse on the held-out set
+  // (−0.012, shop-scrapeme-woo −0.029, first look), so it stays.
   mergeThreshold: 0.85,
   // "Nearly always": macro F1 0.615 at 0.8 against 0.608 at 0.9 on the tuning pages.
   partContainment: 0.8,
@@ -107,6 +121,7 @@ const SETTING_KINDS: Readonly<Record<keyof EngineSettings, SettingKind>> = {
   structureWeight: 'weight',
   styleWeight: 'weight',
   classWeight: 'weight',
+  arrangementWeight: 'weight',
   declaredVariantSimilarity: 'ratio',
   edgeThreshold: 'ratio',
   mergeThreshold: 'ratio',
@@ -175,6 +190,13 @@ export const DECLARED_VARIANT_MAX_ATOMS = 32;
  * contained in every card and says nothing.
  */
 export const OPTIONAL_PARTS_MIN_PATHS = 3;
+
+// --- Arrangement (plan §6.10) ----------------------------------------------------
+
+/** Boxes this close, in px, count as touching when telling a row from a column. */
+export const ARRANGEMENT_TOLERANCE_PX = 2;
+/** An image smaller than this share of the box (an icon, an avatar in a byline) does not place the media. */
+export const MEDIA_MIN_AREA_SHARE = 0.1;
 
 // --- Style similarity (plan §6.5) -----------------------------------------------
 

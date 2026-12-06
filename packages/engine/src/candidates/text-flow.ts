@@ -29,29 +29,46 @@ const TEXT_BLOCK_MIN_LENGTH: ReadonlyMap<string, number> = new Map([
 const isInlineLevel = (node: NodeRecord): boolean =>
   node.style ? node.style.display === 'inline' : PHRASING_TAGS.has(node.tag);
 
-const isInlinePhrasing = (node: NodeRecord): boolean => PHRASING_TAGS.has(node.tag) && isInlineLevel(node);
+export const isInlinePhrasing = (node: NodeRecord): boolean =>
+  PHRASING_TAGS.has(node.tag) && isInlineLevel(node);
 
 /**
- * Text on the lines `block` lays out: its own text and that of the inline
- * phrasing elements inside it, reached through inline ones only, leaving out
- * the subtree of `skip`. A nested block (a list inside a list item) has
- * lines of its own and is not counted.
+ * Per node, the text on the lines it lays out: its own text and that of the
+ * inline phrasing elements inside it, reached through inline ones only. A
+ * nested block (a list inside a list item) has lines of its own and is not
+ * counted. Children have larger ids than their parent, so one reverse pass
+ * sums every node bottom-up.
  */
-function lineText(tree: SnapshotTree, block: number, skip: number): number {
-  let total = 0;
-  const stack = [block];
-  while (stack.length > 0) {
-    const id = stack.pop() ?? block;
-    const node = tree.nodes[id];
-    if (!node) continue;
-    total += node.text.len;
-    for (const child of tree.children[id] ?? []) {
-      const kid = tree.nodes[child];
-      if (child !== skip && kid && isInlinePhrasing(kid)) stack.push(child);
+function lineTextLengths(tree: SnapshotTree): Int32Array {
+  const { nodes, children } = tree;
+  const lengths = new Int32Array(nodes.length);
+  for (let id = nodes.length - 1; id >= 0; id--) {
+    let total = nodes[id]?.text.len ?? 0;
+    for (const child of children[id] ?? []) {
+      const kid = nodes[child];
+      if (kid && isInlinePhrasing(kid)) total += lengths[child] ?? 0;
     }
+    lengths[id] = total;
   }
-  return total;
+  return lengths;
 }
+
+/**
+ * Line text is read for every node and for each of its children (surrounding
+ * text, text blocks, part counting); computing it once per tree keeps that
+ * linear in the page, where walking a paragraph again for each of its words
+ * was quadratic.
+ */
+const lineTextCache = new WeakMap<SnapshotTree, Int32Array>();
+
+function lineTextOf(tree: SnapshotTree): Int32Array {
+  let lengths = lineTextCache.get(tree);
+  if (!lengths) lineTextCache.set(tree, (lengths = lineTextLengths(tree)));
+  return lengths;
+}
+
+/** Text on the lines this node lays out (its own and its inline phrasing's): 0 for an icon glyph. */
+export const lineTextLength = (tree: SnapshotTree, id: number): number => lineTextOf(tree)[id] ?? 0;
 
 /**
  * How much text shares the lines of a phrasing element laid out inline:
@@ -63,9 +80,16 @@ function lineText(tree: SnapshotTree, block: number, skip: number): number {
 export function surroundingTextLength(tree: SnapshotTree, id: number): number {
   const node = tree.nodes[id];
   if (!node || !isInlinePhrasing(node)) return 0;
+  // The element's own line text is part of the block's only if inline phrasing links them all the way up.
+  let reachable = true;
   let block = tree.nodes[node.parent];
-  while (block && isInlineLevel(block)) block = tree.nodes[block.parent];
-  return block ? lineText(tree, block.id, id) : 0;
+  while (block && isInlineLevel(block)) {
+    reachable &&= isInlinePhrasing(block);
+    block = tree.nodes[block.parent];
+  }
+  if (!block) return 0;
+  const lineText = lineTextOf(tree);
+  return (lineText[block.id] ?? 0) - (reachable ? (lineText[id] ?? 0) : 0);
 }
 
 /**
@@ -88,13 +112,34 @@ export function isTextBlock(tree: SnapshotTree, id: number): boolean {
   if (minLength === undefined) return false;
   const children = tree.children[id] ?? [];
   if (!children.every((child) => isInlinePhrasingNode(tree, child))) return false;
-  return lineText(tree, id, -1) >= minLength;
+  return (lineTextOf(tree)[id] ?? 0) >= minLength;
 }
 
 const isInlinePhrasingNode = (tree: SnapshotTree, id: number): boolean => {
   const node = tree.nodes[id];
   return node !== undefined && isInlinePhrasing(node);
 };
+
+/**
+ * Elements whose job is to hold text, whatever its length: paragraphs,
+ * headings, preformatted code, definition terms and captions. The phrasing
+ * inside them (a linked headline, the tokens of highlighted code) is their
+ * text, not their parts.
+ */
+const TEXT_HOLDER_TAGS: ReadonlySet<string> = new Set([
+  'p',
+  'pre',
+  'dt',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'figcaption',
+]);
+
+export const isTextHolder = (node: NodeRecord): boolean => TEXT_HOLDER_TAGS.has(node.tag);
 
 /** Elements that hold a run of text: headings, paragraphs and text spans. */
 const TEXT_TAGS: ReadonlySet<string> = new Set([

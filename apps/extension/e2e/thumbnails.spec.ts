@@ -66,8 +66,8 @@ test('captures the components in view without scrolling, and the rest as the use
   await expectThumbnail(panel, 'ProductCard');
   await expectThumbnail(panel, 'Header');
   expect(await scrollY(page)).toBe(0);
-  // The tags list is far below the fold: it waits.
-  await expect(row(panel, 'LiveItem').getByTestId('thumbnail-placeholder')).toHaveAttribute(
+  // The tags list (pills, so Badge) is far below the fold: it waits.
+  await expect(row(panel, 'Badge').getByTestId('thumbnail-placeholder')).toHaveAttribute(
     'data-reason',
     'pending',
   );
@@ -75,7 +75,7 @@ test('captures the components in view without scrolling, and the rest as the use
   await page.evaluate(() => {
     window.scrollTo(0, document.documentElement.scrollHeight);
   });
-  await expectThumbnail(panel, 'LiveItem');
+  await expectThumbnail(panel, 'Badge');
 
   // The detail view shows it large, and a slot for each variant; clicking it scrolls to the instance.
   await panel.getByRole('searchbox', { name: 'Search components' }).fill('product-card');
@@ -112,7 +112,7 @@ test('"Capture all" scrolls through the page, reports progress, restores the scr
   await expect(panel.getByTestId('capture-all')).toBeVisible({ timeout: 30_000 });
 
   expect(await scrollY(page)).toBe(333);
-  for (const name of ['ProductCard', 'Header', 'AddButton', 'Button', 'FeedRow', 'LiveItem'])
+  for (const name of ['ProductCard', 'Header', 'AddButton', 'Button', 'FeedRow', 'Badge'])
     await expectThumbnail(panel, name);
   const longTasks = await panel.evaluate(() => (window as unknown as { longTasks: number[] }).longTasks);
   expect(longTasks).toEqual([]);
@@ -166,7 +166,7 @@ test('a past scan shows its stored thumbnails after the panel restarts', async (
   const stored = await expectThumbnail(reopened, 'ProductCard');
   expect(await stored.getAttribute('src')).toBe(source);
   // Never captured (below the fold), and a saved scan captures nothing.
-  await expect(row(reopened, 'LiveItem').getByTestId('thumbnail-placeholder')).toHaveAttribute(
+  await expect(row(reopened, 'Badge').getByTestId('thumbnail-placeholder')).toHaveAttribute(
     'data-reason',
     'not_captured',
   );
@@ -183,11 +183,11 @@ test('once the tab shows a protected page, missing thumbnails say why instead of
 
   await page.goto('chrome://version');
   await expect(panel.getByTestId('page-gone')).toBeVisible();
-  await expect(row(panel, 'LiveItem').getByTestId('thumbnail-placeholder')).toHaveAttribute(
+  await expect(row(panel, 'Badge').getByTestId('thumbnail-placeholder')).toHaveAttribute(
     'data-reason',
     'page_gone',
   );
-  await expect(row(panel, 'LiveItem').getByTestId('thumbnail-placeholder')).toHaveAttribute(
+  await expect(row(panel, 'Badge').getByTestId('thumbnail-placeholder')).toHaveAttribute(
     'title',
     /scan again/,
   );

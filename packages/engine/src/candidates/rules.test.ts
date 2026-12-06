@@ -54,6 +54,18 @@ describe('candidate rules (plan §6.4)', () => {
     ['an unstyled heading', el('h3', { role: 'heading', text: 'Title' }), 'plain_text'],
     ['a padded text badge', el('span', { text: 'New', style: box }), null],
     ['a text button', el('button', { role: 'button', text: 'Buy' }), null],
+    // Units the author names: a category tag drawn as plain text has no box or role to show it.
+    ['a plain-text tag its class names', el('span', { text: 'World', classes: ['meta-data-tag'] }), null],
+    [
+      'a plain-text tag its test id names',
+      el('span', { text: 'Asia', attrs: { 'data-testid': 'card-metadata-tag' } }),
+      null,
+    ],
+    [
+      'a plain-text span named as a list of tags',
+      el('span', { text: 'World', classes: ['tags'] }),
+      'plain_text',
+    ],
     [
       'an inline text link in prose',
       el('a', { role: 'link', text: 'docs', style: { display: 'inline' } }),
@@ -66,6 +78,11 @@ describe('candidate rules (plan §6.4)', () => {
     ],
     // Meaningful.
     ['a bare single-child div', el('div', {}, span()), 'not_meaningful'],
+    [
+      'a wrapper its class names around a button',
+      el('div', { classes: ['button-wrapper'] }, span()),
+      'not_meaningful',
+    ],
     ['a div with two children', el('div', {}, span(), span()), null],
     ['a div with a background', el('div', { style: { backgroundColor: 'rgb(0, 0, 0)' } }, span()), null],
     ['a div with a shadow', el('div', { style: { boxShadow: true } }, span()), null],
@@ -134,6 +151,25 @@ describe('candidate rules in their surroundings', () => {
       null,
     ],
     ['a definition term', el('dt', {}, inline('code', 'len'), inline('span', '(s)')), 0, 'plain_text'],
+    // A group of parts, not of words: two words of a phrase are one run of text.
+    [
+      'a span of two words',
+      el('div', {}, el('span', {}, inline('em', 'new'), inline('code', 'len'))),
+      1,
+      'not_meaningful',
+    ],
+    [
+      'a span of two blocks',
+      el('div', {}, el('span', {}, el('span', { text: 'new' }), el('span', { text: 'len' }))),
+      1,
+      null,
+    ],
+    [
+      'a paragraph of icon glyphs (a rating), whose glyphs are parts',
+      el('div', {}, el('p', {}, inline('i', ''), inline('i', ''), inline('i', ''))),
+      1,
+      null,
+    ],
     // Slots and faces of something else.
     ['a table cell', el('td', { role: 'cell' }, span(), span()), 0, 'not_meaningful'],
     [

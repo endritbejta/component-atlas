@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { analyzeSnapshot } from '../analyze';
 import type { ExactAtom } from '../atoms/exact-atoms';
+import { NO_ARRANGEMENT } from '../fingerprint/arrangement';
 import type { Candidate } from '../fingerprint/fingerprint';
 import { buildSnapshot, el, times } from '../testing/snapshot-builder';
 import { colourName } from './colour-name';
@@ -22,6 +23,7 @@ const member = (node: number, modifiers: string[], shingles: string[]): Candidat
   descriptor: 'button',
   classes: { tokens: ['btn'], modifiers, scopes: [] },
   omittedRepeats: 0,
+  arrangement: NO_ARRANGEMENT,
 });
 
 const atom = (

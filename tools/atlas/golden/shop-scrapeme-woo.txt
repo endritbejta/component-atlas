@@ -1,6 +1,6 @@
 shop-scrapeme-woo  https://scrapeme.live/shop/
-293 nodes → 270 logical → 136 candidates → 44 atoms → 42 clusters → 16 components (+9 parts, 27 atoms)   (engine 0.6.0)
-rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 44 · not_meaningful 58
+293 nodes → 270 logical → 135 candidates → 43 atoms → 41 clusters → 16 components (+9 parts, 27 atoms)   (engine 0.7.0)
+rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 44 · not_meaningful 59
 
   1. Button  ×16  control  a [button]  e3a92d632846f6cd
      name    aria (strong): role button
@@ -62,7 +62,7 @@ rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 44 · not_meanin
      div(span, ul(li))
      style   unstyled
      classes widget
-     conf    0.65 medium (cohesion 0.95 · support 0.53 · separation 0.50 · semantic 0.00 · consistency 1.00 · standalone 1.00)
+     conf    0.68 medium (cohesion 0.95 · support 0.53 · separation 0.67 · semantic 0.00 · consistency 1.00 · standalone 1.00)
      sample  #272  div.site-content > div > div.widget-area > div.widget
      nodes   272 276
      atom    ×1 3a9d04e81170120c  div(span, ul(li)) | unstyled
@@ -75,7 +75,7 @@ rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 44 · not_meanin
      div(span, ul)
      style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes widget
-     conf    0.81 high (cohesion 1.00 · support 0.53 · separation 0.50 · semantic 1.00 · consistency 1.00 · standalone 1.00)
+     conf    0.84 high (cohesion 1.00 · support 0.53 · separation 0.67 · semantic 1.00 · consistency 1.00 · standalone 1.00)
      sample  #266  div.site-content > div > div.widget-area > div.widget
      nodes   266 269
 
@@ -111,7 +111,7 @@ rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 44 · not_meanin
      div(form(select), p[role=status], nav(ul(li(…)+)))
      style   unstyled
      classes storefront-sorting
-     conf    0.90 high (cohesion 0.95 · support 0.53 · separation 1.00 · semantic 1.00 · consistency 1.00 · standalone 1.00)
+     conf    0.90 high (cohesion 0.96 · support 0.53 · separation 1.00 · semantic 1.00 · consistency 1.00 · standalone 1.00)
      sample  #49  div > div.content-area > main.site-main > div.storefront-sorting
      nodes   49 235
      atom    ×1 ed70144e1809db48  div(form(select), p[role=status], nav(ul(li(…)+))) | unstyled

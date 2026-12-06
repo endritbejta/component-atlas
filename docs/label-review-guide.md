@@ -264,3 +264,13 @@ changed.
 | shop-gymshark | Pagination (notes)  | The notes say its page numbers are visually hidden. Four are visible (1, 2, 3 and 17, 55 × 52 px); 13 more are collapsed into 1 px items. Task 17 labelled the four as PageLink. | The note misleads a reviewer; the engine predicts the 13 collapsed links too, as Buttons.               |
 | saas-supabase | (mock-ups)          | The draft treats all product mock-ups as illustrations, while saas-linear and saas-stripe label units inside theirs.                                                             | The convention follows each draft's depth (`docs/labelling.md`); one corpus-wide rule would be cleaner. |
 | dash-mui      | DataGrid header row | The grid's single column-header row is unlabelled; it is the only header row on the page, so the convention does not ask for it.                                                 | None now; it would join a TableHeaderRow if the page had a second table.                                |
+
+### Found by task 18 (grouping, engine 0.7.0)
+
+Found while diagnosing misses and splits on the tuning pages. None of these labels was changed
+or fitted.
+
+| Page          | Component       | What looks wrong                                                                                                                                                                              | Why it matters                                                                                                                      |
+| ------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| saas-linear   | IconButton (21) | One label over icon buttons the site itself builds five ways (different classes, sizes and wrappers); the engine reports them in five clusters (8 + 6 + 3 + 2 + 2).                           | Whether a designer counts these as one component or as variants of several is a review call; the engine cannot fit it by rule.      |
+| dash-adminlte | Checkbox        | The visible box is drawn by the label's `::before` pseudo-element and the `input` is hidden, so the snapshot holds no box: the instances are a hidden input and an unpainted label with text. | Unreachable for the engine as long as the extractor does not record pseudo-elements; the label is right, the miss is a known limit. |

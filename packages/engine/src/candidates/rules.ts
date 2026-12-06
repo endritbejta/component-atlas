@@ -5,6 +5,7 @@ import {
   type RejectionReason,
 } from '@component-atlas/schema';
 import type { EngineSettings } from '../config';
+import { declaredKind } from '../fingerprint/declared-kind';
 import { hasBoxStyle, isPainted } from '../normalise/style-facts';
 import { isProse } from './text-flow';
 
@@ -18,6 +19,8 @@ export interface BoxFacts {
 
 /** What the candidate rules see of a logical node. */
 export interface NodeFacts extends BoxFacts {
+  /** Children that are parts rather than words of its text (`text-content.ts`). */
+  readonly partCount: number;
   /** Elements in the subtree of the chain's outermost node, the chain included. */
   readonly subtreeSize: number;
   /** The logical parent, or null for the root. */
@@ -90,13 +93,18 @@ const isSemantic = (node: NodeRecord): boolean => SEMANTIC_TAGS.has(node.tag) ||
 
 const isCustomElement = (node: NodeRecord): boolean => node.tag.includes('-');
 
-/** Plan §6.4's "meaningful": a box, a control, a semantic unit, a group or a custom element. */
-const isMeaningful = (facts: BoxFacts): boolean =>
+/**
+ * Plan §6.4's "meaningful": a box, a control, a semantic unit, a group of
+ * parts (two words of a sentence are not a group), a custom element, or a
+ * unit its author names as a control or an indicator.
+ */
+const isMeaningful = (facts: NodeFacts): boolean =>
   hasBoxStyle(facts.node.style) ||
   isInteractive(facts) ||
   isSemantic(facts.node) ||
-  facts.childCount >= 2 ||
-  isCustomElement(facts.node);
+  facts.partCount >= 2 ||
+  isCustomElement(facts.node) ||
+  declaredKind(facts.node) !== null;
 
 const TABLE_CELL_TAGS: ReadonlySet<string> = new Set(['td', 'th']);
 const TABLE_CELL_ROLES: ReadonlySet<string> = new Set(['cell', 'gridcell', 'columnheader', 'rowheader']);
@@ -185,7 +193,10 @@ export const REJECTION_RULES: readonly RejectionRule[] = [
   {
     reason: 'plain_text',
     rejects: (facts) =>
-      (facts.node.leaf === 'text' && !hasBoxStyle(facts.node.style) && !isInteractive(facts)) ||
+      (facts.node.leaf === 'text' &&
+        !hasBoxStyle(facts.node.style) &&
+        !isInteractive(facts) &&
+        declaredKind(facts.node) === null) ||
       isProse(facts.surroundingText, isPainted(facts.node.style)) ||
       (facts.textBlock && !isPainted(facts.node.style)) ||
       isTextLink(facts),

@@ -689,14 +689,21 @@ eval harness sweeps); the stages are exported for it too. In order (plan §6.2�
 2. **Select candidates** (`src/candidates`). Visible, at least 64 px², at most 400 elements
    (unless a landmark; the `main` content area is not one here, since it holds the components
    rather than being one), not plain text, and meaningful: box styling, interactive (links only when
-   laid out as a box), semantic, two or more children, or a custom element. Rejections are
-   counted by reason. Since 0.4 some meaningful-looking nodes are typography or someone else's
+   laid out as a box), semantic, two or more parts, a custom element, or (since 0.7) declared a
+   control or indicator by the author (`src/fingerprint/declared-kind.ts`: a class token or test
+   id whose head word, past `root`/`styled`/`el`/`component`, is button, btn, toggle, switch,
+   checkbox, radio, badge, tag, chip or pill; `MetaDataTagStyled` is a tag, `tags` and
+   `button-wrapper` are not). Parts leave out words: a child with text that is inline phrasing in
+   a text holder (`p`, `pre`, `dt`, a heading, `figcaption`) or read as typography
+   (`src/candidates/text-content.ts`), so a span of two emphasised words is text, not a group.
+   Rejections are counted by reason. Since 0.4 some meaningful-looking nodes are typography or someone else's
    slot, and are rejected too:
    - **Plain text** (`src/candidates/text-flow.ts`): a phrasing element laid out inline among a
      sentence's words (inline code, a cross-reference; unpainted, any text beside it; painted, at
      least 32 characters, so a painted count beside "Inbox" stays a badge); a paragraph of
      phrasing only, unless painted (a callout); a definition term; a link that is a heading's,
-     paragraph's or text span's whole content (a card's headline link).
+     paragraph's or text span's whole content (a card's headline link). A declared control or
+     indicator is never plain text: a category tag drawn as an unboxed link is a tag.
    - **Not meaningful:** an empty painted box with no text, image or input (a divider, a chart
      bar); a lone image, graphic or chart with nothing to click (round ones are avatars and
      stay); a table cell, unless it has a pointer cursor (the row is the component); and the face
@@ -708,9 +715,15 @@ eval harness sweeps); the stages are exported for it too. In order (plan §6.2�
    normalised classes (CSS Modules, BEM, styled-components, scopes, utilities, hashes); the parent's
    label; and its atomic kind (`src/fingerprint/atomic.ts`), what the parts rule never folds:
    a `control` (a button, input, tab, or a link drawn as a visible box), an `icon-control` (a
-   control whose only content is one icon of at most 48 px: the vote arrow, a close ×), a
-   `badge` (at most 32 px tall, rounded and painted, at most 16 characters) or a `rating` (three
-   or more identical icons and no text). Bootstrap-style modifiers fold into their block when
+   control whose only content is one icon of at most 48 px: the vote arrow, a close ×; since 0.7
+   also a boxed icon where the pointer cursor starts, with no role: a custom checkbox drawn as a
+   `span`), a `badge` (at most 32 px tall, rounded and painted, 1–16 characters in its own text or
+   in unpainted text labels inside it, as a chip holds its words in a `span`) or a `rating` (three
+   or more identical icons and no text). A declared control or indicator is a `control` (or
+   `icon-control`) or a `badge` whatever it looks like. Since 0.7 each candidate also records its
+   arrangement (`src/fingerprint/arrangement.ts`), read from rects: the flow of its children
+   (`row`, `column`, `grid`) and where its largest image (at least 10% of the box) sits (`top`,
+   `bottom`, `start`, `end`, `behind` the text, or `none`). Bootstrap-style modifiers fold into their block when
    classes are normalised: `btn btn-primary` is the token `btn` with the modifier `primary`.
    A `form` or `region` is a landmark only with an `aria-label`, as ARIA has it; the extractor
    gives every `<form>` the role.
@@ -718,9 +731,12 @@ eval harness sweeps); the stages are exported for it too. In order (plan §6.2�
    the key; atoms sort by instance count, then key.
 5. **Cluster** (`src/similarity`, `src/clustering`, `src/components/cluster-atoms.ts`). Each atom
    is profiled by its most common shingle set and the class tokens all its members share.
-   - **Similarity** is the weighted mean of three signals (weights `structureWeight` 0.45,
-     `styleWeight` 0.30, `classWeight` 0.15; a signal one side lacks is left out and the rest
-     re-normalise). Structure is Jaccard over the shingles below the root, which matching roots
+   - **Similarity** is the weighted mean of four signals (weights `structureWeight` 0.45,
+     `styleWeight` 0.30, `classWeight` 0.15, `arrangementWeight` 0.30 since 0.7; a signal one
+     side lacks is left out and the rest re-normalise). Arrangement is the share of the facts
+     either atom's most common arrangement shows (a flow, an image) on which both agree: two card
+     layouts built from the same parts, told apart by the site only by a layout modifier, differ in
+     where the image sits. Structure is Jaccard over the shingles below the root, which matching roots
      share by construction, with a prior of 1 added to the union so that one shared path of one
      scores 0.5, not 1. Style compares the signatures field by field: colours by CIE76 ΔE (1 up to
      2, 0 from 25), radius and font size by bucket distance, the rest by equality. Roots of a
@@ -784,7 +800,7 @@ eval harness sweeps); the stages are exported for it too. In order (plan §6.2�
     components it keeps. On the draft labels 1 of the 24 pages' 121 Low components matched a
     labelled one. Set it to 0 to list every component.
 
-`PageAnalysis` (engine `0.6.0`) lists the top-level `components` (name, name evidence, category,
+`PageAnalysis` (engine `0.7.0`) lists the top-level `components` (name, name evidence, category,
 variants, member atom ids, instances, parts with their names, confidence) and the member
 `atoms`, each pointing at its component. Counts give atoms, clusters, components, parts and
 frames. The output is deterministic: names, collisions and variants depend on the snapshot
@@ -1009,6 +1025,109 @@ The engine under-reports three kinds of the newly labelled pieces, which is the 
 
 The baseline (`fixtures/eval-baseline.json`) was re-recorded with the user's go-ahead on all 24
 pages, the fresh held-out pages included for the first time: engine 0.6.0, macro F1 0.742.
+
+### Engine 0.7 results (draft labels)
+
+Task 18 worked on three kinds of grouping error. Each was diagnosed on the 14 tuning pages. The
+held-out misses that prompted the task (news-verge GalleryArrow, dash-tabler StatusDot) only named
+the kinds of miss to look for.
+
+1. **Small repeated controls the engine never proposed.**
+   - news-bbc's CategoryTag is an unboxed link the site names `MetaDataTagStyled` (test id
+     `card-metadata-tag`).
+   - dash-mui's Checkbox is a `span` box with a pointer cursor and an SVG, and no role.
+   - MUI's Chip and gymshark's Tag hold their words in a child `span`, which the badge rule (text
+     in the box itself) missed.
+2. **Noise beside real components.** A span of a few emphasised words counted as a group of
+   parts and became a component of its own (dash-vuestic `Block div(span, span)`).
+3. **Different card layouts merged** (news-npr, news-techcrunch). One class with a layout modifier
+   and the same parts, but the image is on top in one layout and beside the text in the other.
+
+Each change is a general rule with a unit test. Its effect is macro F1 with the change switched
+off and every other change on. Tuning effects come from the tuning runs. Held-out and fresh
+effects come from look 2 (`docs/labelling.md`).
+
+| change                                                                                                                                                                                                                        | tuning F1 | held-out F1 | fresh F1 | kept                                               |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------: | ----------: | -------: | -------------------------------------------------- |
+| Small controls: declared controls and indicators (the author's head word), boxed icons where the pointer cursor starts, chips with their text in a label (`fingerprint/declared-kind.ts`, `atomic.ts`, `candidates/rules.ts`) |    +0.017 |      +0.000 |   +0.000 | yes                                                |
+| Parts counted without the words of the node's text (`candidates/text-content.ts`, `select.ts`)                                                                                                                                |    +0.000 |           – |        – | yes (docs-python +0.006; noise groups gone)        |
+| Arrangement in similarity, `arrangementWeight` 0.3 (`fingerprint/arrangement.ts`, `similarity/atom-similarity.ts`)                                                                                                            |    +0.003 |      +0.014 |   −0.002 | yes, judgement call                                |
+| Inline words read as text content, not structure                                                                                                                                                                              |    +0.004 |      +0.003 |   −0.004 | reverted: fresh fell (docs-react −0.011)           |
+| `mergeThreshold` 0.85 → 0.8                                                                                                                                                                                                   |    +0.006 |      −0.012 |   +0.005 | reverted: held-out fell (shop-scrapeme-woo −0.029) |
+
+The arrangement signal is kept although the fresh set falls by 0.002. The held-out set gains 0.014, from news-techcrunch
++0.035 and shop-allbirds +0.026, the same card-layout merges the rule targets on the tuning pages.
+
+**Split/merge trade-off.** Arrangement separates layouts that structure, style and class could
+not. Raising its weight trades merges for splits.
+
+| `arrangementWeight` (tuning) | 0     | 0.15  | 0.3   | 0.45  |
+| ---------------------------- | ----- | ----- | ----- | ----- |
+| macro P                      | 0.820 | 0.827 | 0.827 | 0.830 |
+| macro F1                     | 0.786 | 0.790 | 0.791 | 0.792 |
+
+0.3, the style weight, was chosen before the held-out look. The tuning curve is flat above 0.15
+and there was no held-out evidence for going higher. Lowering `mergeThreshold` instead merges more
+look-alikes. On the tuning pages that repairs splits (F1 +0.006), but on the held-out set it
+merges different components (−0.012), so it stays at 0.85.
+
+**Precision gate.** A default `minConfidence` above 0.6 needed P ≥ 0.80 with R ≥ 0.70 on both
+held-out sets. The held-out set meets it from 0.65 (0.802 / 0.771 / 0.781). The fresh set never
+does: 0.670 / 0.701 / 0.638 at 0.65 and 0.693 / 0.668 / 0.628 at 0.7. The default stays 0.6.
+
+| macro, 0.6.0 → 0.7.0 | P             | R             | F1            | ARI           | High      | High matched | High names / all | High names / matched | names µ / M        |
+| -------------------- | ------------- | ------------- | ------------- | ------------- | --------- | ------------ | ---------------- | -------------------- | ------------------ |
+| all 24               | 0.776 → 0.791 | 0.740 → 0.760 | 0.742 → 0.763 | 0.552 → 0.599 | 289 → 294 | 66% → 67%    | 43% → 43%        | 65% → 64%            | 52 / 51 → 52 / 51% |
+| tuning (14)          | 0.820 → 0.827 | 0.730 → 0.766 | 0.767 → 0.791 | 0.606 → 0.650 | 175 → 176 | 66% → 67%    | 45% → 44%        | 68% → 66%            | 55 / 55 → 55 / 54% |
+| held-out (6)         | 0.748 → 0.794 | 0.781 → 0.778 | 0.751 → 0.781 | 0.589 → 0.676 | 64 → 65   | 67% → 68%    | 41% → 40%        | 60% → 59%            | 43 / 42 → 44 / 43% |
+| fresh held-out (4)   | 0.661 → 0.659 | 0.710 → 0.711 | 0.640 → 0.639 | 0.309 → 0.306 | 50 → 53   | 64% → 64%    | 40% → 40%        | 63% → 62%            | 53 / 51 → 51 / 49% |
+
+Per page (macro scores, before → after):
+
+| page                | split          | P             | R             | F1            | ΔF1    | ARI             | matched       | names     |
+| ------------------- | -------------- | ------------- | ------------- | ------------- | ------ | --------------- | ------------- | --------- |
+| shop-books-toscrape | tuning         | 1.000 → 1.000 | 0.992 → 0.992 | 0.996 → 0.996 | +0.000 | 1.000 → 1.000   | 5/10 → 5/10   | 80% → 80% |
+| shop-scrapeme-woo   | held-out       | 0.945 → 0.945 | 0.887 → 0.887 | 0.915 → 0.915 | +0.000 | 0.896 → 0.896   | 11/12 → 11/12 | 64% → 64% |
+| shop-allbirds       | held-out       | 0.777 → 0.784 | 0.614 → 0.653 | 0.686 → 0.713 | +0.027 | 0.250 → 0.288   | 11/20 → 11/20 | 45% → 45% |
+| shop-gymshark       | tuning         | 0.960 → 0.960 | 0.718 → 0.825 | 0.822 → 0.887 | +0.065 | 0.918 → 0.955   | 11/21 → 12/21 | 55% → 58% |
+| saas-linear         | tuning         | 0.649 → 0.651 | 0.826 → 0.843 | 0.727 → 0.735 | +0.008 | 0.723 → 0.741   | 14/17 → 14/17 | 64% → 64% |
+| saas-nuxt           | tuning         | 0.743 → 0.737 | 0.730 → 0.730 | 0.736 → 0.734 | -0.002 | 0.380 → 0.378   | 12/16 → 11/16 | 50% → 55% |
+| saas-stripe         | tuning         | 0.777 → 0.782 | 0.811 → 0.808 | 0.794 → 0.795 | +0.001 | 0.915 → 0.915   | 19/26 → 19/26 | 53% → 53% |
+| saas-tailwindcss    | held-out       | 0.497 → 0.645 | 0.915 → 0.892 | 0.644 → 0.749 | +0.105 | 0.470 → 0.791   | 10/14 → 9/14  | 20% → 22% |
+| docs-python         | tuning         | 0.673 → 0.668 | 0.438 → 0.458 | 0.530 → 0.543 | +0.013 | -0.045 → -0.022 | 6/13 → 6/13   | 83% → 83% |
+| docs-vue            | held-out       | 0.841 → 0.841 | 0.868 → 0.868 | 0.854 → 0.854 | +0.000 | 0.957 → 0.957   | 9/13 → 9/13   | 44% → 44% |
+| docs-angular        | tuning         | 0.943 → 0.943 | 0.720 → 0.717 | 0.816 → 0.815 | -0.001 | 0.610 → 0.610   | 13/19 → 13/19 | 38% → 38% |
+| docs-svelte         | tuning         | 0.570 → 0.570 | 0.538 → 0.554 | 0.553 → 0.562 | +0.009 | -0.214 → -0.209 | 6/12 → 6/12   | 50% → 50% |
+| news-hn             | tuning         | 0.991 → 1.000 | 0.873 → 0.870 | 0.928 → 0.931 | +0.003 | 0.973 → 0.973   | 3/7 → 3/7     | 0% → 0%   |
+| news-bbc            | tuning         | 0.766 → 0.757 | 0.715 → 0.838 | 0.740 → 0.795 | +0.055 | 0.575 → 0.706   | 9/15 → 11/15  | 89% → 73% |
+| news-npr            | tuning         | 0.827 → 0.909 | 0.709 → 0.704 | 0.764 → 0.794 | +0.030 | 0.613 → 0.705   | 17/23 → 17/23 | 59% → 59% |
+| news-techcrunch     | held-out       | 0.575 → 0.696 | 0.690 → 0.631 | 0.627 → 0.662 | +0.035 | 0.334 → 0.479   | 10/16 → 10/16 | 30% → 30% |
+| dash-adminlte       | tuning         | 0.918 → 0.918 | 0.795 → 0.803 | 0.852 → 0.857 | +0.005 | 0.903 → 0.904   | 18/26 → 18/26 | 56% → 56% |
+| dash-shadcn         | held-out       | 0.852 → 0.856 | 0.713 → 0.737 | 0.776 → 0.792 | +0.016 | 0.626 → 0.643   | 14/19 → 14/19 | 50% → 50% |
+| dash-mui            | tuning         | 0.905 → 0.905 | 0.621 → 0.852 | 0.737 → 0.878 | +0.141 | 0.570 → 0.875   | 11/22 → 13/22 | 27% → 31% |
+| dash-vuestic        | tuning         | 0.758 → 0.782 | 0.738 → 0.725 | 0.747 → 0.752 | +0.005 | 0.560 → 0.575   | 8/18 → 8/18   | 63% → 63% |
+| saas-supabase       | fresh-held-out | 0.619 → 0.615 | 0.919 → 0.919 | 0.740 → 0.737 | -0.003 | 0.630 → 0.629   | 14/19 → 14/19 | 43% → 43% |
+| docs-react          | fresh-held-out | 0.449 → 0.447 | 0.902 → 0.903 | 0.599 → 0.599 | +0.000 | 0.112 → 0.112   | 12/18 → 12/18 | 42% → 42% |
+| news-verge          | fresh-held-out | 0.663 → 0.658 | 0.544 → 0.551 | 0.598 → 0.599 | +0.001 | 0.072 → 0.061   | 8/24 → 10/24  | 50% → 40% |
+| dash-tabler         | fresh-held-out | 0.914 → 0.916 | 0.474 → 0.470 | 0.624 → 0.621 | -0.003 | 0.423 → 0.422   | 17/32 → 17/32 | 71% → 71% |
+
+- **Found now:** news-bbc CategoryTag, dash-mui Checkbox and Chip, and gymshark Tag. dash-mui
+  +0.141, news-bbc +0.055 and gymshark +0.065, all from recall.
+- **Merges gone:** news-npr and news-techcrunch card layouts, and saas-tailwindcss on the
+  held-out set (+0.105), all from precision.
+- **Still missed:**
+  - dash-adminlte Checkbox: its box is a `::before` pseudo-element, which the snapshot does not
+    record (`docs/label-review-guide.md`).
+  - dash-tabler StatusDot: not detected. It was not diagnosed, since the fresh set is not used for tuning.
+  - news-verge GalleryArrow: still in one cluster with CopyLinkButton (both a button holding one
+    SVG).
+    The fresh set is no better, and no fresh look remains for this task.
+- **Names:** news-bbc's names fall 89% → 73% because two more components are matched and named
+  less well. The overall name rate is flat at 52% / 51%.
+
+Bench (`pnpm bench`, `main` then the branch, same session): synthetic 5k 650 → 683 ms, 20k
+1,115 → 1,173 ms (analyse 325 → 361 ms), corpus pages within ±12% and all within budget. No
+scan-attributable task over 50 ms on the page or in the panel.
 
 ### Engine 0.6 results (draft labels)
 

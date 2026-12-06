@@ -2,6 +2,7 @@ import { REJECTION_REASONS, type RejectionReason } from '@component-atlas/schema
 import type { EngineSettings } from '../config';
 import type { LogicalTree } from '../tree/logical-tree';
 import { rejectionReason, type NodeFacts } from './rules';
+import { isTextContent } from './text-content';
 import { fillsTextElement, isTextBlock, surroundingTextLength } from './text-flow';
 
 export interface CandidateSelection {
@@ -34,9 +35,11 @@ export function nodeFacts(logical: LogicalTree, id: number): NodeFacts {
   const above = nodes[outer]?.parent ?? -1;
   const parentId = above === -1 ? -1 : (logical.logicalOf[above] ?? above);
   const parentNode = nodes[parentId];
+  const children = logical.childrenOf(id);
   return {
     node,
-    childCount: logical.childrenOf(id).length,
+    childCount: children.length,
+    partCount: children.filter((child) => !isTextContent(logical, id, child)).length,
     subtreeSize: subtreeSize[outer] ?? 1,
     parent: parentNode ? { node: parentNode, childCount: logical.childrenOf(parentId).length } : null,
     surroundingText: surroundingTextLength(logical.tree, outer),

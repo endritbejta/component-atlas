@@ -4,6 +4,7 @@ import { nodeLabel } from '../normalise/token';
 import { normaliseClasses, type NormalisedClasses } from '../normalise/classes/normalise-classes';
 import type { LogicalTree } from '../tree/logical-tree';
 import { atomicKind, type AtomicKind } from './atomic';
+import { arrangementOf, type Arrangement } from './arrangement';
 import { describeStructure } from './descriptor';
 import { computeShapeHashes } from './shape-hash';
 import { pathShingles } from './shingles';
@@ -37,6 +38,8 @@ export interface Candidate {
   readonly classes: NormalisedClasses;
   /** Identical siblings after this one that the extractor counted but did not record. */
   readonly omittedRepeats: number;
+  /** Where its content sits on screen: what tells card layouts built from the same parts apart. */
+  readonly arrangement: Arrangement;
 }
 
 export function fingerprintCandidates(
@@ -72,6 +75,7 @@ export function fingerprintCandidates(
         chain.flatMap((n) => n.scope),
       ),
       omittedRepeats: nodes[outer]?.repeatsOmitted ?? 0,
+      arrangement: arrangementOf(logical, id),
     };
   });
 }
