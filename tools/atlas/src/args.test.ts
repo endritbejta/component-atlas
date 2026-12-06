@@ -43,6 +43,7 @@ describe('parseCommand', () => {
       kind: 'eval',
       page: undefined,
       split: 'held-out',
+      settings: {},
       updateBaseline: false,
     });
     expect(() => parseCommand(['eval', '--split', 'tuning', '--page', 'news-hn'], cwd)).toThrow(
@@ -50,6 +51,28 @@ describe('parseCommand', () => {
     );
     expect(() => parseCommand(['eval', '--split', 'test'], cwd)).toThrow(AtlasError);
     expect(() => parseCommand(['report', '--all', '--split', 'tuning'], cwd)).toThrow(/work with eval/);
+  });
+
+  it('reads engine setting overrides for an eval sweep', () => {
+    const command = parseCommand(
+      ['eval', '--split', 'tuning', '--set', 'minConfidence=0.6', '--set', 'mergeThreshold=0.8'],
+      cwd,
+    );
+    expect(command).toMatchObject({ kind: 'eval', settings: { minConfidence: 0.6, mergeThreshold: 0.8 } });
+  });
+
+  it.each([
+    [['eval', '--set', 'minConfidence'], /<setting>=<value>/],
+    [['eval', '--set', 'minConfidence='], /<setting>=<value>/],
+    [['eval', '--set', 'noSuchSetting=1'], /no engine setting "noSuchSetting"/],
+    [['eval', '--set', 'toString=1'], /no engine setting "toString"/],
+    [['eval', '--set', 'minConfidence=high'], /must be a number/],
+    [['eval', '--set', 'minConfidence=0.5', '--set', 'minConfidence=0.6'], /set twice/],
+    [['eval', '--set', 'minConfidence=0.6', '--update-baseline'], /records the default settings/],
+    [['report', '--all', '--set', 'minConfidence=0.6'], /work with eval/],
+    [['check-labels', '--set', 'minConfidence=0.6'], /check-labels takes only/],
+  ])('refuses %j', (argv, message) => {
+    expect(() => parseCommand(argv, cwd)).toThrow(message);
   });
 
   it('reads a selector query, keeping a selector with spaces whole', () => {

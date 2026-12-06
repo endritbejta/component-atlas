@@ -1,5 +1,5 @@
 docs-svelte  https://svelte.dev/docs/svelte/overview
-343 nodes → 334 logical → 239 candidates → 45 atoms → 42 clusters → 12 components (+3 parts, 18 atoms)   (engine 0.5.0)
+343 nodes → 334 logical → 239 candidates → 45 atoms → 42 clusters → 9 components (+3 parts, 15 atoms)   (engine 0.6.0)
 rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 78 · not_meaningful 13
 
   1. NavLink  ×88  navigation  li [listitem]  fee6d5c2a853e057
@@ -7,7 +7,7 @@ rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 78 · not_meaning
      li(a)
      style   bg:none fg:222 bd:none r:0 sh:0 fs:l fw:4 op:1
      scope   svelte-1dx26b8
-     conf    0.78 medium (cohesion 1.00 · support 1.00 · separation 0.30 · semantic 0.50 · consistency 1.00)
+     conf    0.79 medium (cohesion 1.00 · support 1.00 · separation 0.30 · semantic 0.50 · consistency 1.00 · standalone 1.00)
      sample  #42  ul.sidebar > li > ul > li
      nodes   42 44 46 48 53 55 57 59 61 63 65 67 …+76
      part    ×88 NavLink 853275097eb578ac  a  (in 100%, 4 outside)
@@ -17,7 +17,7 @@ rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 78 · not_meaning
      li(h3, ul(li(a)+))
      style   unstyled
      scope   svelte-1dx26b8
-     conf    0.77 medium (cohesion 1.00 · support 1.00 · separation 0.20 · semantic 0.50 · consistency 1.00)
+     conf    0.77 medium (cohesion 1.00 · support 1.00 · separation 0.20 · semantic 0.50 · consistency 1.00 · standalone 1.00)
      sample  #50  div.toc-container > nav > ul.sidebar > li
      nodes   50 69 123 140 153 174 215
      part    ×7 List 258194f409d33780  ul(li(a)+)  (in 100%)
@@ -27,7 +27,7 @@ rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 78 · not_meaning
      a(span)
      style   bg:none fg:c30 bd:none r:0 sh:0 fs:l fw:4 op:1
      scope   svelte-wf8082
-     conf    0.86 high (cohesion 1.00 · support 0.67 · separation 1.00 · semantic 0.50 · consistency 1.00)
+     conf    0.82 high (cohesion 1.00 · support 0.67 · separation 1.00 · semantic 0.25 · consistency 1.00 · standalone 1.00)
      sample  #24  div.desktop > div.menu > div.external-links > a
      nodes   24 26 28
 
@@ -36,7 +36,7 @@ rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 78 · not_meaning
      kbd
      style   bg:eee fg:888 bd:none r:1-4 sh:0 fs:s fw:4 op:1
      scope   svelte-curb4c
-     conf    0.89 high (cohesion 0.95 · support 0.53 · separation 1.00 · semantic 1.00 · consistency 1.00)
+     conf    0.90 high (cohesion 0.95 · support 0.53 · separation 1.00 · semantic 1.00 · consistency 1.00 · standalone 1.00)
      sample  #21  div.menu > form.search-container > div.shortcut > kbd
      nodes   21 22
      atom    ×1 28653b4ed2da6845  kbd | bg:eee fg:888 bd:none r:1-4 sh:0 fs:s fw:4 op:1
@@ -44,77 +44,50 @@ rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 78 · not_meaning
      variant ×1 default  (1 atoms)
      variant ×1 rounded  (1 atoms)
 
-  5. NavItem2  ×2  navigation  li [listitem]  6b14622ab9401bac
-     name    context (weak): li inside navigation; #2
-     li(h3, ul(li(a)+))
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:l fw:4 op:1
-     scope   svelte-1dx26b8
-     conf    0.67 medium (cohesion 1.00 · support 0.53 · separation 0.20 · semantic 0.50 · consistency 1.00)
-     sample  #39  div.toc-container > nav > ul.sidebar > li
-     nodes   39 112
-     part    ×2 List a13deec416005620  ul(li(a)+)  (in 100%)
-
-  6. IconButton  ×2  control  button [button]  ac1829bf69dd6d54
+  5. IconButton  ×2  control  button [button]  ac1829bf69dd6d54
      name    aria (strong): button with only an icon
      button(span)
      style   bg:none fg:222 bd:box r:1-4 sh:0 fs:xs fw:4 op:1
      classes raised
-     conf    0.91 high (cohesion 1.00 · support 0.53 · separation 1.00 · semantic 1.00 · consistency 1.00)
+     conf    0.91 high (cohesion 1.00 · support 0.53 · separation 1.00 · semantic 1.00 · consistency 1.00 · standalone 1.00)
      sample  #30  nav > div.desktop > div.menu > button.raised
      nodes   30 32
 
-  7. Link  ×2  navigation  a [link]  b9babb96d1fe6984
+  6. Link  ×2  navigation  a [link]  b9babb96d1fe6984
      name    structure (fallback): <a>
      a(svg)
      style   bg:none fg:c30 bd:none r:0 sh:0 fs:s fw:4 op:1
      scope   svelte-s202gb
-     conf    0.63 medium (cohesion 1.00 · support 0.53 · separation 0.39 · semantic 0.00 · consistency 1.00)
+     conf    0.63 medium (cohesion 1.00 · support 0.53 · separation 0.39 · semantic 0.00 · consistency 1.00 · standalone 1.00)
      sample  #331  div.page > div > p.edit > a
      nodes   331 333
 
-  8. TableOfContents  ×1  navigation  aside [complementary]  1c3c6f67f92322fe  landmark
+  7. TableOfContents  ×1  navigation  aside [complementary]  1c3c6f67f92322fe  landmark
      name    text (strong): heading "on this page"
      aside(label(h3), nav(ul(li(…))))
      style   bg:none fg:222 bd:none r:0 sh:0 fs:xs fw:4 op:1
      classes on-this-page
      scope   svelte-42rdnp
-     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00)
+     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00 · standalone 1.00)
      sample  #249  div > div.page > div > aside.on-this-page
      nodes   249
+     part    ×1 Navigation 5bf03b625d8029e8  nav(ul(li(a)))  (in 100%)
 
-  9. Navigation  ×1  navigation  nav [navigation]  5bf03b625d8029e8  landmark
-     name    aria (strong): role navigation
-     nav(ul(li(a)))
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:xs fw:4 op:1
-     scope   svelte-42rdnp
-     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00)
-     sample  #252  div.page > div > aside.on-this-page > nav
-     nodes   252
-
- 10. DocsNav  ×1  navigation  nav [navigation]  a2cc9accf2d17925  landmark
+  8. DocsNav  ×1  navigation  nav [navigation]  a2cc9accf2d17925  landmark
      name    text (strong): aria-label "docs"
      nav(ul(li(h3, ul(…)), li(h3, ul(…))+, li(h3, ul(…)), li(h3, ul(…))+))
      style   bg:none fg:222 bd:none r:0 sh:0 fs:xs fw:4 op:1
      classes toc-container
      scope   svelte-13r3uwa svelte-1dx26b8
-     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00)
+     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00 · standalone 1.00)
      sample  #37  main > div > div.toc-container > nav
      nodes   37
 
- 11. PrimaryNav  ×1  navigation  nav [navigation]  d901193368dff1f7  landmark
+  9. PrimaryNav  ×1  navigation  nav [navigation]  d901193368dff1f7  landmark
      name    text (strong): aria-label "primary"
      nav(a, div(div(a(…)+, a+), div(form(…), div(…), button(…)+)))
      style   bg:fff fg:222 bd:none r:0 sh:0 fs:xs fw:4 op:1
      scope   svelte-wf8082
-     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00)
+     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00 · standalone 1.00)
      sample  #4  body > div > nav
      nodes   4
-
- 12. Main  ×1  layout  main [main]  f2fa497778ed4137  landmark
-     name    aria (strong): role main
-     main(div(nav(ul(…)), div(div(…))))
-     style   bg:none fg:222 bd:none r:0 sh:0 fs:xs fw:4 op:1
-     scope   svelte-1ftfg6q
-     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00)
-     sample  #34  body > div > main
-     nodes   34

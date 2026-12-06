@@ -159,7 +159,8 @@ export function ComponentDetailView({
           data-testid="confidence"
           data-band={confidence.band}
           title={Object.entries(confidence.inputs)
-            .map(([name, value]) => `${name} ${value.toFixed(2)}`)
+            // Inputs added by later engine versions are absent from scans saved before them.
+            .flatMap(([name, value]) => (value === undefined ? [] : [`${name} ${value.toFixed(2)}`]))
             .join(' · ')}
         >
           {CONFIDENCE_COPY[confidence.band]} <span className="muted">({confidence.score.toFixed(2)})</span>

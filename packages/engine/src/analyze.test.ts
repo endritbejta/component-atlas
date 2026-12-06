@@ -86,9 +86,14 @@ describe('analyzeSnapshot', () => {
     expect(analysis.components.some((component) => component.descriptor === 'a')).toBe(false);
   });
 
-  it('keeps landmarks that occur once', () => {
-    const landmarks = analysis.components.filter((c) => c.landmark).map((c) => c.role);
-    expect(landmarks.sort()).toEqual(['banner', 'main', 'navigation']);
+  it('keeps landmarks that occur once, with a landmark inside another as its part', () => {
+    const landmarks = analysis.components.filter((c) => c.landmark);
+    expect(landmarks.map((c) => c.role)).toEqual(['banner']);
+    expect(landmarks[0]?.parts.map((part) => part.role)).toEqual(['navigation']);
+  });
+
+  it('never lists the main content area: it holds the components rather than being one', () => {
+    expect(analysis.components.some((c) => c.role === 'main')).toBe(false);
   });
 
   it('reports the class tokens every instance shares, without utilities or per-instance names', () => {
@@ -139,7 +144,18 @@ describe('analyzeSnapshot', () => {
     expect(strict.components.map((c) => c.descriptor)).toContain('li(a)');
   });
 
+  it('leaves out components below minConfidence, with their atoms, and keeps the others’ names', () => {
+    const cut = Math.min(...analysis.components.map((c) => c.confidence.score)) + 1e-9;
+    const confident = analyzeSnapshot(page, { settings: { minConfidence: cut } });
+    const kept = analysis.components.filter((c) => c.confidence.score >= cut);
+    expect(kept.length).toBeLessThan(analysis.components.length);
+    expect(confident.components.map((c) => [c.id, c.name])).toEqual(kept.map((c) => [c.id, c.name]));
+    const listed = confident.components.flatMap((c) => [...c.atoms, ...c.parts.flatMap((p) => p.atoms)]);
+    expect(confident.atoms.map((atom) => atom.id).sort()).toEqual([...listed].sort());
+  });
+
   it('rejects out-of-range settings with a typed error', () => {
+    expect(() => analyzeSnapshot(page, { settings: { minConfidence: 1.1 } })).toThrow(EngineError);
     expect(() => analyzeSnapshot(page, { settings: { minCandidateArea: -1 } })).toThrow(EngineError);
     expect(() => analyzeSnapshot(page, { settings: { mergeThreshold: 1.5 } })).toThrow(EngineError);
     expect(() => analyzeSnapshot(page, { settings: { styleWeight: Number.NaN } })).toThrow(EngineError);

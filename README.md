@@ -687,7 +687,8 @@ eval harness sweeps); the stages are exported for it too. In order (plan §6.2�
    with one element child, the same rect within 1 px, no box styling, no role, no text and a
    non-custom tag collapses into its child.
 2. **Select candidates** (`src/candidates`). Visible, at least 64 px², at most 400 elements
-   (unless a landmark), not plain text, and meaningful: box styling, interactive (links only when
+   (unless a landmark; the `main` content area is not one here, since it holds the components
+   rather than being one), not plain text, and meaningful: box styling, interactive (links only when
    laid out as a box), semantic, two or more children, or a custom element. Rejections are
    counted by reason. Since 0.4 some meaningful-looking nodes are typography or someone else's
    slot, and are rejected too:
@@ -743,8 +744,10 @@ eval harness sweeps); the stages are exported for it too. In order (plan §6.2�
 6. **Keep and fold parts** (`src/components/parts.ts`). Clusters with two or more instances, or a
    landmark, are kept. A kept cluster X folds into Y as a part when at least `partContainment`
    (0.8) of X's instances sit inside Y's instances and at least that share of them are the only X
-   in their Y. Parts of parts fold into the top-level ancestor. What stays top-level, and is
-   tested as the boundary: landmarks; X that also appears outside Y (standalone reuse); several
+   in their Y. Parts of parts fold into the top-level ancestor. A landmark folds only into a
+   landmark around it (the header's navigation, the table of contents' list in its aside); listing
+   both would report the header twice. What stays top-level, and is
+   tested as the boundary: other landmarks; X that also appears outside Y (standalone reuse); several
    X per Y (list items); a framed X, all Y holds while X is the unit and Y is not (X drawn as a
    box in an unboxed Y that is neither a list item nor a control, a control drawn as a box
    inside a control, or an `article`, `figure` or custom element in a generic Y); and atomic
@@ -761,15 +764,27 @@ eval harness sweeps); the stages are exported for it too. In order (plan §6.2�
 
 7. **Name and categorise** (`src/naming`), plan §6.9; see [Naming](#naming-and-categories).
 8. **Variants** (`src/variants`), plan §6.7; see [Variants](#variants).
-9. **Confidence** (`src/components/confidence.ts`), plan §6.8: 0.35 cohesion (instance-weighted
-   similarity of the member atoms to the medoid) + 0.20 support (min(1, log₂(n + 1) / 3)) + 0.20
-   separation (1 − the medoid's highest similarity to a blocking neighbour's medoid) + 0.15
-   semantic (1 for a strong naming rule, 0.5 for a weak one, 0 for the structural fallback) +
-   0.10 consistency (the larger share of instances under the most common parent label or style
-   scope). The source-evidence override waits for Phase 3. Bands: high ≥ 0.80, medium ≥ 0.60,
-   low below.
+9. **Confidence** (`src/components/confidence.ts`), plan §6.8, weights in `CONFIDENCE_WEIGHTS`:
+   0.10 cohesion (instance-weighted similarity of the member atoms to the medoid) + 0.20 support
+   (min(1, log₂(n + 1) / 3)) + 0.20 separation (1 − the medoid's highest similarity to a blocking
+   neighbour's medoid) + 0.15 semantic + 0.10 consistency (the larger share of instances under the
+   most common parent label or style scope) + 0.25 standalone. Semantic is the naming rule's
+   strength (1 strong, 0.5 weak, 0 the structural fallback) times how much the name is the
+   component's own: 1 when no more trusted or frequent component claimed it, 0.5 when evidence told
+   them apart (`FooterButton`), 0 when only a number did (`Card2`), which is what a fragment split
+   off a larger component looks like. Standalone (`src/components/standalone.ts`) is the share of
+   instances that are not alone in the nearest instance of another top-level component: the image
+   header of every issue card, the meta line of every story card. Landmarks and atomic units are
+   exempt (they are reused on their own wherever they sit); several instances in one host are
+   list items. Cohesion had 0.35 in the plan's priors, but clusters merge only above
+   `mergeThreshold`, so nearly every component scores 0.95–1 and it told nothing apart. The
+   source-evidence override waits for Phase 3. Bands: high ≥ 0.80, medium ≥ 0.60, low below.
+10. **Confidence cut.** Components below `minConfidence` (0.6, the Medium band's floor) are left
+    out with their parts and atoms, after names are settled, so a cut never renames the
+    components it keeps. On the draft labels 1 of the 24 pages' 121 Low components matched a
+    labelled one. Set it to 0 to list every component.
 
-`PageAnalysis` (engine `0.5.0`) lists the top-level `components` (name, name evidence, category,
+`PageAnalysis` (engine `0.6.0`) lists the top-level `components` (name, name evidence, category,
 variants, member atom ids, instances, parts with their names, confidence) and the member
 `atoms`, each pointing at its component. Counts give atoms, clusters, components, parts and
 frames. The output is deterministic: names, collisions and variants depend on the snapshot
@@ -913,7 +928,7 @@ categorise and save. The Inspector shows each box's node index and structure des
 lists the shortcuts. The engine's atoms are an overlay (`A`) that is off by default.
 
 ```bash
-pnpm atlas eval [--page <slug> | --split tuning|held-out|fresh-held-out] [--update-baseline]
+pnpm atlas eval [--page <slug> | --split tuning|held-out|fresh-held-out] [--set <setting>=<value>]... [--update-baseline]
 ```
 
 `eval` runs the engine on each labelled page and compares its top-level components with the labels
@@ -934,6 +949,9 @@ union of labelled and predicted nodes; a node missing on one side is a singleton
   share of them matched to a labelled component (plan §6.8 asks ≥ 90%), and the share named as
   labelled, over all High components (plan §10 asks ≥ 60%) and over the matched ones.
 
+`--set` overrides one engine setting (any `EngineSettings` field) for a sweep, for example
+`--set minConfidence=0.7 --set mergeThreshold=0.8`; the report then starts by naming the overrides,
+and `--update-baseline` refuses them, since the baseline records the default engine.
 `--split tuning` scores the tuning pages only, so a tuning loop never prints held-out scores;
 `--split held-out` and `--split fresh-held-out` are for the logged held-out checks (the fresh set's
 looks are logged in `docs/labelling.md`).
@@ -946,6 +964,84 @@ command is CI-ready but runs locally.
 
 Metrics are pure (`tools/eval`). A new predictor plugs in as another `Predictor`:
 `Snapshot → { clusters, nodeOf }`; a cluster's `name` feeds the accepted-name rate.
+
+### Engine 0.6 results (draft labels)
+
+Task 16 made High confidence mean "a real component". Under 0.5.0 only 46% of the 422 High
+components matched a labelled one (plan §6.8 asks ≥ 90%), which capped names over all High near
+27% (§10 asks ≥ 60%). The 140 unmatched High components of the tuning pages, classified against
+the labels (the error report's merges, splits and noise, plus where each instance sits):
+
+| category (tuning pages) | engine noise | sub-part of a labelled component | merge | split | missed by the drafts? | total |
+| ----------------------- | -----------: | -------------------------------: | ----: | ----: | --------------------: | ----: |
+| e-commerce (2)          |            2 |                                9 |     0 |     1 |                     0 |    12 |
+| SaaS (3)                |            8 |                               35 |     0 |     6 |                     8 |    57 |
+| docs (3)                |            4 |                               14 |     0 |     5 |                     0 |    23 |
+| news (3)                |           10 |                               10 |     1 |     3 |                     3 |    27 |
+| dashboard (3)           |            4 |                               14 |     0 |     3 |                     0 |    21 |
+| all 14                  |           28 |                               82 |     1 |    18 |                    11 |   140 |
+
+- **Noise (28):** the `main` landmark on 10 pages, section and carousel regions holding other
+  components, ad slots, inline cross-reference links (docs-python `Internal`, 77 instances).
+- **Sub-parts (82):** a piece reported beside its labelled parent: 12 landmarks inside a
+  landmark (the header's nav), 26 controls, inputs and badges inside one kind of card, 4 table
+  rows and headers, and the rest blocks one per card (an issue card's image header, a chart
+  card's title row) whose parent the engine splits into several clusters, so the parts rule
+  cannot fold them.
+- **Splits (18):** fragments of one labelled component (`FacetedListItem` to `FacetedListItem4`,
+  `Button2`): look-alikes the rules could tell apart only by a number.
+- **Missed by the drafts (11):** listed in `docs/label-review-guide.md`, not fitted.
+
+The fixes, each a general rule with a unit test:
+
+1. **The `main` content area is not a component** (`isRegionLandmark`): one per page, it holds the
+   components. Naming still reads it as context.
+2. **A landmark inside a landmark is its part** (`parts.ts`): the header's navigation.
+3. **Standalone** (`standalone.ts`), a new confidence input: the share of instances that are not
+   alone in another component's instance. 2 of the 64 tuning components below 0.5 match a label.
+4. **Semantic counts the name only as far as it is the component's own:** half for a collision
+   told apart by evidence, nothing for one told apart only by a number. Collision losers match a
+   label 15% of the time (6% for ordinals), others 44%.
+5. **Weights:** cohesion 0.35 → 0.10 (0.95–1 on nearly every component), standalone 0.25. The
+   bands stay at 0.80 and 0.60; task 12's recalibration moved weights and bands without new
+   evidence and did not hold on held-out pages.
+6. **`minConfidence` 0.6:** Low components are left out (1 of the 121 Low components of the 24
+   pages matched a labelled one).
+
+Reliability, band → components (share matched to a labelled component), before → after:
+
+| set                | High                  | Medium                | Low                        |
+| ------------------ | --------------------- | --------------------- | -------------------------- |
+| tuning (14)        | 250 (44%) → 175 (61%) | 211 (14%) → 181 (18%) | 5 (0%) → 82 (1%), left out |
+| held-out (6)       | 95 (49%) → 64 (66%)   | 76 (22%) → 75 (29%)   | 2 (0%) → 21 (0%), left out |
+| fresh held-out (4) | 77 (48%) → 50 (64%)   | 53 (26%) → 57 (33%)   | 3 (0%) → 18 (0%), left out |
+
+The High band keeps 106 of the 110 matched High components on the tuning pages (42 of 47 and 32
+of 37 on the held-out sets): it got smaller by losing unmatched components. It still falls short
+of 80% matched: what remains is mostly controls inside cards and table rows the labels leave out
+(see the label review guide), single-instance regions the drafts do not label, and splits.
+
+| macro, 0.5.0 → 0.6.0 | P             | R             | F1            | ARI           | High      | High matched | High names / all | High names / matched | names µ / M        |
+| -------------------- | ------------- | ------------- | ------------- | ------------- | --------- | ------------ | ---------------- | -------------------- | ------------------ |
+| all 24               | 0.723 → 0.755 | 0.775 → 0.752 | 0.727 → 0.736 | 0.537 → 0.544 | 422 → 289 | 46% → 62%    | 27% → 40%        | 58% → 64%            | 50 / 49 → 51 / 50% |
+| baseline 20          | 0.743 → 0.774 | 0.780 → 0.760 | 0.743 → 0.754 | 0.581 → 0.591 | –         | –            | –                | –                    | –                  |
+| tuning (14)          | 0.768 → 0.796 | 0.765 → 0.745 | 0.754 → 0.761 | 0.593 → 0.605 | 250 → 175 | 44% → 61%    | 27% → 39%        | 62% → 65%            | 53 / 52 → 53 / 53% |
+| held-out (6)         | 0.684 → 0.723 | 0.817 → 0.795 | 0.717 → 0.738 | 0.553 → 0.556 | 95 → 64   | 49% → 66%    | 27% → 41%        | 55% → 62%            | 44 / 43 → 44 / 43% |
+| fresh held-out (4)   | 0.623 → 0.660 | 0.747 → 0.715 | 0.647 → 0.645 | 0.314 → 0.311 | 77 → 50   | 48% → 64%    | 25% → 40%        | 51% → 63%            | 51 / 50 → 53 / 51% |
+
+Tuning P / R / F1 by cut: 0 → 0.766 / 0.762 / 0.752; 0.6 → 0.796 / 0.745 / 0.761; 0.65 → 0.811 /
+0.734 / 0.763; 0.7 → 0.822 / 0.708 / 0.751. Precision reaches 0.80 from 0.65, but that cut fails
+the regression rule on docs-python (−0.051) and was never a candidate default. On the held-out set
+0.7 gives 0.756 / 0.757 / 0.744, on the fresh set 0.693 / 0.690 / 0.642.
+
+Pages moving most against the baseline: news-techcrunch +0.089, saas-linear +0.085, news-npr
++0.033 (noise left out); docs-python −0.047, whose code blocks, version notes and admonitions the
+engine splits into look-alikes named only by an ordinal (`Highlight3`, `Admonition4`): they now
+score Low and are left out, losing the recall they held without matching anything. That is a
+grouping problem for a later task. On the fresh pages dash-tabler −0.020 (not in the baseline).
+Without the cut, grouping is as under 0.5.0 except that `main` and nested landmarks are no longer
+predicted, which costs about 0.003 F1 on every page: B-cubed counts each predicted singleton as a
+perfectly scored item.
 
 ### Engine 0.5 results (draft labels)
 

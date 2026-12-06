@@ -48,6 +48,7 @@ describe('candidate rules (plan §6.4)', () => {
     ['a 401-element section', el('section', {}, ...times(400, span())), 'too_large'],
     ['a 400-element section', el('section', {}, ...times(399, span())), null],
     ['a 401-element landmark', el('nav', { role: 'navigation' }, ...times(400, span())), null],
+    ['a 401-element main content area', el('main', { role: 'main' }, ...times(400, span())), 'too_large'],
     // Plain text.
     ['an unstyled text span', el('span', { text: 'Hello', rect: [...big] }), 'plain_text'],
     ['an unstyled heading', el('h3', { role: 'heading', text: 'Title' }), 'plain_text'],

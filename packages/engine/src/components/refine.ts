@@ -2,7 +2,7 @@ import type { Atom, Component, NameEvidence, Part, Variant } from '@component-at
 import { compareStrings, type ExactAtom } from '../atoms/exact-atoms';
 import type { EngineSettings } from '../config';
 import type { Candidate } from '../fingerprint/fingerprint';
-import { resolveNameCollisions } from '../naming/collisions';
+import { resolveNameCollisions, type NameDistinction } from '../naming/collisions';
 import { nameSubject, type NameCandidate } from '../naming/rules';
 import {
   buildSubject,
@@ -19,6 +19,7 @@ import type { AtomCluster } from './cluster-atoms';
 import { confidence, consistency, semanticScore, support } from './confidence';
 import { findFrames } from './frames';
 import { assignParts, type PartAssignment } from './parts';
+import { standaloneShares } from './standalone';
 
 export interface RefinedComponents {
   /** Top-level components, by instance count (descending), then id. */
@@ -34,7 +35,8 @@ export interface RefinedComponents {
  * Clusters → the inventory: keep clusters with enough instances (or a
  * landmark), drop mere frames around another cluster, fold parts into their
  * parents (plan §6.7), name and categorise (§6.9), split into variants
- * (§6.7), score confidence (§6.8) and shape everything as the schema's
+ * (§6.7), score confidence (§6.8), leave out components below
+ * `minConfidence`, and shape everything as the schema's
  * components and atoms.
  *
  * @param atoms every exact atom, in atom order: the order atoms are listed in
@@ -90,33 +92,48 @@ export function refineComponents(
     })),
   );
 
+  const standalone = standaloneShares(
+    topClusters.map((cluster) => ({
+      instances: instancesOf(cluster),
+      exempt: cluster.medoid.landmark || isMostlyAtomic(cluster.medoid),
+    })),
+    logical,
+  );
   const byId = new Map(clusters.map((cluster) => [cluster.id, cluster]));
-  const componentOfAtom = new Map<string, string>();
-  const components = topClusters.map((cluster, i): Component => {
+  const scored = topClusters.map((cluster, i): Component => {
     const base = baseNames[i];
     const resolved = names[i];
     if (!base || !resolved) throw new RangeError(`Component ${cluster.id} was not named`);
     const parts = (partsOf.get(topLevel[i] ?? -1) ?? []).map((assignment) =>
       toPart(assignment, kept, subjectOf),
     );
-    for (const atom of cluster.atoms) componentOfAtom.set(atom.id, cluster.id);
-    for (const part of parts) for (const atom of part.atoms) componentOfAtom.set(atom, cluster.id);
     return toComponent(cluster, parts, {
       name: resolved.name,
       category: base.category,
       evidence: evidenceOf(base, resolved.qualifier),
+      distinction: resolved.distinction,
       separation: separation(cluster, byId, settings),
+      standalone: standalone[i] ?? 1,
     });
   });
-  components.sort((a, b) => b.instanceCount - a.instanceCount || compareStrings(a.id, b.id));
+  // Names were settled among all components, so a cut never renames the ones it keeps.
+  const components = scored
+    .filter((component) => component.confidence.score >= settings.minConfidence)
+    .sort((a, b) => b.instanceCount - a.instanceCount || compareStrings(a.id, b.id));
 
+  const componentOfAtom = new Map<string, string>();
+  for (const component of components) {
+    for (const atom of component.atoms) componentOfAtom.set(atom, component.id);
+    for (const part of component.parts)
+      for (const atom of part.atoms) componentOfAtom.set(atom, component.id);
+  }
   return {
     components,
     atoms: atoms.flatMap((atom) => {
       const component = componentOfAtom.get(atom.id);
       return component === undefined ? [] : [toAtom(atom, component)];
     }),
-    parts: [...partsOf.values()].reduce((sum, parts) => sum + parts.length, 0),
+    parts: components.reduce((sum, component) => sum + component.parts.length, 0),
     frames: frames.size,
   };
 }
@@ -179,14 +196,17 @@ function separation(
   return 1 - closest;
 }
 
-interface Naming {
+/** What `toComponent` needs beyond the cluster: its name and the page-level confidence evidence. */
+interface ComponentFacts {
   readonly name: string;
   readonly category: Component['category'];
   readonly evidence: NameEvidence;
+  readonly distinction: NameDistinction;
   readonly separation: number;
+  readonly standalone: number;
 }
 
-function toComponent(cluster: AtomCluster, parts: Part[], naming: Naming): Component {
+function toComponent(cluster: AtomCluster, parts: Part[], facts: ComponentFacts): Component {
   const members = membersOf(cluster);
   const representative = firstMember(cluster.medoid);
   return {
@@ -197,9 +217,9 @@ function toComponent(cluster: AtomCluster, parts: Part[], naming: Naming): Compo
     role: representative.role,
     instanceCount: cluster.instanceCount,
     instances: instancesOf(cluster),
-    name: naming.name,
-    nameEvidence: naming.evidence,
-    category: naming.category,
+    name: facts.name,
+    nameEvidence: facts.evidence,
+    category: facts.category,
     variants: deriveVariants(cluster.atoms, profileIn(cluster)).map((variant): Variant => ({
       id: variant.atoms[0]?.id ?? cluster.id,
       label: variant.label,
@@ -215,11 +235,12 @@ function toComponent(cluster: AtomCluster, parts: Part[], naming: Naming): Compo
     confidence: confidence({
       cohesion: cluster.cohesion,
       support: support(cluster.instanceCount),
-      separation: naming.separation,
-      semantic: semanticScore(naming.evidence.strength),
+      separation: facts.separation,
+      semantic: semanticScore(facts.evidence.strength, facts.distinction),
       consistency: consistency(
         members.map((member) => ({ context: member.context, scopes: member.classes.scopes })),
       ),
+      standalone: facts.standalone,
     }),
     parts: parts.sort((a, b) => b.instanceCount - a.instanceCount || compareStrings(a.id, b.id)),
   };

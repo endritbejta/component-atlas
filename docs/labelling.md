@@ -120,6 +120,11 @@ seeing scores.
 Look at the tuning set only while tuning thresholds. Check the held-out scores afterwards: a gain
 on tuning pages that does not show on held-out pages is overfitting.
 
+Task 16 looked at the held-out set once, in the same run as the fresh set's look 1 (below), after
+all tuning: engine 0.5.0 macro P / R / F1 0.684 / 0.817 / 0.717 and High 95 (49% matched); engine
+0.6.0 with `minConfidence` 0 gave 0.682 / 0.814 / 0.714, and with the default 0.6 cut 0.723 /
+0.795 / 0.738, High 64 (66% matched).
+
 ## Fresh held-out pages
 
 By task 15 the six held-out pages had been looked at after every tuning round, so they no longer
@@ -142,6 +147,12 @@ version and settings. `pnpm atlas eval --split fresh-held-out` shows only them; 
 | 1    | 15   | 0.4.0       | defaults                           | 0.623 / 0.747 / 0.647 | 49% / 48%   | 23% / 49% (77 High, 48% matched) |
 | 2    | 15   | 0.5.0 draft | defaults (`textNameConsensus` 0.8) | 0.623 / 0.747 / 0.647 | 47% / 46%   | 22% / 46%                        |
 | 3    | 15   | 0.5.0       | defaults (`textNameConsensus` 0.8) | 0.623 / 0.747 / 0.647 | 51% / 50%   | 25% / 51%                        |
+| 1    | 16   | 0.6.0       | defaults (`minConfidence` 0.6)     | 0.660 / 0.715 / 0.645 | 53% / 51%   | 40% / 63% (50 High, 64% matched) |
+
+Task 16's look 1 (2026-12-06) was one run, made after all tuning: engine 0.5.0 (`main`) as the
+before, the 0.6.0 working tree with `minConfidence` 0, and the same with the cuts 0.6, 0.65 and
+0.7. The cut 0.6, chosen beforehand as the Medium band's floor, became the default afterwards; the
+row shows it. Nothing was changed after the look, so 0.6.0 is the looked-at engine.
 
 Look 2 showed the first text-naming draft losing names. Three general causes were fixed before
 look 3, each checked on the tuning pages first: a landmark is titled by its heading only when it

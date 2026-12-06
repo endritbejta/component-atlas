@@ -50,6 +50,18 @@ export const isLandmark = (node: NodeRecord): boolean =>
   (!NAMED_LANDMARK_ROLES.has(node.role) || (node.attrs['aria-label'] ?? '').trim() !== '');
 
 /**
+ * The page's main content area. ARIA makes it a landmark, but it is not a
+ * region a site reuses: there is one per page and it holds the components
+ * rather than being one (plan §6.4 lists header, footer, nav, aside, form
+ * and dialog). Naming still reads it as the context around its contents.
+ */
+const CONTENT_AREA_ROLES: ReadonlySet<string> = new Set(['main']);
+
+/** A landmark the inventory lists as a component even when it occurs once: every landmark but the content area. */
+export const isRegionLandmark = (node: NodeRecord): boolean =>
+  isLandmark(node) && !CONTENT_AREA_ROLES.has(node.role ?? '');
+
+/**
  * Buttons, inputs, tabs, menu items and so on; links only when they are laid
  * out as a box or wrap other elements ("styled link", plan §6.4), so that
  * inline links in running text do not become components.
@@ -74,7 +86,7 @@ const SEMANTIC_TAGS: ReadonlySet<string> = new Set([
   'dialog',
 ]);
 
-const isSemantic = (node: NodeRecord): boolean => SEMANTIC_TAGS.has(node.tag) || isLandmark(node);
+const isSemantic = (node: NodeRecord): boolean => SEMANTIC_TAGS.has(node.tag) || isRegionLandmark(node);
 
 const isCustomElement = (node: NodeRecord): boolean => node.tag.includes('-');
 
@@ -168,7 +180,7 @@ export const REJECTION_RULES: readonly RejectionRule[] = [
   {
     reason: 'too_large',
     rejects: ({ node, subtreeSize }, settings) =>
-      subtreeSize > settings.maxCandidateSubtreeSize && !isLandmark(node),
+      subtreeSize > settings.maxCandidateSubtreeSize && !isRegionLandmark(node),
   },
   {
     reason: 'plain_text',
