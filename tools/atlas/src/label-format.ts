@@ -1,5 +1,6 @@
 import type { Snapshot } from '@component-atlas/schema';
-import type { PageLabelCheck } from './check-labels-run';
+import { checkFails, type PageLabelCheck } from './check-labels-run';
+import type { LabelDiff } from './label-diff';
 import { selectorHint } from './selector';
 
 /**
@@ -33,13 +34,16 @@ export function formatLabelChecks(checks: readonly PageLabelCheck[]): string {
       lines.push(`✗ ${check.slug} (${corpus}): ${check.invalid}`);
       continue;
     }
-    const mark = check.problems.length === 0 ? '✓' : '✗';
+    const mark = checkFails(check) ? '✗' : '✓';
     lines.push(
-      `${mark} ${check.slug} (${corpus}): ${check.components} components, ${check.instances} instances`,
+      `${mark} ${check.slug} (${corpus}): ${check.components} components, ${check.instances} instances` +
+        (check.diff === null ? '' : `; ${formatDiff(check.diff)}`),
     );
     for (const problem of check.problems) lines.push(`    ${problem.component}: ${problem.message}`);
+    for (const violation of check.diff?.violations ?? [])
+      lines.push(`    not additive: ${violation.message}`);
   }
-  const failing = checks.filter((check) => check.invalid !== null || check.problems.length > 0).length;
+  const failing = checks.filter(checkFails).length;
   lines.push(
     '',
     failing === 0
@@ -47,4 +51,14 @@ export function formatLabelChecks(checks: readonly PageLabelCheck[]): string {
       : `${failing} of ${checks.length} labels files fail.`,
   );
   return `${lines.join('\n')}\n`;
+}
+
+/** `+2 components (add-to-cart-button, table-row), button +3 instances`, or `unchanged`. */
+function formatDiff({ added, grown }: LabelDiff): string {
+  const parts: string[] = [];
+  if (added.length > 0)
+    parts.push(`+${added.length} component${added.length === 1 ? '' : 's'} (${added.join(', ')})`);
+  for (const { id, instances } of grown)
+    parts.push(`${id} +${instances} instance${instances === 1 ? '' : 's'}`);
+  return parts.length === 0 ? 'unchanged' : parts.join(', ');
 }

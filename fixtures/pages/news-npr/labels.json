@@ -175,6 +175,22 @@
       "category": "navigation",
       "instances": [2603, 2605, 2607, 2609, 2611, 2616, 2618, 2620, 2622, 2624, 2626, 2628, 2630, 2635, 2637, 2639, 2641, 2643, 2645, 2650, 2652, 2654, 2656, 2658, 2662, 2664, 2666, 2668, 2670],
       "notes": "Draft: li.npr-footer__item"
+    },
+    {
+      "id": "toggle-caption-button",
+      "name": "ToggleCaptionButton",
+      "synonyms": ["CaptionButton", "CaptionToggle", "IconButton"],
+      "category": "control",
+      "instances": [128, 582, 638, 693, 715, 739, 803, 829, 882, 907, 929, 953, 997, 1030, 1085, 1171, 1281, 1336, 1360, 1832, 1888, 1965, 2021, 2076, 2131, 2177, 2232, 2256, 2482, 2506, 2580],
+      "notes": "Draft: button.toggle-caption. Task 17: the caption toggle on the image of PromoCards and FeaturedPromoCards"
+    },
+    {
+      "id": "play-video-button",
+      "name": "PlayVideoButton",
+      "synonyms": ["PlayButton", "IconButton"],
+      "category": "control",
+      "instances": [451, 463, 475, 487, 499, 511, 523, 535, 547],
+      "notes": "Draft: button.vertical-video-playlist__cta. Task 17: the play icon button in each ShortVideoCard"
     }
   ],
   "notes": "Draft from the screenshot (which stops at 10,000 px of 15,774) and the DOM; everything below is labelled from structure and classes, all instances included. NPR renders stories with one article.c-promo-card and names two presentations in its classes; they are labelled as two components (PromoCard for presentation-default, FeaturedPromoCard for presentation-media-focused) with the class name as a synonym. Within PromoCard, image position and size vary by slot and are treated as variants: the reviewer should decide whether the small text-only cards deserve their own component. Audio controls are labelled at the button level (listen, add to playlist, the round tool buttons), not as a wrapper. Left out: sponsor messages (aside.ad-wrap), the cookie banner, the station finder box, the JW video player chrome and the section title bars."

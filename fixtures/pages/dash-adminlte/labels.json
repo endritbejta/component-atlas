@@ -175,6 +175,46 @@
       "category": "layout",
       "instances": [549],
       "notes": "Draft: footer.main-footer"
+    },
+    {
+      "id": "more-info-link",
+      "name": "MoreInfoLink",
+      "synonyms": ["MoreInfoButton", "SmallBoxFooter", "CardFooterLink"],
+      "category": "control",
+      "instances": [194, 204, 213, 222],
+      "notes": "Draft: a.small-box-footer. Task 17: a link drawn as a full-width button bar at the foot of each StatBox"
+    },
+    {
+      "id": "checkbox",
+      "name": "Checkbox",
+      "synonyms": ["TodoCheckbox"],
+      "category": "form",
+      "instances": [349, 358, 367, 376, 385, 394],
+      "notes": "Draft: .todo-list .icheck-primary. Task 17: the checkbox in each TodoItem (icheck wrapper; the input itself is hidden)"
+    },
+    {
+      "id": "input",
+      "name": "Input",
+      "synonyms": ["TextInput", "TextField", "SearchInput"],
+      "category": "form",
+      "instances": [48, 324],
+      "notes": "Draft: .input-group input.form-control. Task 17: the text fields of both InputGroups (sidebar search, chat message)"
+    },
+    {
+      "id": "calendar-week-row",
+      "name": "CalendarWeekRow",
+      "synonyms": ["CalendarRow", "WeekRow", "TableRow"],
+      "category": "list-item",
+      "instances": [500, 508, 516, 524, 532, 540],
+      "notes": "Draft: .datepicker-days tbody tr. Task 17: table rows of the calendar, one per week"
+    },
+    {
+      "id": "calendar-nav-button",
+      "name": "CalendarNavButton",
+      "synonyms": ["PrevNextButton", "IconButton"],
+      "category": "control",
+      "instances": [486, 489],
+      "notes": "Draft: .datepicker-days thead th.prev, .datepicker-days thead th.next. Task 17: previous and next month arrows (clickable header cells)"
     }
   ],
   "notes": "Draft from the screenshot and DOM. The chat contacts pane is scrolled out of the card and not visible, so it is not labelled. Sidebar items below 900 px are in the DOM but cut from the fixed sidebar in the screenshot."

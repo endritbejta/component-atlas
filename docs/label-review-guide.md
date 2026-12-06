@@ -193,6 +193,28 @@ from the DOM.
 - **Check first:** the card families (StatCard, MiniStatCard, ChartCard, TableCard, PromoCard;
   PromoCard joins two different-looking cards) and TableRow, which joins the five tables' rows.
 
+## Pieces added by task 17 (labelling convention)
+
+Task 17 applied the user's convention (`docs/labelling.md`, "Pieces inside a component") to all
+24 drafts, additively: no existing component changed, which `pnpm atlas check-labels --against
+main` checks. Every new component's notes start with its selector and "Task 17:". 12 pages
+already followed the convention and are unchanged.
+
+| Page            | Added (instances)                                                                     | Check first                                                                                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| dash-adminlte   | MoreInfoLink (4), Checkbox (6), Input (2), CalendarWeekRow (6), CalendarNavButton (2) | Whether the calendar's week rows and arrows are worth labels. The knob inputs (`input.knob`) show a value and are left out, as are the drag handles (icons).        |
+| dash-tabler     | StatusDot (13), TableHeaderRow (4)                                                    | StatusDot joins the table-row dots, the activity unread dots and the header notification dot.                                                                       |
+| dash-vuestic    | TableHeaderRow (2)                                                                    |                                                                                                                                                                     |
+| docs-python     | TableRow (7), TableHeaderRow (2), SearchInput (2), SearchButton (2)                   | The built-in index table's single tall row is layout and left out; its header row is labelled.                                                                      |
+| news-bbc        | CategoryTag (17)                                                                      |                                                                                                                                                                     |
+| news-npr        | ToggleCaptionButton (31), PlayVideoButton (9)                                         |                                                                                                                                                                     |
+| news-techcrunch | CategoryTag (52)                                                                      | The plain "In Brief" label joins the linked category tags as a variant.                                                                                             |
+| news-verge      | GalleryArrow (2)                                                                      | Below 10,000 px, from the DOM.                                                                                                                                      |
+| saas-linear     | LabelChip (17), ModelTag (3), IconButton (21)                                         | IconButton joins ghost, round and tiny column buttons of the drawn app as size variants. Rows and chips under the code window (y ≈ 6,700) are covered and left out. |
+| saas-nuxt       | Badge (2), BundlerToggle (3)                                                          | Badge pairs the version badge and the "Nuxt 4.7 is out" pill, both green outlined.                                                                                  |
+| saas-stripe     | ExpressPayButton (2), Radio (5), RiskBadge (2)                                        | All inside the drawn checkout and Radar graphics.                                                                                                                   |
+| shop-gymshark   | PageLink (4)                                                                          | See the table below: the draft's Pagination note calls the page numbers hidden.                                                                                     |
+
 ## Suspected label errors found while tuning
 
 Found by task 12 while tuning the engine on the 14 tuning pages (engine 0.4.0). None of these
@@ -231,3 +253,14 @@ fitted; the labels are unchanged.
 | news-npr                   | CookieBanner, Modal                                                       | A consent banner (`region`) and a dialog, each once, unlabelled.                                                                                                                                              | Both are components a designer names; they count against the High match rate only.                                                 |
 | saas-linear                | IconButton2, PillButton, Button2, ActionButton, PropertyRow, CommentEntry | Controls and rows of the drawn app UI outside the labelled ProductSection instances.                                                                                                                          | Decide whether UI inside a product illustration is labelled.                                                                       |
 | saas-nuxt                  | Badge (3)                                                                 | Painted text badges, unlabelled.                                                                                                                                                                              | Badges are labelled on other pages.                                                                                                |
+
+### Found by task 17 (labelling convention)
+
+Found while applying the convention, from the DOM and screenshots. None of these labels was
+changed.
+
+| Page          | Component           | What looks wrong                                                                                                                                                                 | Why it matters                                                                                          |
+| ------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| shop-gymshark | Pagination (notes)  | The notes say its page numbers are visually hidden. Four are visible (1, 2, 3 and 17, 55 × 52 px); 13 more are collapsed into 1 px items. Task 17 labelled the four as PageLink. | The note misleads a reviewer; the engine predicts the 13 collapsed links too, as Buttons.               |
+| saas-supabase | (mock-ups)          | The draft treats all product mock-ups as illustrations, while saas-linear and saas-stripe label units inside theirs.                                                             | The convention follows each draft's depth (`docs/labelling.md`); one corpus-wide rule would be cleaner. |
+| dash-mui      | DataGrid header row | The grid's single column-header row is unlabelled; it is the only header row on the page, so the convention does not ask for it.                                                 | None now; it would join a TableHeaderRow if the page had a second table.                                |

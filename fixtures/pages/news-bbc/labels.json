@@ -119,6 +119,14 @@
       "category": "navigation",
       "instances": [922, 925, 928, 931, 934, 937, 940, 943, 946, 949, 952],
       "notes": "Draft: li.LegalLinksLIStyled"
+    },
+    {
+      "id": "category-tag",
+      "name": "CategoryTag",
+      "synonyms": ["Tag", "TopicTag", "MetadataTag"],
+      "category": "indicator",
+      "instances": [145, 165, 179, 193, 231, 249, 336, 356, 374, 392, 410, 446, 466, 484, 502, 520, 779],
+      "notes": "Draft: [class*=MetaDataTagStyled]. Task 17: the topic tag (World, Technology, Football) in the metadata line of story cards"
     }
   ],
   "notes": "Draft from the screenshot and DOM. The BBC names its card layouts after places (data-testid london/dundee/manchester/chester/cambridge); they are labelled as separate components with those names as synonyms. Ad slots render empty (0 px tall) and are left out, as is the one-off newsletter sign-up."

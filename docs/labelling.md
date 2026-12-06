@@ -21,12 +21,53 @@ and never to copy its groups: labels copied from the engine would score the engi
 - **Compositions of one primitive are labelled by composition.** A stat card and a chart card built
   on the same `Card` are two components, because a designer would ask for them by different names.
 - **Parts are not components.** The image, title, price and stock line of a product card belong to
-  the card. A part gets its own label only when it is a reusable component elsewhere too, such as
-  a button, a rating or a badge.
+  the card. The pieces listed under "Pieces inside a component" below are the exception: they are
+  components wherever they repeat.
 - **Typography is not a component.** Leave out headings, paragraphs, inline links and inline code.
 - **Single instances are welcome but optional.** Label a site header or a breadcrumb if it is
   clearly a component. A single instance never hurts B-cubed, but it helps the component-level
   matching.
+
+## Pieces inside a component
+
+Decided by the user in task 17 (2026-12-06), after task 16 found that most High-confidence
+components the drafts missed were pieces inside another component. These pieces are components of
+their own, labelled wherever they repeat, inside a card or not:
+
+| Piece                                  | Example in the corpus                                                                        |
+| -------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **Buttons**, icon buttons included     | AddToBasketButton in each product card (shop-books-toscrape), ToggleCaptionButton (news-npr) |
+| **Table rows**                         | TableRow (dash-tabler, docs-python), CalendarWeekRow (dash-adminlte)                         |
+| **Header rows** repeated across tables | TableHeaderRow, one per table (dash-tabler 4, dash-vuestic 2, docs-python 2)                 |
+| **Badges and status pills**            | StatusDot in table rows (dash-tabler), RiskBadge (saas-stripe)                               |
+| **Inputs**: checkboxes, radios, fields | the Checkbox in each TodoItem (dash-adminlte), SearchInput of QuickSearch (docs-python)      |
+| **Chips and category tags**            | CategoryTag in story cards (news-bbc, news-techcrunch), LabelChip (saas-linear)              |
+| **Links drawn as buttons**             | MoreInfoLink, the "More info" bar of each StatBox (dash-adminlte)                            |
+
+**Icons are parts**, not components: a decorative icon, an icon tile on a stat card or an inline
+glyph belongs to its parent. An icon the user clicks is an icon button, and so a button.
+
+Edge cases:
+
+- **A single button in a component** (one Send button in a chat card) is labelled only if it is
+  an instance of a button kind that repeats on the page; a one-off button whose kind appears
+  nowhere else stays unlabelled, as any other single instance may.
+- **Buttons that differ only in text or icon** ("Send" and "Add item", `+` and `⋯`) are one
+  component: the words are content, not a variant. Buttons that look different (a solid CTA and a
+  ghost icon button) are two, unless the site names them as one component with variants.
+- **A button that is the whole of its component** (the trigger row of an accordion item, the link
+  that is a sidebar row) is not labelled again: label the component's box once.
+- **Nested tables:** label the rows of each table; a row of the outer table and the rows of the
+  table inside it are different nodes and may be different components. A table drawn for layout
+  (docs-python's built-in index, one tall row in four columns) has no repeated rows to label; its
+  header row still counts when other tables' header rows are labelled.
+- **Grids drawn as tables** (a calendar) are tables: label the week rows.
+- **Product mock-ups** follow the depth the page's draft already chose: where it labels the drawn
+  app's units (saas-linear, saas-stripe), the pieces above are labelled inside them too; where it
+  treats mock-ups as illustrations (saas-supabase), they stay unlabelled. UI painted into an image
+  (saas-tailwindcss' dark-mode demo) is not in the DOM and cannot be labelled.
+- **Collapsed or off-canvas copies** (gymshark's 1 px page links, allbirds' off-canvas menu) are
+  not labelled, as for any hidden node.
 
 ## Which node to label
 
@@ -65,10 +106,23 @@ It prints the matching ids, ready for `instances`, and one line per match with i
 path and text, to check against the screenshot. It never runs the engine. Record the selector in
 the component's `notes` (`Draft: tr.athing`), so a reviewer can re-run it.
 
+`pnpm atlas add-component` does both steps at once: it resolves the selector the same way, writes
+the component with the selector in its notes, and refuses, writing nothing, anything
+`check-labels` would flag on the new nodes or any node another component already has:
+
+```bash
+pnpm atlas add-component fixtures/pages/news-npr 'button.toggle-caption' \
+  --id toggle-caption-button --name ToggleCaptionButton --category control --synonym IconButton
+```
+
+`--nodes 12,40` pins ids where no selector fits, `--unlabelled-only` lets a broad selector skip
+nodes already labelled, `--extend <id>` adds instances to an existing component (appending to its
+notes), and `--notes` says why.
+
 ## Checking labels
 
 ```bash
-pnpm atlas check-labels [--page <slug>]
+pnpm atlas check-labels [--page <slug>] [--against <git-ref>]
 ```
 
 Checks every `labels.json` under `fixtures/pages` (in the eval corpus or not) and exits 1 on a
@@ -77,6 +131,12 @@ snapshot hash, it flags labelled nodes that are inside a hidden menu or dialog, 
 lie above or left of the page (`sr-only`, parked slides), or share their box with a labelled
 ancestor (a wrapper and its only child labelled twice). A corpus page without labels fails too.
 `pnpm test:unit` runs the same check over the committed corpus.
+
+`--against main` also diffs each page with its labels at that ref and fails any change that is
+not an addition: a component removed or renamed (its id gone), its name, synonyms or category
+changed, an instance dropped, its notes or the page notes rewritten rather than extended, or the
+status, reviewer or snapshot changed. Use it whenever a change may only add labels, as task 17's
+convention did; a review that fixes labels is not additive and does not use it.
 
 ## Reviewing the draft labels
 
@@ -142,17 +202,25 @@ Look at them at most three times per piece of work, and log every look here with
 version and settings. `pnpm atlas eval --split fresh-held-out` shows only them; a plain
 `pnpm atlas eval` shows them too, so it counts as a look.
 
-| Look | Task | Engine      | Settings                           | macro P / R / F1      | names µ / M | High: names all / matched        |
-| ---- | ---- | ----------- | ---------------------------------- | --------------------- | ----------- | -------------------------------- |
-| 1    | 15   | 0.4.0       | defaults                           | 0.623 / 0.747 / 0.647 | 49% / 48%   | 23% / 49% (77 High, 48% matched) |
-| 2    | 15   | 0.5.0 draft | defaults (`textNameConsensus` 0.8) | 0.623 / 0.747 / 0.647 | 47% / 46%   | 22% / 46%                        |
-| 3    | 15   | 0.5.0       | defaults (`textNameConsensus` 0.8) | 0.623 / 0.747 / 0.647 | 51% / 50%   | 25% / 51%                        |
-| 1    | 16   | 0.6.0       | defaults (`minConfidence` 0.6)     | 0.660 / 0.715 / 0.645 | 53% / 51%   | 40% / 63% (50 High, 64% matched) |
+| Look | Task | Engine      | Settings                                     | macro P / R / F1      | names µ / M | High: names all / matched        |
+| ---- | ---- | ----------- | -------------------------------------------- | --------------------- | ----------- | -------------------------------- |
+| 1    | 15   | 0.4.0       | defaults                                     | 0.623 / 0.747 / 0.647 | 49% / 48%   | 23% / 49% (77 High, 48% matched) |
+| 2    | 15   | 0.5.0 draft | defaults (`textNameConsensus` 0.8)           | 0.623 / 0.747 / 0.647 | 47% / 46%   | 22% / 46%                        |
+| 3    | 15   | 0.5.0       | defaults (`textNameConsensus` 0.8)           | 0.623 / 0.747 / 0.647 | 51% / 50%   | 25% / 51%                        |
+| 1    | 16   | 0.6.0       | defaults (`minConfidence` 0.6)               | 0.660 / 0.715 / 0.645 | 53% / 51%   | 40% / 63% (50 High, 64% matched) |
+| –    | 17   | 0.6.0       | defaults; re-measure after convention change | 0.661 / 0.710 / 0.640 | 53% / 51%   | 40% / 63% (50 High, 64% matched) |
 
 Task 16's look 1 (2026-12-06) was one run, made after all tuning: engine 0.5.0 (`main`) as the
 before, the 0.6.0 working tree with `minConfidence` 0, and the same with the cuts 0.6, 0.65 and
 0.7. The cut 0.6, chosen beforehand as the Medium band's floor, became the default afterwards; the
 row shows it. Nothing was changed after the look, so 0.6.0 is the looked-at engine.
+
+Task 17's row is not a tuning look: no engine change followed it. It is the re-measure after the
+labelling convention change (2026-12-06), one `pnpm atlas eval` on `main`'s labels and one on the
+new labels, both after all labelling, with engine 0.6.0 unchanged. Of the four fresh pages only
+news-verge (GalleryArrow) and dash-tabler (StatusDot, TableHeaderRow) gained labels. The same two
+runs were the held-out set's re-measure: 0.723 / 0.795 / 0.738 before, 0.748 / 0.781 / 0.751 after
+(news-techcrunch gained CategoryTag). The baseline was then re-recorded on all 24 pages.
 
 Look 2 showed the first text-naming draft losing names. Three general causes were fixed before
 look 3, each checked on the tuning pages first: a landmark is titled by its heading only when it

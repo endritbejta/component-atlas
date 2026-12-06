@@ -3,6 +3,7 @@ import { parseArgs } from 'node:util';
 import { DEFAULT_SETTINGS, type EngineSettings } from '@component-atlas/engine';
 import { EVAL_SPLITS, type EvalSplit } from '@component-atlas/schema';
 import { DEFAULT_PAGES_DIR } from './fixtures';
+import { parseAddComponent, type AddComponentCommand } from './add-component-args';
 import { AtlasError } from './errors';
 
 export const USAGE = `Usage:
@@ -13,7 +14,14 @@ export const USAGE = `Usage:
                                                   detection metrics against labels; exits 1 on regression
   pnpm atlas schema [--write]   checks (or rewrites) the export's published JSON Schema; exits 1 when it drifted
   pnpm atlas select <fixture-dir> <css-selector>   snapshot nodes a selector matches, for writing labels
-  pnpm atlas check-labels [--page <slug>]   checks every labels.json against its snapshot; exits 1 on a problem`;
+  pnpm atlas check-labels [--page <slug>] [--against <git-ref>]
+                                                  checks every labels.json against its snapshot, and with --against
+                                                  that it only adds to the labels at that ref; exits 1 on a problem
+  pnpm atlas add-component <fixture-dir> (<css-selector> | --nodes <id,id,...>)
+      (--id <kebab-id> --name <Name> --category <category> [--synonym <Name>]... | --extend <id>)
+      [--notes <text>] [--unlabelled-only]
+                                                  adds a component (or instances to one) to labels.json, refusing
+                                                  anything check-labels would flag`;
 
 /** Fixtures to read: one directory, or every fixture under a pages directory. */
 export type FixtureSelection = { kind: 'one'; dir: string } | { kind: 'all'; pagesDir: string };
@@ -32,13 +40,16 @@ export type Command =
     }
   | { kind: 'schema'; write: boolean }
   | { kind: 'select'; dir: string; selector: string }
-  | { kind: 'check-labels'; page: string | undefined };
+  | { kind: 'check-labels'; page: string | undefined; against: string | undefined }
+  | AddComponentCommand;
 
 const DEFAULT_TOP = { report: 30, classes: 40 } as const;
 const DEFAULT_REPEAT = 5;
 
 /** Parses `pnpm atlas` arguments. Relative paths resolve against `cwd`. */
 export function parseCommand(argv: readonly string[], cwd: string): Command {
+  // Its own flags (`--name`, `--id`…) mean nothing to the other verbs, so it parses apart.
+  if (argv[0] === 'add-component') return parseAddComponent(argv.slice(1), cwd);
   let parsed;
   try {
     parsed = parseArgs({
@@ -54,6 +65,7 @@ export function parseCommand(argv: readonly string[], cwd: string): Command {
         'update-baseline': { type: 'boolean', default: false },
         set: { type: 'string', multiple: true },
         write: { type: 'boolean', default: false },
+        against: { type: 'string' },
       },
     });
   } catch (error) {
@@ -67,7 +79,9 @@ export function parseCommand(argv: readonly string[], cwd: string): Command {
     const stray =
       values.all ||
       values['update-baseline'] ||
-      [values.pages, values.top, values.repeat, values.page, values.set].some((value) => value !== undefined);
+      [values.pages, values.top, values.repeat, values.page, values.set, values.against].some(
+        (value) => value !== undefined,
+      );
     if (dir !== undefined || stray) throw new AtlasError('bad_args', 'schema takes only --write');
     return { kind: 'schema', write: values.write };
   }
@@ -82,9 +96,10 @@ export function parseCommand(argv: readonly string[], cwd: string): Command {
       values.set,
     ].some((value) => value !== undefined);
     if (stray || values['update-baseline'])
-      throw new AtlasError('bad_args', 'check-labels takes only --page <slug>');
-    return { kind: 'check-labels', page: values.page };
+      throw new AtlasError('bad_args', 'check-labels takes only --page <slug> and --against <git-ref>');
+    return { kind: 'check-labels', page: values.page, against: values.against };
   }
+  if (values.against !== undefined) throw new AtlasError('bad_args', '--against works with check-labels');
   if (verb === 'eval') {
     // The eval corpus manifest names the pages; directories and report flags do not apply.
     const stray = [dir, values.all ? '--all' : undefined, values.pages, values.top, values.repeat].some(
@@ -120,7 +135,7 @@ export function parseCommand(argv: readonly string[], cwd: string): Command {
   if (verb !== 'report' && verb !== 'classes')
     throw new AtlasError(
       'bad_args',
-      'expected `report`, `classes`, `eval`, `schema`, `select` or `check-labels`',
+      'expected `report`, `classes`, `eval`, `schema`, `select`, `check-labels` or `add-component`',
     );
   if (values.all === (dir !== undefined)) {
     throw new AtlasError('bad_args', 'give either a fixture directory or --all');

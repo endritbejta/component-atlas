@@ -14,6 +14,19 @@ describe('checkLabelFiles on the committed corpus', () => {
   });
 });
 
+describe('checkLabelFiles against a git ref', () => {
+  it('diffs each page against its committed labels', async () => {
+    const [check] = await checkLabelFiles({ page: 'news-hn', against: 'HEAD' });
+    expect(check?.diff?.violations).toEqual([]);
+  });
+
+  it('refuses a ref that names no commit', async () => {
+    await expect(checkLabelFiles({ page: 'news-hn', against: 'no-such-ref-x' })).rejects.toThrow(
+      /names no commit/,
+    );
+  });
+});
+
 describe('checkLabelFiles on scratch fixtures', () => {
   let root: string;
   let pagesDir: string;

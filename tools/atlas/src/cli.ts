@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { analyzeSnapshot, EngineError } from '@component-atlas/engine';
 import { EvalError, formatEvalReport } from '@component-atlas/eval';
+import { addComponent } from './add-component-run';
 import { USAGE, parseCommand, type Command, type FixtureSelection } from './args';
 import { classCensus, formatClassCensus } from './class-census';
 import { AtlasError } from './errors';
@@ -63,10 +64,21 @@ async function runSelectCommand({ dir, selector }: Extract<Command, { kind: 'sel
 }
 
 /** A problem exits 1, so the check can gate like the eval does. */
-async function runCheckLabelsCommand({ page }: Extract<Command, { kind: 'check-labels' }>): Promise<void> {
-  const checks = await checkLabelFiles({ page });
+async function runCheckLabelsCommand({
+  page,
+  against,
+}: Extract<Command, { kind: 'check-labels' }>): Promise<void> {
+  const checks = await checkLabelFiles({ page, against });
   process.stdout.write(formatLabelChecks(checks));
   if (hasFailures(checks)) process.exitCode = 1;
+}
+
+/** Prints what was added the way `select` prints a match, to check against the screenshot. */
+async function runAddComponentCommand(command: Extract<Command, { kind: 'add-component' }>): Promise<void> {
+  const { added, snapshot } = await addComponent(command);
+  const verb = command.target.kind === 'new' ? 'Added' : 'Extended';
+  process.stdout.write(`${verb} ${command.target.id} in ${path.basename(command.dir)}: `);
+  process.stdout.write(formatSelection(snapshot, 'the new instances', added));
 }
 
 async function run(command: Command): Promise<void> {
@@ -74,6 +86,7 @@ async function run(command: Command): Promise<void> {
   if (command.kind === 'schema') return runSchemaCommand(command);
   if (command.kind === 'select') return runSelectCommand(command);
   if (command.kind === 'check-labels') return runCheckLabelsCommand(command);
+  if (command.kind === 'add-component') return runAddComponentCommand(command);
   const fixtures = await loadSelection(command.target);
   switch (command.kind) {
     case 'report': {
