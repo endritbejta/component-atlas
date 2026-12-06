@@ -35,7 +35,7 @@ export interface PartsResult {
  * top-level ancestor, so the inventory lists only reusable units.
  *
  * The boundary, what stays top-level:
- * - Landmarks, always.
+ * - Landmarks, unless they sit inside another landmark (see `enclosingLandmark`).
  * - Genuinely standalone reuse: X also appears outside Y often enough to fail
  *   the containment share.
  * - Repeated children: several X per Y (nav items in a nav) are list items,
@@ -56,7 +56,9 @@ export function assignParts(
 ): PartsResult {
   const nesting = new Nesting(clusters, logical);
   const parentOf = clusters.map((cluster, index) =>
-    cluster.landmark ? -1 : directParent(index, cluster, nesting, containment),
+    cluster.landmark
+      ? enclosingLandmark(index, cluster, clusters, nesting, containment)
+      : directParent(index, cluster, nesting, containment),
   );
 
   const topOf = (index: number): number => {
@@ -159,4 +161,33 @@ function qualifies(cluster: PartsInput, tally: Tally, total: number, containment
   if (share(solitary) < containment) return false;
   if (share(tally.fits.framed) >= containment) return false;
   return !cluster.atomic || share(tally.fits.whole) >= containment;
+}
+
+/**
+ * The landmark cluster that encloses at least `containment` of a landmark's
+ * instances, or −1. A landmark inside another is a region of it: the
+ * header's navigation, the search box in a nav, the table of contents' list
+ * inside its aside. The page reuses the outer region; listing both would
+ * report the header twice, once as itself and once as its menu. A landmark
+ * inside an ordinary component (a nav in a card) stays top-level.
+ */
+function enclosingLandmark(
+  index: number,
+  cluster: PartsInput,
+  clusters: readonly PartsInput[],
+  nesting: Nesting,
+  containment: number,
+): number {
+  const total = cluster.instances.length;
+  if (total === 0) return -1;
+  const inside = new Map<number, number>();
+  for (const node of cluster.instances) {
+    const host = nesting.hostsOf(node).find((h) => h.owner !== index && clusters[h.owner]?.landmark);
+    if (host) inside.set(host.owner, (inside.get(host.owner) ?? 0) + 1);
+  }
+  let best = -1;
+  let bestCount = 0;
+  // Map order is insertion order, so a tie keeps the landmark met first.
+  for (const [owner, count] of inside) if (count > bestCount) [best, bestCount] = [owner, count];
+  return bestCount / total >= containment ? best : -1;
 }

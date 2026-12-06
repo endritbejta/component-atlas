@@ -17,8 +17,8 @@ const names = (claims: readonly NameClaim[]) => resolveNameCollisions(claims).ma
 describe('resolveNameCollisions', () => {
   it('leaves distinct names alone', () => {
     expect(resolveNameCollisions([claim('a', 'Button'), claim('b', 'Card')])).toEqual([
-      { name: 'Button', qualifier: null },
-      { name: 'Card', qualifier: null },
+      { name: 'Button', qualifier: null, distinction: 'sole' },
+      { name: 'Card', qualifier: null, distinction: 'sole' },
     ]);
   });
 
@@ -28,8 +28,8 @@ describe('resolveNameCollisions', () => {
       claim('b', 'Button', { instanceCount: 9 }),
     ]);
     expect(result).toEqual([
-      { name: 'FooterButton', qualifier: 'in contentinfo' },
-      { name: 'Button', qualifier: null },
+      { name: 'FooterButton', qualifier: 'in contentinfo', distinction: 'qualified' },
+      { name: 'Button', qualifier: null, distinction: 'sole' },
     ]);
   });
 
@@ -38,7 +38,11 @@ describe('resolveNameCollisions', () => {
       claim('a', 'Card', { instanceCount: 9, classTokens: ['card'] }),
       claim('b', 'Card', { instanceCount: 2, classTokens: ['card', 'card-compact'] }),
     ]);
-    expect(result[1]).toEqual({ name: 'CardCompactCard', qualifier: 'class "card-compact"' });
+    expect(result[1]).toEqual({
+      name: 'CardCompactCard',
+      qualifier: 'class "card-compact"',
+      distinction: 'qualified',
+    });
   });
 
   it('uses a token that already ends with the base name as the whole name', () => {
@@ -113,7 +117,7 @@ describe('identifiers', () => {
       claim('a', 'Card', { instanceCount: 9, traits: ['Text'] }),
       claim('b', 'Card', { traits: ['Link', 'Image'] }),
     ]);
-    expect(result[1]).toEqual({ name: 'LinkCard', qualifier: 'shows link' });
+    expect(result[1]).toEqual({ name: 'LinkCard', qualifier: 'shows link', distinction: 'qualified' });
   });
 
   it('qualifies by size when the content does not tell them apart', () => {
@@ -123,8 +127,8 @@ describe('identifiers', () => {
       claim('c', 'Card', { area: 40 }),
     ]);
     expect(result.slice(1)).toEqual([
-      { name: 'LargeCard', qualifier: 'larger' },
-      { name: 'SmallCard', qualifier: 'smaller' },
+      { name: 'LargeCard', qualifier: 'larger', distinction: 'qualified' },
+      { name: 'SmallCard', qualifier: 'smaller', distinction: 'qualified' },
     ]);
   });
 
@@ -135,9 +139,9 @@ describe('identifiers', () => {
       claim('c', 'Button', { instanceCount: 2 }),
     ]);
     expect(result).toEqual([
-      { name: 'Button', qualifier: null },
-      { name: 'FilterButton', qualifier: 'label "filter"' },
-      { name: 'Button2', qualifier: '#2' },
+      { name: 'Button', qualifier: null, distinction: 'sole' },
+      { name: 'FilterButton', qualifier: 'label "filter"', distinction: 'qualified' },
+      { name: 'Button2', qualifier: '#2', distinction: 'ordinal' },
     ]);
   });
 

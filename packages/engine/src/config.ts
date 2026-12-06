@@ -13,9 +13,11 @@ import { EngineError } from './errors';
  * candidate rules; optional-part variants; namespaces, logos and
  * evidence-based collision qualifiers in naming. 0.5: names from the text
  * instances agree on (control labels, landmark labels) and text collision
- * qualifiers.
+ * qualifiers. 0.6: confidence that predicts a real component (`standalone`,
+ * collision-aware `semantic`), nested landmarks as parts, the main content
+ * area left out, and `minConfidence`.
  */
-export const ENGINE_VERSION = '0.5.0';
+export const ENGINE_VERSION = '0.6.0';
 
 // --- Tunable thresholds (plan §6.2, §6.4–6.8) -----------------------------------
 
@@ -58,6 +60,12 @@ export interface EngineSettings {
    * it. Lower lets one instance's content become the name; 1 needs all.
    */
   readonly textNameConsensus: number;
+  /**
+   * Components scored below this confidence are left out of the inventory;
+   * 0 keeps every one. A cut trades recall for precision (docs/mvp-checklist.md
+   * item 2 has the curve).
+   */
+  readonly minConfidence: number;
 }
 
 export const DEFAULT_SETTINGS: EngineSettings = {
@@ -79,6 +87,11 @@ export const DEFAULT_SETTINGS: EngineSettings = {
   partContainment: 0.8,
   // Four of five: a "Learn more" link set with one "Learn more about pricing" still agrees.
   textNameConsensus: 0.8,
+  // The Medium band's floor (CONFIDENCE_MEDIUM): Low means "not a component". On draft labels 1
+  // of the 24 pages' 121 Low components matched a labelled one, and leaving them out raised
+  // precision on all three splits (task 16: tuning 0.766 → 0.796, held-out 0.682 → 0.723,
+  // fresh held-out 0.621 → 0.660) with recall at 0.70 or more.
+  minConfidence: 0.6,
 };
 
 /** How a setting is checked: a count is a non-negative integer, a weight a non-negative number, a ratio in [0, 1]. */
@@ -99,6 +112,7 @@ const SETTING_KINDS: Readonly<Record<keyof EngineSettings, SettingKind>> = {
   mergeThreshold: 'ratio',
   partContainment: 'ratio',
   textNameConsensus: 'ratio',
+  minConfidence: 'ratio',
 };
 
 const SETTING_CHECKS: Readonly<Record<SettingKind, { test: (value: number) => boolean; expected: string }>> =
@@ -194,13 +208,22 @@ export const COLOUR_DELTA_E_DIFFERENT = 25;
 
 // --- Confidence (plan §6.8) -------------------------------------------------------
 
-/** Weights of the confidence inputs (plan §6.8). `semantic` is the strength of the naming rule that fired. */
+/**
+ * Weights of the confidence inputs (plan §6.8); they sum to 1. The plan's
+ * starting priors gave cohesion 0.35, but clusters merge only above
+ * `mergeThreshold`, so nearly every component's cohesion is 0.95–1 and it
+ * cannot tell a real component from noise. Task 16 moved that weight to
+ * `standalone`, the share of instances that are not a lone piece of another
+ * component: on the tuning pages, 2 of the 64 components with standalone
+ * below 0.5 match a labelled component, against 135 of 343 at 1.
+ */
 export const CONFIDENCE_WEIGHTS = {
-  cohesion: 0.35,
+  cohesion: 0.1,
   support: 0.2,
   separation: 0.2,
   semantic: 0.15,
   consistency: 0.1,
+  standalone: 0.25,
 } as const;
 
 /** Lower bounds of the High and Medium bands. */

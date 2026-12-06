@@ -97,6 +97,19 @@ describe('parts rule', () => {
     expect(components.filter((c) => c.landmark).map((c) => c.role)).toEqual(['navigation']);
   });
 
+  it('folds a landmark inside another landmark into it: the header’s navigation', () => {
+    const nav = el(
+      'nav',
+      { role: 'navigation' },
+      el('a', { role: 'link', text: 'More' }),
+      el('a', { role: 'link', text: 'Less' }),
+    );
+    const { components } = analyse(el('header', { role: 'banner' }, nav), ...times(2, card(price)));
+    const header = components.find((c) => c.role === 'banner');
+    expect(header?.parts.map((p) => p.role)).toEqual(['navigation']);
+    expect(components.some((c) => c.role === 'navigation')).toBe(false);
+  });
+
   it('keeps an atomic control top-level even once per card', () => {
     const { components } = analyse(...times(3, card(price, button)));
     expect(topLevel(components)).toContain('button');

@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { DEFAULT_SETTINGS, type EngineSettings } from '@component-atlas/engine';
 import { EVAL_SPLITS, type EvalSplit } from '@component-atlas/schema';
 import { DEFAULT_PAGES_DIR } from './fixtures';
 import { AtlasError } from './errors';
@@ -8,7 +9,8 @@ export const USAGE = `Usage:
   pnpm atlas report <fixture-dir> [--top 30]      atoms of one page
   pnpm atlas report --all [--pages <dir>] [--repeat 5]   one line per page, median engine time
   pnpm atlas classes <fixture-dir> | --all [--pages <dir>] [--top 40]   how class names are normalised
-  pnpm atlas eval [--page <slug> | --split tuning|held-out|fresh-held-out] [--update-baseline]   detection metrics against labels; exits 1 on regression
+  pnpm atlas eval [--page <slug> | --split tuning|held-out|fresh-held-out] [--set <setting>=<value>]... [--update-baseline]
+                                                  detection metrics against labels; exits 1 on regression
   pnpm atlas schema [--write]   checks (or rewrites) the export's published JSON Schema; exits 1 when it drifted
   pnpm atlas select <fixture-dir> <css-selector>   snapshot nodes a selector matches, for writing labels
   pnpm atlas check-labels [--page <slug>]   checks every labels.json against its snapshot; exits 1 on a problem`;
@@ -20,7 +22,14 @@ export type Command =
   | { kind: 'report'; target: { kind: 'one'; dir: string }; top: number }
   | { kind: 'summary'; target: { kind: 'all'; pagesDir: string }; repeat: number }
   | { kind: 'classes'; target: FixtureSelection; top: number }
-  | { kind: 'eval'; page: string | undefined; split: EvalSplit | undefined; updateBaseline: boolean }
+  | {
+      kind: 'eval';
+      page: string | undefined;
+      split: EvalSplit | undefined;
+      /** Engine settings overrides (`--set minConfidence=0.78`), for sweeps; empty for the default engine. */
+      settings: Partial<EngineSettings>;
+      updateBaseline: boolean;
+    }
   | { kind: 'schema'; write: boolean }
   | { kind: 'select'; dir: string; selector: string }
   | { kind: 'check-labels'; page: string | undefined };
@@ -43,6 +52,7 @@ export function parseCommand(argv: readonly string[], cwd: string): Command {
         page: { type: 'string' },
         split: { type: 'string' },
         'update-baseline': { type: 'boolean', default: false },
+        set: { type: 'string', multiple: true },
         write: { type: 'boolean', default: false },
       },
     });
@@ -57,15 +67,20 @@ export function parseCommand(argv: readonly string[], cwd: string): Command {
     const stray =
       values.all ||
       values['update-baseline'] ||
-      [values.pages, values.top, values.repeat, values.page].some((value) => value !== undefined);
+      [values.pages, values.top, values.repeat, values.page, values.set].some((value) => value !== undefined);
     if (dir !== undefined || stray) throw new AtlasError('bad_args', 'schema takes only --write');
     return { kind: 'schema', write: values.write };
   }
   if (values.write) throw new AtlasError('bad_args', '--write works with schema');
   if (verb === 'check-labels') {
-    const stray = [dir, values.all ? '--all' : undefined, values.pages, values.top, values.repeat].some(
-      (value) => value !== undefined,
-    );
+    const stray = [
+      dir,
+      values.all ? '--all' : undefined,
+      values.pages,
+      values.top,
+      values.repeat,
+      values.set,
+    ].some((value) => value !== undefined);
     if (stray || values['update-baseline'])
       throw new AtlasError('bad_args', 'check-labels takes only --page <slug>');
     return { kind: 'check-labels', page: values.page };
@@ -78,19 +93,29 @@ export function parseCommand(argv: readonly string[], cwd: string): Command {
     if (stray)
       throw new AtlasError(
         'bad_args',
-        'eval takes only --page <slug>, --split <split> and --update-baseline',
+        'eval takes only --page <slug>, --split <split>, --set <setting>=<value> and --update-baseline',
       );
     if (values.page !== undefined && values.split !== undefined)
       throw new AtlasError('bad_args', 'give either --page or --split');
+    const settings = settingOverrides(values.set ?? []);
+    // The baseline records the default engine; a sweep's scores would mislead the regression rule.
+    if (values['update-baseline'] && Object.keys(settings).length > 0)
+      throw new AtlasError('bad_args', '--update-baseline records the default settings: drop --set');
     return {
       kind: 'eval',
       page: values.page,
       split: values.split === undefined ? undefined : evalSplit(values.split),
+      settings,
       updateBaseline: values['update-baseline'],
     };
   }
-  if (values.page !== undefined || values.split !== undefined || values['update-baseline']) {
-    throw new AtlasError('bad_args', '--page, --split and --update-baseline work with eval');
+  if (
+    values.page !== undefined ||
+    values.split !== undefined ||
+    values.set !== undefined ||
+    values['update-baseline']
+  ) {
+    throw new AtlasError('bad_args', '--page, --split, --set and --update-baseline work with eval');
   }
   if (verb !== 'report' && verb !== 'classes')
     throw new AtlasError(
@@ -127,6 +152,30 @@ function parseSelect(positionals: readonly string[], values: Record<string, unkn
     throw new AtlasError('bad_args', 'select takes a fixture directory and one quoted CSS selector');
   }
   return { kind: 'select', dir: path.resolve(cwd, dir), selector };
+}
+
+const isSettingName = (name: string): name is keyof EngineSettings => Object.hasOwn(DEFAULT_SETTINGS, name);
+
+/**
+ * `name=value` pairs as engine settings overrides. Names and numbers are
+ * checked here; whether a value is in range is the engine's call
+ * (`resolveSettings`), so the two can never disagree.
+ */
+function settingOverrides(pairs: readonly string[]): Partial<EngineSettings> {
+  const overrides: Partial<Record<keyof EngineSettings, number>> = {};
+  for (const pair of pairs) {
+    const [name = '', raw, ...rest] = pair.split('=');
+    if (raw === undefined || rest.length > 0 || raw.trim() === '')
+      throw new AtlasError('bad_args', `--set takes <setting>=<value>, got "${pair}"`);
+    if (!isSettingName(name))
+      throw new AtlasError('bad_args', `--set: no engine setting "${name}" (see EngineSettings)`);
+    if (name in overrides) throw new AtlasError('bad_args', `--set: ${name} is set twice`);
+    const value = Number(raw);
+    if (!Number.isFinite(value))
+      throw new AtlasError('bad_args', `--set: ${name} must be a number, got "${raw}"`);
+    overrides[name] = value;
+  }
+  return overrides;
 }
 
 const isEvalSplit = (value: string): value is EvalSplit => (EVAL_SPLITS as readonly string[]).includes(value);

@@ -25,7 +25,10 @@ const median = (values: readonly number[]): number => {
 
 /** A regression exits 1, like any other failure, so a CI step can gate on it; bad arguments exit 2. */
 async function runEvalCommand(command: Extract<Command, { kind: 'eval' }>): Promise<void> {
-  const run = await runEval({ page: command.page, split: command.split });
+  const run = await runEval({ page: command.page, split: command.split, settings: command.settings });
+  const overrides = Object.entries(command.settings).map(([name, value]) => `${name}=${String(value)}`);
+  // A sweep's report must never pass for the default engine's.
+  if (overrides.length > 0) process.stdout.write(`Settings overridden: ${overrides.join(', ')}\n\n`);
   process.stdout.write(formatEvalReport(run.evaluation, run.comparison));
   if (command.updateBaseline) {
     await acceptBaseline(run);

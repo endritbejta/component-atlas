@@ -49,8 +49,9 @@ function formatComponent(
   const flags = component.landmark ? '  landmark' : '';
   const sample = component.instances[0] ?? 0;
   const { confidence } = component;
+  // Inputs added by later engine versions are absent from older analyses.
   const inputs = Object.entries(confidence.inputs)
-    .map(([name, value]) => `${name} ${value.toFixed(2)}`)
+    .flatMap(([name, value]) => (value === undefined ? [] : [`${name} ${value.toFixed(2)}`]))
     .join(' · ');
   const evidence = component.nameEvidence;
   const qualifier = evidence.qualifier === null ? '' : `; ${evidence.qualifier}`;

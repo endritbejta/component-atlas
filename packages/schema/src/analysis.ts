@@ -129,9 +129,14 @@ export const confidenceSchema = z.object({
     cohesion: ratio,
     support: ratio,
     separation: ratio,
-    /** 1 for a strong naming rule, 0.5 for a weak one, 0 for the structural fallback. */
+    /**
+     * 1 for a strong naming rule, 0.5 for a weak one, 0 for the structural fallback; since engine
+     * 0.6 halved for a name told apart from a more trusted component's by evidence, 0 by a number.
+     */
     semantic: ratio,
     consistency: ratio,
+    /** Share of instances that are not a lone piece of another component. Absent before engine 0.6. */
+    standalone: ratio.optional(),
   }),
 });
 
@@ -201,7 +206,7 @@ export const pageAnalysisSchema = z.object({
     atoms: count,
     /** Clusters of atoms before the keep rule. */
     clusters: count,
-    /** Top-level components: clusters with two or more instances, or a landmark, that are not parts. */
+    /** Top-level components: clusters with two or more instances, or a landmark, that are not parts and score at least `minConfidence`. */
     components: count,
     /** Clusters folded into a component as parts. */
     parts: count,

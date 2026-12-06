@@ -1,5 +1,5 @@
 import type { EngineSettings } from '../config';
-import { isLandmark } from '../candidates/rules';
+import { isRegionLandmark } from '../candidates/rules';
 import { nodeLabel } from '../normalise/token';
 import { normaliseClasses, type NormalisedClasses } from '../normalise/classes/normalise-classes';
 import type { LogicalTree } from '../tree/logical-tree';
@@ -60,7 +60,7 @@ export function fingerprintCandidates(
       outer,
       tag: node.tag,
       role: node.role,
-      landmark: isLandmark(node),
+      landmark: isRegionLandmark(node),
       atomic: atomicKind(logical, id),
       context: parent ? nodeLabel(parent) : '',
       shapeHash: hashes.at(id, settings.shapeHashDepth),

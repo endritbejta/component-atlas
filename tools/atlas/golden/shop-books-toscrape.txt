@@ -1,12 +1,12 @@
 shop-books-toscrape  https://books.toscrape.com/
-522 nodes → 520 logical → 185 candidates → 22 atoms → 22 clusters → 6 components (+2 parts, 8 atoms)   (engine 0.5.0)
+522 nodes → 520 logical → 185 candidates → 22 atoms → 22 clusters → 6 components (+2 parts, 8 atoms)   (engine 0.6.0)
 rejected: hidden 0 · too_small 5 · too_large 4 · plain_text 120 · not_meaningful 206
 
   1. SidebarLink  ×50  navigation  li [listitem]  a0b32d2066a9d48c
      name    context (weak): li inside complementary
      li(a)
      style   bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1
-     conf    0.78 medium (cohesion 1.00 · support 1.00 · separation 0.30 · semantic 0.50 · consistency 1.00)
+     conf    0.79 medium (cohesion 1.00 · support 1.00 · separation 0.30 · semantic 0.50 · consistency 1.00 · standalone 1.00)
      sample  #22  ul.nav > li > ul > li
      nodes   22 24 26 28 30 32 34 36 38 40 42 44 …+38
 
@@ -15,7 +15,7 @@ rejected: hidden 0 · too_small 5 · too_large 4 · plain_text 120 · not_meanin
      button
      style   bg:48c fg:fff bd:box r:1-4 sh:0 fs:m fw:4 op:1
      classes btn
-     conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · semantic 1.00 · consistency 1.00)
+     conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · semantic 1.00 · consistency 1.00 · standalone 1.00)
      sample  #154  article.product_pod > div.product_price > form > button.btn
      nodes   154 173 192 211 230 249 268 287 306 325 344 363 …+8
 
@@ -24,7 +24,7 @@ rejected: hidden 0 · too_small 5 · too_large 4 · plain_text 120 · not_meanin
      p(i+)
      style   bg:none fg:ccc bd:none r:0 sh:0 fs:m fw:4 op:1
      classes star-rating
-     conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · semantic 1.00 · consistency 1.00)
+     conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · semantic 1.00 · consistency 1.00 · standalone 1.00)
      sample  #141  ol > li > article.product_pod > p.star-rating
      nodes   141 160 179 198 217 236 255 274 293 312 331 350 …+8
 
@@ -33,7 +33,7 @@ rejected: hidden 0 · too_small 5 · too_large 4 · plain_text 120 · not_meanin
      article(div(a(img)), p(i+), h3(a), div(p[price], p(i), form(button)))
      style   bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes product_pod
-     conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · semantic 1.00 · consistency 1.00)
+     conf    1.00 high (cohesion 1.00 · support 1.00 · separation 1.00 · semantic 1.00 · consistency 1.00 · standalone 1.00)
      sample  #137  div > ol > li > article.product_pod
      nodes   137 156 175 194 213 232 251 270 289 308 327 346 …+8
      part    ×20 ProductCard 7d2d6da39ea531a8  div(p[price], p(i), form(button))  (in 100%)
@@ -44,7 +44,7 @@ rejected: hidden 0 · too_small 5 · too_large 4 · plain_text 120 · not_meanin
      aside(div, div(ul(li(…))))
      style   bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes sidebar
-     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00)
+     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00 · standalone 1.00)
      sample  #15  div.page > div.page_inner > div > aside.sidebar
      nodes   15
 
@@ -53,6 +53,6 @@ rejected: hidden 0 · too_small 5 · too_large 4 · plain_text 120 · not_meanin
      header(div(div(div(…))))
      style   bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1
      classes header
-     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00)
+     conf    0.87 high (cohesion 1.00 · support 0.33 · separation 1.00 · semantic 1.00 · consistency 1.00 · standalone 1.00)
      sample  #2  body.default > header.header
      nodes   2

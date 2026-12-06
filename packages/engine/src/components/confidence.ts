@@ -1,10 +1,12 @@
 import type { ConfidenceBand, NameStrength } from '@component-atlas/schema';
 import { CONFIDENCE_HIGH, CONFIDENCE_MEDIUM, CONFIDENCE_WEIGHTS } from '../config';
+import type { NameDistinction } from '../naming/collisions';
 
 /**
- * Per-component confidence (plan §6.8):
+ * Per-component confidence (plan §6.8), a weighted sum of its inputs
+ * (CONFIDENCE_WEIGHTS):
  *
- *   0.35 cohesion + 0.20 support + 0.20 separation + 0.15 semantic + 0.10 consistency
+ *   0.10 cohesion + 0.20 support + 0.20 separation + 0.15 semantic + 0.10 consistency + 0.25 standalone
  *
  * The source-evidence override waits for Phase 3 and its source identities.
  */
@@ -15,10 +17,12 @@ export interface ConfidenceInputs {
   readonly support: number;
   /** 1 − the highest similarity of the medoid to another cluster's medoid. */
   readonly separation: number;
-  /** How strong the naming rule that named it is (`semanticScore`). */
+  /** How strong the naming rule that named it is, and whether the name is its own (`semanticScore`). */
   readonly semantic: number;
   /** Share of instances in the most common parent context or style scope. */
   readonly consistency: number;
+  /** Share of instances that are not a lone piece of another component (`standalone.ts`). */
+  readonly standalone: number;
 }
 
 export interface Confidence {
@@ -36,9 +40,28 @@ export function confidence(inputs: ConfidenceInputs): Confidence {
   return { score, band: confidenceBand(score), inputs };
 }
 
-/** A strong rule (a role, a content signature, a component class) is a semantic match; a guess half one. */
-export const semanticScore = (strength: NameStrength): number =>
-  strength === 'strong' ? 1 : strength === 'weak' ? 0.5 : 0;
+const STRENGTH_SCORES: Readonly<Record<NameStrength, number>> = { strong: 1, weak: 0.5, fallback: 0 };
+
+/**
+ * A name another, more trusted or more frequent component also earned is
+ * evidence for that one first. Told apart by evidence (its landmark, a
+ * class, what it shows) it counts half. Told apart only by a number, the
+ * rules found nothing that makes it a different component, which is what a
+ * fragment split off a larger one, or a piece of it, looks like.
+ */
+const DISTINCTION_SCORES: Readonly<Record<NameDistinction, number>> = {
+  sole: 1,
+  qualified: 0.5,
+  ordinal: 0,
+};
+
+/**
+ * A strong rule (a role, a content signature, a component class) is a
+ * semantic match and a guess half one, as far as the name is the
+ * component's own (see DISTINCTION_SCORES).
+ */
+export const semanticScore = (strength: NameStrength, distinction: NameDistinction = 'sole'): number =>
+  STRENGTH_SCORES[strength] * DISTINCTION_SCORES[distinction];
 
 export const confidenceBand = (score: number): ConfidenceBand =>
   score >= CONFIDENCE_HIGH ? 'high' : score >= CONFIDENCE_MEDIUM ? 'medium' : 'low';

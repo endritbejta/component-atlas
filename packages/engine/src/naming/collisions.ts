@@ -36,10 +36,18 @@ export interface NameClaim {
   readonly text?: { readonly words: string; readonly phrase: string } | null;
 }
 
+/**
+ * How a name was settled: `sole` when no more trusted or frequent component
+ * claimed it, `qualified` when evidence told the two apart (`FooterButton`),
+ * `ordinal` when only a number did (`Card2`).
+ */
+export type NameDistinction = 'sole' | 'qualified' | 'ordinal';
+
 export interface ResolvedName {
   readonly name: string;
   /** What set this name apart from a more trusted or frequent component with the same base name, or null. */
   readonly qualifier: string | null;
+  readonly distinction: NameDistinction;
 }
 
 /**
@@ -75,11 +83,11 @@ export function resolveNameCollisions(claims: readonly NameClaim[]): ResolvedNam
   for (const { claim } of order) if (!winners.has(claim.name)) winners.set(claim.name, claim);
   const used = new Set(winners.keys());
 
-  const resolved: ResolvedName[] = claims.map(() => ({ name: '', qualifier: null }));
+  const resolved: ResolvedName[] = claims.map(() => ({ name: '', qualifier: null, distinction: 'sole' }));
   for (const { claim, index } of order) {
     const winner = winners.get(claim.name);
     if (winner === claim) {
-      resolved[index] = { name: claim.name, qualifier: null };
+      resolved[index] = { name: claim.name, qualifier: null, distinction: 'sole' };
       continue;
     }
     const pick =
@@ -94,7 +102,7 @@ function qualifiedNames(claim: NameClaim, winner: NameClaim | undefined): Resolv
   const options: ResolvedName[] = [];
   const prefix = claim.context === null ? undefined : CONTEXT_PREFIXES[claim.context];
   if (prefix && claim.context !== winner?.context && !claim.name.startsWith(prefix)) {
-    options.push({ name: `${prefix}${claim.name}`, qualifier: `in ${claim.context ?? ''}` });
+    options.push(qualified(`${prefix}${claim.name}`, `in ${claim.context ?? ''}`));
   }
   const theirs = new Set(winner?.classTokens ?? []);
   for (const token of claim.classTokens) {
@@ -106,23 +114,28 @@ function qualifiedNames(claim: NameClaim, winner: NameClaim | undefined): Resolv
     // own, is a whole name: `nav-button` for `Button`, `timeline-item` for `TableRow`.
     const whole = qualifier.endsWith(claim.name) || VOCABULARY.has(words.at(-1) ?? '');
     const name = whole ? qualifier : `${qualifier}${claim.name}`;
-    options.push({ name, qualifier: `class "${token}"` });
+    options.push(qualified(name, `class "${token}"`));
   }
   const theirTraits = new Set(winner?.traits ?? []);
   for (const trait of claim.traits ?? []) {
     if (theirTraits.has(trait) || claim.name.includes(trait)) continue;
-    options.push({ name: `${trait}${claim.name}`, qualifier: `shows ${trait.toLowerCase()}` });
+    options.push(qualified(`${trait}${claim.name}`, `shows ${trait.toLowerCase()}`));
   }
   const size = sizeWord(claim.area, winner?.area);
-  if (size)
-    options.push({ name: `${size}${claim.name}`, qualifier: size === 'Large' ? 'larger' : 'smaller' });
+  if (size) options.push(qualified(`${size}${claim.name}`, size === 'Large' ? 'larger' : 'smaller'));
   const text = claim.text;
   if (text && text.words !== winner?.text?.words && !claim.name.startsWith(text.words)) {
     const name = text.words.endsWith(claim.name) ? text.words : `${text.words}${claim.name}`;
-    options.push({ name, qualifier: `label "${text.phrase}"` });
+    options.push(qualified(name, `label "${text.phrase}"`));
   }
   return options;
 }
+
+const qualified = (name: string, qualifier: string): ResolvedName => ({
+  name,
+  qualifier,
+  distinction: 'qualified',
+});
 
 /** `Large` or `Small` when the claim is COLLISION_SIZE_RATIO times the winner's area or less; else null. */
 function sizeWord(area: number | undefined, theirs: number | undefined): 'Large' | 'Small' | null {
@@ -134,6 +147,6 @@ function sizeWord(area: number | undefined, theirs: number | undefined): 'Large'
 
 function ordinal(name: string, used: ReadonlySet<string>): ResolvedName {
   for (let n = 2; ; n++) {
-    if (!used.has(`${name}${n}`)) return { name: `${name}${n}`, qualifier: `#${n}` };
+    if (!used.has(`${name}${n}`)) return { name: `${name}${n}`, qualifier: `#${n}`, distinction: 'ordinal' };
   }
 }

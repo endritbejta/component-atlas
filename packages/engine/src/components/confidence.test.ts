@@ -1,25 +1,34 @@
 import { describe, expect, it } from 'vitest';
+import { CONFIDENCE_MEDIUM, DEFAULT_SETTINGS } from '../config';
 import { confidence, confidenceBand, consistency, semanticScore, support } from './confidence';
 
 describe('confidence', () => {
-  it('weights the inputs as the plan does', () => {
-    const inputs = { cohesion: 1, support: 1, separation: 0.5, semantic: 0.5, consistency: 0 };
-    // 0.35 + 0.20 + 0.20 · 0.5 + 0.15 · 0.5 + 0
+  it('weights the inputs as CONFIDENCE_WEIGHTS says', () => {
+    const inputs = { cohesion: 1, support: 1, separation: 0.5, semantic: 0.5, consistency: 0, standalone: 1 };
+    // 0.10 + 0.20 + 0.20 · 0.5 + 0.15 · 0.5 + 0 + 0.25
     expect(confidence(inputs).score).toBeCloseTo(0.725);
     expect(confidence(inputs).inputs).toEqual(inputs);
   });
 
   it('is 1 when every input is', () => {
-    expect(confidence({ cohesion: 1, support: 1, separation: 1, semantic: 1, consistency: 1 })).toMatchObject(
-      {
-        score: 1,
-        band: 'high',
-      },
-    );
+    const inputs = { cohesion: 1, support: 1, separation: 1, semantic: 1, consistency: 1, standalone: 1 };
+    expect(confidence(inputs)).toMatchObject({ score: 1, band: 'high' });
+  });
+
+  it('takes a lone piece of other components out of the High band, however cohesive it is', () => {
+    const piece = { cohesion: 1, support: 1, separation: 1, semantic: 1, consistency: 1, standalone: 0 };
+    expect(confidence(piece).band).toBe('medium');
   });
 
   it('scores a strong naming rule 1, a weak one 0.5 and the structural fallback 0', () => {
     expect([semanticScore('strong'), semanticScore('weak'), semanticScore('fallback')]).toEqual([1, 0.5, 0]);
+  });
+
+  it('halves a name another component also earned, and gives none for one told apart only by a number', () => {
+    expect(semanticScore('strong', 'sole')).toBe(1);
+    expect(semanticScore('strong', 'qualified')).toBe(0.5);
+    expect(semanticScore('weak', 'qualified')).toBe(0.25);
+    expect(semanticScore('strong', 'ordinal')).toBe(0);
   });
 
   it.each([
@@ -29,6 +38,10 @@ describe('confidence', () => {
     [0.59, 'low'],
   ] as const)('bands %d as %s', (score, band) => {
     expect(confidenceBand(score)).toBe(band);
+  });
+
+  it('leaves the Low band out of the inventory by default', () => {
+    expect(DEFAULT_SETTINGS.minConfidence).toBe(CONFIDENCE_MEDIUM);
   });
 
   it('gives full support from 7 instances', () => {
