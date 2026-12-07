@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { NO_ARRANGEMENT } from '../fingerprint/arrangement';
 import type { Candidate } from '../fingerprint/fingerprint';
 import { buildExactAtoms } from './exact-atoms';
 
@@ -16,6 +17,7 @@ const candidate = (node: number, shapeHash: string, overrides: Partial<Candidate
   descriptor: 'div',
   classes: { tokens: [], modifiers: [], scopes: [] },
   omittedRepeats: 0,
+  arrangement: NO_ARRANGEMENT,
   ...overrides,
 });
 

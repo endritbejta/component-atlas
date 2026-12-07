@@ -1,6 +1,6 @@
 docs-svelte  https://svelte.dev/docs/svelte/overview
-343 nodes → 334 logical → 239 candidates → 45 atoms → 42 clusters → 9 components (+3 parts, 15 atoms)   (engine 0.6.0)
-rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 78 · not_meaningful 13
+343 nodes → 334 logical → 238 candidates → 44 atoms → 40 clusters → 9 components (+4 parts, 17 atoms)   (engine 0.7.0)
+rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 78 · not_meaningful 14
 
   1. NavLink  ×88  navigation  li [listitem]  fee6d5c2a853e057
      name    context (weak): li inside navigation
@@ -12,15 +12,20 @@ rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 78 · not_meaning
      nodes   42 44 46 48 53 55 57 59 61 63 65 67 …+76
      part    ×88 NavLink 853275097eb578ac  a  (in 100%, 4 outside)
 
-  2. NavItem  ×7  navigation  li [listitem]  b7dc41fc032151be
+  2. NavItem  ×9  navigation  li [listitem]  b7dc41fc032151be
      name    context (weak): li inside navigation
      li(h3, ul(li(a)+))
      style   unstyled
      scope   svelte-1dx26b8
-     conf    0.77 medium (cohesion 1.00 · support 1.00 · separation 0.20 · semantic 0.50 · consistency 1.00 · standalone 1.00)
-     sample  #50  div.toc-container > nav > ul.sidebar > li
-     nodes   50 69 123 140 153 174 215
-     part    ×7 List 258194f409d33780  ul(li(a)+)  (in 100%)
+     conf    0.92 high (cohesion 0.97 · support 1.00 · separation 1.00 · semantic 0.50 · consistency 1.00 · standalone 1.00)
+     sample  #39  div.toc-container > nav > ul.sidebar > li
+     nodes   39 50 69 112 123 140 153 174 215
+     atom    ×7 b7dc41fc032151be  li(h3, ul(li(a)+)) | unstyled
+     atom    ×2 6b14622ab9401bac  li(h3, ul(li(a)+)) | bg:none fg:222 bd:none r:0 sh:0 fs:l fw:4 op:1
+     variant ×7 default  (1 atoms)
+     variant ×2 styled  (1 atoms)
+     part    ×7 List 258194f409d33780  ul(li(a)+)  (in 78%)
+     part    ×2 List a13deec416005620  ul(li(a)+)  (in 22%)
 
   3. SmallNavLink  ×3  navigation  a [link]  c58cd249216d1343
      name    context (weak): a inside navigation; smaller

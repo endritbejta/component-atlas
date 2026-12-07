@@ -5,6 +5,12 @@ import {
   PATH_JACCARD_PRIOR,
   type EngineSettings,
 } from '../config';
+import {
+  NO_ARRANGEMENT,
+  arrangementKey,
+  arrangementSimilarity,
+  type Arrangement,
+} from '../fingerprint/arrangement';
 import { isSortedSubset, sortedJaccard } from './jaccard';
 import { packPair, unpackPairs } from './pairs';
 import {
@@ -35,6 +41,8 @@ export interface AtomProfile {
   readonly paths: readonly string[];
   readonly style: StyleProfile;
   readonly classTokens: readonly string[];
+  /** The arrangement most members share. */
+  readonly arrangement: Arrangement;
 }
 
 export function profileAtom(atom: ExactAtom): AtomProfile {
@@ -49,7 +57,22 @@ export function profileAtom(atom: ExactAtom): AtomProfile {
     paths: shingles.filter((shingle) => shingle.includes('>')),
     style: parseStyleSignature(atom.styleSignature),
     classTokens: sharedValues(atom.members.map((member) => member.classes.tokens)),
+    arrangement: modalArrangement(atom),
   };
+}
+
+/** Members' rects vary (a wrapped title, a lazy image); the arrangement most share stands for the atom. */
+function modalArrangement(atom: ExactAtom): Arrangement {
+  const counts = new Map<string, { arrangement: Arrangement; count: number }>();
+  let best: { arrangement: Arrangement; count: number } | undefined;
+  for (const member of atom.members) {
+    const key = arrangementKey(member.arrangement);
+    const entry = counts.get(key) ?? { arrangement: member.arrangement, count: 0 };
+    entry.count += 1;
+    counts.set(key, entry);
+    if (!best || entry.count > best.count) best = entry;
+  }
+  return best?.arrangement ?? NO_ARRANGEMENT;
 }
 
 /** The shingle set most members have; the first in document order on a tie, so the choice is deterministic. */
@@ -75,7 +98,7 @@ export function sharedValues(lists: readonly (readonly string[])[]): string[] {
 
 export type SimilaritySettings = Pick<
   EngineSettings,
-  'structureWeight' | 'styleWeight' | 'classWeight' | 'declaredVariantSimilarity'
+  'structureWeight' | 'styleWeight' | 'classWeight' | 'declaredVariantSimilarity' | 'arrangementWeight'
 >;
 
 /**
@@ -87,11 +110,12 @@ export type SimilaritySettings = Pick<
 export const MAX_DISTINCT_SIMILARITY = 1 - 1e-9;
 
 /**
- * Weighted mean of path-shingle Jaccard, style similarity and class-token
- * Jaccard, in [0, 1]. A signal one side lacks (a leaf has no paths below its
- * root, an unstyled atom no style, an atom without class tokens no tokens) is
- * left out and the weights re-normalise, as the plan asks. Roots of different
- * tags or roles never match: a button is not a card.
+ * Weighted mean of path-shingle Jaccard, style similarity, class-token
+ * Jaccard and arrangement agreement, in [0, 1]. A signal one side lacks (a
+ * leaf has no paths below its root, an unstyled atom no style, an atom
+ * without class tokens no tokens, a pair with no flow or image nothing to
+ * arrange) is left out and the weights re-normalise, as the plan asks.
+ * Roots of different tags or roles never match: a button is not a card.
  *
  * Declared variants score at least `declaredVariantSimilarity`: atoms with
  * the same shape (which fixes tag and role), or with one structure adding
@@ -190,6 +214,7 @@ function measuredSimilarity(a: AtomProfile, b: AtomProfile, weights: SimilarityS
         : null,
       weights.classWeight,
     ],
+    [arrangementSimilarity(a.arrangement, b.arrangement), weights.arrangementWeight],
   ];
   let total = 0;
   let weightSum = 0;

@@ -1,0 +1,70 @@
+import type { NodeRecord } from '@component-atlas/schema';
+import fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import { PAGE } from '../testing/arbitraries';
+import { buildNodes, el } from '../testing/snapshot-builder';
+import { buildSnapshotTree, type SnapshotTree } from '../tree/snapshot-tree';
+import { lineTextLength, surroundingTextLength } from './text-flow';
+
+const PHRASING = new Set(
+  'a abbr b bdi bdo cite code data del dfn em i ins kbd mark q s samp small span strong sub sup time u var'.split(
+    ' ',
+  ),
+);
+const inlineLevel = (node: NodeRecord) =>
+  node.style ? node.style.display === 'inline' : PHRASING.has(node.tag);
+const inlinePhrasing = (node: NodeRecord) => PHRASING.has(node.tag) && inlineLevel(node);
+
+/** The walk the index replaced: the block's line text, leaving out `skip`'s subtree, read afresh each time. */
+function referenceSurrounding(tree: SnapshotTree, id: number): number {
+  const node = tree.nodes[id];
+  if (!node || !inlinePhrasing(node)) return 0;
+  let block = tree.nodes[node.parent];
+  while (block && inlineLevel(block)) block = tree.nodes[block.parent];
+  if (!block) return 0;
+  let total = 0;
+  const stack = [block.id];
+  while (stack.length > 0) {
+    const at = stack.pop() ?? block.id;
+    total += tree.nodes[at]?.text.len ?? 0;
+    for (const child of tree.children[at] ?? []) {
+      const kid = tree.nodes[child];
+      if (child !== id && kid && inlinePhrasing(kid)) stack.push(child);
+    }
+  }
+  return total;
+}
+
+const inline = (tag: string, text = '', ...children: ReturnType<typeof el>[]) =>
+  el(tag, { text, style: { display: 'inline' } }, ...children);
+
+describe('surroundingTextLength', () => {
+  it('counts the rest of the line, words nested in other words included', () => {
+    const tree = buildSnapshotTree(
+      buildNodes(el('p', { text: 'Call ' }, inline('code', 'len'), inline('em', '', inline('a', 'docs')))),
+    );
+    // p "Call " (5) + code "len" (3) + a "docs" (4): the link shares its line with 8 characters.
+    expect(surroundingTextLength(tree, 3)).toBe(8);
+    expect(surroundingTextLength(tree, 1)).toBe(9);
+    expect(lineTextLength(tree, 0)).toBe(12);
+  });
+
+  it('keeps an element reached through an inline non-phrasing parent out of the line it cannot reach', () => {
+    const tree = buildSnapshotTree(
+      buildNodes(el('div', { text: 'Pick' }, inline('label', '', inline('span', 'one')))),
+    );
+    // The label is inline but not phrasing: line text stops there, so all of the div's own text surrounds the span.
+    expect(surroundingTextLength(tree, 2)).toBe(4);
+  });
+
+  it('agrees with the walk it replaced on every node of random pages', () => {
+    fc.assert(
+      fc.property(PAGE, (snapshot) => {
+        const tree = buildSnapshotTree(snapshot.nodes);
+        for (const node of snapshot.nodes)
+          expect(surroundingTextLength(tree, node.id)).toBe(referenceSurrounding(tree, node.id));
+      }),
+      { numRuns: 200 },
+    );
+  });
+});

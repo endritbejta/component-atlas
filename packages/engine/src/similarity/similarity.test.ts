@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildExactAtoms, type ExactAtom } from '../atoms/exact-atoms';
 import { DEFAULT_SETTINGS } from '../config';
+import { NO_ARRANGEMENT, type Arrangement } from '../fingerprint/arrangement';
 import type { Candidate } from '../fingerprint/fingerprint';
 import {
   MAX_DISTINCT_SIMILARITY,
@@ -83,6 +84,7 @@ const candidate = (node: number, overrides: Partial<Candidate> = {}): Candidate 
   descriptor: 'article(img, h3, p)',
   classes: { tokens: ['card'], modifiers: [], scopes: [] },
   omittedRepeats: 0,
+  arrangement: NO_ARRANGEMENT,
   ...overrides,
 });
 
@@ -197,6 +199,21 @@ describe('atomSimilarity', () => {
     );
     // Only structure is left: the paths are equal, 3 of 3 with the prior 3/4.
     expect(atomSimilarity(card, bare, DEFAULT_SETTINGS)).toBeCloseTo(3 / 4);
+  });
+
+  it('tells card layouts built from the same parts apart by their arrangement', () => {
+    const laidOut = (node: number, shapeHash: string, arrangement: Arrangement) =>
+      profileAtom(atomOf(candidate(node, { shapeHash, arrangement })));
+    const stacked = laidOut(8, '2222', { flow: 'column', media: 'top' });
+    const sideBySide = laidOut(9, '3333', { flow: 'row', media: 'start' });
+    const alsoStacked = laidOut(10, '4444', { flow: 'column', media: 'top' });
+    const apart = atomSimilarity(stacked, sideBySide, DEFAULT_SETTINGS);
+    expect(apart).toBeLessThan(atomSimilarity(stacked, alsoStacked, DEFAULT_SETTINGS));
+    // Weight 0 leaves the signal out: the two layouts score as the same card again.
+    const ignored = { ...DEFAULT_SETTINGS, arrangementWeight: 0 };
+    expect(atomSimilarity(stacked, sideBySide, ignored)).toBeCloseTo(
+      atomSimilarity(stacked, alsoStacked, ignored),
+    );
   });
 
   it('judges childless atoms on style and classes alone', () => {

@@ -209,6 +209,9 @@ version and settings. `pnpm atlas eval --split fresh-held-out` shows only them; 
 | 3    | 15   | 0.5.0       | defaults (`textNameConsensus` 0.8)           | 0.623 / 0.747 / 0.647 | 51% / 50%   | 25% / 51%                        |
 | 1    | 16   | 0.6.0       | defaults (`minConfidence` 0.6)               | 0.660 / 0.715 / 0.645 | 53% / 51%   | 40% / 63% (50 High, 64% matched) |
 | –    | 17   | 0.6.0       | defaults; re-measure after convention change | 0.661 / 0.710 / 0.640 | 53% / 51%   | 40% / 63% (50 High, 64% matched) |
+| 1    | 18   | 0.7.0 draft | all changes, `mergeThreshold` 0.8            | 0.628 / 0.727 / 0.638 | 52% / 50%   | 41% / 62% (51 High, 67% matched) |
+| 2    | 18   | 0.7.0 draft | all changes, `mergeThreshold` 0.85           | 0.661 / 0.700 / 0.635 | 52% / 50%   | 40% / 62% (53 High, 64% matched) |
+| 3    | 18   | 0.7.0       | defaults (text-as-content reverted)          | 0.659 / 0.711 / 0.639 | 51% / 49%   | 40% / 62% (53 High, 64% matched) |
 
 Task 16's look 1 (2026-12-06) was one run, made after all tuning: engine 0.5.0 (`main`) as the
 before, the 0.6.0 working tree with `minConfidence` 0, and the same with the cuts 0.6, 0.65 and
@@ -228,3 +231,21 @@ has one (a docs sidebar's first section title is not its name), a label with a n
 ("Last 7 days") shows a value and names nothing, and an "announcement" region is an
 AnnouncementBar (a tuning page has one too). Look 3 is therefore not fully independent of look 2;
 no fix reads a site's own strings.
+
+Task 18 (2026-12-06) looked three times, each look one batch of runs on both held-out sets with
+one change switched off at a time, so each change was judged on its own. The held-out set was
+looked at in the same three runs: look 1 0.746 / 0.791 / 0.756, look 2 0.799 / 0.781 / 0.784,
+look 3 0.794 / 0.778 / 0.781 (macro P / R / F1).
+
+- Look 1 had every change with `mergeThreshold` 0.8, which helped the tuning pages (F1 0.791 →
+  0.797) but cost the held-out set 0.012 (shop-scrapeme-woo −0.029): the threshold went back to
+  0.85. Text read as content dropped news-verge's precision (0.685 → 0.567); counting a node's
+  parts without its words, a rule checked on the tuning pages first, fixed it before look 2.
+- Look 2: reading inline words as content rather than structure gave held-out +0.003 and fresh
+  −0.004 (docs-react −0.011), so it was reverted as overfitting; the part count stays (it is what
+  fixed news-verge). The small-control rules were neutral on both sets; the arrangement signal gave
+  held-out +0.014 and fresh −0.002 and was kept.
+- Look 3 is the plain `pnpm atlas eval` of the finished engine, for the report. Nothing changed
+  after it. The fresh set has had its three looks for this task. One more plain
+  `pnpm atlas eval` ran after a comment-only edit, as the regression check: its scores are
+  identical to look 3, and nothing changed after it.
