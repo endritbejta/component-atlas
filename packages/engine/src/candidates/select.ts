@@ -1,9 +1,10 @@
 import { REJECTION_REASONS, type RejectionReason } from '@component-atlas/schema';
 import type { EngineSettings } from '../config';
 import type { LogicalTree } from '../tree/logical-tree';
+import { framesIcon } from './graphics';
 import { rejectionReason, type NodeFacts } from './rules';
 import { isTextContent } from './text-content';
-import { fillsTextElement, isTextBlock, surroundingTextLength } from './text-flow';
+import { fillsTextElement, isTextBlock, isTextLine, surroundingTextLength } from './text-flow';
 
 export interface CandidateSelection {
   /** Logical node ids that are candidates, ascending. */
@@ -44,7 +45,9 @@ export function nodeFacts(logical: LogicalTree, id: number): NodeFacts {
     parent: parentNode ? { node: parentNode, childCount: logical.childrenOf(parentId).length } : null,
     surroundingText: surroundingTextLength(logical.tree, outer),
     textBlock: isTextBlock(logical.tree, id),
+    textLine: isTextLine(logical.tree, id),
     fillsTextElement: fillsTextElement(logical.tree, id, logical.rectTolerancePx),
+    framesIcon: framesIcon(logical, id),
     rectTolerancePx: logical.rectTolerancePx,
   };
 }

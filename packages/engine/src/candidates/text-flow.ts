@@ -115,6 +115,26 @@ export function isTextBlock(tree: SnapshotTree, id: number): boolean {
   return (lineTextOf(tree)[id] ?? 0) >= minLength;
 }
 
+/**
+ * A block laid out as one line of words: it holds nothing but inline
+ * phrasing other than links, and line breaks, with text or only breaks (a
+ * blank line). The lines of a code editor (`div.cm-line`) and a `div` of
+ * words styled span by span are written this way; their spans are the
+ * words' type, not parts. A block with links in it (a page footer of
+ * copyright text and links) is a paragraph or a component, not a line of type.
+ */
+export function isTextLine(tree: SnapshotTree, id: number): boolean {
+  const children = tree.children[id] ?? [];
+  if (children.length === 0) return false;
+  const breaksOnly = children.every((child) => tree.nodes[child]?.tag === 'br');
+  if (!breaksOnly && (lineTextOf(tree)[id] ?? 0) === 0) return false;
+  return children.every((child) => tree.nodes[child]?.tag === 'br' || isInlineWord(tree, child));
+}
+
+/** Inline phrasing that is a word of the line, not a link out of it. */
+const isInlineWord = (tree: SnapshotTree, id: number): boolean =>
+  isInlinePhrasingNode(tree, id) && tree.nodes[id]?.role !== 'link';
+
 const isInlinePhrasingNode = (tree: SnapshotTree, id: number): boolean => {
   const node = tree.nodes[id];
   return node !== undefined && isInlinePhrasing(node);

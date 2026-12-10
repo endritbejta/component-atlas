@@ -160,7 +160,8 @@ function landmarkHead(role: string | null): Noun {
 const aria: NamingRule = {
   id: 'aria',
   strength: 'strong',
-  apply: ({ root, atomic, landmark, classTokens }) => {
+  apply: (subject) => {
+    const { root, atomic, landmark, classTokens } = subject;
     const role = root.role;
     if (role === null) return null;
     if (role === 'navigation') {
@@ -172,10 +173,18 @@ const aria: NamingRule = {
     if (role === 'button' || role === 'link') {
       if (atomic === 'icon-control')
         return { name: 'IconButton', category: 'control', signal: `${role} with only an icon` };
+      // A boxed link around a heading is a card the whole of which is clickable: the content rule names it.
       if (role === 'link')
-        return atomic === 'control'
+        return atomic === 'control' && subject.content.headings === 0
           ? { name: 'Button', category: 'control', signal: 'link drawn as a button' }
           : null;
+    }
+    if (role === 'navigation') {
+      const where = placement(subject);
+      if (where === 'side')
+        return { name: 'Sidebar', category: 'navigation', signal: 'navigation at a side' };
+      if (where === 'top')
+        return { name: 'Navbar', category: 'navigation', signal: 'navigation across the top' };
     }
     const noun = ROLE_NOUNS[role];
     return noun ? fromNoun(noun, `role ${role}`) : null;
@@ -211,6 +220,9 @@ const content: NamingRule = {
       return { name: 'UserCard', category: 'card', signal: 'round image + name' };
     if (c.images > 0 && c.headings > 0 && c.paragraphs + c.links > 0)
       return { name: 'ArticleCard', category: 'card', signal: 'image + heading + text' };
+    // One figure in display type with words beside it, and no picture to show: a KPI tile.
+    if (boxed && c.figures === 1 && c.images === 0 && c.prices === 0 && c.texts >= 2)
+      return { name: 'StatCard', category: 'card', signal: 'a box showing one figure and its label' };
     if (c.headings > 0 && boxed && childCount >= 2)
       return { name: 'Card', category: 'card', signal: 'a painted box with a heading' };
     if (c.prices === 1 && root.text.kind === 'price')
@@ -284,29 +296,43 @@ const className: NamingRule = {
   },
 };
 
+/** Where a one-off region sits on the page: the layout slots a header, footer or sidebar fill. */
+type Placement = 'top' | 'bottom' | 'side';
+
+function placement({ root, page, instanceCount }: NamingSubject): Placement | null {
+  if (instanceCount !== 1 || page.width === 0) return null;
+  const [x, y, width, height] = root.rect;
+  if (width >= GEOMETRY_FULL_WIDTH_SHARE * page.width) {
+    if (y <= GEOMETRY_EDGE_PX && height < page.viewportHeight) return 'top';
+    if (y + height >= page.height - GEOMETRY_EDGE_PX) return 'bottom';
+  }
+  const atSide = x <= GEOMETRY_EDGE_PX || x + width >= page.width - GEOMETRY_EDGE_PX;
+  const tallAndNarrow =
+    width <= GEOMETRY_SIDEBAR_MAX_WIDTH_SHARE * page.width &&
+    height >= GEOMETRY_SIDEBAR_MIN_HEIGHT_SHARE * page.viewportHeight;
+  return atSide && tallAndNarrow ? 'side' : null;
+}
+
+const PLACED_NOUNS: Readonly<Record<Placement, Noun & { readonly signal: string }>> = {
+  top: { name: 'Header', category: 'layout', signal: 'full width at the top' },
+  bottom: { name: 'Footer', category: 'layout', signal: 'full width at the bottom' },
+  side: { name: 'Sidebar', category: 'layout', signal: 'tall and narrow at a side' },
+};
+
 /** Plan rule 6: where and how big. Full width at the top is a header; small and pill-round, a chip. */
 const geometry: NamingRule = {
   id: 'geometry',
   strength: 'weak',
-  apply: ({ root, page, instanceCount }) => {
-    const [x, y, width, height] = root.rect;
-    if (root.style?.borderRadius === 'pill' && height <= CHIP_MAX_HEIGHT_PX && root.text.kind !== 'none')
-      return { name: 'Chip', category: 'control', signal: 'small and pill-shaped' };
-    if (instanceCount !== 1 || page.width === 0) return null;
-    if (width >= GEOMETRY_FULL_WIDTH_SHARE * page.width) {
-      if (y <= GEOMETRY_EDGE_PX && height < page.viewportHeight)
-        return { name: 'Header', category: 'layout', signal: 'full width at the top' };
-      if (y + height >= page.height - GEOMETRY_EDGE_PX)
-        return { name: 'Footer', category: 'layout', signal: 'full width at the bottom' };
-    }
-    const atSide = x <= GEOMETRY_EDGE_PX || x + width >= page.width - GEOMETRY_EDGE_PX;
+  apply: (subject) => {
+    const { root } = subject;
     if (
-      atSide &&
-      width <= GEOMETRY_SIDEBAR_MAX_WIDTH_SHARE * page.width &&
-      height >= GEOMETRY_SIDEBAR_MIN_HEIGHT_SHARE * page.viewportHeight
+      root.style?.borderRadius === 'pill' &&
+      root.rect[3] <= CHIP_MAX_HEIGHT_PX &&
+      root.text.kind !== 'none'
     )
-      return { name: 'Sidebar', category: 'layout', signal: 'tall and narrow at a side' };
-    return null;
+      return { name: 'Chip', category: 'control', signal: 'small and pill-shaped' };
+    const where = placement(subject);
+    return where === null ? null : PLACED_NOUNS[where];
   },
 };
 

@@ -43,8 +43,8 @@ describe('phraseWords (English)', () => {
       category: 'navigation',
       language: 'en',
     });
-    // A landmark's own label is not a menu toggle.
-    expect(words('Main navigation')?.words).toEqual(['main', 'navigation']);
+    // A landmark's own label is not a menu toggle, and only ranks the landmark: it names nothing.
+    expect(words('Main navigation')).toBeNull();
   });
 
   it('drops stop words and numbers: counts and positions are never part of a name', () => {
@@ -63,6 +63,13 @@ describe('phraseWords (English)', () => {
     expect(words('Sonos adds iPhone home screen widgets')).toBeNull();
   });
 
+  it('names nothing with a label that only ranks a region: the role and placement name it', () => {
+    expect(words('Main')).toBeNull();
+    expect(words('Primary navigation')).toBeNull();
+    expect(words('Main menu')?.words).toEqual(['menu']);
+    expect(words('Product navigation')?.words).toEqual(['product', 'navigation']);
+  });
+
   it('names nothing in a script no language reads, so the structural name stays', () => {
     expect(words('カートに入れる')).toBeNull();
     expect(words('Ajouter à la liste')).toBeNull();
@@ -73,6 +80,7 @@ describe('phraseWords (English)', () => {
       code: 'de',
       reads: (phrase) => /warenkorb|[äöüß]/.test(phrase),
       stopWords: new Set(['für', 'den']),
+      rankWords: new Set(['haupt']),
       synonyms: [{ pattern: /^in den warenkorb$/, words: ['add', 'to', 'cart'] }],
     };
     expect(phraseWords('in den warenkorb', 3, [german, ENGLISH])).toEqual({

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { PAGE } from '../testing/arbitraries';
 import { buildNodes, el } from '../testing/snapshot-builder';
 import { buildSnapshotTree, type SnapshotTree } from '../tree/snapshot-tree';
-import { lineTextLength, surroundingTextLength } from './text-flow';
+import { isTextLine, lineTextLength, surroundingTextLength } from './text-flow';
 
 const PHRASING = new Set(
   'a abbr b bdi bdo cite code data del dfn em i ins kbd mark q s samp small span strong sub sup time u var'.split(
@@ -66,5 +66,37 @@ describe('surroundingTextLength', () => {
       }),
       { numRuns: 200 },
     );
+  });
+});
+
+describe('isTextLine', () => {
+  const word = (text: string) => el('span', { text, style: { display: 'inline' } });
+  const line = (...children: Parameters<typeof el>[2][]) =>
+    isTextLine(buildSnapshotTree(buildNodes(el('div', {}, ...children))), 0);
+
+  it('reads a block of inline words and line breaks as one line of text: a code editor line', () => {
+    expect(line(word('function'), word('MyButton'), word('('), el('br', {}))).toBe(true);
+  });
+
+  it('reads a block of line breaks alone as a blank line', () => {
+    expect(line(el('br', {}))).toBe(true);
+  });
+
+  it('is not a line when a word is a link: a block of text and links is a paragraph or a footer', () => {
+    expect(
+      line(word('© 2026'), el('a', { role: 'link', text: 'Privacy', style: { display: 'inline' } })),
+    ).toBe(false);
+  });
+
+  it('is not a line when a child is laid out as a block or is a graphic', () => {
+    expect(line(word('Inbox'), el('span', { text: '3', style: { display: 'block' } }))).toBe(false);
+    expect(line(word('Inbox'), el('svg', { leaf: 'svg' }))).toBe(false);
+  });
+
+  it('is not a line with no text: empty phrasing (icon glyphs) are parts', () => {
+    expect(line(el('i', { style: { display: 'inline' } }), el('i', { style: { display: 'inline' } }))).toBe(
+      false,
+    );
+    expect(isTextLine(buildSnapshotTree(buildNodes(el('div', {}))), 0)).toBe(false);
   });
 });

@@ -6,7 +6,7 @@ import {
 } from '@component-atlas/schema';
 import type { EngineSettings } from '../config';
 import { declaredKind } from '../fingerprint/declared-kind';
-import { hasBoxStyle, isPainted } from '../normalise/style-facts';
+import { hasBoxStyle, hasVisibleBox, isPainted } from '../normalise/style-facts';
 import { isProse } from './text-flow';
 
 /** A logical node as the meaningfulness test sees it. */
@@ -32,8 +32,12 @@ export interface NodeFacts extends BoxFacts {
   readonly surroundingText: number;
   /** A paragraph or term holding a sentence of phrasing only (see `text-flow.ts`). */
   readonly textBlock: boolean;
+  /** A block holding only inline phrasing and line breaks: one line of text (see `text-flow.ts`). */
+  readonly textLine: boolean;
   /** The whole content of a heading, paragraph or text span (see `text-flow.ts`). */
   readonly fillsTextElement: boolean;
+  /** No text, and one child that is an icon (`graphics.ts`). */
+  readonly framesIcon: boolean;
   /** The rect tolerance wrapper collapsing used: two rects this close are one box. */
   readonly rectTolerancePx: number;
 }
@@ -139,13 +143,23 @@ function isControlFace(facts: NodeFacts): boolean {
  * Shows nothing but paint: no children, no text, no image or input, and
  * nothing to click. A divider line, a chart bar, a gridline, a CSS-drawn
  * icon or dot. It decorates the component around it and is never one on its
- * own, however often it repeats.
+ * own, however often it repeats. Two empty boxes are not paint: one whose
+ * background is an image shows a picture (an avatar or a flag drawn as a
+ * `span`), and one its author names an indicator (a `badge` status dot) is
+ * read by its colour.
  */
 const isDecoration = (facts: BoxFacts): boolean =>
-  facts.childCount === 0 &&
-  facts.node.leaf === null &&
-  facts.node.text.kind === 'none' &&
+  isEmptyBox(facts) &&
+  !isBackgroundPicture(facts) &&
+  declaredKind(facts.node) === null &&
   !isInteractive(facts);
+
+const isEmptyBox = ({ node, childCount }: BoxFacts): boolean =>
+  childCount === 0 && node.leaf === null && node.text.kind === 'none';
+
+/** An empty box whose background is an image: a picture drawn in CSS, as `img` would draw it. */
+const isBackgroundPicture = (facts: BoxFacts): boolean =>
+  isEmptyBox(facts) && facts.node.style?.backgroundImage === 'url';
 
 /**
  * A link that is all of a heading's, paragraph's or text span's content:
@@ -160,19 +174,59 @@ const isTextLink = ({ node, childCount, fillsTextElement }: NodeFacts): boolean 
   !hasBoxStyle(node.style) &&
   fillsTextElement;
 
+/**
+ * One line of text in a generic block (`isTextLine`), unpainted: the lines
+ * of a code editor, a `div` of words styled span by span. Padding before a
+ * code line is its indent, not a box. A list item or other semantic unit
+ * keeps its meaning, and a declared control or indicator, or anything to
+ * click, is never typography.
+ */
+const isPlainLine = (facts: NodeFacts): boolean =>
+  facts.textLine &&
+  !isPainted(facts.node.style) &&
+  !isSemantic(facts.node) &&
+  !isInteractive(facts) &&
+  declaredKind(facts.node) === null;
+
 const MEDIA_LEAVES: ReadonlySet<string> = new Set(['img', 'svg', 'video', 'canvas']);
 
 /**
  * An image, graphic or chart on its own, with nothing to click: content of
  * the card, article or hero around it, not a component (a product photo, an
- * illustration, an icon beside a heading). A round image is an avatar,
- * which designers do name and reuse, and stays.
+ * illustration, an icon beside a heading), whether an element or a CSS
+ * background draws it. A round image is an avatar, which designers do name
+ * and reuse, and stays.
  */
 const isLoneMedia = (facts: BoxFacts): boolean => {
   const { node } = facts;
-  const media = (node.leaf !== null && MEDIA_LEAVES.has(node.leaf)) || node.tag === 'picture';
+  const media =
+    (node.leaf !== null && MEDIA_LEAVES.has(node.leaf)) ||
+    node.tag === 'picture' ||
+    isBackgroundPicture(facts);
   return media && node.style?.borderRadius !== 'pill' && !isInteractive(facts);
 };
+
+/**
+ * The pointer cursor starts here: the page made this box the thing to click,
+ * as `role` would. An inherited pointer (an icon inside a card link) says
+ * nothing about the icon.
+ */
+export const isPointerStart = ({ node, parent }: Pick<NodeFacts, 'node' | 'parent'>): boolean =>
+  node.style?.cursor === 'pointer' && parent?.node.style?.cursor !== 'pointer';
+
+/**
+ * A tile or circle an icon is set in, with nothing to click (docs/labelling.md:
+ * an icon tile belongs to its parent). Feature lists, stat cards and file
+ * pickers frame their icons this way; the frame is how the icon is drawn.
+ * Where the pointer starts it is a control (a custom checkbox), and a box
+ * its author names a control or indicator stays one.
+ */
+const isIconTile = (facts: NodeFacts): boolean =>
+  facts.framesIcon &&
+  hasVisibleBox(facts.node.style) &&
+  !isInteractive(facts) &&
+  !isPointerStart(facts) &&
+  declaredKind(facts.node) === null;
 
 const area = ({ rect }: NodeRecord): number => rect[2] * rect[3];
 
@@ -199,7 +253,8 @@ export const REJECTION_RULES: readonly RejectionRule[] = [
         declaredKind(facts.node) === null) ||
       isProse(facts.surroundingText, isPainted(facts.node.style)) ||
       (facts.textBlock && !isPainted(facts.node.style)) ||
-      isTextLink(facts),
+      isTextLink(facts) ||
+      isPlainLine(facts),
   },
   {
     reason: 'not_meaningful',
@@ -207,6 +262,7 @@ export const REJECTION_RULES: readonly RejectionRule[] = [
       !isMeaningful(facts) ||
       isDecoration(facts) ||
       isLoneMedia(facts) ||
+      isIconTile(facts) ||
       isTableSlot(facts.node) ||
       isControlFace(facts),
   },

@@ -18,9 +18,14 @@ import { EngineError } from './errors';
  * area left out, and `minConfidence`. 0.7: small controls the author names
  * (`declared-kind.ts`), chips whose text sits in a label, icon boxes where a
  * pointer starts; a node's parts counted without the words of its text; and
- * arrangement (flow and media placement) in similarity.
+ * arrangement (flow and media placement) in similarity. 0.8: a line of
+ * words styled span by span is text; an icon set in a tile, and a picture
+ * drawn as a CSS background, are media; a status dot its author names an
+ * indicator is no decoration; navigations named by where they sit when
+ * their label only ranks them; stat cards; boxed links around a heading
+ * named as cards.
  */
-export const ENGINE_VERSION = '0.7.0';
+export const ENGINE_VERSION = '0.8.0';
 
 // --- Tunable thresholds (plan §6.2, §6.4–6.8) -----------------------------------
 
@@ -292,6 +297,11 @@ export const GEOMETRY_SIDEBAR_MAX_WIDTH_SHARE = 0.3;
 export const GEOMETRY_SIDEBAR_MIN_HEIGHT_SHARE = 0.6;
 /** A product card shows at most this many prices (a price and a struck-through old one). */
 export const PRODUCT_CARD_MAX_PRICES = 2;
+/**
+ * A figure is a number set at least this large: the value a stat card or KPI
+ * tile exists to show, in display type, not a count in running text.
+ */
+export const FIGURE_MIN_FONT_PX = 24;
 /** A chip is pill-round and at most this tall. */
 export const CHIP_MAX_HEIGHT_PX = 40;
 /**

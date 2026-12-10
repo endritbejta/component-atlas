@@ -1,6 +1,6 @@
 shop-books-toscrape  https://books.toscrape.com/
-522 nodes → 520 logical → 183 candidates → 20 atoms → 20 clusters → 6 components (+2 parts, 8 atoms)   (engine 0.7.0)
-rejected: hidden 0 · too_small 5 · too_large 4 · plain_text 120 · not_meaningful 208
+522 nodes → 520 logical → 183 candidates → 20 atoms → 20 clusters → 6 components (+2 parts, 8 atoms)   (engine 0.8.0)
+rejected: hidden 0 · too_small 5 · too_large 4 · plain_text 142 · not_meaningful 186
 
   1. SidebarLink  ×50  navigation  li [listitem]  a0b32d2066a9d48c
      name    context (weak): li inside complementary

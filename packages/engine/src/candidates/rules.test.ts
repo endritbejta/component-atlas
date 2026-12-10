@@ -151,12 +151,12 @@ describe('candidate rules in their surroundings', () => {
       null,
     ],
     ['a definition term', el('dt', {}, inline('code', 'len'), inline('span', '(s)')), 0, 'plain_text'],
-    // A group of parts, not of words: two words of a phrase are one run of text.
+    // A group of parts, not of words: two words of a phrase are one line of text.
     [
       'a span of two words',
       el('div', {}, el('span', {}, inline('em', 'new'), inline('code', 'len'))),
       1,
-      'not_meaningful',
+      'plain_text',
     ],
     [
       'a span of two blocks',
@@ -196,6 +196,77 @@ describe('candidate rules in their surroundings', () => {
     ],
     ['a painted empty box (a divider)', el('div', { style: paint }), 0, 'not_meaningful'],
     ['a framed image', el('img', { role: 'img', style: box }), 0, 'not_meaningful'],
+    // An empty box is decoration unless it shows a picture or its author names it an indicator.
+    [
+      'a status dot its class names a badge',
+      el('span', { rect: [0, 0, 8, 8], classes: ['badge', 'bg-red'], style: paint }),
+      0,
+      null,
+    ],
+    [
+      'a round background picture (an avatar drawn as a span)',
+      el('span', { rect: square, style: { backgroundImage: 'url', borderRadius: 'pill' } }),
+      0,
+      null,
+    ],
+    [
+      'a square background picture (a flag, an icon sprite)',
+      el('span', { rect: [0, 0, 20, 16], style: { backgroundImage: 'url' } }),
+      0,
+      'not_meaningful',
+    ],
+    // A tile an icon is set in, with nothing to click, is how the icon is drawn.
+    [
+      'a painted tile around one icon',
+      el('div', { rect: [0, 0, 62, 62], style: paint }, el('svg', { leaf: 'svg', rect: [19, 19, 24, 24] })),
+      0,
+      'not_meaningful',
+    ],
+    [
+      'the same tile where the pointer starts (a custom checkbox)',
+      el(
+        'span',
+        { rect: [0, 0, 20, 20], style: { ...paint, cursor: 'pointer' } },
+        el('svg', { leaf: 'svg', rect: [2, 2, 16, 16] }),
+      ),
+      0,
+      null,
+    ],
+    [
+      'a tile around an icon and a word',
+      el(
+        'div',
+        { rect: [0, 0, 62, 62], style: paint, text: 'Files' },
+        el('svg', { leaf: 'svg', rect: [19, 4, 24, 24] }),
+      ),
+      0,
+      null,
+    ],
+    // A line of words styled span by span is text; padding before it is an indent.
+    [
+      'an indented code line',
+      el(
+        'div',
+        { style: { padding: [0, 0, 0, 20] } },
+        inline('span', 'function'),
+        inline('span', 'MyButton'),
+        el('br', {}),
+      ),
+      0,
+      'plain_text',
+    ],
+    [
+      'a painted line of words (a callout bar)',
+      el('div', { style: paint }, inline('span', 'Heads up:'), inline('span', 'read this first')),
+      0,
+      null,
+    ],
+    [
+      'a list item of words keeps its meaning',
+      el('li', { role: 'listitem', style: box }, inline('span', 'Home'), inline('span', 'page')),
+      0,
+      null,
+    ],
     [
       'a round image (an avatar)',
       el('img', { role: 'img', style: { ...box, borderRadius: 'pill' } }),
