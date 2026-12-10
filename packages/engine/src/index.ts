@@ -30,7 +30,8 @@ export { assignParts, type PartAssignment, type PartsInput, type PartsResult } f
 export { refineComponents, type RefinedComponents } from './components/refine';
 export { DEFAULT_SETTINGS, ENGINE_VERSION, resolveSettings, type EngineSettings } from './config';
 export { EngineError, type EngineErrorCode } from './errors';
-export { atomicKind, isGraphic, type AtomicKind } from './fingerprint/atomic';
+export { isGraphic } from './candidates/graphics';
+export { atomicKind, type AtomicKind } from './fingerprint/atomic';
 export { describeStructure } from './fingerprint/descriptor';
 export { fingerprintCandidates, type Candidate } from './fingerprint/fingerprint';
 export { computeShapeHashes, runsOf, type Run, type ShapeHashes } from './fingerprint/shape-hash';

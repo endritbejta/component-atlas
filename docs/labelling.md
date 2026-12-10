@@ -212,6 +212,9 @@ version and settings. `pnpm atlas eval --split fresh-held-out` shows only them; 
 | 1    | 18   | 0.7.0 draft | all changes, `mergeThreshold` 0.8            | 0.628 / 0.727 / 0.638 | 52% / 50%   | 41% / 62% (51 High, 67% matched) |
 | 2    | 18   | 0.7.0 draft | all changes, `mergeThreshold` 0.85           | 0.661 / 0.700 / 0.635 | 52% / 50%   | 40% / 62% (53 High, 64% matched) |
 | 3    | 18   | 0.7.0       | defaults (text-as-content reverted)          | 0.659 / 0.711 / 0.639 | 51% / 49%   | 40% / 62% (53 High, 64% matched) |
+| 1    | 19   | 0.7.0       | defaults; diagnosis (error and loss reports) | 0.659 / 0.711 / 0.639 | 51% / 49%   | 40% / 62% (53 High, 64% matched) |
+| 2    | 19   | 0.8.0 draft | defaults, all changes; ablation batch        | 0.826 / 0.637 / 0.698 | 57% / 54%   | 47% / 69% (51 High, 69% matched) |
+| 3    | 19   | 0.8.0       | defaults (two changes reverted after look 2) | 0.768 / 0.696 / 0.713 | 56% / 53%   | 44% / 67% (54 High, 67% matched) |
 
 Task 16's look 1 (2026-12-06) was one run, made after all tuning: engine 0.5.0 (`main`) as the
 before, the 0.6.0 working tree with `minConfidence` 0, and the same with the cuts 0.6, 0.65 and
@@ -249,3 +252,23 @@ look 3 0.794 / 0.778 / 0.781 (macro P / R / F1).
   after it. The fresh set has had its three looks for this task. One more plain
   `pnpm atlas eval` ran after a comment-only edit, as the regression check: its scores are
   identical to look 3, and nothing changed after it.
+
+Task 19 (2026-12-10) looked three times. Before any change, `fixtures/eval-baseline.json` was
+re-recorded at engine 0.7.0 with the user's go-ahead; its scores are task 18's look 3 exactly, so
+that run was a re-measure, not a look.
+
+- Look 1 is the diagnosis: one `pnpm atlas eval --split fresh-held-out` of engine 0.7.0 with its
+  error report, plus per-cluster B-cubed loss and the High classification on the same run
+  (README, "Engine 0.8 results"). The held-out set was not looked at.
+- Look 2 is one batch on both held-out sets (the held-out set's look 1): every change on, each
+  change off in turn, every change off, and `minConfidence` 0.65 and 0.7. Held-out macro P / R /
+  F1: 0.794 / 0.778 / 0.781 all off, 0.802 / 0.776 / 0.784 all on. Two changes lowered the fresh
+  set's F1 and were reverted: inline code and unpainted headings read as typography (−0.006) and an
+  inline element's shadow read as text decoration (−0.009). Both raised precision, but removing
+  unlabelled predicted nodes lowers B-cubed recall over the union of nodes (README).
+- Look 3 is the plain `pnpm atlas eval` of the finished engine, for the report, and the held-out
+  set's look 2: 0.795 / 0.778 / 0.781. One change followed it: a block holding a link is no line
+  of text (the labelling tool's e2e test caught docs-python's footer being dropped as a candidate).
+  The engine's components, bands and instances are byte-identical before and after it on all 24
+  pages, so no look was spent on it. The fresh set has had its three
+  looks for this task; the held-out set has one left.

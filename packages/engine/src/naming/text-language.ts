@@ -31,6 +31,12 @@ export interface TextLanguage {
   /** Words dropped from a phrase that no synonym matched: articles, possessives, prepositions. */
   readonly stopWords: ReadonlySet<string>;
   /**
+   * Words that rank a region or say it is one, without saying what it holds:
+   * "main", "primary navigation". A phrase of these alone names nothing; the
+   * region is named by its role and where it sits instead.
+   */
+  readonly rankWords: ReadonlySet<string>;
+  /**
    * Phrases that mean one thing, matched against the whole normalised phrase
    * and replaced by canonical words, which are kept as they are (stop words included).
    */
@@ -60,6 +66,7 @@ export const ENGLISH: TextLanguage = {
       ' ',
     ),
   ),
+  rankWords: new Set('main primary secondary global site navigation nav menu'.split(' ')),
   synonyms: [
     // A product's call to action, however the shop words it.
     synonym(
@@ -113,7 +120,8 @@ export function normalisePhrase(text: string): string {
 /**
  * The words a normalised phrase names a component with, or null when no
  * language reads it, or it says nothing once stop words and numbers go, or
- * it is longer than `maxWords` (a sentence is content, not a label).
+ * only ranks a region ("main navigation"), or it is longer than `maxWords`
+ * (a sentence is content, not a label).
  */
 export function phraseWords(
   phrase: string,
@@ -137,5 +145,6 @@ export function phraseWords(
     .split(/[^\p{L}]+/u)
     .filter((word) => word.length > 1 && !language.stopWords.has(word));
   if (words.length === 0 || words.length > maxWords) return null;
+  if (words.every((word) => language.rankWords.has(word))) return null;
   return { words, whole: false, language: language.code };
 }

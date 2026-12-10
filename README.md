@@ -702,12 +702,17 @@ eval harness sweeps); the stages are exported for it too. In order (plan §6.2�
      sentence's words (inline code, a cross-reference; unpainted, any text beside it; painted, at
      least 32 characters, so a painted count beside "Inbox" stays a badge); a paragraph of
      phrasing only, unless painted (a callout); a definition term; a link that is a heading's,
-     paragraph's or text span's whole content (a card's headline link). A declared control or
-     indicator is never plain text: a category tag drawn as an unboxed link is a tag.
+     paragraph's or text span's whole content (a card's headline link); and (since 0.8) one line of
+     words, an unpainted generic block holding only inline phrasing and line breaks (a code
+     editor's `div.cm-line`, whose padding is its indent). A declared control or indicator is never
+     plain text: a category tag drawn as an unboxed link is a tag.
    - **Not meaningful:** an empty painted box with no text, image or input (a divider, a chart
-     bar); a lone image, graphic or chart with nothing to click (round ones are avatars and
-     stay); a table cell, unless it has a pointer cursor (the row is the component); and the face
-     of a control, the only child filling a button or styled link.
+     bar), unless its background is an image or its author names it an indicator (a `badge`
+     status dot; since 0.8); a lone image, graphic or chart with nothing to click, drawn by an
+     element or a CSS background (round ones are avatars and stay); since 0.8, an icon tile, a
+     painted box around one icon with no text, where the pointer does not start (`graphics.ts`); a
+     table cell, unless it has a pointer cursor (the row is the component); and the face of a
+     control, the only child filling a button or styled link.
 3. **Fingerprint.** Token `tag|role|layout|leaf`; a 64-bit Merkle shape hash at depth 3 with
    runs of equal siblings folded once (`li+`); path shingles to depth 4; a readable coarse style
    signature (`bg:fff fg:333 bd:box r:5-12 sh:1 fs:m fw:4 op:1`, colours parsed from
@@ -800,7 +805,7 @@ eval harness sweeps); the stages are exported for it too. In order (plan §6.2�
     components it keeps. On the draft labels 1 of the 24 pages' 121 Low components matched a
     labelled one. Set it to 0 to list every component.
 
-`PageAnalysis` (engine `0.7.0`) lists the top-level `components` (name, name evidence, category,
+`PageAnalysis` (engine `0.8.0`) lists the top-level `components` (name, name evidence, category,
 variants, member atom ids, instances, parts with their names, confidence) and the member
 `atoms`, each pointing at its component. Counts give atoms, clusters, components, parts and
 frames. The output is deterministic: names, collisions and variants depend on the snapshot
@@ -821,7 +826,7 @@ evidence, or nothing. The first answer wins:
 | 1   | `custom-element` | strong   | the tag of a custom element                                              | `<product-card>` → ProductCard        |
 | 2   | `content`        | strong   | a list item or link showing one wide graphic and no text                 | a customer logo wall → Logo           |
 | 3   | `text`           | strong   | the label the instances agree on (see below)                             | "Add to bag" → AddToCartButton        |
-| 4   | `aria`           | strong   | landmark and widget roles; a navigation's label or class                 | Header, Breadcrumb, TableRow          |
+| 4   | `aria`           | strong   | landmark and widget roles; a navigation's label, class or placement      | Header, Breadcrumb, TableRow, Navbar  |
 | 5   | `content`        | strong   | content signatures and atomic kinds                                      | image + heading + price → ProductCard |
 | 6   | `context`        | weak     | a link, or a list item holding one, in the page footer                   | FooterLink                            |
 | 7   | `test-id`        | strong   | `data-testid`                                                            | `product-tile-3` → ProductTile        |
@@ -833,7 +838,8 @@ evidence, or nothing. The first answer wins:
 
 Content signatures: a price with an image, a heading or a call to action ("Add to cart" in ten
 languages) is a ProductCard; a round image with a name, a UserCard; an image, a heading and text,
-an ArticleCard; a painted box with a heading, a Card; a form or input group by its inputs. Words
+an ArticleCard; a painted box showing one figure in display type (`FIGURE_MIN_FONT_PX`) beside
+words and no picture or price, a StatCard (since 0.8); a painted box with a heading, a Card; a form or input group by its inputs. Words
 come from class tokens, test ids and tags in any convention (`product_card`, `productCard`),
 with run-together compounds split at a known word (`changelogitem` → ChangelogItem), scaffolding
 dropped (`-wrapper`, `-styled`) and abbreviations spelled out (`btn` → Button). Tokens made only of
@@ -863,7 +869,11 @@ drawn as a button is a Button); a landmark adds Nav, Sidebar or Section unless i
 component word (`footer navigation` → FooterNavigation); a block's label names it only when it
 already qualifies a component word ("shopping tile" → ShoppingTile). Form fields are left out
 (a select's label names its value), as are breadcrumb and pagination navs, whose ARIA names say
-more. Only English is read: a phrase in another script names nothing and the component keeps its
+more. A label that only ranks a region ("main", "primary navigation"; `rankWords` per
+language, since 0.8) names nothing: the aria rule then names a navigation by where it sits, a
+Sidebar at a side and a Navbar across the top, as the geometry rule places a header or footer. A
+link drawn as a box around a heading is a card the whole of which is clickable, so the aria rule
+leaves it to the content signatures rather than calling it a Button. Only English is read: a phrase in another script names nothing and the component keeps its
 structural name. Another language is one more `TextLanguage` (script test, stop words, synonyms)
 in `TEXT_LANGUAGES`; no rule changes. The evidence line says what was read and how many instances
 agreed (`aria-label "copy link" on 22 of 25`). Snapshot version 2 keeps `alt` and `title` for this;
@@ -1025,6 +1035,104 @@ The engine under-reports three kinds of the newly labelled pieces, which is the 
 
 The baseline (`fixtures/eval-baseline.json`) was re-recorded with the user's go-ahead on all 24
 pages, the fresh held-out pages included for the first time: engine 0.6.0, macro F1 0.742.
+
+### Engine 0.8 results (draft labels)
+
+Task 19 diagnosed why the fresh held-out pages lag, then worked on what High predicts and how it
+is named. Before any change the baseline was re-recorded at engine 0.7.0 (macro F1 0.763, 24
+pages), with the user's go-ahead.
+
+**Why the fresh pages lagged (engine 0.7.0, fresh look 1).** Each row splits a page's B-cubed loss
+(1 − P, 1 − R) into the clusters that cause it, then into engine causes (a class of page structure
+the engine misreads) and label causes (depth or granularity a reviewer should settle;
+`docs/label-review-guide.md`, "Found by task 19").
+
+| page          | P → loss | engine causes (share of the loss)                                                                                     | label causes                                                       | R → loss | engine causes                                                         | label causes                                    |
+| ------------- | -------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | -------- | --------------------------------------------------------------------- | ----------------------------------------------- |
+| saas-supabase | 0.615    | icon tiles (`div(svg)` ×60) and their rows (×20) in the storage mock-up: 0.307 of 0.385                               | the mock-up is unlabelled by the draft's own call (the same nodes) | 0.919    | Button split by its header copies 0.027                               | –                                               |
+| docs-react    | 0.447    | code-editor lines (`div.cm-line` ×101, blank lines ×10): 0.424 of 0.553; padded headings with anchor links ×11: 0.039 | –                                                                  | 0.903    | SandpackButton split 0.029, FileTab not found 0.016                   | –                                               |
+| news-verge    | 0.658    | headline links underlined with a `box-shadow` read as boxed links (×109, High): 0.211 of 0.342                        | –                                                                  | 0.551    | story-card layouts split or merged 0.07; GalleryArrow merged 0.002    | Timestamp, CommentCount, Avatar: 0.307 of 0.449 |
+| dash-tabler   | 0.916    | –                                                                                                                     | –                                                                  | 0.470    | avatars drawn as CSS backgrounds (×52) 0.173, status dots (×13) 0.041 | TableRow over five tables 0.087, Flag ×8 0.024  |
+
+Precision lagged for engine reasons on three pages, each a structure the tuning set barely has: code
+editors written line by line (only saas-linear's code window), icon tiles in a product mock-up,
+underlines drawn as shadows (none), and headings padded for an anchor link (none). Recall lagged
+on news-verge mostly for label reasons (meta-line pieces the convention does not cover) and on
+dash-tabler mostly for engine reasons: Tabler draws avatars as `span`s with a background image and
+status dots as empty `.badge`s, which the engine read as decoration. No tuning page draws avatars
+this way. Adding tuning pages with these structures (a docs page with a live code editor, a news
+page with shadow underlines, a Tabler-style dashboard) is proposed as a separate task.
+
+**Unmatched High on the tuning pages (engine 0.7.0).** 58 of 176: 32 pieces inside a labelled
+component (footer columns, column headers, card titles, units of drawn mock-ups, and controls the
+drafts left out), 9 one-off regions (labels are optional for single instances), 9 outside every
+label (ads, a consent banner, docs-python's inline code: 94 nodes), and 8 splits. Two- and
+three-instance High components match only 15 of 35, but no structural rule separates their noise
+from the real controls among them. The one large engine-side class, inline code read as components,
+is the inline-code change below, which the metric rejected.
+
+Each change is a general rule with a unit test. Tuning effects are macro F1 or names on the tuning
+runs; held-out and fresh effects are from look 2, each change switched off with the others on.
+
+| change                                                                                                                                                                                     | tuning                                      | held-out  | fresh                 | kept                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- | --------- | --------------------- | -------------------- |
+| A line of words: a generic, unpainted block of inline phrasing and line breaks is text (`candidates/text-flow.ts` `isTextLine`)                                                            | F1 +0.001 (saas-linear +0.010)              | F1 +0.000 | F1 +0.043             | yes                  |
+| Icon tiles: a painted box around one icon, with no text and nothing to click, is how the icon is drawn (`candidates/graphics.ts`, `rules.ts`)                                              | F1 +0.000                                   | F1 +0.000 | F1 +0.027             | yes                  |
+| Pictures and dots: an empty box with a background image is a picture (round: an avatar; otherwise lone media), and one its author names an indicator is no decoration                      | F1 +0.000                                   | F1 +0.000 | F1 +0.005             | yes                  |
+| Navigations named by placement: a label that only ranks the region ("main", "primary navigation") names nothing; a nav at a side is a Sidebar, across the top a Navbar (`naming/rules.ts`) | names µ +2, High named/matched 66% → 69%    | names +0  | names µ +2, 66% → 69% | yes                  |
+| Stat cards: a box showing one figure in display type (`FIGURE_MIN_FONT_PX` 24) beside words, no picture or price                                                                           | names µ +1 (dash-adminlte, dash-mui)        | names +0  | names +0              | yes                  |
+| Card links: a boxed link around a heading is named by its content (Card), not Button                                                                                                       | names µ +1 (docs-angular)                   | names +0  | names µ +2            | yes                  |
+| Inline code, keys and unpainted headings read as typography                                                                                                                                | F1 −0.001 (docs-python P +0.029, F1 −0.010) | F1 +0.003 | F1 −0.006             | reverted: fresh fell |
+| A shadow on an inline element read as a text decoration, not a box                                                                                                                         | F1 +0.000                                   | F1 +0.000 | F1 −0.009 (P +0.045)  | reverted: fresh fell |
+
+**The union-recall effect.** The eval scores B-cubed over the union of labelled and predicted
+nodes, so an unlabelled node the engine predicts counts as perfectly recalled, and a labelled node it
+misses as perfectly precise. Removing unlabelled noise therefore lowers recall even when no
+labelled node moves. Treating code-only cross-reference links as text too would have taken
+docs-python from P 0.668 to 0.884, with recall 0.458 → 0.279 (F1 −0.119), while recall over the
+labelled nodes alone stayed 0.146. The two reverted changes fell on the fresh set for the same
+reason. Scoring precision over predicted nodes and recall over labelled ones would judge such
+changes fairly, but it moves every score (tuning macro P 0.827 → 0.766, R 0.766 → 0.678 under 0.7.0),
+so it is proposed as its own task rather than changed here.
+
+**Still missed:** news-verge GalleryArrow (a 74 × 60 padded icon button merged with 16 × 16 copy-link
+buttons; only size and padding tell them apart, and the draft labels join icon buttons of several
+sizes as variants, as on saas-linear), and dash-adminlte's Checkbox, whose box is a `::before`
+pseudo-element. Recording pseudo-elements needs a new snapshot version and a recapture, which
+changes the labelled snapshot's hash, so it waits for a task that may recapture.
+
+**Precision gate.** Look 2 swept `minConfidence` with every change on: held-out 0.802 / 0.776 at
+0.6, 0.810 / 0.770 at 0.65, 0.821 / 0.746 at 0.7 (macro P / R); fresh 0.826 / 0.637, 0.849 / 0.619,
+0.875 / 0.575. The fresh set's recall is below 0.70 at every cut, so the default stays 0.6. With
+the two changes reverted the engine is at 0.795 / 0.778 (held-out) and 0.768 / 0.696 (fresh): the
+gate does not hold on either held-out set.
+
+| macro, 0.7.0 → 0.8.0 | P             | R             | F1            | ARI           | High      | High matched | High names / all | High names / matched | names µ / M        |
+| -------------------- | ------------- | ------------- | ------------- | ------------- | --------- | ------------ | ---------------- | -------------------- | ------------------ |
+| all 24               | 0.791 → 0.810 | 0.760 → 0.757 | 0.763 → 0.776 | 0.599 → 0.636 | 294 → 297 | 67% → 67%    | 43% → 45%        | 64% → 67%            | 52 / 51 → 55 / 54% |
+| tuning (14)          | 0.827 → 0.829 | 0.766 → 0.765 | 0.791 → 0.792 | 0.650 → 0.651 | 176 → 178 | 67% → 67%    | 44% → 47%        | 66% → 71%            | 55 / 54 → 59 / 59% |
+| held-out (6)         | 0.794 → 0.795 | 0.778 → 0.778 | 0.781 → 0.781 | 0.676 → 0.676 | 65 → 65   | 68% → 68%    | 40% → 40%        | 59% → 59%            | 44 / 43 → 44 / 43% |
+| fresh held-out (4)   | 0.659 → 0.768 | 0.711 → 0.696 | 0.639 → 0.713 | 0.306 → 0.524 | 53 → 54   | 64% → 67%    | 40% → 44%        | 62% → 67%            | 51 / 49 → 56 / 53% |
+
+Per page, only these changed (F1, before → after): saas-linear 0.735 → 0.745, saas-tailwindcss
+0.749 → 0.749 (P +0.002), saas-supabase 0.737 → 0.845 (P 0.615 → 0.800), docs-react 0.599 → 0.766
+(P 0.447 → 0.699), dash-tabler 0.621 → 0.640 (R 0.470 → 0.492; matched 17 → 18). Names rose on
+docs-python (83% → 100%), docs-angular (38% → 54%), docs-svelte (50% → 67%), dash-adminlte (56% →
+61%), dash-mui (31% → 38%), saas-supabase (43% → 50%) and docs-react (42% → 50%). The regression
+rule holds against the 0.7.0 baseline: macro F1 +0.013, no page down.
+
+High match is unchanged where it was measured before (67%, 68%) and up on the fresh set (64% →
+67%); names over all High rose on the tuning and fresh sets (44% → 47%, 40% → 44%) and stayed on
+the held-out set (40%). The held-out set does not confirm a gain: its pages have no structure the
+kept changes read, and its one gain (+0.003) came from the reverted inline-code change.
+
+**Bench** (`pnpm bench`, main then this branch in the same session, median of 5 runs; engine ms,
+the middle term of each page's scan): every page stays within its §10 budget, with no
+scan-attributable task over 50 ms on either. The largest pages: docs-python 34 → 59 ms engine
+(661 → 662 ms in all, budget 6,000), saas-supabase 8 → 17 ms (1,177 → 1,120), news-verge 19 → 42
+ms (2,805 → 2,801), dash-tabler 10 → 30 ms (454 → 497). The text-line and icon-tile facts are read
+once per node. shop-gymshark's total moved most (618 → 921 ms, budget 6,000), almost all of it in
+the page capture (327 → 490 ms), which the engine does not touch: a live-site variation.
 
 ### Engine 0.7 results (draft labels)
 

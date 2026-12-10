@@ -2,7 +2,13 @@ import type { NodeRecord } from '@component-atlas/schema';
 import { isLandmark } from '../candidates/rules';
 import type { AtomicKind } from '../fingerprint/atomic';
 import type { Candidate } from '../fingerprint/fingerprint';
-import { DEFAULT_SETTINGS, LOGO_MIN_ASPECT, TEXT_NAME_MAX_WORDS, TEXT_NAME_MIN_INSTANCES } from '../config';
+import {
+  DEFAULT_SETTINGS,
+  FIGURE_MIN_FONT_PX,
+  LOGO_MIN_ASPECT,
+  TEXT_NAME_MAX_WORDS,
+  TEXT_NAME_MIN_INSTANCES,
+} from '../config';
 import { hasVisibleBox } from '../normalise/style-facts';
 import type { LogicalTree } from '../tree/logical-tree';
 import { namespacePrefixes, stripNamespace } from './namespaces';
@@ -38,6 +44,8 @@ export interface ContentFacts {
   readonly headings: number;
   /** Nodes whose text reads as a price. */
   readonly prices: number;
+  /** Numbers set in display type (`FIGURE_MIN_FONT_PX`): the value of a stat card. */
+  readonly figures: number;
   readonly paragraphs: number;
   readonly links: number;
   /** Buttons and links drawn as buttons. */
@@ -241,6 +249,7 @@ export function contentFacts(logical: LogicalTree, root: number): ContentFacts {
     texts: 0,
     headings: 0,
     prices: 0,
+    figures: 0,
     paragraphs: 0,
     links: 0,
     controls: 0,
@@ -265,6 +274,7 @@ export function contentFacts(logical: LogicalTree, root: number): ContentFacts {
     if (node.text.kind !== 'none') facts.texts += 1;
     if (HEADING_TAGS.has(node.tag) || node.role === 'heading') facts.headings += 1;
     if (node.text.kind === 'price') facts.prices += 1;
+    if (node.text.kind === 'number' && (node.style?.fontSize ?? 0) >= FIGURE_MIN_FONT_PX) facts.figures += 1;
     if (node.tag === 'p' || node.text.kind === 'long') facts.paragraphs += 1;
     if (node.role === 'link') facts.links += 1;
     const control = node.role === 'button' || (node.role === 'link' && hasVisibleBox(node.style));

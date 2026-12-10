@@ -1,6 +1,7 @@
 import type { NodeRecord } from '@component-atlas/schema';
-import { isInteractive, type NodeFacts } from '../candidates/rules';
+import { isInteractive, isPointerStart } from '../candidates/rules';
 import { nodeFacts } from '../candidates/select';
+import { isGraphic, isIcon } from '../candidates/graphics';
 import { BADGE_MAX_HEIGHT_PX, BADGE_MAX_TEXT_LENGTH, ICON_MAX_PX, RATING_MIN_ICONS } from '../config';
 import { hasBorder, hasVisibleBackground, hasVisibleBox, isPainted } from '../normalise/style-facts';
 import type { LogicalTree } from '../tree/logical-tree';
@@ -41,33 +42,6 @@ export function atomicKind(logical: LogicalTree, id: number): AtomicKind | null 
   if (isPointerStart(facts) && hasVisibleBox(node.style) && isIconOnly(logical, id)) return 'icon-control';
   if (isBadge(logical, id, node)) return 'badge';
   return isRating(logical, id, node) ? 'rating' : null;
-}
-
-/**
- * The pointer cursor starts here: the page made this box the thing to click,
- * as `role` would. An inherited pointer (an icon inside a card link) says
- * nothing about the icon.
- */
-const isPointerStart = ({ node, parent }: NodeFacts): boolean =>
-  node.style?.cursor === 'pointer' && parent?.node.style?.cursor !== 'pointer';
-
-/**
- * An image, an inline SVG, or a childless element with no text: an icon-font
- * glyph (`<i class="fa-star">`) or a background-image sprite.
- */
-export function isGraphic(logical: LogicalTree, id: number): boolean {
-  const node = logical.tree.nodes[id];
-  if (!node) return false;
-  if (node.leaf === 'img' || node.leaf === 'svg') return true;
-  return node.leaf === null && node.text.kind === 'none' && logical.childrenOf(id).length === 0;
-}
-
-/** A graphic no bigger than an icon: the vote arrow, a star, not a product photo. */
-export function isIcon(logical: LogicalTree, id: number): boolean {
-  const node = logical.tree.nodes[id];
-  return (
-    node !== undefined && isGraphic(logical, id) && node.rect[2] <= ICON_MAX_PX && node.rect[3] <= ICON_MAX_PX
-  );
 }
 
 /** No text of its own and, down a chain of single children, one icon (or itself one). */

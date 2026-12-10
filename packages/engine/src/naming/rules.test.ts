@@ -20,6 +20,7 @@ const NO_CONTENT: ContentFacts = {
   controls: 0,
   inputs: 0,
   productCtas: 0,
+  figures: 0,
   searchInputs: 0,
 };
 
@@ -99,6 +100,30 @@ describe('naming rules, one at a time', () => {
     expect(named(subject({ root: { tag: 'a', role: 'link' } })).rule).not.toBe('aria');
   });
 
+  it('rule 3: a boxed link around a heading is a card the content rule names, not a Button', () => {
+    const cardLink = subject({
+      root: { tag: 'a', role: 'link', style: { ...PLAIN_STYLE, boxShadow: true } },
+      atomic: 'control',
+      content: { headings: 1, paragraphs: 1 },
+    });
+    expect(named(cardLink)).toMatchObject({ name: 'Card', rule: 'content' });
+  });
+
+  it('rule 3: a navigation with no telling label is named by where it sits', () => {
+    const nav = { tag: 'nav', role: 'navigation' };
+    const once = { instanceCount: 1, landmark: true };
+    expect(named(subject({ ...once, root: { ...nav, rect: [0, 100, 280, 1500] } }))).toMatchObject({
+      name: 'Sidebar',
+      category: 'navigation',
+    });
+    expect(named(subject({ ...once, root: { ...nav, rect: [0, 0, 1440, 64] } })).name).toBe('Navbar');
+    expect(named(subject({ ...once, root: { ...nav, rect: [400, 900, 600, 40] } })).name).toBe('Navigation');
+    // Several instances are a repeated nav, not a slot of the page layout.
+    expect(named(subject({ landmark: true, root: { ...nav, rect: [0, 100, 280, 1500] } })).name).toBe(
+      'Navigation',
+    );
+  });
+
   it('rule 3: an unnamed form is no landmark, so the role does not name it', () => {
     expect(named(subject({ root: { tag: 'form', role: 'form' } })).rule).not.toBe('aria');
     expect(named(subject({ root: { tag: 'form', role: 'form' }, landmark: true })).name).toBe('Form');
@@ -113,8 +138,24 @@ describe('naming rules, one at a time', () => {
     [{ inputs: 1, controls: 1 }, {}, 'InputGroup', 'form'],
     [{ prices: 1 }, { text: { kind: 'price', len: 5 } }, 'Price', 'indicator'],
     [{ headings: 1 }, { style: { ...PLAIN_STYLE, boxShadow: true } }, 'Card', 'card'],
+    [
+      { figures: 1, texts: 2, headings: 1 },
+      { style: { ...PLAIN_STYLE, boxShadow: true } },
+      'StatCard',
+      'card',
+    ],
   ] as const)('rule 4: content %j gives %s', (content, root, name, category) => {
     expect(named(subject({ content, root }))).toMatchObject({ name, category, rule: 'content' });
+  });
+
+  it('rule 4: a stat card shows one figure beside words; a picture, a price or more figures make it something else', () => {
+    const boxed = { style: { ...PLAIN_STYLE, boxShadow: true } };
+    const stat = { figures: 1, texts: 2 };
+    expect(named(subject({ root: boxed, content: stat })).name).toBe('StatCard');
+    expect(named(subject({ root: boxed, content: { ...stat, images: 1 } })).name).not.toBe('StatCard');
+    expect(named(subject({ root: boxed, content: { ...stat, figures: 3 } })).name).not.toBe('StatCard');
+    expect(named(subject({ root: boxed, content: { figures: 1, texts: 1 } })).name).not.toBe('StatCard');
+    expect(named(subject({ content: stat })).name).not.toBe('StatCard');
   });
 
   it('rule 4: atomic kinds name ratings and badges', () => {
@@ -330,6 +371,21 @@ describe('naming rules, one at a time', () => {
       });
       expect(named(product)).toMatchObject({ name: 'ProductCard', rule: 'content' });
       expect(named(subject({ root: card, text: agreed('card link', 'block') })).rule).not.toBe('text');
+    });
+
+    it('reads nothing from a label that only ranks the landmark, so its placement names it', () => {
+      const sidebar = {
+        root: { tag: 'nav', role: 'navigation', rect: [0, 100, 280, 1500] as NodeRecord['rect'] },
+        landmark: true,
+        instanceCount: 1,
+      };
+      expect(named(subject({ ...sidebar, text: agreed('main', 'landmark') }))).toMatchObject({
+        name: 'Sidebar',
+        rule: 'aria',
+      });
+      expect(named(subject({ ...sidebar, text: agreed('primary navigation', 'landmark') })).name).toBe(
+        'Sidebar',
+      );
     });
 
     it('leaves breadcrumb and pagination navs to their ARIA names', () => {

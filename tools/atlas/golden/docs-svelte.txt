@@ -1,6 +1,6 @@
 docs-svelte  https://svelte.dev/docs/svelte/overview
-343 nodes → 334 logical → 238 candidates → 44 atoms → 40 clusters → 9 components (+4 parts, 17 atoms)   (engine 0.7.0)
-rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 78 · not_meaningful 14
+343 nodes → 334 logical → 236 candidates → 42 atoms → 38 clusters → 9 components (+4 parts, 17 atoms)   (engine 0.8.0)
+rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 82 · not_meaningful 12
 
   1. NavLink  ×88  navigation  li [listitem]  fee6d5c2a853e057
      name    context (weak): li inside navigation
@@ -88,8 +88,8 @@ rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 78 · not_meaning
      sample  #37  main > div > div.toc-container > nav
      nodes   37
 
-  9. PrimaryNav  ×1  navigation  nav [navigation]  d901193368dff1f7  landmark
-     name    text (strong): aria-label "primary"
+  9. Navbar  ×1  navigation  nav [navigation]  d901193368dff1f7  landmark
+     name    aria (strong): navigation across the top
      nav(a, div(div(a(…)+, a+), div(form(…), div(…), button(…)+)))
      style   bg:fff fg:222 bd:none r:0 sh:0 fs:xs fw:4 op:1
      scope   svelte-wf8082
