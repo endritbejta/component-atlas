@@ -18,6 +18,9 @@ function pageWithF1(slug: string, perfect: boolean, labelsSha256 = 'labels-v1'):
     truth,
     predicted,
     evaluation: evaluatePage(truth, predicted),
+    verdicts: [],
+    nameReview: null,
+    reviewEffect: null,
   };
 }
 

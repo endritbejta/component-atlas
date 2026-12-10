@@ -23,6 +23,11 @@ export interface LabelAddition {
   /** Why these nodes, beyond the source; appended to the notes. */
   readonly notes?: string | undefined;
   /**
+   * Who added it, which starts a new component's notes: `Draft:` for a tool
+   * session's draft (the default), `Review:` for a reviewer in `pnpm label`.
+   */
+  readonly origin?: 'draft' | 'review' | undefined;
+  /**
    * Drop matches already labelled as another component. A broad selector
    * (`button`) can then pick up the buttons a draft left out without
    * claiming the ones it already gave a component.
@@ -65,27 +70,35 @@ export function addToLabels(snapshot: Snapshot, labels: PageLabels, addition: La
 
   const components =
     target.kind === 'new'
-      ? [...labels.components, newComponent(labels, target, fresh, notesFor(addition))]
+      ? [...labels.components, newComponent(labels, target, fresh, addition)]
       : labels.components.map((component) =>
           component.id === target.id ? extended(component, fresh, addition) : component,
         );
 
   const next = parseLabels({ ...labels, components }, `labels + ${addition.source}`);
-  // Compared as sets rather than filtered by node: a new wrapper makes its already labelled
-  // same-box child the problem node, and a problem the page already had is not this edit's.
-  const before = new Set(checkLabels(snapshot, labels).map(problemKey));
-  const problems = checkLabels(snapshot, next).filter((problem) => !before.has(problemKey(problem)));
+  const problems = newProblems(snapshot, labels, next);
   if (problems.length > 0) {
     throw new AtlasError('label_rejected', problems.map((problem) => problem.message).join('; '));
   }
   return { labels: next, added: fresh };
 }
 
+/**
+ * What `check-labels` flags in `after` that it did not flag in `before`: the
+ * problems an edit introduced. Compared as sets rather than filtered by node:
+ * a new wrapper makes its already labelled same-box child the problem node,
+ * and a problem the page already had is not this edit's.
+ */
+export function newProblems(snapshot: Snapshot, before: PageLabels, after: PageLabels): LabelProblem[] {
+  const known = new Set(checkLabels(snapshot, before).map(problemKey));
+  return checkLabels(snapshot, after).filter((problem) => !known.has(problemKey(problem)));
+}
+
 function newComponent(
   labels: PageLabels,
   target: Extract<AdditionTarget, { kind: 'new' }>,
   instances: readonly number[],
-  notes: string,
+  addition: LabelAddition,
 ): LabelledComponent {
   if (labels.components.some((component) => component.id === target.id)) {
     throw new AtlasError('label_rejected', `${target.id} exists; use --extend ${target.id} to add instances`);
@@ -96,7 +109,7 @@ function newComponent(
     synonyms: [...target.synonyms],
     category: target.category,
     instances: [...instances],
-    notes: `Draft: ${notes}`,
+    notes: `${addition.origin === 'review' ? 'Review' : 'Draft'}: ${notesFor(addition)}`,
   };
 }
 

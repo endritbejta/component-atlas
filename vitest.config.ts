@@ -9,6 +9,9 @@ export default defineConfig({
       'apps/*/e2e/**/*.test.ts',
       'apps/*/scripts/**/*.test.ts',
       'tools/*/src/**/*.test.ts',
+      // The label tool's code shared by its server and app, and the server itself.
+      'tools/label/shared/**/*.test.ts',
+      'tools/label/server/**/*.test.ts',
     ],
   },
 });

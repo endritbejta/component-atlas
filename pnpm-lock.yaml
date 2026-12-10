@@ -353,6 +353,9 @@ importers:
       happy-dom:
         specifier: 21.0.4
         version: 21.0.4
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
     devDependencies:
       '@component-atlas/inventory':
         specifier: workspace:*
@@ -416,6 +419,9 @@ importers:
       '@component-atlas/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@component-atlas/eval':
+        specifier: workspace:*
+        version: link:../eval
       '@component-atlas/schema':
         specifier: workspace:*
         version: link:../../packages/schema

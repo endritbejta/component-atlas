@@ -1,291 +1,386 @@
-# Label review guide (task 11 pages)
+# Label review guide
 
-A per-page guide to the 10 draft label files added by task 11, to make the review in `pnpm label`
-fast. For each page: what is labelled, what was a judgement call, and where to look first. The
-general rules are in `docs/labelling.md`; each component's `notes` in the tool gives the selector it
-came from, which `pnpm atlas select <fixture-dir> '<selector>'` re-runs.
+The 24 pages' labels are drafts: written from each page's screenshot and DOM, never from engine
+output, and never checked by a person. Plan §10's gates are measured against them, so a draft's
+mistake moves the score as much as an engine's. This guide is the workflow that turns the drafts
+into reviewed labels, and the engine's unmatched High names into verdicts, in `pnpm label`.
 
-The drafts were written from each page's screenshot and DOM only: selectors resolved against the
-frozen snapshot, never engine output. Keep the atom overlay (`A`) off until a page is reviewed.
+The rules for what a label is are in `docs/labelling.md`. This guide says how to review them, in
+what order, and how long it takes.
 
-Held out from tuning: shop-allbirds, saas-tailwindcss, news-techcrunch (plus task 4's
-shop-scrapeme-woo, docs-vue, dash-shadcn).
+## What the review produces
+
+Per page, beside `labels.json` in `fixtures/pages/<slug>/`:
+
+| File                 | Written when                      | Holds                                                                                                              |
+| -------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `labels.json`        | you edit a label                  | the labels; `status: "reviewed"` only after you press ⇧R                                                           |
+| `review.json`        | your first change on the page     | the draft as it was when the review started (frozen), your decision on each item, and the components you confirmed |
+| `name-verdicts.json` | you give the page's first verdict | one verdict per unmatched High component, keyed to the engine version and the component's id and instances         |
+
+The tool changes these files only on your keys and clicks. Nothing is marked reviewed, and no
+verdict is given, unless you do it. Every change goes through the same validation as
+`pnpm atlas check-labels` and `pnpm atlas add-component`: a change that would leave a hidden,
+empty, off-page or duplicate box, or a node in two components, is refused with the reason.
+
+`pnpm atlas eval` reads all three. With no reviewed page and no verdict its output is exactly as
+before; once there is one, it adds two tables (see [Effect on the eval](#effect-on-the-eval)).
+
+## Running it
+
+```bash
+pnpm label
+```
+
+Open the URL it prints. Type your name in the **Reviewer** field once (it is remembered). The
+page list shows each page's progress and a suggested order; `J`/`K` move, `Enter` opens a page.
+`?` shows every key on every screen.
+
+The review is resumable: every change saves itself about half a second later (the toolbar says
+_saved_), and reopening a page puts you on its first open entry. ⌘Z and ⇧⌘Z undo and redo
+anything in the session, the save included.
+
+## Step 1: the labels
+
+The left column is the page's **queue**: first the suspected errors listed at the end of this
+guide (items, most score impact first), then every labelled component, biggest first. The
+screenshot outlines the current entry's instances in blue, and for an item also the nodes its
+selector names and the draft instances of components it names that you have since removed.
+The right column shows the entry, its instances with their DOM (tag, classes, text), and the
+inspector for the node under the pointer.
+
+For each entry, decide and press `Enter`:
+
+- **The label is right.** `Enter` confirms the component (or settles the item as _kept_) and moves
+  to the next open entry.
+- **The name is wrong.** `R` renames it; `Y` edits the accepted synonyms. A name the engine might
+  fairly use belongs in synonyms: the name rate counts any of them.
+- **The category is wrong.** `C` / `⇧C`.
+- **Two components are one.** `M` merges the current one into another you pick by typing.
+- **One component is two.** Step through the instances with `←`/`→`, pick the ones that differ
+  with `X` (they turn green), then `S` and name the new component.
+- **An instance is wrong or missing.** Click a box to add it to the component or take it out;
+  `⇧`-drag adds every box in an area that looks like the last one clicked.
+- **A component is missing.** `N` adds one, from a selector (`pnpm atlas select` syntax, as in
+  `add-component`) or empty, to fill by clicking.
+- **It is not a component.** `Del`.
+
+An item names one or more components; `1`–`9` pick which one the edit keys act on. When you settle
+an item after editing, it is recorded as _changed_, otherwise as _kept_; `E` adds a note saying
+why. `O` reopens a settled entry.
+
+When the queue is done, `⇧R` marks the page reviewed under your name. (It asks first if entries
+are still open.) Any later label edit puts the page back to draft, as in the editor.
+
+## Step 2: the names
+
+Only on a reviewed page: `V` opens the name verdicts. This is the first time the review shows
+engine output, so the labels stay independent of the engine.
+
+The list holds the engine's High-confidence components that match no label, exactly as
+`pnpm atlas eval` matches them. Each shows its engine name, the evidence behind the name (rule,
+strength, the text or attribute it read), its structure and score, with its instances outlined in
+orange. For each, press:
+
+| Key | Verdict                                                                                     |
+| --- | ------------------------------------------------------------------------------------------- |
+| `1` | A real component, and the name is one you would accept                                      |
+| `2` | A real component with the wrong name: type the right one                                    |
+| `3` | Not a component (a layout wrapper, a fragment, two things merged)                           |
+| `L` | A real component the labels missed: adds it to the labels with these instances, in one step |
+| `0` | Clear the verdict                                                                           |
+
+A component you add with `L` goes through the add-component checks and keeps the page reviewed;
+it then counts as a matched label, judged by its label names.
+
+A verdict holds while the engine reports the same component: the same id and the same instances.
+If a later engine changes either, or gives it a name you never judged, the verdict is flagged
+_stale_ and the component counts as unreviewed until you judge it again. Verdicts on components a
+new engine no longer reports are kept and listed, but count for nothing.
+
+## Suggested order and time
+
+The page list sorts pages: pages you have started first, then the pages with the most suspected
+errors (they move the scores most), smaller pages first among equals; reviewed pages with names
+left come after; finished pages last.
+
+The tool's planning figures are 1.5 minutes per item (read the question, look, decide), half a
+minute per component (check the outlines and the name), and 0.3 minutes per name verdict. They
+are estimates, not measurements: the first pages will be slower, and a page whose drafts hold up
+faster. With today's queue (50 items, 432 components, 98 unmatched High components under engine
+0.8.0):
+
+| Pages                                                                                  | Per page   | Together       |
+| -------------------------------------------------------------------------------------- | ---------- | -------------- |
+| news-hn, shop-books-toscrape, shop-scrapeme-woo, docs-vue                              | 4–8 min    | 24 min         |
+| the 13 middle pages                                                                    | 9–16 min   | 2 h 40 min     |
+| dash-tabler, news-npr, saas-stripe, news-verge, dash-adminlte, shop-gymshark, dash-mui | 17–23 min  | 2 h 20 min     |
+| **All 24 pages**                                                                       | **13 min** | **about 5½ h** |
+
+Plan on three or four sittings. Start with news-hn to learn the keys on a small page, then follow
+the page list. The fresh held-out pages (saas-supabase, docs-react, news-verge, dash-tabler) are
+worth doing early: plan §10's held-out gate is measured on them.
+
+## Effect on the eval
+
+`pnpm atlas eval` keeps every draft-based number it printed before. Once a page is reviewed or has
+a verdict, it adds:
+
+- **High names, reviewed.** Plan §10's name rate the way the plan states it: High components named
+  as a reviewer accepts, out of all High components. On a reviewed page, a matched High component
+  is judged by its label's names and an unmatched one by its verdict. High components on draft
+  pages, and unmatched ones without a current verdict, are counted as _unreviewed_, not as
+  failures. Each group shows its reviewed and unreviewed counts, the accepted rate among the
+  reviewed, and the accepted rate over all High (a floor until everything is reviewed). The
+  `reviewed labels` group is the reviewed-only view.
+- **Review effect.** For each reviewed page, its scores against the frozen draft beside its scores
+  against the reviewed labels, and what the review changed (components added, removed, renamed;
+  instances moved). This is how much the drafts' mistakes moved the numbers.
 
 ## Calls that recur across pages
 
+Settle these once and apply them everywhere; several items below are instances of them.
+
 - **One site class, several layouts.** news-techcrunch (`loop-card`) and news-npr (`c-promo-card`)
   render every story with one class and layout modifiers. The drafts split them by layout, as the
-  BBC draft split its cards. This is the single most consequential call for precision. If you think
-  a designer would ask for one `StoryCard` with variants, merge them.
-- **Product mock-ups** (saas-stripe bento cards, saas-tailwindcss feature demos) are labelled only
-  where units clearly repeat, as in task 4's saas-linear.
+  BBC draft split its cards. This is the single most consequential call for precision. If a
+  designer would ask for one `StoryCard` with variants, merge them.
+- **Wrapper or link.** A list item and its only link often have the same box (docs-svelte's
+  SidebarLink, news-npr's PillLink and RelatedLink). `docs/labelling.md` says they are one box,
+  not which element to label. Decide, and write it into `docs/labelling.md`.
+- **Product mock-ups** (saas-stripe bento cards, saas-tailwindcss feature demos, saas-supabase's
+  storage tiles) are labelled only where units clearly repeat.
 - **Ads, cookie banners and region pop-ups** are left out everywhere. One-off promo boxes are left
   out unless they are clearly a component.
 - **Inner scroll containers** (docs sidebars, the MUI dashboard's main area) are labelled down to
   their last item, although the screenshot shows only the first part.
-
-## E-commerce
-
-### shop-allbirds (held out): 20 components, 262 instances
-
-Labelled: header, nav links, icon buttons, breadcrumb and items, collection hero, filter button,
-Men/Women segmented control, sort select, 34 product cards, badges, Quick add buttons, 109 colour
-swatches, FAQ accordion items, value-prop cards, footer, footer, social and legal links.
-
-- **Check first:** the colour swatches (label vs its wrapper `div`), and whether the Men/Women
-  switch and the Filter button deserve labels at all.
-- The shipping-country modal is open in the capture and is not labelled; the cart drawer and mega
-  menus are closed and not labelled. The "+N" more-colours links are left out.
-- Legal links are pinned by id (node ids 1277…1921 jump because hidden subtrees sit between them).
-
-### shop-gymshark: 20 components, 1,064 instances
-
-Labelled: announcement bar, header, nav items, search field, header icon buttons, 5 category tiles,
-11 filter groups, 5 sort radios, all 120 product cards with every tag, wishlist button, 450 swatches,
-68 "+N" links and 115 ratings; pagination block; footer columns, links, payment icons, legal links.
-
-- **Check first:** whether "+N" (MoreSwatchesLink) and the rating are components or card parts, and
-  whether the label for Pagination (one block, node 5780) is right. Its page numbers are visually
-  hidden and are not labelled.
-- The USP bar is a vertical carousel whose 11 slides are stacked and clipped; the bar is labelled,
-  not its slides (one slide sits above the page, which `check-labels` rejects).
-- Everything is exhaustive: no product was sampled.
-
-## SaaS
-
-### saas-stripe: 23 components, 233 instances
-
-Labelled from Stripe's own class names: announcement bar, header, nav items, buttons, icon buttons,
-36 logo-carousel items, 6 bento cards, payment-method rows inside the checkout mock-up, stat tabs,
-section headers, customer stories, feature details, arrow links, case-study cards, program cards,
-testimonial cards, customer logo tabs, stats, book buttons, footer CTA cards, footer groups and 85
-footer links.
-
-- **Check first:** Button vs IconButton (pinned by id: text buttons vs 40 × 40 icon ones), and the
-  mock-up depth (only the 5 payment-method rows are labelled inside the bento graphics).
-- The logo carousel renders its logos twice for its loop; all 36 rendered items are labelled.
-- Below 10,000 px (events carousel, book of the week, footer) is labelled from classes only.
-
-### saas-tailwindcss (held out): 14 components, 104 instances
-
-Utility classes only, so many components are pinned by node id or structure (see each note):
-header, nav links, GitHub link, search buttons, pill buttons, 5 code windows, 33 sponsor logos, 12
-feature cards, people rows and easing rows inside two demos, editor tabs, 15 showcase tiles, footer
-and footer links.
-
-- **Check first:** the feature cards' demos. Only the people rows (Logical properties) and easing
-  rows (Transitions) are labelled; the colour swatches, filter images, property tiles and stat bars
-  are not.
-- The showcase tiles render blank in the screenshot (images not loaded) and come from the DOM.
-- Section eyebrows, headings and the utility-class captions are treated as typography.
-
-## Docs
-
-### docs-angular: 19 components, 146 instances
-
-Labelled: nav rail and its items, two bottom icon buttons, docs sidebar, 7 sidebar groups, 50
-sidebar items, Updated/New badges, page header, the "Want to see some code?" nav card and its 2 link
-cards, table of contents and its items, 6 feature sections, 22 feature cards, callout, 5 pill links,
-cookie-popup buttons, footer and footer links.
-
-- **Check first:** the sidebar. It is fixed at 900 px, and items further down are drawn from the DOM
-  over the blank area of the screenshot. Also check FeatureSection vs FeatureCard nesting.
-- The cookie popup itself, the version picker and "Back to the top" are left out.
-
-### docs-svelte: 12 components, 115 instances
-
-Labelled: top nav, nav links, search, social links, icon buttons (font, dark mode, copy), sidebar, 9
-sidebar sections, 88 sidebar links (most below the visible part), breadcrumb, on-this-page,
-code block and pager.
-
-- **Check first:** whether the two links under the article ("Edit this page", "llms.txt") and the
-  JS/TS toggle deserve labels. They are left out.
-- A small page: most of the weight is in the 88 sidebar links.
-
-## News
-
-### news-npr: 21 components, 264 instances
-
-Labelled: header, utility links, Donate, nav items, live player and its 3 links, 54 PromoCards
-(`presentation-default`), 9 FeaturedPromoCards (`presentation-media-focused`), related links,
-eyebrow badges, 36 listen buttons, 36 add-to-playlist buttons, 43 audio tool buttons, 9 short-video
-cards, carousel arrows, the Tiny Desk video feature with 10 playlist items, pill links, footer
-columns and links.
-
-- **Check first:** PromoCard. It spans image-beside, image-above and text-only cards; consider
-  whether the small text-only ones are their own component. Then check the audio controls, which are
-  labelled at button level.
-- Everything below 10,000 px is labelled from classes. Sponsor messages, the cookie banner, the
-  station finder and the section title bars are left out.
-
-### news-techcrunch (held out): 15 components, 135 instances
-
-Labelled: header, nav items, 2 icon buttons, buttons (See More, Register Now, Subscribe…), all 74
-loop cards split by layout (8 FeaturedStoryCard, 6 StoryCard, 15 CompactStoryCard, 23 StoryRow,
-12 HeadlineItem, 10 VideoItem), 4 newsletter options, 3 collection cards, footer, social and
-footer links.
-
-- **Check first:** which `loop-card` modifiers go to which component (each note gives the rule).
-  StoryRow includes the narrow Venture rows as a size variant.
-- Dell ad creatives (several are rendered) are left out, as is the Disrupt promo box.
-
-## Dashboards
-
-### dash-mui: 22 components, 145 instances
-
-Labelled: app bar (the MUI docs template frame), buttons, icon buttons, selects, search field, side
-menu and its items, avatars, plan card, breadcrumb and items, 3 stat cards, highlighted card, 3
-chart cards, 25 chips, 23 sparklines, data grid, 20 rows, 21 checkboxes, 8 tree items, country stats
-and progress bars.
-
-- **Check first:** ChartCard (Sessions, Page views and the Users-by-country donut card together) and
-  Sparkline, which joins the stat-card sparklines with the grid's Daily Conversions charts.
-- The page is one 900 px viewport; the grid rows, tree and country card scroll inside `main` and are
-  labelled from the DOM. Left out: cookie card, notification dot, grid column headers, pagination.
-
-### dash-vuestic: 17 components, 58 instances
-
-Labelled: navbar and its items, avatars, badges, sidebar and items, breadcrumb and items, 4 chart
-cards, 4 stat cards, 2 table cards, timeline card, select, buttons, the Today/Week/Month toggle,
-9 table rows and 7 timeline items.
-
-- **Check first:** the card compositions (ChartCard groups a bar chart, a donut, a line chart and a
-  map), and whether the Support/About navbar links are NavbarItems or Buttons.
-
-## Fresh held-out pages (task 15)
-
-Four drafts added by task 15 as the `fresh-held-out` split (`docs/labelling.md`), written the same
-way: screenshot and DOM only, before the naming work they measure. Each component's `notes` gives
-its selector or node ids.
-
-### saas-supabase: 19 components, 148 instances
-
-Utility classes only, so several components are pinned by node id. Product mock-ups (storage
-tiles, realtime cursor, dashboard window, template previews) are illustrations and left out.
-
-- **Check first:** Button (10, including the three header buttons that lack the shared class) and
-  the FrameworkTab / Tab split.
-
-### docs-react: 18 components, 103 instances
-
-react.dev Learn. Sandpack code blocks: CodeBlock is the static one, Sandpack the live editor with
-its preview; their FileTab and SandpackButton parts are labelled too.
-
-- **Check first:** SidebarItem, labelled on the link (`aside li > a`), the granularity question
-  already open for docs-svelte; and whether Sandpack and CodeBlock are one component.
-
-### news-verge: 23 components, 338 instances
-
-The Verge home, captured deep; below 10,000 px it is labelled from the DOM. Every story card shares
-`duet--content-cards--content-card`; the draft splits them by layout, as for news-techcrunch:
-HeroCard, CompactStoryCard, LeadStoryCard (image-above, including the narrower river cards),
-StoryCard (thumbnail right), ShelfStoryCard, RankedStoryItem and QuickPost.
-
-- **Check first:** the card split, above all LeadStoryCard joining two widths; then CommentCount,
-  Timestamp and Avatar, labelled as small components.
-- Ads, the privacy banner, the Kicker newsletter card and the PMC network bar are left out.
-
-### dash-tabler: 30 components, 250 instances
-
-Tabler admin dashboard, plain Bootstrap. The activity feed scrolls inside its card and is labelled
-from the DOM.
-
-- **Check first:** the card families (StatCard, MiniStatCard, ChartCard, TableCard, PromoCard;
-  PromoCard joins two different-looking cards) and TableRow, which joins the five tables' rows.
-
-## Pieces added by task 17 (labelling convention)
-
-Task 17 applied the user's convention (`docs/labelling.md`, "Pieces inside a component") to all
-24 drafts, additively: no existing component changed, which `pnpm atlas check-labels --against
-main` checks. Every new component's notes start with its selector and "Task 17:". 12 pages
-already followed the convention and are unchanged.
-
-| Page            | Added (instances)                                                                     | Check first                                                                                                                                                         |
-| --------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| dash-adminlte   | MoreInfoLink (4), Checkbox (6), Input (2), CalendarWeekRow (6), CalendarNavButton (2) | Whether the calendar's week rows and arrows are worth labels. The knob inputs (`input.knob`) show a value and are left out, as are the drag handles (icons).        |
-| dash-tabler     | StatusDot (13), TableHeaderRow (4)                                                    | StatusDot joins the table-row dots, the activity unread dots and the header notification dot.                                                                       |
-| dash-vuestic    | TableHeaderRow (2)                                                                    |                                                                                                                                                                     |
-| docs-python     | TableRow (7), TableHeaderRow (2), SearchInput (2), SearchButton (2)                   | The built-in index table's single tall row is layout and left out; its header row is labelled.                                                                      |
-| news-bbc        | CategoryTag (17)                                                                      |                                                                                                                                                                     |
-| news-npr        | ToggleCaptionButton (31), PlayVideoButton (9)                                         |                                                                                                                                                                     |
-| news-techcrunch | CategoryTag (52)                                                                      | The plain "In Brief" label joins the linked category tags as a variant.                                                                                             |
-| news-verge      | GalleryArrow (2)                                                                      | Below 10,000 px, from the DOM.                                                                                                                                      |
-| saas-linear     | LabelChip (17), ModelTag (3), IconButton (21)                                         | IconButton joins ghost, round and tiny column buttons of the drawn app as size variants. Rows and chips under the code window (y ≈ 6,700) are covered and left out. |
-| saas-nuxt       | Badge (2), BundlerToggle (3)                                                          | Badge pairs the version badge and the "Nuxt 4.7 is out" pill, both green outlined.                                                                                  |
-| saas-stripe     | ExpressPayButton (2), Radio (5), RiskBadge (2)                                        | All inside the drawn checkout and Radar graphics.                                                                                                                   |
-| shop-gymshark   | PageLink (4)                                                                          | See the table below: the draft's Pagination note calls the page numbers hidden.                                                                                     |
-
-## Suspected label errors found while tuning
-
-Found by task 12 while tuning the engine on the 14 tuning pages (engine 0.4.0). None of these
-labels was changed: they are questions for the review, with what looks wrong and why.
-
-| Page        | Component             | What looks wrong                                                                                                                                                                                                                                          | Why it matters                                                                                                                                                                                               |
-| ----------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| docs-svelte | SidebarLink (88)      | Labelled on the `a`. Every other page labels a list-item row on its `li` (shop-books-toscrape CategoryNavItem, news-bbc FooterNavLink, dash-adminlte SidebarNavItem, docs-angular SidebarItem); here the `li` is the same row with 4 px of right padding. | The engine reports the `li`, as on the other pages, so the page loses about 0.40 precision on one granularity call. Label the `li`, or relabel the other pages on their links, so the corpus says one thing. |
-| news-npr    | PillLink, RelatedLink | Labelled on the link inside an `li` (PillLink) or `article` (RelatedLink) that has the same box: the same granularity question as docs-svelte.                                                                                                            | `docs/labelling.md` says a wrapper and its only child of the same size are one box; it does not say which element to label. Settle it once in `docs/labelling.md`.                                           |
-
-### Found by task 15 (text-evidence naming, engine 0.5.0)
-
-Name questions, not grouping ones: each is a matched component whose engine name reads well but is
-not among the label's accepted names. None was fitted; the labels are unchanged.
-
-| Page        | Component                  | What looks wrong                                                                                                                                           | Why it matters                                                                                                |
-| ----------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| saas-linear | ArrowLink (`Learn more →`) | The engine calls it LearnMoreButton: the link has a painted box, and every other page's links drawn as buttons are Buttons. The label lists LearnMoreLink. | Decide whether a link with a visible box is a link or a button, once, in `docs/labelling.md`.                 |
-| news-npr    | AddToPlaylistButton        | The button's visible text is "Playlist"; the engine names it PlaylistButton. The label lists AddToPlaylistButton and QueueButton only.                     | Accepting PlaylistButton, or not, says whether a name may follow the control's own words.                     |
-| dash-shadcn | IconButton (row actions)   | The ⋯ button's accessible name is "Open menu"; the engine names it MenuButton, which the label does not list (IconButton, Button).                         | Held out: noticed at the held-out check, not used for tuning. MenuButton is the common name for this control. |
-| dash-shadcn | DragHandle                 | The handle's accessible name is "Drag to reorder"; the engine names it DragReorderButton.                                                                  | Held out, as above. DragHandle is the better name; the engine has no vocabulary for handles.                  |
-| docs-python | Sidebar (`sphinxsidebar`)  | The sidebar is a `nav` labelled "main", so the engine names it MainNav; the label accepts only Sidebar.                                                    | Sidebar, SideNav and MainNav all describe it; a synonym list would settle it.                                 |
-
-### Found by task 16 (confidence, engine 0.6.0)
-
-High-confidence components that match no label, from the diagnosis of the 140 unmatched High
-components on the tuning pages under 0.5.0 (README, "Engine 0.6 results"). Each looks like a
-component a designer would name, or a label convention the corpus does not settle. None was
-fitted; the labels are unchanged.
-
-| Page                       | Component                                                                 | What looks wrong                                                                                                                                                                                              | Why it matters                                                                                                                     |
-| -------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| news-npr, dash-adminlte    | ToggleCaptionButton (31), PlayVideoButton (9), MoreInfoButton (4)         | A control in every card of one kind, unlabelled. `docs/labelling.md` labels a part only "when it is a reusable component elsewhere too", while shop-books-toscrape labels AddToBasketButton inside its cards. | Controls and inputs inside a labelled parent are 26 of the 140; the engine keeps them top-level (plan §6.7). Settle the rule once. |
-| dash-adminlte, docs-python | TableRow (rows of the table in a Card, in an ApiEntry)                    | Unlabelled; dash-shadcn (held out) labels its TableRow.                                                                                                                                                       | One rule for table rows inside a card.                                                                                             |
-| saas-stripe                | CaseStudyCard                                                             | Labelled on the `a` inside each `li`; the engine reports the `li` (High, 1.00), a slightly larger box.                                                                                                        | The granularity question of docs-svelte SidebarLink again.                                                                         |
-| news-npr                   | CookieBanner, Modal                                                       | A consent banner (`region`) and a dialog, each once, unlabelled.                                                                                                                                              | Both are components a designer names; they count against the High match rate only.                                                 |
-| saas-linear                | IconButton2, PillButton, Button2, ActionButton, PropertyRow, CommentEntry | Controls and rows of the drawn app UI outside the labelled ProductSection instances.                                                                                                                          | Decide whether UI inside a product illustration is labelled.                                                                       |
-| saas-nuxt                  | Badge (3)                                                                 | Painted text badges, unlabelled.                                                                                                                                                                              | Badges are labelled on other pages.                                                                                                |
-
-### Found by task 17 (labelling convention)
-
-Found while applying the convention, from the DOM and screenshots. None of these labels was
-changed.
-
-| Page          | Component           | What looks wrong                                                                                                                                                                 | Why it matters                                                                                          |
-| ------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| shop-gymshark | Pagination (notes)  | The notes say its page numbers are visually hidden. Four are visible (1, 2, 3 and 17, 55 × 52 px); 13 more are collapsed into 1 px items. Task 17 labelled the four as PageLink. | The note misleads a reviewer; the engine predicts the 13 collapsed links too, as Buttons.               |
-| saas-supabase | (mock-ups)          | The draft treats all product mock-ups as illustrations, while saas-linear and saas-stripe label units inside theirs.                                                             | The convention follows each draft's depth (`docs/labelling.md`); one corpus-wide rule would be cleaner. |
-| dash-mui      | DataGrid header row | The grid's single column-header row is unlabelled; it is the only header row on the page, so the convention does not ask for it.                                                 | None now; it would join a TableHeaderRow if the page had a second table.                                |
-
-### Found by task 18 (grouping, engine 0.7.0)
-
-Found while diagnosing misses and splits on the tuning pages. None of these labels was changed
-or fitted.
-
-| Page          | Component       | What looks wrong                                                                                                                                                                              | Why it matters                                                                                                                      |
-| ------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| saas-linear   | IconButton (21) | One label over icon buttons the site itself builds five ways (different classes, sizes and wrappers); the engine reports them in five clusters (8 + 6 + 3 + 2 + 2).                           | Whether a designer counts these as one component or as variants of several is a review call; the engine cannot fit it by rule.      |
-| dash-adminlte | Checkbox        | The visible box is drawn by the label's `::before` pseudo-element and the `input` is hidden, so the snapshot holds no box: the instances are a hidden input and an unpainted label with text. | Unreachable for the engine as long as the extractor does not record pseudo-elements; the label is right, the miss is a known limit. |
-
-### Found by task 19 (fresh pages, engine 0.7.0 → 0.8.0)
-
-Found while diagnosing the fresh held-out pages (their look 1) and the High components on the
-tuning pages. None of these labels was changed or fitted. The loss figures are each component's
-share of its page's B-cubed recall or precision loss under engine 0.7.0.
-
-| Page          | Component                         | What looks wrong                                                                                                                                                                                                                                               | Why it matters                                                                                                                                 |
-| ------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| news-verge    | Timestamp (52), CommentCount (86) | Pieces of each card's meta line: an unpainted `span` around a `time`, and an unboxed inline link with a speech-bubble icon and a number. `docs/labelling.md` makes text typography and lists only buttons, badges, chips and links drawn as buttons as pieces. | 0.266 of the page's 0.449 recall loss; none is predicted. Label them as card parts, or add "meta counts and times" to the convention.          |
-| news-verge    | Avatar (22)                       | Author photos, one per QuickPost. The engine keeps round images, then folds each into its post as a part, since every post has exactly one.                                                                                                                    | 0.041 of the recall loss. The convention does not say whether an avatar inside a card is a component; dash-mui and dash-vuestic label theirs.  |
-| dash-tabler   | Flag (8)                          | A country flag (`span.flag[role=img]`, a CSS background) in an invoice cell: an image inside a cell, which the convention treats as a part, like an icon.                                                                                                      | 0.024 of the recall loss; the engine reads it as a picture (lone media).                                                                       |
-| dash-tabler   | TableRow (32)                     | One component over the rows of five tables with different columns; the engine finds one cluster per table (8 + 7 + 6 + 6 + 5).                                                                                                                                 | 0.087 of the recall loss. Whether rows of different tables are one component, as docs-python's are, is a review call.                          |
-| saas-supabase | (storage mock-up)                 | 60 icon tiles and their 20 rows in the storage illustration are unlabelled, consistent with this draft's call that mock-ups are illustrations (task 17's entry above).                                                                                         | 0.307 of the page's 0.385 precision loss under 0.7.0. Engine 0.8.0 reads an icon tile as part of its parent, which the convention agrees with. |
-| news-bbc      | SectionTitle (5)                  | A plain, unpainted `h2` (`SectionTitleStyled`) is labelled; `docs/labelling.md` says headings are typography.                                                                                                                                                  | The engine never predicts a plain heading, so the label is a recall loss that can only be fitted by breaking the typography rule.              |
+- **Pieces inside a component** follow the convention task 17 applied to all 24 drafts. Each piece
+  it added has notes starting with its selector and "Task 17:".
+
+## The queue's items
+
+These are the suspected label errors and "check first" questions logged while the drafts were
+written (task 11) and while the engine was tuned (tasks 12 and 15–19). The source of truth is
+`fixtures/review-items.json`; the list below is rendered from it, and
+`pnpm atlas review-items` fails when the two differ or when an item names a page, component or
+selector that does not exist. To add an item, add it to the file and run
+`pnpm atlas review-items --write`.
+
+An item's impact, where a task measured one, is the share of its page's B-cubed precision or
+recall it accounts for: 0.40 is forty points. Items with an impact come first in the queue.
+Some items cite engine findings; they are questions about the labels, and none was fitted.
+
+<!-- review-items:start (generated by `pnpm atlas review-items --write`) -->
+<!-- prettier-ignore-start -->
+
+### docs-svelte
+
+- **SidebarLink is labelled on the `a`. Every other page labels a list-item row on its `li`; here the `li` is the same row with 4 px of right padding. Label the `li` instead?** (granularity, task 12, impact 0.40)
+  The page loses about 0.40 precision on this one call. Settle it once, here and in docs/labelling.md, so the corpus says one thing. About: `sidebar-link`.
+  Item `docs-svelte-sidebar-link-node`.
+- **The two links under the article ("Edit this page", "llms.txt") and the JS/TS toggle are left out. Do they deserve labels?** (scope, task 11 guide)
+  A small page: most of its weight is in the 88 sidebar links.
+  Item `docs-svelte-left-out`.
+
+### saas-supabase
+
+- **The storage illustration's 60 icon tiles (and their 20 rows) are unlabelled, as this draft treats mock-ups as illustrations. Keep them out?** (coverage, task 19, impact 0.31)
+  0.307 of the page's 0.385 precision loss under engine 0.7.0. Engine 0.8.0 reads an icon tile as a part of its parent, which the convention agrees with. About: selector `div.w-\[60px\]`.
+  Item `saas-supabase-storage-mockup`.
+- **Button (10) includes the three header buttons that lack the shared class. Right? And is the FrameworkTab / Tab split right?** (grouping, task 15 guide)
+  Pinned by node id on a utility-class page: the membership is a judgement call. About: `button`, `framework-tab`, `tab`.
+  Item `saas-supabase-buttons-tabs`.
+- **This draft treats every product mock-up (storage tiles, realtime cursor, dashboard window, template previews) as an illustration, while saas-linear and saas-stripe label units inside theirs. One corpus-wide rule?** (coverage, task 17)
+  The convention follows each draft's depth; one rule would be cleaner.
+  Item `saas-supabase-mockups-rule`.
+
+### news-verge
+
+- **Timestamp (52) and CommentCount (86) are pieces of each card's meta line: an unpainted `span` around a `time`, and an unboxed link with an icon and a number. The convention makes text typography. Keep them as components, or drop them as card parts?** (coverage, task 19, impact 0.27)
+  0.266 of the page's 0.449 recall loss; the engine predicts none. Either label them as parts, or add "meta counts and times" to the convention. About: `timestamp`, `comment-count`.
+  Item `news-verge-meta-line`.
+- **Avatar labels the author photo of each QuickPost. Is an avatar inside a card a component?** (coverage, task 19, impact 0.04)
+  0.041 of the recall loss. The convention does not say; dash-mui and dash-vuestic label theirs. About: `avatar`.
+  Item `news-verge-avatar`.
+- **Every story card shares one class; the draft splits them by layout into seven components, and LeadStoryCard joins two widths. Right split?** (grouping, task 15 guide)
+  The same call as news-techcrunch's loop cards. About: `hero-card`, `compact-story-card`, `lead-story-card`, `story-card`, `shelf-story-card`, `ranked-story-item`, `quick-post`.
+  Item `news-verge-card-split`.
+- **Ads, the privacy banner, the Kicker newsletter card and the PMC network bar are left out; below 10,000 px (GalleryArrow included) is labelled from the DOM. Agree?** (scope, task 15 guide)
+  Confirms what the draft left out on purpose. About: `gallery-arrow`.
+  Item `news-verge-left-out`.
+
+### dash-tabler
+
+- **TableRow joins the rows of five tables with different columns. One component, or one per table?** (grouping, task 19, impact 0.09)
+  0.087 of the page's recall loss; the engine finds one cluster per table (8 + 7 + 6 + 6 + 5). docs-python joins its tables' rows too. About: `table-row`.
+  Item `dash-tabler-table-rows`.
+- **Flag is a country flag (a CSS background image) in an invoice cell: an image inside a cell, which the convention treats as a part, like an icon. Keep it?** (coverage, task 19, impact 0.02)
+  0.024 of the recall loss; the engine reads it as a lone picture. About: `flag`.
+  Item `dash-tabler-flag`.
+- **Check the card families. PromoCard joins two different-looking cards: one component or two?** (grouping, task 15 guide)
+  Card compositions are labelled by composition (docs/labelling.md); a wrong join is a merge error. About: `stat-card`, `mini-stat-card`, `chart-card`, `table-card`, `promo-card`.
+  Item `dash-tabler-card-families`.
+- **StatusDot joins the table-row dots, the activity unread dots and the header notification dot. One component?** (grouping, task 17)
+  Three placements of one 8 px dot; a designer may name them apart. About: `status-dot`.
+  Item `dash-tabler-status-dot`.
+
+### news-npr
+
+- **PillLink and RelatedLink are labelled on the link inside an `li` or `article` with the same box: the docs-svelte question again. Which element carries the label?** (granularity, task 12)
+  docs/labelling.md says a wrapper and its only child of the same size are one box, but not which one to label. Settle it once. About: `more-link`, `related-link`.
+  Item `news-npr-link-node`.
+- **PromoCard (54) spans image-beside, image-above and text-only cards; FeaturedPromoCard is `presentation-media-focused`. Are the small text-only ones their own component? Should the two merge?** (grouping, task 11 guide)
+  One site class, several layouts: the call that moves news precision most. About: `promo-card`, `featured-promo-card`.
+  Item `news-npr-promo-card`.
+- **The audio controls are labelled at button level (listen, add to playlist, tools). Right level?** (granularity, task 11 guide)
+  115 instances between them. About: `listen-button`, `queue-button`, `audio-tool`.
+  Item `news-npr-audio-controls`.
+- **The consent banner (a region holding a dialog, open in the capture) is unlabelled, as cookie banners are everywhere. Keep it out?** (coverage, task 16)
+  A designer names it; it counts against the High match rate only. About: selector `div.otFlat`.
+  Item `news-npr-cookie-banner`.
+- **The button's text is "Playlist"; the label accepts AddToPlaylistButton and QueueButton. Accept PlaylistButton?** (name, task 15)
+  Says whether a name may follow the control's own words. About: `queue-button`.
+  Item `news-npr-playlist-name`.
+- **Everything below 10,000 px is labelled from classes. Sponsor messages, the station finder and the section title bars are left out. Agree?** (scope, task 11 guide)
+  Confirms what the draft left out on purpose.
+  Item `news-npr-left-out`.
+
+### saas-stripe
+
+- **CaseStudyCard is labelled on the `a` inside each `li`; the `li` is a slightly larger box. Which is the card?** (granularity, task 16)
+  The docs-svelte granularity question again; the engine reports the `li`. About: `case-study-card`.
+  Item `saas-stripe-case-study-card-node`.
+- **Button vs IconButton are pinned by id (text buttons vs 40 × 40 icon ones). Right split? Only the 5 payment-method rows are labelled inside the bento graphics: right depth?** (grouping, task 11 guide)
+  Mock-up depth decides how many drawn-app units count; see the corpus-wide mock-up item on saas-supabase. About: `button`, `icon-button`, `payment-method-item`.
+  Item `saas-stripe-buttons-mockup`.
+- **The logo carousel renders its logos twice; all 36 rendered items are labelled. Everything below 10,000 px is labelled from classes only. Check those.** (scope, task 11 guide)
+  Labels from classes alone are the likeliest to be wrong. About: `logo-item`.
+  Item `saas-stripe-below-cut`.
+
+### saas-linear
+
+- **IconButton (21) joins icon buttons the site builds five ways (classes, sizes, wrappers). One component with size variants, or several?** (grouping, task 18)
+  The engine reports five clusters (8 + 6 + 3 + 2 + 2); only a reviewer can say which a designer means. About: `icon-button`.
+  Item `saas-linear-icon-buttons`.
+- **Controls and rows of the drawn app UI outside the labelled ProductSection instances are unlabelled; rows and chips under the code window (y ≈ 6,700) are covered and left out. Decide how far UI inside a product illustration is labelled.** (coverage, task 16 and 17)
+  The corpus-wide mock-up question (saas-stripe labels inside, saas-supabase does not). About: `product-section`, `label-chip`, `model-tag`.
+  Item `saas-linear-drawn-app`.
+- **The "Learn more →" link has a painted box; links drawn as buttons are Buttons elsewhere. The label accepts LearnMoreLink: should it accept LearnMoreButton?** (name, task 15)
+  Decide once whether a link with a visible box is a link or a button. About: `learn-more-link`.
+  Item `saas-linear-learn-more-name`.
+
+### news-techcrunch
+
+- **Every story is one `loop-card` class with layout modifiers; the draft splits them by layout into six components (each note gives the rule; StoryRow includes the narrow Venture rows). Right split, or one StoryCard with variants?** (grouping, task 11 guide)
+  The single most consequential call for precision on the news pages (news-npr, news-verge and news-bbc make the same call). About: `featured-story-card`, `story-card`, `compact-story-card`, `story-row`, `headline-item`, `video-item`.
+  Item `news-techcrunch-loop-cards`.
+- **The plain "In Brief" label joins the linked category tags as a variant. Right?** (grouping, task 17)
+  52 tags: a wrong join is a large merge. About: `category-tag`.
+  Item `news-techcrunch-category-tag`.
+- **The Dell ad creatives (several rendered) and the Disrupt promo box are left out. Agree?** (scope, task 11 guide)
+  Ads are left out everywhere; a one-off promo box only unless it is clearly a component.
+  Item `news-techcrunch-left-out`.
+
+### dash-mui
+
+- **ChartCard joins Sessions, Page views and the Users-by-country donut card; Sparkline joins the stat cards' sparklines with the grid's Daily Conversions charts. Both right?** (grouping, task 11 guide)
+  Two joins of different-looking units: if a designer would name them apart, they are merge errors. About: `chart-card`, `sparkline`.
+  Item `dash-mui-chart-card-sparkline`.
+- **The grid's single column-header row is unlabelled: the only header row on the page, so the convention does not ask for it. Leave it out?** (coverage, task 17)
+  None now; it would join a TableHeaderRow if the page had a second table. About: selector `div.MuiDataGrid-columnHeaders`.
+  Item `dash-mui-grid-header-row`.
+- **The page is one 900 px viewport; the grid rows, tree and country card scroll inside `main` and are labelled from the DOM. Left out: the cookie card, the notification dot and the pagination. Agree?** (scope, task 11 guide)
+  Labels drawn from the DOM below the visible part are the likeliest to be wrong. About: `table-row`, `tree-item`.
+  Item `dash-mui-left-out`.
+
+### dash-vuestic
+
+- **ChartCard groups a bar chart, a donut, a line chart and a map card. One component? And are the Support/About navbar links NavbarItems or Buttons?** (grouping, task 11 guide)
+  Compositions of one primitive are labelled by composition; the navbar call decides two components' membership. About: `chart-card`, `navbar-item`, `button`.
+  Item `dash-vuestic-card-compositions`.
+
+### docs-angular
+
+- **The sidebar is fixed at 900 px; items further down are drawn from the DOM over the blank area. Check SidebarItem there, and FeatureSection vs FeatureCard nesting.** (grouping, task 11 guide)
+  50 sidebar items weigh heavily in B-cubed; a nesting mistake is a merge or split. About: `sidebar-item`, `feature-section`, `feature-card`.
+  Item `docs-angular-sidebar`.
+- **The cookie popup itself, the version picker and "Back to the top" are left out (the popup's buttons are labelled). Agree?** (scope, task 11 guide)
+  Confirms what the draft left out on purpose.
+  Item `docs-angular-left-out`.
+
+### docs-react
+
+- **SidebarItem is labelled on the link (`aside li > a`), the docs-svelte granularity question. And are Sandpack and CodeBlock one component?** (grouping, task 15 guide)
+  Granularity and a possible merge on the page's two biggest units. About: `sidebar-item`, `sandpack`, `code-block`.
+  Item `docs-react-sidebar-sandpack`.
+
+### saas-tailwindcss
+
+- **Only the people rows (Logical properties) and easing rows (Transitions) are labelled inside the feature demos; swatches, filter images, property tiles and stat bars are not. The showcase tiles are blank in the screenshot (images not loaded) and come from the DOM. Right?** (coverage, task 11 guide)
+  Mock-up depth again; utility classes only, so most components are pinned by id or structure. About: `feature-card`, `person-row`, `easing-row`, `showcase-tile`.
+  Item `saas-tailwindcss-feature-demos`.
+
+### shop-allbirds
+
+- **Colour swatches: the label or its wrapper `div`? And do the Men/Women switch and the Filter button deserve labels at all?** (granularity, task 11 guide)
+  109 swatches: the node choice moves the page's precision. About: `color-swatch`, `segmented-item`, `filter-button`.
+  Item `shop-allbirds-swatches-switch`.
+- **The shipping-country modal is open in the capture and unlabelled; the cart drawer and mega menus are closed; the "+N" more-colours links are left out. Legal links are pinned by id. Agree?** (scope, task 11 guide)
+  Confirms what the draft left out on purpose. About: `legal-link`.
+  Item `shop-allbirds-left-out`.
+
+### shop-gymshark
+
+- **Are the "+N" links (MoreSwatchesLink, 68) and the rating (115) components, or product card parts?** (coverage, task 11 guide)
+  Hundreds of instances on the corpus' largest page. About: `more-swatches`, `rating`.
+  Item `shop-gymshark-swatch-links-rating`.
+- **Pagination's notes say its page numbers are visually hidden. Four are visible (1, 2, 3 and 17) and labelled PageLink; 13 more are collapsed into 1 px items. Fix the note? Is Pagination (one block, node 5780) right?** (scope, task 17)
+  The note misleads a reviewer; the engine predicts the 13 collapsed links too, as Buttons. About: `pagination`, `page-link`.
+  Item `shop-gymshark-pagination`.
+- **The USP bar is a vertical carousel of 11 stacked, clipped slides; the bar is labelled, not its slides (one slide sits above the page). Agree?** (scope, task 11 guide)
+  Confirms what the draft left out on purpose. About: `announcement-bar`.
+  Item `shop-gymshark-usp-bar`.
+
+### saas-nuxt
+
+- **Badge pairs the version badge and the "Nuxt 4.7 is out" pill (both green outlined); task 16 counted three painted badges. Is any badge still missing?** (coverage, task 16 and 17)
+  Badges are labelled on other pages. About: `badge`.
+  Item `saas-nuxt-badges`.
+
+### news-bbc
+
+- **SectionTitle (5) labels a plain, unpainted `h2`; docs/labelling.md says headings are typography. Remove it?** (coverage, task 19)
+  The engine never predicts a plain heading, so the label is a recall loss that can only be fitted by breaking the typography rule. About: `section-title`.
+  Item `news-bbc-section-title`.
+
+### dash-adminlte
+
+- **The visible box is drawn by the label's `::before`; the `input` is hidden, so the instances are a hidden input and an unpainted label. Keep the label?** (coverage, task 18)
+  The label is right; the miss is the extractor's known limit (no pseudo-elements). About: `checkbox`.
+  Item `dash-adminlte-checkbox`.
+- **Are the calendar's week rows and arrows worth labels? The knob inputs show a value and drag handles are icons; both are left out.** (coverage, task 17)
+  Added by the convention (grids drawn as tables are tables). About: `calendar-week-row`, `calendar-nav-button`.
+  Item `dash-adminlte-calendar`.
+- **Task 16 found unlabelled rows of the table in a Card; the convention labels table rows inside cards. Are they labelled now?** (coverage, task 16)
+  One rule for table rows inside a card (dash-shadcn labels its TableRow).
+  Item `dash-adminlte-table-rows`.
+
+### docs-python
+
+- **Table rows inside ApiEntry are labelled now; the built-in index table's single tall row is layout and left out, its header row labelled. Right?** (coverage, task 16 and 17)
+  One rule for table rows inside another component. About: `table-row`, `table-header-row`.
+  Item `docs-python-tables`.
+- **The sidebar is a `nav` labelled "main"; the label accepts only Sidebar. Accept SideNav and MainNav?** (name, task 15)
+  All three describe it; a synonym list settles it. About: `sidebar`.
+  Item `docs-python-sidebar-name`.
+
+### dash-shadcn
+
+- **The ⋯ row-action button's accessible name is "Open menu"; the label accepts IconButton and Button. Accept MenuButton?** (name, task 15)
+  MenuButton is the common name for this control. About: `icon-button`.
+  Item `dash-shadcn-row-action-name`.
+- **The handle's accessible name is "Drag to reorder". Accept DragReorderButton beside DragHandle?** (name, task 15)
+  DragHandle is the better name; decide whether the control's own words are acceptable. About: `drag-handle`.
+  Item `dash-shadcn-drag-handle-name`.
+<!-- prettier-ignore-end -->
+<!-- review-items:end -->

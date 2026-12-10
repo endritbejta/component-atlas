@@ -24,6 +24,7 @@
     --text: #ececf0;
     --muted: #a0a0a8;
     --line: #3a3a40;
+    --accent: #6ea8fe;
   }
 }
 
@@ -34,6 +35,10 @@
 body {
   margin: 0;
   background: var(--bg);
+}
+
+a {
+  color: var(--accent);
 }
 
 kbd {
@@ -348,4 +353,398 @@ kbd {
   text-align: right;
   padding-right: 12px;
   white-space: nowrap;
+}
+
+/* Review and edit modes */
+
+.modes {
+  display: flex;
+  gap: 4px;
+}
+
+.modes a,
+.modes button {
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.modes [aria-current='page'] {
+  background: #2f6feb18;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.mode-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Review overview */
+
+.overview {
+  flex: 1;
+  overflow: auto;
+  padding: 12px 16px;
+}
+
+.overall {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px 24px;
+  max-width: 960px;
+  margin-bottom: 12px;
+}
+
+.overall .hint {
+  grid-column: 1 / -1;
+  padding: 0;
+}
+
+.progress {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.progress progress {
+  width: 100%;
+  accent-color: var(--ok);
+}
+
+.progress-label,
+.progress-count {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.pages {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 1100px;
+}
+
+.pages th,
+.pages td {
+  text-align: left;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pages th {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.pages tr.cursor {
+  background: #2f6feb18;
+}
+
+.stage {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stage.in-progress,
+.stage.names {
+  color: var(--warn);
+}
+
+.stage.done {
+  color: var(--ok);
+}
+
+/* A page under review */
+
+.review-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.steps {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.steps button[aria-current='step'] {
+  font-weight: 600;
+}
+
+.split {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.save-state {
+  color: var(--muted);
+}
+
+.save-state.unsaved,
+.save-state.saving {
+  color: var(--warn);
+}
+
+.save-state.failed {
+  color: var(--hover);
+}
+
+.review-workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.queue {
+  width: 280px;
+  flex: none;
+  overflow: auto;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  padding: 8px;
+}
+
+.queue ol {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.queue li button {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 6px;
+  padding: 3px 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.queue li.current button {
+  background: #2f6feb18;
+}
+
+.queue li.done {
+  color: var(--muted);
+}
+
+.tick {
+  flex: none;
+  width: 12px;
+}
+
+.queue li.done .tick {
+  color: var(--ok);
+}
+
+.entry-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.kind {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 10px;
+  text-transform: uppercase;
+  background: #8882;
+  color: var(--muted);
+}
+
+.kind.grouping,
+.kind.granularity {
+  background: #2f6feb22;
+}
+
+.kind.name {
+  background: #1a7f3722;
+}
+
+.kind.coverage,
+.kind.scope {
+  background: #b2500022;
+}
+
+.stale {
+  color: var(--warn);
+  font-size: 11px;
+}
+
+.entry h2 {
+  text-transform: none;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.question {
+  font-weight: 600;
+  margin: 6px 0;
+}
+
+.why,
+.impact,
+.decision {
+  color: var(--muted);
+  margin: 6px 0;
+}
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0;
+}
+
+.fields {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+}
+
+.fields label,
+.entry .note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.fields input,
+.fields select {
+  flex: 1;
+  min-width: 0;
+}
+
+.entry .note {
+  flex-wrap: wrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 8px 0;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+button.primary kbd {
+  color: inherit;
+  border-color: currentColor;
+}
+
+.instances {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.instances li {
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.instances li.cursor {
+  background: #2f6feb18;
+}
+
+.instances .text {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* Review outlines on the screenshot: focus is the entry under review,
+   selected the instances picked, cursor the instance being looked at, engine
+   a High component the engine found. */
+
+.box.outline {
+  border-width: 2px;
+  border-style: solid;
+}
+
+.box.outline.focus {
+  border-color: var(--accent);
+  background: #2f6feb14;
+}
+
+.box.outline.selected {
+  border-color: var(--ok);
+  background: #1a7f3720;
+}
+
+.box.outline.cursor {
+  border-color: var(--hover);
+  border-width: 3px;
+}
+
+.box.outline.engine {
+  border-color: var(--warn);
+  border-style: dashed;
+}
+
+.box.label.faint {
+  opacity: 0.35;
+}
+
+/* Dialogs */
+
+.dialog {
+  min-width: 360px;
+}
+
+.dialog h2 {
+  margin-top: 0;
+  font-size: 14px;
+}
+
+.dialog-form {
+  display: grid;
+  gap: 8px;
+}
+
+.dialog-form label {
+  display: grid;
+  gap: 2px;
+  color: var(--muted);
+}
+
+.dialog-form .hint {
+  padding: 0;
+}
+
+.options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.options li {
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.options li[aria-selected='true'] {
+  background: #2f6feb18;
 }

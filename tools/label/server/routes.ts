@@ -3,13 +3,11 @@ import { createReadStream } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { ApiError } from '../shared/protocol';
 import { NotFoundError, type FixtureStore } from './fixture-store';
+import { BadRequestError } from './requests';
+import type { ReviewService } from './review-service';
 
-/** Largest labels body accepted; real files are a few tens of KB. */
+/** Largest body accepted: a review save carries the labels twice (current and draft); real ones are under 1 MB. */
 const MAX_BODY_BYTES = 5 * 1024 * 1024;
-
-class BadRequestError extends Error {
-  override readonly name = 'BadRequestError';
-}
 
 /**
  * The JSON API under /api. Returns false for any other path, which the
@@ -20,14 +18,17 @@ export async function handleApi(
   req: IncomingMessage,
   res: ServerResponse,
   store: FixtureStore,
+  review: ReviewService,
 ): Promise<boolean> {
   const url = new URL(req.url ?? '/', 'http://localhost');
   if (!url.pathname.startsWith('/api/')) return false;
   const [, , resource, rawSlug, sub, ...rest] = url.pathname.split('/');
   try {
+    const method = req.method ?? 'GET';
+    if (resource === 'review' && rawSlug === undefined)
+      return await expect(method, 'GET', () => sendJson(res, 200, review.overview()));
     if (resource !== 'pages' || rest.length > 0) throw new NotFoundError(`No route ${url.pathname}`);
     const slug = rawSlug === undefined ? undefined : decodeSlug(rawSlug);
-    const method = req.method ?? 'GET';
 
     if (slug === undefined || slug === '')
       return await expect(method, 'GET', () => sendJson(res, 200, store.list()));
@@ -39,6 +40,17 @@ export async function handleApi(
         return await expect(method, 'PUT', async () =>
           sendJson(res, 200, store.saveLabels(slug, await readJson(req))),
         );
+      case 'review':
+        if (method === 'GET') return await expect(method, 'GET', () => sendJson(res, 200, review.open(slug)));
+        return await expect(method, 'PUT', async () =>
+          sendJson(res, 200, review.save(slug, await readJson(req))),
+        );
+      case 'add-component':
+        return await expect(method, 'POST', async () =>
+          sendJson(res, 200, review.addComponent(slug, await readJson(req))),
+        );
+      case 'names':
+        return await expect(method, 'GET', () => sendJson(res, 200, review.names(slug)));
       case 'screenshot.jpg':
         return await expect(method, 'GET', async () =>
           sendFile(res, await store.screenshotPath(slug), 'image/jpeg'),
@@ -103,13 +115,16 @@ async function readJson(req: IncomingMessage): Promise<unknown> {
   }
 }
 
+/** Expected failures are the client's to fix (4xx); a step asked for out of order is a conflict (409). */
+function statusOf(error: unknown): number {
+  if (error instanceof NotFoundError) return 404;
+  if (error instanceof AtlasError) return error.code === 'review_out_of_order' ? 409 : 400;
+  if (error instanceof BadRequestError) return 400;
+  return 500;
+}
+
 async function sendError(res: ServerResponse, error: unknown): Promise<void> {
-  const status =
-    error instanceof NotFoundError
-      ? 404
-      : error instanceof BadRequestError || error instanceof AtlasError
-        ? 400
-        : 500;
+  const status = statusOf(error);
   if (status === 500) console.error(error);
   const body: ApiError = { error: error instanceof Error ? error.message : String(error) };
   if (res.headersSent) {

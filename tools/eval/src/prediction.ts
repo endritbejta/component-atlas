@@ -43,18 +43,28 @@ export type Predictor = (snapshot: Snapshot) => Prediction;
  */
 export function componentPredictor(settings: Partial<EngineSettings> = {}): Predictor {
   const resolved = resolveSettings(settings);
-  return (snapshot) => {
-    const analysis = analyzeSnapshot(snapshot, { settings: resolved });
-    // analyzeSnapshot keeps its logical tree private; rebuilding it (a few ms) keeps the engine's API unchanged.
-    const { logicalOf } = buildLogicalTree(
-      buildSnapshotTree(snapshot.nodes),
-      resolved.wrapperRectTolerancePx,
-    );
-    return {
+  return (snapshot) => analysedPrediction(snapshot, resolved).prediction;
+}
+
+/**
+ * The component predictor's prediction with the analysis it came from, for
+ * callers that need more of a component than the metrics do (its name's
+ * evidence, say) and must see exactly the clusters the eval scores.
+ */
+export function analysedPrediction(
+  snapshot: Snapshot,
+  settings: EngineSettings = resolveSettings(),
+): { readonly prediction: Prediction; readonly analysis: PageAnalysis } {
+  const analysis = analyzeSnapshot(snapshot, { settings });
+  // analyzeSnapshot keeps its logical tree private; rebuilding it (a few ms) keeps the engine's API unchanged.
+  const { logicalOf } = buildLogicalTree(buildSnapshotTree(snapshot.nodes), settings.wrapperRectTolerancePx);
+  return {
+    analysis,
+    prediction: {
       engineVersion: analysis.engineVersion,
       clusters: componentClusters(analysis),
       nodeOf: (node) => logicalOf[node] ?? node,
-    };
+    },
   };
 }
 

@@ -1,4 +1,4 @@
-import type { EvalSplit, LabelStatus, PageLabels, Snapshot } from '@component-atlas/schema';
+import type { EvalSplit, LabelStatus, NameVerdict, PageLabels, Snapshot } from '@component-atlas/schema';
 import { DEFAULT_THRESHOLDS, type EvalThresholds } from './config';
 import { adjustedRandIndex } from './metrics/ari';
 import { bcubed } from './metrics/bcubed';
@@ -6,6 +6,13 @@ import { concatAlignments } from './metrics/clustering';
 import { poolHighConfidence, type HighConfidenceStats } from './metrics/confidence';
 import { evaluatePage, type PageEvaluation } from './page';
 import type { PredictedCluster, Predictor } from './prediction';
+import {
+  labelChanges,
+  nameReviewStats,
+  poolNameReview,
+  type LabelChanges,
+  type NameReviewStats,
+} from './review';
 import { truthClusters, type TruthCluster } from './truth';
 
 /** One labelled page, loaded: what the file system layer hands the harness. */
@@ -17,6 +24,16 @@ export interface EvalPageInput {
   readonly labels: PageLabels;
   /** sha256 of the labels file: the baseline is comparable only while the labels are unchanged. */
   readonly labelsSha256: string;
+  /** The draft the page's review started from (its review.json); absent when it has none. */
+  readonly draftLabels?: PageLabels | undefined;
+  /** The reviewer's name verdicts (its name-verdicts.json); absent or empty when there are none. */
+  readonly verdicts?: readonly NameVerdict[] | undefined;
+}
+
+/** A reviewed page scored on the draft its review started from, to report what the review changed. */
+export interface PageReviewEffect {
+  readonly draft: PageEvaluation;
+  readonly changes: LabelChanges;
 }
 
 export interface EvalPageResult {
@@ -28,6 +45,11 @@ export interface EvalPageResult {
   readonly truth: readonly TruthCluster[];
   readonly predicted: readonly PredictedCluster[];
   readonly evaluation: PageEvaluation;
+  readonly verdicts: readonly NameVerdict[];
+  /** High names as reviewed (plan §10); null when the predictor scores no confidence. */
+  readonly nameReview: NameReviewStats | null;
+  /** Only for a reviewed page with the draft its review started from. */
+  readonly reviewEffect: PageReviewEffect | null;
 }
 
 export interface CorpusEvaluation {
@@ -46,6 +68,10 @@ export function evaluateCorpus(
     const prediction = predictor(page.snapshot);
     engineVersion = prediction.engineVersion;
     const truth = truthClusters(page.labels, page.snapshot, prediction.nodeOf);
+    const evaluation = evaluatePage(truth, prediction.clusters, thresholds);
+    const reviewed = page.labels.status === 'reviewed';
+    const verdicts = page.verdicts ?? [];
+    const draft = reviewed ? page.draftLabels : undefined;
     return {
       slug: page.slug,
       category: page.category,
@@ -54,7 +80,26 @@ export function evaluateCorpus(
       labelsSha256: page.labelsSha256,
       truth,
       predicted: prediction.clusters,
-      evaluation: evaluatePage(truth, prediction.clusters, thresholds),
+      evaluation,
+      verdicts,
+      nameReview: nameReviewStats({
+        reviewed,
+        predicted: prediction.clusters,
+        matching: evaluation.matching,
+        accepted: new Map(truth.map((t) => [t.id, t])),
+        verdicts,
+      }),
+      reviewEffect:
+        draft === undefined
+          ? null
+          : {
+              draft: evaluatePage(
+                truthClusters(draft, page.snapshot, prediction.nodeOf),
+                prediction.clusters,
+                thresholds,
+              ),
+              changes: labelChanges(draft, page.labels),
+            },
     };
   });
   return { engineVersion, pages: results };
@@ -81,6 +126,10 @@ export interface GroupSummary {
   readonly names: { readonly micro: number | null; readonly macro: number | null };
   /** High-confidence components pooled over the group's pages; null when none is scored. */
   readonly highConfidence: HighConfidenceStats | null;
+  /** High names as reviewed, pooled; null when none is scored. */
+  readonly nameReview: NameReviewStats | null;
+  /** Macro scores of the group's reviewed pages on their drafts and on their reviewed labels; null without any. */
+  readonly reviewEffect: { readonly pages: number; readonly draft: Scores; readonly reviewed: Scores } | null;
 }
 
 /** Null for an empty group: no pages, no scores (not zeros, which would read as a failure). */
@@ -88,8 +137,9 @@ export function summarise(pages: readonly EvalPageResult[]): GroupSummary | null
   if (pages.length === 0) return null;
   const pooled = concatAlignments(pages.map((page) => page.evaluation.aligned));
   const micro = bcubed(pooled);
-  const mean = (score: (page: PageEvaluation) => number): number =>
-    pages.reduce((sum, page) => sum + score(page.evaluation), 0) / pages.length;
+  const effects = pages.flatMap((page) =>
+    page.reviewEffect === null ? [] : [{ draft: page.reviewEffect.draft, reviewed: page.evaluation }],
+  );
   const named = pages.filter((page) => page.evaluation.acceptedNames !== null);
   const matched = named.reduce((sum, page) => sum + page.evaluation.matching.matches.length, 0);
   const accepted = named.reduce((sum, page) => sum + (page.evaluation.acceptedNames ?? 0), 0);
@@ -103,13 +153,29 @@ export function summarise(pages: readonly EvalPageResult[]): GroupSummary | null
       macro: rates.length === 0 ? null : rates.reduce((sum, rate) => sum + rate, 0) / rates.length,
     },
     highConfidence: poolHighConfidence(pages.map((page) => page.evaluation.highConfidence)),
+    nameReview: poolNameReview(pages.map((page) => page.nameReview)),
+    reviewEffect:
+      effects.length === 0
+        ? null
+        : {
+            pages: effects.length,
+            draft: macroScores(effects.map((effect) => effect.draft)),
+            reviewed: macroScores(effects.map((effect) => effect.reviewed)),
+          },
     micro: { precision: micro.precision, recall: micro.recall, f1: micro.f1, ari: adjustedRandIndex(pooled) },
-    macro: {
-      precision: mean((e) => e.bcubed.precision),
-      recall: mean((e) => e.bcubed.recall),
-      f1: mean((e) => e.bcubed.f1),
-      ari: mean((e) => e.ari),
-    },
+    macro: macroScores(pages.map((page) => page.evaluation)),
+  };
+}
+
+/** The mean of pages' scores: every page weighs the same. */
+function macroScores(evaluations: readonly PageEvaluation[]): Scores {
+  const mean = (score: (evaluation: PageEvaluation) => number): number =>
+    evaluations.reduce((sum, evaluation) => sum + score(evaluation), 0) / evaluations.length;
+  return {
+    precision: mean((e) => e.bcubed.precision),
+    recall: mean((e) => e.bcubed.recall),
+    f1: mean((e) => e.bcubed.f1),
+    ari: mean((e) => e.ari),
   };
 }
 

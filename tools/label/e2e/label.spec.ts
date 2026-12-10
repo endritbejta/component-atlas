@@ -28,13 +28,20 @@ test.beforeAll(async () => {
     }
     snapshots.set(slug, (await loadFixture(path.join(pagesDir, slug))).snapshot);
   }
-  server = await startLabelServer({ pagesDir, port: 0 });
+  server = await startLabelServer({ pagesDir, port: 0, reviewItemsFile: await noReviewItems(pagesDir) });
 });
 
 test.afterAll(async () => {
   await server.close();
   await fs.rm(pagesDir, { recursive: true, force: true });
 });
+
+/** The review needs an items file; these tests are about the editor, so it lists none. */
+async function noReviewItems(dir: string): Promise<string> {
+  const file = path.join(dir, 'review-items.json');
+  await fs.writeFile(file, JSON.stringify({ reviewItemsVersion: 1, items: [] }));
+  return file;
+}
 
 const nodesWithClass = (slug: string, className: string) =>
   snapshots.get(slug)?.nodes.filter((node) => node.classes.includes(className)) ?? [];
@@ -63,7 +70,7 @@ async function screenPoint(
 }
 
 async function open(page: Page, slug: string): Promise<void> {
-  await page.goto(`${server.url}?page=${slug}`);
+  await page.goto(`${server.url}?view=edit&page=${slug}`);
   await expect(page.getByTestId('canvas')).toBeVisible();
   await expect(page.locator('img.screenshot')).toHaveJSProperty('complete', true);
 }
@@ -131,16 +138,16 @@ test('labels a product grid, saves it and marks it reviewed', async ({ page }) =
     },
   ]);
 
-  // The comparison overlay can be switched on afterwards.
-  await page.keyboard.press('a');
-  await expect(page.locator('.box.atom').first()).toBeAttached();
-
   await page.getByLabel('Reviewer').fill('E2E Reviewer');
   await page.getByRole('button', { name: /Mark reviewed/ }).click();
   await expect(page.getByTestId('status')).toHaveText('reviewed by E2E Reviewer');
   await expect(page.getByTestId('save-state')).toHaveText('saved');
   const reviewed = await readLabels(path.join(pagesDir, 'shop-books-toscrape'));
   expect(reviewed?.labels).toMatchObject({ status: 'reviewed', reviewedBy: 'E2E Reviewer' });
+
+  // The engine's overlay is shown only once the labels are reviewed, so it cannot steer them.
+  await page.keyboard.press('a');
+  await expect(page.locator('.box.atom').first()).toBeAttached();
 
   // Reloading shows what is on disk.
   await page.reload();

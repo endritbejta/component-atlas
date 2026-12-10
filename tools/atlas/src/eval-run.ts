@@ -25,6 +25,7 @@ import {
   readLabels,
   writeJson,
 } from './labels';
+import { readNameVerdicts, readPageReview } from './review-files';
 
 export interface EvalRunOptions {
   readonly pagesDir?: string;
@@ -49,7 +50,8 @@ export interface EvalRun {
 }
 
 /**
- * Loads the eval corpus (manifest, snapshots, labels), runs the predictor and
+ * Loads the eval corpus (manifest, snapshots, labels, and the review's draft
+ * and name verdicts where a page has them), runs the predictor and
  * compares with the baseline. Reads only; `acceptBaseline` writes.
  */
 export async function runEval(options: EvalRunOptions = {}): Promise<EvalRun> {
@@ -74,10 +76,22 @@ export async function runEval(options: EvalRunOptions = {}): Promise<EvalRun> {
   const inputs = await Promise.all(
     entries.map(async (entry): Promise<EvalPageInput> => {
       const dir = path.join(pagesDir, entry.slug);
-      const [fixture, stored] = await Promise.all([loadFixture(dir), readLabels(dir)]);
+      const [fixture, stored, review, verdicts] = await Promise.all([
+        loadFixture(dir),
+        readLabels(dir),
+        readPageReview(dir),
+        readNameVerdicts(dir),
+      ]);
       if (!stored)
         throw new AtlasError('labels_invalid', `${entry.slug} is in the eval corpus but has no labels.json`);
-      return { ...entry, snapshot: fixture.snapshot, labels: stored.labels, labelsSha256: stored.sha256 };
+      return {
+        ...entry,
+        snapshot: fixture.snapshot,
+        labels: stored.labels,
+        labelsSha256: stored.sha256,
+        draftLabels: review?.draft,
+        verdicts,
+      };
     }),
   );
 

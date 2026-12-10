@@ -6,6 +6,20 @@ import { areaBetween } from '../state/geometry';
 
 /** Pointer travel, in screen px, that turns a press into a drag. */
 const DRAG_THRESHOLD = 4;
+/** Room left above a revealed box, in screen px, so its context stays in view. */
+const REVEAL_MARGIN = 120;
+
+/**
+ * A box drawn over the page beyond the labels: what the review is looking at
+ * (`focus`), instances picked for a split (`selected`), the instance the
+ * keyboard cursor is on (`cursor`) and, in the name step only, the engine's
+ * component (`engine`).
+ */
+export interface Outline {
+  readonly node: number;
+  readonly rect: Rect;
+  readonly tone: 'focus' | 'selected' | 'cursor' | 'engine';
+}
 
 export interface CanvasProps {
   readonly data: PageData;
@@ -15,8 +29,11 @@ export interface CanvasProps {
   readonly hovered: NodeBox | null;
   readonly anchor: NodeBox | null;
   readonly atoms: AtomOverlay | null;
-  /** A node to scroll into view (go-to-node); the key changes on every request. */
-  readonly reveal: { readonly node: number; readonly key: number } | null;
+  /** A box to scroll into view; the key changes on every request. */
+  readonly reveal: { readonly rect: Rect; readonly key: number } | null;
+  /** Draw labels other than the active component faintly, so the one under review stands out. */
+  readonly dimInactive?: boolean;
+  readonly outlines?: readonly Outline[];
   readonly onPoint: (x: number, y: number) => void;
   readonly onLeave: () => void;
   readonly onClick: () => void;
@@ -38,7 +55,17 @@ interface Drag {
  * snapshot rects alone. Coordinates are document px times `scale`.
  */
 export function Canvas(props: CanvasProps) {
-  const { data, labels, activeId, hovered, anchor, atoms, reveal } = props;
+  const {
+    data,
+    labels,
+    activeId,
+    hovered,
+    anchor,
+    atoms,
+    reveal,
+    dimInactive = false,
+    outlines = [],
+  } = props;
   const frame = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -62,10 +89,9 @@ export function Canvas(props: CanvasProps) {
 
   useEffect(() => {
     if (!reveal || !frame.current) return;
-    const box = byNode.get(reveal.node);
     const scroller = frame.current.parentElement;
-    if (box && scroller) scroller.scrollTo({ top: Math.max(0, box.rect[1] * scale - 120) });
-  }, [reveal, byNode, scale]);
+    scroller?.scrollTo({ top: Math.max(0, reveal.rect[1] * scale - REVEAL_MARGIN) });
+  }, [reveal, scale]);
 
   const toDocument = (event: ReactPointerEvent): [number, number] => {
     const bounds = frame.current?.getBoundingClientRect();
@@ -159,21 +185,31 @@ export function Canvas(props: CanvasProps) {
           const box = byNode.get(node);
           if (!box) return null;
           const active = component.id === activeId;
+          const faint = dimInactive && !active;
           return (
             <div
               key={`label-${node}`}
-              className={`box label${active ? ' active' : ''}`}
+              className={`box label${active ? ' active' : ''}${faint ? ' faint' : ''}`}
               data-node={node}
               data-component={component.id}
               style={{
                 ...place(box.rect),
-                borderColor: componentColour(index),
-                background: componentColour(index, active ? 0.18 : 0.08),
+                borderColor: componentColour(index, faint ? 0.35 : 1),
+                background: componentColour(index, active ? 0.18 : faint ? 0 : 0.08),
               }}
             />
           );
         }),
       )}
+      {outlines.map((outline) => (
+        <div
+          key={`${outline.tone}-${outline.node}`}
+          className={`box outline ${outline.tone}`}
+          data-node={outline.node}
+          data-testid={`outline-${outline.tone}`}
+          style={place(outline.rect)}
+        />
+      ))}
       {anchor && <div className="box anchor" style={place(anchor.rect)} />}
       {hovered && !drag?.moved && (
         <div className="box hover" style={place(hovered.rect)} data-testid="hover-box">

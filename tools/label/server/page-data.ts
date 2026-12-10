@@ -17,6 +17,10 @@ export interface PageSource {
   readonly corpusEntry: EvalCorpusPage | undefined;
   readonly labels: PageLabels;
   readonly saved: boolean;
+  /** Nodes to draw although they are neither candidates nor labelled: a review item's selector matches. */
+  readonly extraNodes?: readonly number[];
+  /** A describer already built for this snapshot; built here when absent. */
+  readonly describe?: BoxDescriber;
 }
 
 /**
@@ -26,30 +30,9 @@ export interface PageSource {
  */
 export function buildPageData(source: PageSource): PageData {
   const { snapshot, labels } = source;
-  const settings = resolveSettings();
-  const logical = buildLogicalTree(buildSnapshotTree(snapshot.nodes), settings.wrapperRectTolerancePx);
-  const hashes = computeShapeHashes(logical, settings.shapeHashDepth);
-  const candidates = new Set(selectCandidates(logical, settings).candidates);
-
+  const describe = source.describe ?? boxDescriber(snapshot);
   const labelled = labels.components.flatMap((component) => component.instances);
-  const ids = new Set([...candidates, ...labelled]);
-  const boxes: NodeBox[] = [];
-  for (const id of ids) {
-    const node = snapshot.nodes[id];
-    if (!node) continue;
-    // A label on an outer wrapper is described by the node the wrapper collapses into.
-    const logicalId = logical.logicalOf[id] ?? id;
-    boxes.push({
-      node: id,
-      rect: node.rect,
-      tag: node.tag,
-      classes: node.classes,
-      descriptor: describeStructure(logical, hashes, logicalId),
-      text: node.text.sample ?? null,
-      candidate: candidates.has(id),
-    });
-  }
-  boxes.sort((a, b) => area(b) - area(a) || a.node - b.node);
+  const boxes = describe([...describe.candidates, ...labelled, ...(source.extraNodes ?? [])]);
 
   return {
     slug: source.slug,
@@ -64,6 +47,43 @@ export function buildPageData(source: PageSource): PageData {
 }
 
 const area = (box: NodeBox): number => box.rect[2] * box.rect[3];
+
+/** Describes snapshot nodes as boxes, largest first; built once per snapshot, it then answers many calls. */
+export interface BoxDescriber {
+  (nodes: Iterable<number>): NodeBox[];
+  readonly candidates: ReadonlySet<number>;
+}
+
+/**
+ * The engine's tree-building and candidate rules, never its grouping: what a
+ * box is and whether the engine would consider it.
+ */
+export function boxDescriber(snapshot: Snapshot): BoxDescriber {
+  const settings = resolveSettings();
+  const logical = buildLogicalTree(buildSnapshotTree(snapshot.nodes), settings.wrapperRectTolerancePx);
+  const hashes = computeShapeHashes(logical, settings.shapeHashDepth);
+  const candidates = new Set(selectCandidates(logical, settings).candidates);
+  const describe = (nodes: Iterable<number>): NodeBox[] => {
+    const boxes: NodeBox[] = [];
+    for (const id of new Set(nodes)) {
+      const node = snapshot.nodes[id];
+      if (!node) continue;
+      // A label on an outer wrapper is described by the node the wrapper collapses into.
+      const logicalId = logical.logicalOf[id] ?? id;
+      boxes.push({
+        node: id,
+        rect: node.rect,
+        tag: node.tag,
+        classes: node.classes,
+        descriptor: describeStructure(logical, hashes, logicalId),
+        text: node.text.sample ?? null,
+        candidate: candidates.has(id),
+      });
+    }
+    return boxes.sort((a, b) => area(b) - area(a) || a.node - b.node);
+  };
+  return Object.assign(describe, { candidates });
+}
 
 /** The current engine's exact atoms, for the comparison overlay. */
 export function atomOverlay(snapshot: Snapshot): AtomOverlay {

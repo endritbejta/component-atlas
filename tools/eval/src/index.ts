@@ -24,6 +24,7 @@ export {
   type EvalPageResult,
   type GroupKey,
   type GroupSummary,
+  type PageReviewEffect,
   type Scores,
 } from './corpus';
 export { EvalError, type EvalErrorCode } from './errors';
@@ -53,10 +54,24 @@ export {
 } from './metrics/names';
 export { evaluatePage, type PageEvaluation } from './page';
 export {
+  analysedPrediction,
   componentClusters,
   componentPredictor,
   type PredictedCluster,
   type Prediction,
   type Predictor,
 } from './prediction';
+export {
+  hasChanges,
+  hasReviewedData,
+  labelChanges,
+  nameReviewStats,
+  poolNameReview,
+  resolveVerdict,
+  unmatchedHigh,
+  type LabelChanges,
+  type NameReviewStats,
+  type PageNameReviewInput,
+  type VerdictResolution,
+} from './review';
 export { truthClusters, type TruthCluster } from './truth';

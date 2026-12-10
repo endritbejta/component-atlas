@@ -38,6 +38,14 @@ describe('parseCommand', () => {
     expect(() => parseCommand(['eval', '--write'], '/repo')).toThrow(/--write works with schema/);
   });
 
+  it('checks or re-renders the review items', () => {
+    expect(parseCommand(['review-items'], '/repo')).toEqual({ kind: 'review-items', write: false });
+    expect(parseCommand(['review-items', '--write'], '/repo')).toEqual({ kind: 'review-items', write: true });
+    expect(() => parseCommand(['review-items', '--page', 'x'], '/repo')).toThrow(
+      /review-items takes only --write/,
+    );
+  });
+
   it('reads an eval over one split, and refuses a split with a page or an unknown split', () => {
     expect(parseCommand(['eval', '--split', 'held-out'], cwd)).toEqual({
       kind: 'eval',
