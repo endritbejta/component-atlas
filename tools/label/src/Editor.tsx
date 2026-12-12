@@ -1,13 +1,14 @@
 import type { PageLabels } from '@component-atlas/schema';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { AtomOverlay, NodeBox, PageData, Rect } from '../shared/protocol';
 import { fetchAtoms, saveLabels } from './api';
 import { Canvas } from './components/Canvas';
 import { ComponentList } from './components/ComponentList';
 import { Help } from './components/Help';
 import { Inspector } from './components/Inspector';
-import { commandFor, type Command } from './shortcuts';
-import { boxesAt, selectInArea } from './state/geometry';
+import { usePointer, useReviewer, useShortcuts } from './hooks';
+import { GESTURES, SHORTCUTS, commandFor, type Command } from './shortcuts';
+import { selectInArea } from './state/geometry';
 import {
   componentOf,
   labelsReducer,
@@ -17,44 +18,34 @@ import {
   withoutEmpty,
   type LabelsAction,
 } from './state/labels-reducer';
+import { historyOf, undoable } from './state/undoable';
 
-const REVIEWER_KEY = 'atlas-labels.reviewer';
-
-interface PointerStack {
-  readonly boxes: readonly NodeBox[];
-  /** Which of `boxes` (smallest first) is picked; `[` and `]` move it. */
-  readonly index: number;
-}
+const labelsHistory = undoable(labelsReducer);
+/** Save and undo work in a text field too; everything else there is typing. */
+const WHILE_TYPING: readonly Command[] = ['save', 'escape', 'undo', 'redo'];
 
 const serialise = (labels: PageLabels): string => JSON.stringify(withoutEmpty(labels));
-
-function readReviewer(): string {
-  try {
-    return localStorage.getItem(REVIEWER_KEY) ?? '';
-  } catch {
-    return ''; // storage blocked: the name just is not remembered
-  }
-}
 
 export interface EditorProps {
   readonly data: PageData;
   readonly onDirtyChange: (dirty: boolean) => void;
 }
 
-/** Labelling one page. Every label edit goes through `labelsReducer`. */
+/** Labelling one page. Every label edit goes through `labelsReducer`, with undo. */
 export function Editor({ data, onDirtyChange }: EditorProps) {
-  const [labels, setLabels] = useState(data.labels);
+  const [history, dispatchHistory] = useReducer(labelsHistory, data.labels, historyOf);
+  const labels = history.present;
   const [savedAs, setSavedAs] = useState(() => serialise(data.labels));
   const [activeId, setActiveId] = useState<string | null>(data.labels.components[0]?.id ?? null);
-  const [stack, setStack] = useState<PointerStack>({ boxes: [], index: 0 });
+  const pointer = usePointer(data.boxes);
   const [anchor, setAnchor] = useState<NodeBox | null>(null);
   const [atoms, setAtoms] = useState<AtomOverlay | null>(null);
   const atomsCache = useRef<AtomOverlay | null>(null);
   const [help, setHelp] = useState(false);
   const [message, setMessage] = useState(data.saved ? '' : 'No labels.json yet: the first save creates it.');
   const [renameRequest, setRenameRequest] = useState(0);
-  const [reveal, setReveal] = useState<{ node: number; key: number } | null>(null);
-  const [reviewer, setReviewer] = useState(readReviewer);
+  const [reveal, setReveal] = useState<{ rect: Rect; key: number } | null>(null);
+  const [reviewer, setReviewer] = useReviewer();
   const reviewerInput = useRef<HTMLInputElement>(null);
   const gotoInput = useRef<HTMLInputElement>(null);
 
@@ -64,9 +55,9 @@ export function Editor({ data, onDirtyChange }: EditorProps) {
   }, [dirty, onDirtyChange]);
 
   const dispatch = useCallback((action: LabelsAction) => {
-    setLabels((current) => labelsReducer(current, action));
+    dispatchHistory({ type: 'do', action });
   }, []);
-  const hovered = stack.boxes[stack.index] ?? null;
+  const { hovered } = pointer;
   const byNode = useMemo(() => new Map(data.boxes.map((box) => [box.node, box])), [data.boxes]);
   const active = labels.components.find((c) => c.id === activeId) ?? null;
 
@@ -159,9 +150,9 @@ export function Editor({ data, onDirtyChange }: EditorProps) {
       return;
     }
     const next = labelsReducer(labels, { type: 'markReviewed', reviewer: name });
-    setLabels(next);
+    dispatch({ type: 'markReviewed', reviewer: name });
     void save(next);
-  }, [reviewer, labels, save]);
+  }, [reviewer, labels, save, dispatch]);
 
   const run = useCallback(
     (command: Command) => {
@@ -203,11 +194,11 @@ export function Editor({ data, onDirtyChange }: EditorProps) {
           return;
         }
         case 'widen': {
-          setStack((s) => ({ ...s, index: Math.min(s.index + 1, s.boxes.length - 1) }));
+          pointer.widen();
           return;
         }
         case 'narrow': {
-          setStack((s) => ({ ...s, index: Math.max(s.index - 1, 0) }));
+          pointer.narrow();
           return;
         }
         case 'toggleHovered':
@@ -221,6 +212,14 @@ export function Editor({ data, onDirtyChange }: EditorProps) {
         case 'goToNode':
           gotoInput.current?.focus();
           return gotoInput.current?.select();
+        case 'undo': {
+          dispatchHistory({ type: 'undo' });
+          return;
+        }
+        case 'redo': {
+          dispatchHistory({ type: 'redo' });
+          return;
+        }
         case 'save':
           return void save(labels);
         case 'markReviewed': {
@@ -239,31 +238,20 @@ export function Editor({ data, onDirtyChange }: EditorProps) {
           }
       }
     },
-    [labels, activeId, active, hovered, create, dispatch, toggle, toggleAtoms, save, markReviewed],
+    [labels, activeId, active, hovered, pointer, create, dispatch, toggle, toggleAtoms, save, markReviewed],
   );
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      const command = commandFor(event);
-      if (!command) {
-        // 1–9 pick a component directly.
-        const digit = Number(event.key);
-        if (!isTyping(event) && Number.isInteger(digit) && digit >= 1 && digit <= 9) {
-          const component = labels.components[digit - 1];
-          if (component) setActiveId(component.id);
-        }
-        return;
-      }
-      // While typing, only save and escape act; every other key is text.
-      if (isTyping(event) && command !== 'save' && command !== 'escape') return;
-      event.preventDefault();
-      run(command);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [run, labels.components]);
+  // 1–9 pick a component directly.
+  const pickByDigit = useCallback(
+    (event: KeyboardEvent) => {
+      const digit = Number(event.key);
+      if (!Number.isInteger(digit) || digit < 1 || digit > 9) return;
+      const component = labels.components[digit - 1];
+      if (component) setActiveId(component.id);
+    },
+    [labels.components],
+  );
+  useShortcuts(SHORTCUTS, run, { whileTyping: WHILE_TYPING, onOther: pickByDigit, resolve: commandFor });
 
   useEffect(() => {
     if (!dirty) return;
@@ -283,9 +271,9 @@ export function Editor({ data, onDirtyChange }: EditorProps) {
       setMessage(`Node ${value} is not a candidate or labelled node on this page.`);
       return;
     }
-    setStack({ boxes: [box], index: 0 });
+    pointer.pin(box);
     setAnchor(box);
-    setReveal({ node, key: Date.now() });
+    setReveal({ rect: box.rect, key: Date.now() });
   };
 
   const instanceCount = labels.components.reduce((sum, c) => sum + c.instances.length, 0);
@@ -313,11 +301,6 @@ export function Editor({ data, onDirtyChange }: EditorProps) {
             value={reviewer}
             onChange={(event) => {
               setReviewer(event.target.value);
-              try {
-                localStorage.setItem(REVIEWER_KEY, event.target.value);
-              } catch {
-                // storage blocked: keep the name for this session only
-              }
             }}
           />
         </label>
@@ -367,16 +350,8 @@ export function Editor({ data, onDirtyChange }: EditorProps) {
             anchor={anchor}
             atoms={atoms}
             reveal={reveal}
-            onPoint={(x, y) => {
-              setStack((previous) => {
-                const boxes = boxesAt(data.boxes, x, y);
-                const same = boxes[0]?.node === previous.boxes[0]?.node;
-                return { boxes, index: same ? Math.min(previous.index, boxes.length - 1) : 0 };
-              });
-            }}
-            onLeave={() => {
-              setStack({ boxes: [], index: 0 });
-            }}
+            onPoint={pointer.point}
+            onLeave={pointer.leave}
             onClick={() => {
               if (hovered) toggle(hovered);
             }}
@@ -399,12 +374,7 @@ export function Editor({ data, onDirtyChange }: EditorProps) {
           </section>
           <section>
             <h2>Box</h2>
-            <Inspector
-              box={hovered}
-              depth={{ index: stack.index, count: stack.boxes.length }}
-              labels={labels}
-              atoms={atoms}
-            />
+            <Inspector box={hovered} depth={pointer.depth} labels={labels} atoms={atoms} />
           </section>
           <section>
             <h2>Page notes</h2>
@@ -421,6 +391,8 @@ export function Editor({ data, onDirtyChange }: EditorProps) {
       </div>
       {help && (
         <Help
+          entries={[...GESTURES, ...SHORTCUTS]}
+          note="Label what the page shows, from the screenshot and the DOM. The engine's atoms are shown only once the page is reviewed, to see where the engine disagrees."
           onClose={() => {
             setHelp(false);
           }}
@@ -429,6 +401,3 @@ export function Editor({ data, onDirtyChange }: EditorProps) {
     </div>
   );
 }
-
-const isTyping = (event: KeyboardEvent): boolean =>
-  event.target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName);

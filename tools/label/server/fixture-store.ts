@@ -13,8 +13,8 @@ import type { EvalCorpus } from '@component-atlas/schema';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import type { AtomOverlay, PageData, PageSummary, SaveResult } from '../shared/protocol';
-import { atomOverlay, buildPageData } from './page-data';
+import type { AtomOverlay, NodeBox, PageData, PageSummary, SaveResult } from '../shared/protocol';
+import { atomOverlay, boxDescriber, buildPageData, type BoxDescriber } from './page-data';
 
 /** Screenshot file and the part of `meta.json` the tool needs; tools/capture owns the layout. */
 const SCREENSHOT_FILE = 'screenshot.jpg';
@@ -33,6 +33,7 @@ export class NotFoundError extends Error {
 export class FixtureStore {
   /** Snapshots are frozen: each is parsed once per server. */
   private readonly fixtures = new Map<string, Promise<Fixture>>();
+  private readonly describers = new Map<string, BoxDescriber>();
 
   constructor(
     private readonly pagesDir: string,
@@ -68,7 +69,8 @@ export class FixtureStore {
     return pages.sort((a, b) => order(a) - order(b) || (a.slug < b.slug ? -1 : 1));
   }
 
-  async page(slug: string): Promise<PageData> {
+  /** @param extraNodes nodes to draw as boxes beyond the candidates and the labelled nodes */
+  async page(slug: string, extraNodes: readonly number[] = []): Promise<PageData> {
     const dir = await this.dir(slug);
     const [fixture, stored, meta] = await Promise.all([this.fixture(slug), readLabels(dir), readMeta(dir)]);
     return buildPageData({
@@ -78,12 +80,42 @@ export class FixtureStore {
       corpusEntry: this.entry(slug),
       labels: stored?.labels ?? (await emptyLabels(dir, fixture.snapshot)),
       saved: stored !== null,
+      extraNodes,
+      describe: this.describer(slug, fixture),
     });
   }
 
+  /**
+   * The engine's atoms: engine output, so shown only once the page's labels
+   * are reviewed, like the name verdict step (labels are made from the page alone).
+   * @throws AtlasError `review_out_of_order` while the labels are a draft
+   */
   async atoms(slug: string): Promise<AtomOverlay> {
-    await this.dir(slug);
+    const dir = await this.dir(slug);
+    const stored = await readLabels(dir);
+    if (stored?.labels.status !== 'reviewed') {
+      throw new AtlasError(
+        'review_out_of_order',
+        "the engine's atoms are shown only after the page's labels are reviewed",
+      );
+    }
     return atomOverlay((await this.fixture(slug)).snapshot);
+  }
+
+  /** A page's directory and frozen snapshot, for the review service. */
+  async fixtureOf(slug: string): Promise<{ readonly dir: string; readonly fixture: Fixture }> {
+    const dir = await this.dir(slug);
+    return { dir, fixture: await this.fixture(slug) };
+  }
+
+  /** Box descriptions of a page's nodes; built once per snapshot. */
+  async boxes(slug: string, nodes: Iterable<number>): Promise<NodeBox[]> {
+    const { fixture } = await this.fixtureOf(slug);
+    return this.describer(slug, fixture)(nodes);
+  }
+
+  get evalCorpus(): EvalCorpus {
+    return this.corpus;
   }
 
   /** @throws AtlasError `labels_invalid` when the body is not valid labels for this snapshot */
@@ -95,6 +127,15 @@ export class FixtureStore {
 
   async screenshotPath(slug: string): Promise<string> {
     return path.join(await this.dir(slug), SCREENSHOT_FILE);
+  }
+
+  private describer(slug: string, fixture: Fixture): BoxDescriber {
+    let describe = this.describers.get(slug);
+    if (!describe) {
+      describe = boxDescriber(fixture.snapshot);
+      this.describers.set(slug, describe);
+    }
+    return describe;
   }
 
   private entry(slug: string) {

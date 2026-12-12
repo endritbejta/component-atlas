@@ -5,13 +5,14 @@ import { DEFAULT_PAGES_DIR, listFixtureDirs, loadFixture } from './fixtures';
 import { checkLabels, type LabelProblem } from './label-check';
 import { diffLabels, isAdditive, type LabelDiff } from './label-diff';
 import { DEFAULT_EVAL_CORPUS_FILE, readEvalCorpus, readLabels } from './labels';
+import { readNameVerdicts, readPageReview } from './review-files';
 
 export interface PageLabelCheck {
   readonly slug: string;
   readonly inEvalCorpus: boolean;
   readonly components: number;
   readonly instances: number;
-  /** Schema or snapshot-hash failure: the file cannot be used at all. */
+  /** Schema or snapshot-hash failure of the labels or of a review file beside them: it cannot be used at all. */
   readonly invalid: string | null;
   readonly problems: readonly LabelProblem[];
   /** Against the `against` ref, when one was given; null otherwise or when the file is invalid. */
@@ -59,9 +60,10 @@ async function checkPage(
   const empty = { slug, inEvalCorpus, components: 0, instances: 0, problems: [], diff: null };
   let stored;
   try {
-    stored = await readLabels(dir);
+    // The review's files are validated with the labels: the eval reads all three.
+    [stored] = await Promise.all([readLabels(dir), readPageReview(dir), readNameVerdicts(dir)]);
   } catch (error) {
-    if (error instanceof AtlasError && error.code === 'labels_invalid')
+    if (error instanceof AtlasError && (error.code === 'labels_invalid' || error.code === 'review_invalid'))
       return { ...empty, invalid: error.message };
     throw error;
   }

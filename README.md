@@ -181,7 +181,8 @@ pnpm --filter @component-atlas/extension exec playwright install chromium
 | `pnpm capture …`                                       | Captures fixture pages; see [Fixture corpus](#fixture-corpus)                                      |
 | `pnpm atlas …`                                         | Engine reports over fixtures; see [Detection](#detection-engine-v2)                                |
 | `pnpm atlas eval`                                      | Detection metrics against labels; see [Evaluation](#evaluation)                                    |
-| `pnpm label`                                           | Labelling tool at http://127.0.0.1:5178/; see [Evaluation](#evaluation)                            |
+| `pnpm label`                                           | Label review and editing at http://127.0.0.1:5178/; see [Evaluation](#evaluation)                  |
+| `pnpm atlas review-items [--write]`                    | Checks the label review's items and the guide rendered from them                                   |
 | `pnpm atlas select` / `add-component` / `check-labels` | Selector → node ids; validated label edits; label file checks; see [Evaluation](#evaluation)       |
 | `pnpm atlas schema [--write]`                          | Checks (rewrites) the export's published JSON Schema; see [Export](#export)                        |
 | `pnpm bench`                                           | Scan benchmark against the plan's budgets; see [Performance](#performance)                         |
@@ -930,8 +931,10 @@ Ground truth is in `fixtures/pages/<slug>/labels.json` (schema: `packages/schema
 named components, each a list of snapshot node indices, plus `status` (`draft` or `reviewed`),
 `reviewedBy`, and the sha256 of the snapshot the labels were made on. Nodes no component lists are
 "not a component". [`docs/labelling.md`](docs/labelling.md) has the labelling rules and the review
-workflow. `fixtures/eval-corpus.json` lists the evaluated pages (all 20 corpus pages, four each of
-shop, SaaS, docs, news and dashboard, all still drafts) and marks 6 of them held out from tuning.
+workflow, and [`docs/label-review-guide.md`](docs/label-review-guide.md) the review itself.
+`fixtures/eval-corpus.json` lists the evaluated pages (all 20 corpus pages, four each of shop, SaaS,
+docs, news and dashboard, plus four fresh held-out pages, all still drafts) and marks the held-out
+ones.
 
 ```bash
 pnpm atlas select <fixture-dir> '<css selector>'
@@ -954,11 +957,26 @@ ref (a component removed, renamed or recategorised, an instance dropped, notes r
 pnpm label
 ```
 
-`pnpm label` serves the labelling tool on 127.0.0.1 only (`--port`, `--pages`). It draws the
-screenshot with the candidate boxes from snapshot rects, including the boxes below the
-screenshot's 10,000 px cut. Click or `⇧`-drag boxes to assign them to a component, then name,
-categorise and save. The Inspector shows each box's node index and structure descriptor, and `?`
-lists the shortcuts. The engine's atoms are an overlay (`A`) that is off by default.
+`pnpm label` serves the labelling tool on 127.0.0.1 only (`--port`, `--pages`). It opens in
+**review** mode, the workflow in [`docs/label-review-guide.md`](docs/label-review-guide.md): a page
+list in suggested order with progress per page and overall, then per page a keyboard-driven queue
+of the suspected errors in `fixtures/review-items.json` and every labelled component (accept,
+rename, split, merge, add, delete, with undo and autosave), and, once the page is marked reviewed,
+a verdict on each unmatched High component's engine name. The review writes `labels.json`,
+`review.json` (the frozen draft and the decisions) and `name-verdicts.json` beside the snapshot,
+only on the reviewer's actions, and every change passes the `add-component` checks. **Edit** mode is
+the free-form editor: it draws the screenshot with the candidate boxes from snapshot rects,
+including the boxes below the screenshot's 10,000 px cut; click or `⇧`-drag boxes to assign them to
+a component, then name, categorise and save. In both, the Inspector shows each box's node index and
+structure descriptor, and `?` lists the shortcuts. Engine output (the atoms overlay, `A`, and the
+names) is shown only on a reviewed page, so labels never follow the engine.
+
+```bash
+pnpm atlas review-items [--write]
+```
+
+`review-items` checks that every item names a labelled page, its draft's components and a selector
+that matches, and that the guide's list is rendered from the file; `--write` re-renders it.
 
 ```bash
 pnpm atlas eval [--page <slug> | --split tuning|held-out|fresh-held-out] [--set <setting>=<value>]... [--update-baseline]
@@ -981,6 +999,17 @@ union of labelled and predicted nodes; a node missing on one side is a singleton
 - **High confidence:** for the same groups, how many components the engine scored High, the
   share of them matched to a labelled component (plan §6.8 asks ≥ 90%), and the share named as
   labelled, over all High components (plan §10 asks ≥ 60%) and over the matched ones.
+- **High names, reviewed** (once a page is reviewed or has a name verdict): plan §10's name rate
+  as the plan states it, High components named as a reviewer accepts out of all High. On a reviewed
+  page a matched High component is judged by its label's names and an unmatched one by its verdict
+  in `name-verdicts.json`; the rest, every High component of a draft page included, is counted as
+  unreviewed rather than failed, and stale verdicts (the engine changed the component) are counted
+  apart. Every group shows its reviewed and unreviewed counts; `reviewed labels` is the reviewed-only
+  group.
+- **Review effect** (for reviewed pages with a `review.json`): each page's P, R, F1 and name rate
+  against its frozen draft beside the reviewed labels, and what the review changed.
+
+With no reviewed page and no verdict the report is exactly the draft-only report.
 
 `--set` overrides one engine setting (any `EngineSettings` field) for a sweep, for example
 `--set minConfidence=0.7 --set mergeThreshold=0.8`; the report then starts by naming the overrides,

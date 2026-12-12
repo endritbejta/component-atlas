@@ -13,6 +13,8 @@ export const USAGE = `Usage:
   pnpm atlas eval [--page <slug> | --split tuning|held-out|fresh-held-out] [--set <setting>=<value>]... [--update-baseline]
                                                   detection metrics against labels; exits 1 on regression
   pnpm atlas schema [--write]   checks (or rewrites) the export's published JSON Schema; exits 1 when it drifted
+  pnpm atlas review-items [--write]   checks fixtures/review-items.json against the pages and that the review
+                                                  guide lists it (--write re-renders the list); exits 1 on a problem
   pnpm atlas select <fixture-dir> <css-selector>   snapshot nodes a selector matches, for writing labels
   pnpm atlas check-labels [--page <slug>] [--against <git-ref>]
                                                   checks every labels.json against its snapshot, and with --against
@@ -39,6 +41,7 @@ export type Command =
       updateBaseline: boolean;
     }
   | { kind: 'schema'; write: boolean }
+  | { kind: 'review-items'; write: boolean }
   | { kind: 'select'; dir: string; selector: string }
   | { kind: 'check-labels'; page: string | undefined; against: string | undefined }
   | AddComponentCommand;
@@ -75,17 +78,17 @@ export function parseCommand(argv: readonly string[], cwd: string): Command {
   if (positionals[0] === 'select') return parseSelect(positionals.slice(1), values, cwd);
   const [verb, dir, ...extra] = positionals;
   if (extra.length > 0) throw new AtlasError('bad_args', `unexpected arguments: ${extra.join(' ')}`);
-  if (verb === 'schema') {
+  if (verb === 'schema' || verb === 'review-items') {
     const stray =
       values.all ||
       values['update-baseline'] ||
       [values.pages, values.top, values.repeat, values.page, values.set, values.against].some(
         (value) => value !== undefined,
       );
-    if (dir !== undefined || stray) throw new AtlasError('bad_args', 'schema takes only --write');
-    return { kind: 'schema', write: values.write };
+    if (dir !== undefined || stray) throw new AtlasError('bad_args', `${verb} takes only --write`);
+    return { kind: verb, write: values.write };
   }
-  if (values.write) throw new AtlasError('bad_args', '--write works with schema');
+  if (values.write) throw new AtlasError('bad_args', '--write works with schema and review-items');
   if (verb === 'check-labels') {
     const stray = [
       dir,

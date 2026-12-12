@@ -3,13 +3,17 @@ import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { createServer as createVite } from 'vite';
 import { FixtureStore } from './fixture-store';
+import { readReviewItems } from '@component-atlas/atlas';
 import { handleApi } from './routes';
+import { ReviewService } from './review-service';
 
 export interface LabelServerOptions {
   readonly pagesDir: string;
   /** 0 picks a free port. */
   readonly port: number;
   readonly corpusFile?: string;
+  /** The review items; defaults to fixtures/review-items.json. */
+  readonly reviewItemsFile?: string;
 }
 
 export interface LabelServer {
@@ -24,15 +28,17 @@ export interface LabelServer {
  */
 export async function startLabelServer(options: LabelServerOptions): Promise<LabelServer> {
   const store = await FixtureStore.open(options.pagesDir, options.corpusFile);
+  const review = new ReviewService(store, await readReviewItems(options.reviewItemsFile));
+  const server: Server = createServer();
   const vite = await createVite({
     configFile: path.join(import.meta.dirname, '../vite.config.ts'),
-    server: { middlewareMode: true },
+    // Hot reload over this server's own port, so two instances (or two e2e workers) never clash on Vite's default.
+    server: { middlewareMode: true, ws: { server } },
     appType: 'spa',
     logLevel: 'warn',
   });
-
-  const server: Server = createServer((req, res) => {
-    void handleApi(req, res, store).then((handled) => {
+  server.on('request', (req, res) => {
+    void handleApi(req, res, store, review).then((handled) => {
       if (!handled) vite.middlewares(req, res);
     });
   });

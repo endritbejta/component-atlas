@@ -1,10 +1,17 @@
 import type { PageLabels } from '@component-atlas/schema';
 import {
   api,
+  type AddComponentBody,
+  type AddComponentResult,
   type ApiError,
   type AtomOverlay,
+  type NamesData,
   type PageData,
   type PageSummary,
+  type ReviewOverview,
+  type ReviewPageData,
+  type ReviewSaveBody,
+  type ReviewSaveResult,
   type SaveResult,
 } from '../shared/protocol';
 
@@ -32,12 +39,19 @@ async function call<T>(url: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+const send = <T>(url: string, method: 'PUT' | 'POST', body: unknown): Promise<T> =>
+  call(url, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+
 export const fetchPages = (): Promise<PageSummary[]> => call(api.pages);
 export const fetchPage = (slug: string): Promise<PageData> => call(api.page(slug));
 export const fetchAtoms = (slug: string): Promise<AtomOverlay> => call(api.atoms(slug));
 export const saveLabels = (slug: string, labels: PageLabels): Promise<SaveResult> =>
-  call(api.labels(slug), {
-    method: 'PUT',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(labels),
-  });
+  send(api.labels(slug), 'PUT', labels);
+
+export const fetchReviewOverview = (): Promise<ReviewOverview> => call(api.reviewOverview);
+export const fetchReview = (slug: string): Promise<ReviewPageData> => call(api.review(slug));
+export const saveReview = (slug: string, body: ReviewSaveBody): Promise<ReviewSaveResult> =>
+  send(api.review(slug), 'PUT', body);
+export const addComponent = (slug: string, body: AddComponentBody): Promise<AddComponentResult> =>
+  send(api.addComponent(slug), 'POST', body);
+export const fetchNames = (slug: string): Promise<NamesData> => call(api.names(slug));

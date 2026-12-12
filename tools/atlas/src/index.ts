@@ -11,6 +11,7 @@ export {
   DEFAULT_EVAL_CORPUS_FILE,
   LABELS_FILE,
   emptyLabels,
+  formatJson,
   parseLabels,
   readEvalCorpus,
   readLabels,
@@ -27,3 +28,23 @@ export {
   type SchemaDrift,
 } from './json-schema';
 export { selectorHint } from './selector';
+export {
+  addToLabels,
+  newProblems,
+  type AdditionResult,
+  type AdditionTarget,
+  type LabelAddition,
+} from './label-add';
+export { checkLabels, type LabelProblem, type LabelProblemKind } from './label-check';
+export { highNamesToReview, type HighNameCandidate, type NameReviewList } from './name-review';
+export {
+  DEFAULT_REVIEW_ITEMS_FILE,
+  NAME_VERDICTS_FILE,
+  REVIEW_FILE,
+  readNameVerdicts,
+  readPageReview,
+  readReviewItems,
+  writeNameVerdicts,
+  writePageReview,
+} from './review-files';
+export { snapshotDom } from './snapshot-dom';

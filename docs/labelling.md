@@ -140,30 +140,25 @@ convention did; a review that fixes labels is not additive and does not use it.
 
 ## Reviewing the draft labels
 
-All 20 files in the eval corpus (`fixtures/eval-corpus.json`) are drafts, none reviewed. They were
+All 24 files in the eval corpus (`fixtures/eval-corpus.json`) are drafts, none reviewed. They were
 written from DOM selectors chosen while reading each screenshot, never from engine output, and
-every component's `notes` gives its selector. The first 10 came with task 4; the other 10
-(shop-allbirds, shop-gymshark, saas-stripe, saas-tailwindcss, docs-angular, docs-svelte, news-npr,
-news-techcrunch, dash-mui, dash-vuestic) with task 11, resolved with `pnpm atlas select`.
-`docs/label-review-guide.md` lists, per page, what was labelled, what was ambiguous and what to check
-first. To review them:
+every component's `notes` gives its selector. Review them with the review mode of `pnpm label`:
 
 ```bash
 pnpm label
 ```
 
-Open the printed URL, then for each page:
+[`docs/label-review-guide.md`](label-review-guide.md) is the guide: a queue per page of the
+suspected errors (`fixtures/review-items.json`) and every component, worked by keyboard with
+undo; then, on a reviewed page, a verdict on each name the engine gave a High component that
+matches no label. It gives the suggested order and the time it takes (about 5½ hours for all 24
+pages). The review writes `labels.json`, a `review.json` that freezes the draft it started from,
+and `name-verdicts.json`, only on your actions.
 
-1. Read the page notes, then walk the component list (`J`/`K`). Check that each component's boxes
-   are what you would call it. Fix boxes by clicking, and use `⇧`-drag for many at once.
-2. Look for components the draft missed. Hover anything that repeats: the Inspector shows its node,
-   classes and structure. `[` and `]` widen or narrow the box under the pointer.
-3. Fix names, synonyms (accepted alternative names for the naming eval) and categories.
-4. Enter your name as Reviewer and press `⇧R`. This marks the page reviewed and saves it.
-
-A page takes roughly 10–20 minutes when the draft is close, and up to an hour for the big ones
-(docs-python, saas-linear, saas-nuxt, shop-gymshark, news-npr, saas-stripe). After reviewing, run `pnpm atlas eval`: relabelled pages show
-as `relabelled`. Then run `pnpm atlas eval --update-baseline` to accept their new scores.
+The editor (`?view=edit`, the Edit tab) is still there for free-form labelling of a new page. After
+reviewing, run `pnpm atlas eval`: reviewed pages show as `relabelled` against the baseline, and two
+tables report the reviewed name rate and what the review changed. Then run
+`pnpm atlas eval --update-baseline` to accept their new scores.
 
 ## Held-out pages
 

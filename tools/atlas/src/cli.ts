@@ -11,6 +11,7 @@ import { REPO_ROOT, listFixtureDirs, loadFixture, type Fixture } from './fixture
 import { PUBLISHED_SCHEMA_FILE, checkPublishedSchema, writePublishedSchema } from './json-schema';
 import { formatCorpusSummary, formatPageReport, type SummaryRow } from './format';
 import { formatLabelChecks, formatSelection } from './label-format';
+import { REVIEW_GUIDE_FILE, runReviewItems } from './review-items';
 import { snapshotDom } from './snapshot-dom';
 
 async function loadSelection(target: FixtureSelection): Promise<Fixture[]> {
@@ -58,6 +59,19 @@ async function runSchemaCommand({ write }: Extract<Command, { kind: 'schema' }>)
   process.exitCode = 1;
 }
 
+async function runReviewItemsCommand({ write }: Extract<Command, { kind: 'review-items' }>): Promise<void> {
+  const report = await runReviewItems({ write });
+  const guide = path.relative(REPO_ROOT, REVIEW_GUIDE_FILE);
+  for (const { item, problem } of report.problems) process.stdout.write(`${item}: ${problem}\n`);
+  const lines = {
+    up_to_date: `${guide} lists all ${report.items} review items.`,
+    written: `Wrote the ${report.items} review items into ${guide}.`,
+    drifted: `${guide} is out of date: run \`pnpm atlas review-items --write\`.`,
+  };
+  process.stdout.write(`${lines[report.guide]}\n`);
+  if (report.problems.length > 0 || report.guide === 'drifted') process.exitCode = 1;
+}
+
 async function runSelectCommand({ dir, selector }: Extract<Command, { kind: 'select' }>): Promise<void> {
   const { snapshot } = await loadFixture(dir);
   process.stdout.write(formatSelection(snapshot, selector, snapshotDom(snapshot).select(selector)));
@@ -84,6 +98,7 @@ async function runAddComponentCommand(command: Extract<Command, { kind: 'add-com
 async function run(command: Command): Promise<void> {
   if (command.kind === 'eval') return runEvalCommand(command);
   if (command.kind === 'schema') return runSchemaCommand(command);
+  if (command.kind === 'review-items') return runReviewItemsCommand(command);
   if (command.kind === 'select') return runSelectCommand(command);
   if (command.kind === 'check-labels') return runCheckLabelsCommand(command);
   if (command.kind === 'add-component') return runAddComponentCommand(command);

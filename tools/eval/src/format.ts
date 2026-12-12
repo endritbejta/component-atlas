@@ -2,6 +2,7 @@ import type { BaselineComparison, PageComparison } from './baseline';
 import { DEFAULT_THRESHOLDS, type EvalThresholds } from './config';
 import { GROUPS, summariseGroups, type CorpusEvaluation, type EvalPageResult, type Scores } from './corpus';
 import { isNoise, type ClusterError } from './metrics/errors';
+import { hasReviewedData, type LabelChanges } from './review';
 
 const num = (value: number): string => value.toFixed(3);
 const signed = (value: number): string => (value >= 0 ? '+' : '') + value.toFixed(3);
@@ -92,6 +93,11 @@ export function formatEvalReport(
   );
 
   lines.push(...formatHighConfidence(summaries), '');
+  // Printed only once something is reviewed, so a draft-only run reads exactly as before the review workflow.
+  if (hasReviewedData(run.pages)) {
+    lines.push(...formatNameReview(run, summaries), '');
+    lines.push(...formatReviewEffect(run, summaries), '');
+  }
   lines.push(...formatComparison(comparison, thresholds));
   return lines.join('\n').trimEnd() + '\n';
 }
@@ -125,6 +131,104 @@ function formatHighConfidence(summaries: ReturnType<typeof summariseGroups>): st
       'labelled, over all of them (plan §10: ≥ 60%) and over the matched ones.',
   ];
 }
+
+/**
+ * Plan §10 as the reviewer measures it: a High component's name counts once
+ * its page's labels are reviewed (matched High components by the labels'
+ * names, unmatched ones by the name verdicts); the rest are unreviewed, not
+ * failures. The rate over reviewed High components is §10's measure; over all
+ * of them it is the floor until the review is done.
+ */
+function formatNameReview(run: CorpusEvaluation, summaries: ReturnType<typeof summariseGroups>): string[] {
+  const rows = GROUPS.flatMap((group) => {
+    const stats = summaries[group.key]?.nameReview;
+    if (!stats) return [];
+    const pages = run.pages.filter(group.includes);
+    const reviewedPages = pages.filter((page) => page.status === 'reviewed').length;
+    const reviewed = stats.accepted + stats.rejected;
+    return [
+      [
+        group.title,
+        `${reviewedPages}/${pages.length}`,
+        String(stats.high),
+        String(reviewed),
+        String(stats.unreviewed),
+        String(stats.stale),
+        ratio(stats.accepted, reviewed),
+        ratio(stats.accepted, stats.high),
+      ],
+    ];
+  });
+  if (rows.length === 0) return [];
+  return [
+    ...table(
+      [
+        'High names, reviewed',
+        'pages',
+        'High',
+        'reviewed',
+        'unreviewed',
+        'stale',
+        'accepted (reviewed)',
+        'accepted (all)',
+      ],
+      rows,
+    ),
+    '',
+    'pages: reviewed / all. reviewed: High components on reviewed pages judged by the labels (matched) or a name ' +
+      'verdict (unmatched); the rest are unreviewed, not failures (stale: a verdict the engine has moved past). ' +
+      'accepted (reviewed) is plan §10 (≥ 60%) over what is reviewed; accepted (all) counts unreviewed as not accepted.',
+  ];
+}
+
+/** Each reviewed page on its draft and on its reviewed labels, then the groups' macro means. */
+function formatReviewEffect(run: CorpusEvaluation, summaries: ReturnType<typeof summariseGroups>): string[] {
+  const arrow = (before: number, after: number) => `${num(before)} → ${num(after)}`;
+  const pageRows = run.pages.flatMap((page) => {
+    if (page.reviewEffect === null) return [];
+    const { draft, changes } = page.reviewEffect;
+    const now = page.evaluation;
+    return [
+      [
+        page.slug,
+        formatChanges(changes),
+        `+${changes.instancesAdded} −${changes.instancesRemoved}`,
+        arrow(draft.bcubed.precision, now.bcubed.precision),
+        arrow(draft.bcubed.recall, now.bcubed.recall),
+        arrow(draft.bcubed.f1, now.bcubed.f1),
+        `${pct(draft.nameRate)} → ${pct(now.nameRate)}`,
+      ],
+    ];
+  });
+  if (pageRows.length === 0)
+    return ['Review effect: no page is reviewed with its draft on record (review.json).'];
+  const groupRows = GROUPS.flatMap((group) => {
+    const effect = summaries[group.key]?.reviewEffect;
+    if (!effect) return [];
+    return [
+      [
+        `macro, ${group.title} (${effect.pages})`,
+        '',
+        '',
+        arrow(effect.draft.precision, effect.reviewed.precision),
+        arrow(effect.draft.recall, effect.reviewed.recall),
+        arrow(effect.draft.f1, effect.reviewed.f1),
+        '',
+      ],
+    ];
+  });
+  return [
+    ...table(
+      ['Review effect, draft → reviewed', 'components', 'instances', 'P', 'R', 'F1', 'names'],
+      [...pageRows, ...groupRows],
+    ),
+    '',
+    'components: added, removed and renamed (name, synonyms or category) against the draft the review started from.',
+  ];
+}
+
+const formatChanges = (changes: LabelChanges): string =>
+  `+${changes.added} −${changes.removed} ~${changes.renamed}`;
 
 const scoreCells = (scores: Scores | undefined): string[] =>
   scores ? [scores.precision, scores.recall, scores.f1, scores.ari].map(num) : ['–', '–', '–', '–'];

@@ -1,0 +1,479 @@
+{
+  "reviewItemsVersion": 1,
+  "items": [
+    {
+      "id": "docs-svelte-sidebar-link-node",
+      "page": "docs-svelte",
+      "kind": "granularity",
+      "source": "task 12",
+      "components": ["sidebar-link"],
+      "question": "SidebarLink is labelled on the `a`. Every other page labels a list-item row on its `li`; here the `li` is the same row with 4 px of right padding. Label the `li` instead?",
+      "why": "The page loses about 0.40 precision on this one call. Settle it once, here and in docs/labelling.md, so the corpus says one thing.",
+      "impact": 0.4
+    },
+    {
+      "id": "saas-supabase-storage-mockup",
+      "page": "saas-supabase",
+      "kind": "coverage",
+      "source": "task 19",
+      "components": [],
+      "selector": "div.w-\\[60px\\]",
+      "question": "The storage illustration's 60 icon tiles (and their 20 rows) are unlabelled, as this draft treats mock-ups as illustrations. Keep them out?",
+      "why": "0.307 of the page's 0.385 precision loss under engine 0.7.0. Engine 0.8.0 reads an icon tile as a part of its parent, which the convention agrees with.",
+      "impact": 0.307
+    },
+    {
+      "id": "news-verge-meta-line",
+      "page": "news-verge",
+      "kind": "coverage",
+      "source": "task 19",
+      "components": ["timestamp", "comment-count"],
+      "question": "Timestamp (52) and CommentCount (86) are pieces of each card's meta line: an unpainted `span` around a `time`, and an unboxed link with an icon and a number. The convention makes text typography. Keep them as components, or drop them as card parts?",
+      "why": "0.266 of the page's 0.449 recall loss; the engine predicts none. Either label them as parts, or add \"meta counts and times\" to the convention.",
+      "impact": 0.266
+    },
+    {
+      "id": "dash-tabler-table-rows",
+      "page": "dash-tabler",
+      "kind": "grouping",
+      "source": "task 19",
+      "components": ["table-row"],
+      "question": "TableRow joins the rows of five tables with different columns. One component, or one per table?",
+      "why": "0.087 of the page's recall loss; the engine finds one cluster per table (8 + 7 + 6 + 6 + 5). docs-python joins its tables' rows too.",
+      "impact": 0.087
+    },
+    {
+      "id": "news-verge-avatar",
+      "page": "news-verge",
+      "kind": "coverage",
+      "source": "task 19",
+      "components": ["avatar"],
+      "question": "Avatar labels the author photo of each QuickPost. Is an avatar inside a card a component?",
+      "why": "0.041 of the recall loss. The convention does not say; dash-mui and dash-vuestic label theirs.",
+      "impact": 0.041
+    },
+    {
+      "id": "dash-tabler-flag",
+      "page": "dash-tabler",
+      "kind": "coverage",
+      "source": "task 19",
+      "components": ["flag"],
+      "question": "Flag is a country flag (a CSS background image) in an invoice cell: an image inside a cell, which the convention treats as a part, like an icon. Keep it?",
+      "why": "0.024 of the recall loss; the engine reads it as a lone picture.",
+      "impact": 0.024
+    },
+    {
+      "id": "news-npr-link-node",
+      "page": "news-npr",
+      "kind": "granularity",
+      "source": "task 12",
+      "components": ["more-link", "related-link"],
+      "question": "PillLink and RelatedLink are labelled on the link inside an `li` or `article` with the same box: the docs-svelte question again. Which element carries the label?",
+      "why": "docs/labelling.md says a wrapper and its only child of the same size are one box, but not which one to label. Settle it once."
+    },
+    {
+      "id": "saas-stripe-case-study-card-node",
+      "page": "saas-stripe",
+      "kind": "granularity",
+      "source": "task 16",
+      "components": ["case-study-card"],
+      "question": "CaseStudyCard is labelled on the `a` inside each `li`; the `li` is a slightly larger box. Which is the card?",
+      "why": "The docs-svelte granularity question again; the engine reports the `li`."
+    },
+    {
+      "id": "saas-linear-icon-buttons",
+      "page": "saas-linear",
+      "kind": "grouping",
+      "source": "task 18",
+      "components": ["icon-button"],
+      "question": "IconButton (21) joins icon buttons the site builds five ways (classes, sizes, wrappers). One component with size variants, or several?",
+      "why": "The engine reports five clusters (8 + 6 + 3 + 2 + 2); only a reviewer can say which a designer means."
+    },
+    {
+      "id": "news-techcrunch-loop-cards",
+      "page": "news-techcrunch",
+      "kind": "grouping",
+      "source": "task 11 guide",
+      "components": [
+        "featured-story-card",
+        "story-card",
+        "compact-story-card",
+        "story-row",
+        "headline-item",
+        "video-item"
+      ],
+      "question": "Every story is one `loop-card` class with layout modifiers; the draft splits them by layout into six components (each note gives the rule; StoryRow includes the narrow Venture rows). Right split, or one StoryCard with variants?",
+      "why": "The single most consequential call for precision on the news pages (news-npr, news-verge and news-bbc make the same call)."
+    },
+    {
+      "id": "news-npr-promo-card",
+      "page": "news-npr",
+      "kind": "grouping",
+      "source": "task 11 guide",
+      "components": ["promo-card", "featured-promo-card"],
+      "question": "PromoCard (54) spans image-beside, image-above and text-only cards; FeaturedPromoCard is `presentation-media-focused`. Are the small text-only ones their own component? Should the two merge?",
+      "why": "One site class, several layouts: the call that moves news precision most."
+    },
+    {
+      "id": "news-verge-card-split",
+      "page": "news-verge",
+      "kind": "grouping",
+      "source": "task 15 guide",
+      "components": [
+        "hero-card",
+        "compact-story-card",
+        "lead-story-card",
+        "story-card",
+        "shelf-story-card",
+        "ranked-story-item",
+        "quick-post"
+      ],
+      "question": "Every story card shares one class; the draft splits them by layout into seven components, and LeadStoryCard joins two widths. Right split?",
+      "why": "The same call as news-techcrunch's loop cards."
+    },
+    {
+      "id": "dash-tabler-card-families",
+      "page": "dash-tabler",
+      "kind": "grouping",
+      "source": "task 15 guide",
+      "components": ["stat-card", "mini-stat-card", "chart-card", "table-card", "promo-card"],
+      "question": "Check the card families. PromoCard joins two different-looking cards: one component or two?",
+      "why": "Card compositions are labelled by composition (docs/labelling.md); a wrong join is a merge error."
+    },
+    {
+      "id": "dash-mui-chart-card-sparkline",
+      "page": "dash-mui",
+      "kind": "grouping",
+      "source": "task 11 guide",
+      "components": ["chart-card", "sparkline"],
+      "question": "ChartCard joins Sessions, Page views and the Users-by-country donut card; Sparkline joins the stat cards' sparklines with the grid's Daily Conversions charts. Both right?",
+      "why": "Two joins of different-looking units: if a designer would name them apart, they are merge errors."
+    },
+    {
+      "id": "dash-vuestic-card-compositions",
+      "page": "dash-vuestic",
+      "kind": "grouping",
+      "source": "task 11 guide",
+      "components": ["chart-card", "navbar-item", "button"],
+      "question": "ChartCard groups a bar chart, a donut, a line chart and a map card. One component? And are the Support/About navbar links NavbarItems or Buttons?",
+      "why": "Compositions of one primitive are labelled by composition; the navbar call decides two components' membership."
+    },
+    {
+      "id": "docs-angular-sidebar",
+      "page": "docs-angular",
+      "kind": "grouping",
+      "source": "task 11 guide",
+      "components": ["sidebar-item", "feature-section", "feature-card"],
+      "question": "The sidebar is fixed at 900 px; items further down are drawn from the DOM over the blank area. Check SidebarItem there, and FeatureSection vs FeatureCard nesting.",
+      "why": "50 sidebar items weigh heavily in B-cubed; a nesting mistake is a merge or split."
+    },
+    {
+      "id": "saas-supabase-buttons-tabs",
+      "page": "saas-supabase",
+      "kind": "grouping",
+      "source": "task 15 guide",
+      "components": ["button", "framework-tab", "tab"],
+      "question": "Button (10) includes the three header buttons that lack the shared class. Right? And is the FrameworkTab / Tab split right?",
+      "why": "Pinned by node id on a utility-class page: the membership is a judgement call."
+    },
+    {
+      "id": "docs-react-sidebar-sandpack",
+      "page": "docs-react",
+      "kind": "grouping",
+      "source": "task 15 guide",
+      "components": ["sidebar-item", "sandpack", "code-block"],
+      "question": "SidebarItem is labelled on the link (`aside li > a`), the docs-svelte granularity question. And are Sandpack and CodeBlock one component?",
+      "why": "Granularity and a possible merge on the page's two biggest units."
+    },
+    {
+      "id": "saas-stripe-buttons-mockup",
+      "page": "saas-stripe",
+      "kind": "grouping",
+      "source": "task 11 guide",
+      "components": ["button", "icon-button", "payment-method-item"],
+      "question": "Button vs IconButton are pinned by id (text buttons vs 40 × 40 icon ones). Right split? Only the 5 payment-method rows are labelled inside the bento graphics: right depth?",
+      "why": "Mock-up depth decides how many drawn-app units count; see the corpus-wide mock-up item on saas-supabase."
+    },
+    {
+      "id": "saas-tailwindcss-feature-demos",
+      "page": "saas-tailwindcss",
+      "kind": "coverage",
+      "source": "task 11 guide",
+      "components": ["feature-card", "person-row", "easing-row", "showcase-tile"],
+      "question": "Only the people rows (Logical properties) and easing rows (Transitions) are labelled inside the feature demos; swatches, filter images, property tiles and stat bars are not. The showcase tiles are blank in the screenshot (images not loaded) and come from the DOM. Right?",
+      "why": "Mock-up depth again; utility classes only, so most components are pinned by id or structure."
+    },
+    {
+      "id": "shop-allbirds-swatches-switch",
+      "page": "shop-allbirds",
+      "kind": "granularity",
+      "source": "task 11 guide",
+      "components": ["color-swatch", "segmented-item", "filter-button"],
+      "question": "Colour swatches: the label or its wrapper `div`? And do the Men/Women switch and the Filter button deserve labels at all?",
+      "why": "109 swatches: the node choice moves the page's precision."
+    },
+    {
+      "id": "shop-gymshark-swatch-links-rating",
+      "page": "shop-gymshark",
+      "kind": "coverage",
+      "source": "task 11 guide",
+      "components": ["more-swatches", "rating"],
+      "question": "Are the \"+N\" links (MoreSwatchesLink, 68) and the rating (115) components, or product card parts?",
+      "why": "Hundreds of instances on the corpus' largest page."
+    },
+    {
+      "id": "shop-gymshark-pagination",
+      "page": "shop-gymshark",
+      "kind": "scope",
+      "source": "task 17",
+      "components": ["pagination", "page-link"],
+      "question": "Pagination's notes say its page numbers are visually hidden. Four are visible (1, 2, 3 and 17) and labelled PageLink; 13 more are collapsed into 1 px items. Fix the note? Is Pagination (one block, node 5780) right?",
+      "why": "The note misleads a reviewer; the engine predicts the 13 collapsed links too, as Buttons."
+    },
+    {
+      "id": "news-npr-audio-controls",
+      "page": "news-npr",
+      "kind": "granularity",
+      "source": "task 11 guide",
+      "components": ["listen-button", "queue-button", "audio-tool"],
+      "question": "The audio controls are labelled at button level (listen, add to playlist, tools). Right level?",
+      "why": "115 instances between them."
+    },
+    {
+      "id": "news-npr-cookie-banner",
+      "page": "news-npr",
+      "kind": "coverage",
+      "source": "task 16",
+      "components": [],
+      "selector": "div.otFlat",
+      "question": "The consent banner (a region holding a dialog, open in the capture) is unlabelled, as cookie banners are everywhere. Keep it out?",
+      "why": "A designer names it; it counts against the High match rate only."
+    },
+    {
+      "id": "saas-nuxt-badges",
+      "page": "saas-nuxt",
+      "kind": "coverage",
+      "source": "task 16 and 17",
+      "components": ["badge"],
+      "question": "Badge pairs the version badge and the \"Nuxt 4.7 is out\" pill (both green outlined); task 16 counted three painted badges. Is any badge still missing?",
+      "why": "Badges are labelled on other pages."
+    },
+    {
+      "id": "saas-linear-drawn-app",
+      "page": "saas-linear",
+      "kind": "coverage",
+      "source": "task 16 and 17",
+      "components": ["product-section", "label-chip", "model-tag"],
+      "question": "Controls and rows of the drawn app UI outside the labelled ProductSection instances are unlabelled; rows and chips under the code window (y ≈ 6,700) are covered and left out. Decide how far UI inside a product illustration is labelled.",
+      "why": "The corpus-wide mock-up question (saas-stripe labels inside, saas-supabase does not)."
+    },
+    {
+      "id": "saas-supabase-mockups-rule",
+      "page": "saas-supabase",
+      "kind": "coverage",
+      "source": "task 17",
+      "components": [],
+      "question": "This draft treats every product mock-up (storage tiles, realtime cursor, dashboard window, template previews) as an illustration, while saas-linear and saas-stripe label units inside theirs. One corpus-wide rule?",
+      "why": "The convention follows each draft's depth; one rule would be cleaner."
+    },
+    {
+      "id": "news-bbc-section-title",
+      "page": "news-bbc",
+      "kind": "coverage",
+      "source": "task 19",
+      "components": ["section-title"],
+      "question": "SectionTitle (5) labels a plain, unpainted `h2`; docs/labelling.md says headings are typography. Remove it?",
+      "why": "The engine never predicts a plain heading, so the label is a recall loss that can only be fitted by breaking the typography rule."
+    },
+    {
+      "id": "dash-adminlte-checkbox",
+      "page": "dash-adminlte",
+      "kind": "coverage",
+      "source": "task 18",
+      "components": ["checkbox"],
+      "question": "The visible box is drawn by the label's `::before`; the `input` is hidden, so the instances are a hidden input and an unpainted label. Keep the label?",
+      "why": "The label is right; the miss is the extractor's known limit (no pseudo-elements)."
+    },
+    {
+      "id": "dash-adminlte-calendar",
+      "page": "dash-adminlte",
+      "kind": "coverage",
+      "source": "task 17",
+      "components": ["calendar-week-row", "calendar-nav-button"],
+      "question": "Are the calendar's week rows and arrows worth labels? The knob inputs show a value and drag handles are icons; both are left out.",
+      "why": "Added by the convention (grids drawn as tables are tables)."
+    },
+    {
+      "id": "dash-adminlte-table-rows",
+      "page": "dash-adminlte",
+      "kind": "coverage",
+      "source": "task 16",
+      "components": [],
+      "question": "Task 16 found unlabelled rows of the table in a Card; the convention labels table rows inside cards. Are they labelled now?",
+      "why": "One rule for table rows inside a card (dash-shadcn labels its TableRow)."
+    },
+    {
+      "id": "docs-python-tables",
+      "page": "docs-python",
+      "kind": "coverage",
+      "source": "task 16 and 17",
+      "components": ["table-row", "table-header-row"],
+      "question": "Table rows inside ApiEntry are labelled now; the built-in index table's single tall row is layout and left out, its header row labelled. Right?",
+      "why": "One rule for table rows inside another component."
+    },
+    {
+      "id": "dash-tabler-status-dot",
+      "page": "dash-tabler",
+      "kind": "grouping",
+      "source": "task 17",
+      "components": ["status-dot"],
+      "question": "StatusDot joins the table-row dots, the activity unread dots and the header notification dot. One component?",
+      "why": "Three placements of one 8 px dot; a designer may name them apart."
+    },
+    {
+      "id": "news-techcrunch-category-tag",
+      "page": "news-techcrunch",
+      "kind": "grouping",
+      "source": "task 17",
+      "components": ["category-tag"],
+      "question": "The plain \"In Brief\" label joins the linked category tags as a variant. Right?",
+      "why": "52 tags: a wrong join is a large merge."
+    },
+    {
+      "id": "dash-mui-grid-header-row",
+      "page": "dash-mui",
+      "kind": "coverage",
+      "source": "task 17",
+      "components": [],
+      "selector": "div.MuiDataGrid-columnHeaders",
+      "question": "The grid's single column-header row is unlabelled: the only header row on the page, so the convention does not ask for it. Leave it out?",
+      "why": "None now; it would join a TableHeaderRow if the page had a second table."
+    },
+    {
+      "id": "saas-linear-learn-more-name",
+      "page": "saas-linear",
+      "kind": "name",
+      "source": "task 15",
+      "components": ["learn-more-link"],
+      "question": "The \"Learn more →\" link has a painted box; links drawn as buttons are Buttons elsewhere. The label accepts LearnMoreLink: should it accept LearnMoreButton?",
+      "why": "Decide once whether a link with a visible box is a link or a button."
+    },
+    {
+      "id": "news-npr-playlist-name",
+      "page": "news-npr",
+      "kind": "name",
+      "source": "task 15",
+      "components": ["queue-button"],
+      "question": "The button's text is \"Playlist\"; the label accepts AddToPlaylistButton and QueueButton. Accept PlaylistButton?",
+      "why": "Says whether a name may follow the control's own words."
+    },
+    {
+      "id": "dash-shadcn-row-action-name",
+      "page": "dash-shadcn",
+      "kind": "name",
+      "source": "task 15",
+      "components": ["icon-button"],
+      "question": "The ⋯ row-action button's accessible name is \"Open menu\"; the label accepts IconButton and Button. Accept MenuButton?",
+      "why": "MenuButton is the common name for this control."
+    },
+    {
+      "id": "dash-shadcn-drag-handle-name",
+      "page": "dash-shadcn",
+      "kind": "name",
+      "source": "task 15",
+      "components": ["drag-handle"],
+      "question": "The handle's accessible name is \"Drag to reorder\". Accept DragReorderButton beside DragHandle?",
+      "why": "DragHandle is the better name; decide whether the control's own words are acceptable."
+    },
+    {
+      "id": "docs-python-sidebar-name",
+      "page": "docs-python",
+      "kind": "name",
+      "source": "task 15",
+      "components": ["sidebar"],
+      "question": "The sidebar is a `nav` labelled \"main\"; the label accepts only Sidebar. Accept SideNav and MainNav?",
+      "why": "All three describe it; a synonym list settles it."
+    },
+    {
+      "id": "shop-allbirds-left-out",
+      "page": "shop-allbirds",
+      "kind": "scope",
+      "source": "task 11 guide",
+      "components": ["legal-link"],
+      "question": "The shipping-country modal is open in the capture and unlabelled; the cart drawer and mega menus are closed; the \"+N\" more-colours links are left out. Legal links are pinned by id. Agree?",
+      "why": "Confirms what the draft left out on purpose."
+    },
+    {
+      "id": "shop-gymshark-usp-bar",
+      "page": "shop-gymshark",
+      "kind": "scope",
+      "source": "task 11 guide",
+      "components": ["announcement-bar"],
+      "question": "The USP bar is a vertical carousel of 11 stacked, clipped slides; the bar is labelled, not its slides (one slide sits above the page). Agree?",
+      "why": "Confirms what the draft left out on purpose."
+    },
+    {
+      "id": "saas-stripe-below-cut",
+      "page": "saas-stripe",
+      "kind": "scope",
+      "source": "task 11 guide",
+      "components": ["logo-item"],
+      "question": "The logo carousel renders its logos twice; all 36 rendered items are labelled. Everything below 10,000 px is labelled from classes only. Check those.",
+      "why": "Labels from classes alone are the likeliest to be wrong."
+    },
+    {
+      "id": "docs-angular-left-out",
+      "page": "docs-angular",
+      "kind": "scope",
+      "source": "task 11 guide",
+      "components": [],
+      "question": "The cookie popup itself, the version picker and \"Back to the top\" are left out (the popup's buttons are labelled). Agree?",
+      "why": "Confirms what the draft left out on purpose."
+    },
+    {
+      "id": "docs-svelte-left-out",
+      "page": "docs-svelte",
+      "kind": "scope",
+      "source": "task 11 guide",
+      "components": [],
+      "question": "The two links under the article (\"Edit this page\", \"llms.txt\") and the JS/TS toggle are left out. Do they deserve labels?",
+      "why": "A small page: most of its weight is in the 88 sidebar links."
+    },
+    {
+      "id": "news-npr-left-out",
+      "page": "news-npr",
+      "kind": "scope",
+      "source": "task 11 guide",
+      "components": [],
+      "question": "Everything below 10,000 px is labelled from classes. Sponsor messages, the station finder and the section title bars are left out. Agree?",
+      "why": "Confirms what the draft left out on purpose."
+    },
+    {
+      "id": "news-techcrunch-left-out",
+      "page": "news-techcrunch",
+      "kind": "scope",
+      "source": "task 11 guide",
+      "components": [],
+      "question": "The Dell ad creatives (several rendered) and the Disrupt promo box are left out. Agree?",
+      "why": "Ads are left out everywhere; a one-off promo box only unless it is clearly a component."
+    },
+    {
+      "id": "dash-mui-left-out",
+      "page": "dash-mui",
+      "kind": "scope",
+      "source": "task 11 guide",
+      "components": ["table-row", "tree-item"],
+      "question": "The page is one 900 px viewport; the grid rows, tree and country card scroll inside `main` and are labelled from the DOM. Left out: the cookie card, the notification dot and the pagination. Agree?",
+      "why": "Labels drawn from the DOM below the visible part are the likeliest to be wrong."
+    },
+    {
+      "id": "news-verge-left-out",
+      "page": "news-verge",
+      "kind": "scope",
+      "source": "task 15 guide",
+      "components": ["gallery-arrow"],
+      "question": "Ads, the privacy banner, the Kicker newsletter card and the PMC network bar are left out; below 10,000 px (GalleryArrow included) is labelled from the DOM. Agree?",
+      "why": "Confirms what the draft left out on purpose."
+    }
+  ]
+}

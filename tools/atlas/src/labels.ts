@@ -91,8 +91,11 @@ export async function emptyLabels(dir: string, snapshot: Snapshot): Promise<Page
  * Two-space JSON with each instance and synonym list on one line: a component
  * reads as a few lines and a review shows which instances moved.
  */
-export function serialiseLabels(labels: PageLabels): string {
-  return `${JSON.stringify(labels, null, 2).replace(FLAT_ARRAY, (_, list: string) => `[${list.replace(/,\s+/g, ', ')}]`)}\n`;
+export const serialiseLabels = (labels: PageLabels): string => formatJson(labels);
+
+/** The labels' JSON layout for any file beside them: two spaces, scalar lists on one line. */
+export function formatJson(value: unknown): string {
+  return `${JSON.stringify(value, null, 2).replace(FLAT_ARRAY, (_, list: string) => `[${list.replace(/,\s+/g, ', ')}]`)}\n`;
 }
 
 /** A JSON array of numbers or strings only, spread over lines by `JSON.stringify`. */
