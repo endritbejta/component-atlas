@@ -82,6 +82,10 @@ export function isTransparentWrapper(node: NodeRecord, onlyChild: NodeRecord, to
     node.text.kind === 'none' &&
     !node.tag.includes('-') &&
     !hasBoxStyle(node.style) &&
-    node.rect.every((value, i) => Math.abs(value - (onlyChild.rect[i] ?? value)) <= tolerancePx)
+    sameBox(node, onlyChild, tolerancePx)
   );
 }
+
+/** Two nodes drawn as one box: every rect edge within `tolerancePx`. */
+export const sameBox = (a: NodeRecord, b: NodeRecord, tolerancePx: number): boolean =>
+  a.rect.every((value, i) => Math.abs(value - (b.rect[i] ?? value)) <= tolerancePx);

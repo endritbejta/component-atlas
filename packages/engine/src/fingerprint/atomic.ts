@@ -1,5 +1,5 @@
 import type { NodeRecord } from '@component-atlas/schema';
-import { isInteractive, isPointerStart } from '../candidates/rules';
+import { isDrawnControl, isIndicatorDot, isInteractive, isPointerStart } from '../candidates/rules';
 import { nodeFacts } from '../candidates/select';
 import { isGraphic, isIcon } from '../candidates/graphics';
 import { BADGE_MAX_HEIGHT_PX, BADGE_MAX_TEXT_LENGTH, ICON_MAX_PX, RATING_MIN_ICONS } from '../config';
@@ -18,9 +18,11 @@ import { declaredKind } from './declared-kind';
  *   arrow, a close ×), boxed or not: an unboxed icon link is just as
  *   reusable as a button, and naming calls both IconButton. Also a boxed
  *   icon where the pointer cursor starts, with no role: a custom checkbox
- *   or icon toggle drawn as a `span`.
+ *   or icon toggle drawn as a `span`; and an empty one drawn in CSS
+ *   (`isDrawnControl`).
  * - `badge`: a small, rounded, painted box with a word or number, in its own
- *   text or in a label inside it: a status pill, a counter, a chip.
+ *   text or in a label inside it: a status pill, a counter, a chip. Also an
+ *   indicator dot (`isIndicatorDot`), whose colour is its word.
  * - `rating`: a run of identical icons with no text: stars.
  *
  * A class or test id that names the node a control or an indicator
@@ -39,8 +41,9 @@ export function atomicKind(logical: LogicalTree, id: number): AtomicKind | null 
   const declared = declaredKind(node);
   if (declared === 'control') return isIconOnly(logical, id) ? 'icon-control' : 'control';
   if (declared === 'indicator') return 'badge';
+  if (isDrawnControl(facts)) return 'icon-control';
   if (isPointerStart(facts) && hasVisibleBox(node.style) && isIconOnly(logical, id)) return 'icon-control';
-  if (isBadge(logical, id, node)) return 'badge';
+  if (isBadge(logical, id, node) || isIndicatorDot(facts)) return 'badge';
   return isRating(logical, id, node) ? 'rating' : null;
 }
 

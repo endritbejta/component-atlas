@@ -253,6 +253,8 @@ version and settings. `pnpm atlas eval --split fresh-held-out` shows only them; 
 | 3    | 19   | 0.8.0       | defaults (two changes reverted after look 2) | 0.768 / 0.696 / 0.713 | 56% / 53%   | 44% / 67% (54 High, 67% matched) |
 | –    | 21   | 0.8.0       | defaults; draft labels (before the AI pass)  | 0.768 / 0.696 / 0.713 | 56% / 53%   | 44% / 67% (54 High, 67% matched) |
 | –    | 21   | 0.8.0       | defaults; AI-reviewed labels (after)         | 0.732 / 0.739 / 0.714 | 55% / 52%   | 44% / 67% (54 High, 67% matched) |
+| 1    | 22   | 0.9.0 draft | defaults; same-box frames still yield        | 0.737 / 0.760 / 0.727 | 53% / 52%   | 43% / 62% (56 High, 70% matched) |
+| 2    | 22   | 0.9.0       | defaults (same-box frames stay, from tuning) | 0.742 / 0.759 / 0.728 | 55% / 53%   | 46% / 65% (57 High, 70% matched) |
 
 Task 16's look 1 (2026-12-06) was one run, made after all tuning: engine 0.5.0 (`main`) as the
 before, the 0.6.0 working tree with `minConfidence` 0, and the same with the cuts 0.6, 0.65 and
@@ -318,3 +320,36 @@ before ran on the draft labels before any label was changed, and its output was 
 screenshot and the DOM only. The name step reads the engine's unmatched High components by
 design. The held-out set was looked at in the same two runs (0.795 / 0.778 / 0.781 before, 0.785 /
 0.766 / 0.771 after).
+
+Task 22 (2026-12-13) looked twice, each look one plain `pnpm atlas eval` on all 24 pages after all
+tuning on the 14 tuning pages, so each was also a look at the held-out set (look 1 0.773 / 0.770 /
+0.766 macro P / R / F1, look 2 0.792 / 0.783 / 0.782). The baseline is engine 0.8.0 on the
+AI-reviewed labels.
+
+- Look 1 is the check of the finished draft, and its one failure was the diagnosis: shop-scrapeme-woo
+  fell 0.915 → 0.793 because the draft moved a page-number `li` to the painted link of the same
+  size inside it (the brief's "wrapper and child share one box and the child carries the paint"),
+  while the label sits on the `li`. A census on the **tuning** pages decided the fix: where a list
+  item and the painted control inside it are one box, the labels sit on the list item 85 times in
+  93 (docs-angular's sidebar rows, news-npr's audio tools, dash-adminlte's page items). Keeping
+  the frame whenever the boxes match took the tuning set from 0.819 to 0.829 macro F1 before look 2
+  was taken. No rule reads a site's own strings.
+- Look 2 is the plain `pnpm atlas eval` of the finished engine, for the report. After it, the
+  self-review only restructured code (the declared category moved into the declaration table, a
+  loop condition); one more plain `pnpm atlas eval` ran as the regression check, its scores
+  identical to look 2, and nothing changed after it. The fresh set has one look left for this task,
+  unused.
+
+Two label questions came out of task 22, for the human review (the labels were not changed):
+
+- **"A wrapper and its only child of the same size are one box. The eval treats them as one"** holds
+  only for a wrapper with no role. A list item has the role `listitem`, so the eval scores an `li`
+  and the link filling it as two nodes, and a label on either side is a miss for an engine that
+  picks the other. The corpus labels both ways: the list item on most pages, the link on
+  saas-stripe's CaseStudyCard (8), shop-gymshark's PageLink (4), news-npr's PillLink (3) and
+  news-verge's SocialLink (5). Either the eval should merge a same-size `li` and its only child
+  (as the sentence above says it does), or the convention should pick one side.
+- **dash-adminlte Checkbox:** the label is on `div.icheck-primary` (32 × 20, cursor default); the
+  pointer starts on the empty `label` inside it (29 × 22), whose `::before` draws the box. By the
+  tightest-box rule and "what the user clicks", the `label` is the checkbox. Engine 0.9.0 reports
+  the `label`, so the six instances count as missed and as noise.

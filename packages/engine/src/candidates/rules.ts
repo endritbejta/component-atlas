@@ -4,9 +4,16 @@ import {
   type NodeRecord,
   type RejectionReason,
 } from '@component-atlas/schema';
-import type { EngineSettings } from '../config';
+import { DOT_MAX_PX, DRAWN_CONTROL_MIN_PX, ICON_MAX_PX, type EngineSettings } from '../config';
 import { declaredKind } from '../fingerprint/declared-kind';
-import { hasBoxStyle, hasVisibleBox, isPainted } from '../normalise/style-facts';
+import {
+  hasBoxStyle,
+  hasPaint,
+  hasVisibleBackground,
+  hasVisibleBox,
+  isPainted,
+} from '../normalise/style-facts';
+import { sameBox } from '../tree/logical-tree';
 import { isProse } from './text-flow';
 
 /** A logical node as the meaningfulness test sees it. */
@@ -17,6 +24,12 @@ export interface BoxFacts {
   readonly childCount: number;
 }
 
+/** What the candidate rules see of a node's logical parent. */
+export interface ParentFacts extends BoxFacts {
+  /** Words sit directly in it: its own line text, or a child with text (`text-flow.ts`). */
+  readonly holdsWords: boolean;
+}
+
 /** What the candidate rules see of a logical node. */
 export interface NodeFacts extends BoxFacts {
   /** Children that are parts rather than words of its text (`text-content.ts`). */
@@ -24,7 +37,7 @@ export interface NodeFacts extends BoxFacts {
   /** Elements in the subtree of the chain's outermost node, the chain included. */
   readonly subtreeSize: number;
   /** The logical parent, or null for the root. */
-  readonly parent: BoxFacts | null;
+  readonly parent: ParentFacts | null;
   /**
    * Own text of the block this phrasing element is laid out inline in, or 0
    * when it is not a word of any (see `text-flow.ts`).
@@ -136,26 +149,71 @@ const isTableSlot = (node: NodeRecord): boolean =>
 function isControlFace(facts: NodeFacts): boolean {
   const { node, parent, rectTolerancePx } = facts;
   if (parent?.childCount !== 1 || !isInteractive(parent) || isInteractive(facts)) return false;
-  return node.rect.every((value, i) => Math.abs(value - (parent.node.rect[i] ?? value)) <= rectTolerancePx);
+  return sameBox(node, parent.node, rectTolerancePx);
 }
 
 /**
  * Shows nothing but paint: no children, no text, no image or input, and
  * nothing to click. A divider line, a chart bar, a gridline, a CSS-drawn
  * icon or dot. It decorates the component around it and is never one on its
- * own, however often it repeats. Two empty boxes are not paint: one whose
+ * own, however often it repeats. Some empty boxes are not paint: one whose
  * background is an image shows a picture (an avatar or a flag drawn as a
- * `span`), and one its author names an indicator (a `badge` status dot) is
- * read by its colour.
+ * `span`); one its author names an indicator (a `badge` status dot), or a
+ * dot beside words (`isIndicatorDot`), is read by its colour; and one where
+ * the pointer starts is a control drawn in CSS (`isDrawnControl`).
  */
-const isDecoration = (facts: BoxFacts): boolean =>
+const isDecoration = (facts: NodeFacts): boolean =>
   isEmptyBox(facts) &&
   !isBackgroundPicture(facts) &&
   declaredKind(facts.node) === null &&
-  !isInteractive(facts);
+  !isInteractive(facts) &&
+  !isDrawnControl(facts) &&
+  !isIndicatorDot(facts);
 
 const isEmptyBox = ({ node, childCount }: BoxFacts): boolean =>
   childCount === 0 && node.leaf === null && node.text.kind === 'none';
+
+/**
+ * A control drawn in CSS: an empty box, control-sized, where the pointer
+ * starts. With nothing of its own to show, what the user sees and clicks
+ * is drawn by its paint or its pseudo-elements (a custom checkbox's
+ * `label::before`, a toggle's knob), and the native input it drives is
+ * hidden; the snapshot keeps neither. A `label` needs no paint of its own
+ * to count: an empty label exists only to draw and drive its control.
+ */
+export const isDrawnControl = (facts: NodeFacts): boolean => {
+  const { node } = facts;
+  const [, , width, height] = node.rect;
+  return (
+    isEmptyBox(facts) &&
+    isPointerStart(facts) &&
+    Math.min(width, height) >= DRAWN_CONTROL_MIN_PX &&
+    Math.max(width, height) <= ICON_MAX_PX &&
+    (node.tag === 'label' || hasVisibleBox(node.style))
+  );
+};
+
+/**
+ * An indicator dot: a small round painted box with nothing in it, beside
+ * words (the dot before a status, an unread marker by a name). Its colour
+ * is the message, as a badge's word is. A dot on a painted chip or button
+ * is that unit's face, and a run of dots with no words (a carousel pager)
+ * is one indicator drawn dot by dot: both stay decoration.
+ */
+export const isIndicatorDot = (facts: NodeFacts): boolean => {
+  const { node, parent } = facts;
+  const { style } = node;
+  const [, , width, height] = node.rect;
+  return (
+    isEmptyBox(facts) &&
+    style?.borderRadius === 'pill' &&
+    hasVisibleBackground(style) &&
+    width <= DOT_MAX_PX &&
+    height <= DOT_MAX_PX &&
+    parent?.holdsWords === true &&
+    !hasPaint(parent.node.style)
+  );
+};
 
 /** An empty box whose background is an image: a picture drawn in CSS, as `img` would draw it. */
 const isBackgroundPicture = (facts: BoxFacts): boolean =>

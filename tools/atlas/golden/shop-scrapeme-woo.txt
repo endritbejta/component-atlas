@@ -1,6 +1,6 @@
 shop-scrapeme-woo  https://scrapeme.live/shop/
-293 nodes → 270 logical → 135 candidates → 43 atoms → 41 clusters → 16 components (+9 parts, 27 atoms)   (engine 0.8.0)
-rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 76 · not_meaningful 27
+293 nodes → 270 logical → 133 candidates → 42 atoms → 40 clusters → 16 components (+9 parts, 27 atoms)   (engine 0.9.0)
+rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 72 · not_meaningful 33
 
   1. Button  ×16  control  a [button]  e3a92d632846f6cd
      name    aria (strong): role button
@@ -25,18 +25,18 @@ rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 76 · not_meanin
      name    context (weak): li inside navigation
      li(a[number])
      style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
-     conf    0.85 high (cohesion 1.00 · support 1.00 · separation 0.60 · semantic 0.50 · consistency 1.00 · standalone 1.00)
+     conf    0.86 high (cohesion 1.00 · support 1.00 · separation 0.66 · semantic 0.50 · consistency 1.00 · standalone 1.00)
      sample  #58  div.storefront-sorting > nav.woocommerce-pagination > ul.page-numbers > li
      nodes   58 60 62 66 68 70 72 243 245 247 251 253 …+2
      part    ×14 Button 749984a199bdd817  a[number]  (in 100%)
 
-  4. SidebarLink  ×4  navigation  li [listitem]  70ee07ba3db13c96
-     name    context (weak): li inside complementary
-     li(a)
-     style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
-     conf    0.75 medium (cohesion 1.00 · support 0.77 · separation 0.36 · semantic 0.50 · consistency 1.00 · standalone 1.00)
-     sample  #279  div.widget-area > div.widget > ul > li
-     nodes   279 281 283 285
+  4. SidebarLink  ×4  navigation  a [link]  9a0545089258ac87
+     name    context (weak): a inside complementary
+     a
+     style   bg:none fg:777 bd:none r:0 sh:0 fs:m fw:7 op:1
+     conf    0.74 medium (cohesion 1.00 · support 0.77 · separation 0.29 · semantic 0.50 · consistency 1.00 · standalone 1.00)
+     sample  #280  div.widget > ul > li > a
+     nodes   280 282 284 286
 
   5. NavItem  ×4  navigation  li [listitem]  b8b7e229e8d33b78
      name    context (weak): li inside navigation
@@ -92,7 +92,7 @@ rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 76 · not_meanin
      name    context (weak): li inside navigation; larger
      li(a)
      style   bg:none fg:444 bd:none r:0 sh:0 fs:l fw:4 op:1
-     conf    0.67 medium (cohesion 1.00 · support 0.53 · separation 0.36 · semantic 0.25 · consistency 1.00 · standalone 1.00)
+     conf    0.73 medium (cohesion 1.00 · support 0.53 · separation 0.66 · semantic 0.25 · consistency 1.00 · standalone 1.00)
      sample  #22  nav.main-navigation > div.menu > ul.nav-menu > li
      nodes   22 26
      part    ×2 HomeLink 41a1e03b70cba3a6  a  (in 100%)

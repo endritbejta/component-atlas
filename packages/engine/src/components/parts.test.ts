@@ -116,8 +116,8 @@ describe('parts rule', () => {
   });
 
   it('folds a control that is all its host holds: the link filling a list item', () => {
-    const link = el('a', { role: 'link', text: 'Docs', style: { display: 'block' } });
-    const item = el('li', { role: 'listitem' }, link);
+    const link = el('a', { role: 'link', text: 'Docs', rect: [0, 0, 120, 40], style: { display: 'block' } });
+    const item = el('li', { role: 'listitem', rect: [0, 0, 120, 40] }, link);
     const { components } = analyse(el('ul', { role: 'list' }, ...times(4, item)));
     expect(find(components, 'li(a)')?.parts.map((p) => p.descriptor)).toEqual(['a']);
   });

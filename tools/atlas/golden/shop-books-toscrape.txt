@@ -1,14 +1,16 @@
 shop-books-toscrape  https://books.toscrape.com/
-522 nodes → 520 logical → 183 candidates → 20 atoms → 20 clusters → 6 components (+2 parts, 8 atoms)   (engine 0.8.0)
-rejected: hidden 0 · too_small 5 · too_large 4 · plain_text 142 · not_meaningful 186
+522 nodes → 520 logical → 183 candidates → 19 atoms → 18 clusters → 6 components (+2 parts, 9 atoms)   (engine 0.9.0)
+rejected: hidden 0 · too_small 5 · too_large 4 · plain_text 91 · not_meaningful 237
 
-  1. SidebarLink  ×50  navigation  li [listitem]  a0b32d2066a9d48c
-     name    context (weak): li inside complementary
-     li(a)
-     style   bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1
-     conf    0.79 medium (cohesion 1.00 · support 1.00 · separation 0.30 · semantic 0.50 · consistency 1.00 · standalone 1.00)
-     sample  #22  ul.nav > li > ul > li
-     nodes   22 24 26 28 30 32 34 36 38 40 42 44 …+38
+  1. SidebarLink  ×52  navigation  a [link]  cbaeee88085f0829
+     name    context (weak): a inside complementary
+     a
+     style   bg:none fg:48c bd:none r:0 sh:0 fs:m fw:4 op:1
+     conf    0.81 high (cohesion 1.00 · support 1.00 · separation 0.43 · semantic 0.50 · consistency 1.00 · standalone 1.00)
+     sample  #12  div.page_inner > ul.breadcrumb > li > a
+     nodes   12 20 23 25 27 29 31 33 35 37 39 41 …+40
+     atom    ×51 cbaeee88085f0829  a | bg:none fg:48c bd:none r:0 sh:0 fs:m fw:4 op:1
+     atom    ×1 c2402cd9d74bc332  a | bg:none fg:48c bd:none r:0 sh:0 fs:m fw:4 op:1
 
   2. AddToCartButton  ×20  control  button [button]  16285643f4936689
      name    text (strong): text "add to basket" on 20 of 20

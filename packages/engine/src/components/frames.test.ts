@@ -39,9 +39,9 @@ describe('frames', () => {
     expect(tags(analysis.components)).not.toContain('form');
   });
 
-  it('keeps the list item around a mere box: the li is the unit the list repeats', () => {
+  it('never sees a padded list item around a painted link: candidate selection already took the link', () => {
     const analysis = analyse(el('ul', { role: 'list' }, ...times(3, cell({}, boxedLink))));
-    expect(tags(analysis.components)).toContain('li');
+    expect(tags(analysis.components)).toEqual(['a']);
     expect(analysis.counts.frames).toBe(0);
   });
 

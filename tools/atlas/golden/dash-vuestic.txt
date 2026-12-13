@@ -1,5 +1,5 @@
 dash-vuestic  https://admin-demo.vuestic.dev/dashboard
-400 nodes → 366 logical → 162 candidates → 102 atoms → 95 clusters → 20 components (+6 parts, 32 atoms)   (engine 0.8.0)
+400 nodes → 366 logical → 162 candidates → 102 atoms → 95 clusters → 20 components (+6 parts, 32 atoms)   (engine 0.9.0)
 rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 87 · not_meaningful 102
 
   1. TableRow  ×7  list-item  tr [row]  49a8c7e428482110

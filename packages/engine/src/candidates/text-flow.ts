@@ -1,5 +1,6 @@
 import type { NodeRecord } from '@component-atlas/schema';
 import { PROSE_MIN_TEXT_LENGTH } from '../config';
+import { sameBox } from '../tree/logical-tree';
 import type { SnapshotTree } from '../tree/snapshot-tree';
 
 /**
@@ -65,6 +66,29 @@ function lineTextOf(tree: SnapshotTree): Int32Array {
   let lengths = lineTextCache.get(tree);
   if (!lengths) lineTextCache.set(tree, (lengths = lineTextLengths(tree)));
   return lengths;
+}
+
+/**
+ * Per node, whether words sit directly in it: text on its own lines, or a
+ * child with text of its own (a label `span` laid out as a flex item).
+ */
+function wordHolders(tree: SnapshotTree): Uint8Array {
+  const lineText = lineTextOf(tree);
+  const holders = new Uint8Array(tree.nodes.length);
+  for (const node of tree.nodes) {
+    if ((lineText[node.id] ?? 0) > 0) holders[node.id] = 1;
+    if (node.parent !== -1 && node.text.kind !== 'none') holders[node.parent] = 1;
+  }
+  return holders;
+}
+
+const wordHolderCache = new WeakMap<SnapshotTree, Uint8Array>();
+
+/** Whether words sit directly in the element (see `wordHolders`); computed once per tree. */
+export function holdsWords(tree: SnapshotTree, id: number): boolean {
+  let holders = wordHolderCache.get(tree);
+  if (!holders) wordHolderCache.set(tree, (holders = wordHolders(tree)));
+  return holders[id] === 1;
 }
 
 /** Text on the lines this node lays out (its own and its inline phrasing's): 0 for an icon glyph. */
@@ -187,7 +211,7 @@ export function fillsTextElement(tree: SnapshotTree, id: number, tolerancePx: nu
   if (!node) return false;
   for (let at = tree.nodes[node.parent]; at; at = tree.nodes[at.parent]) {
     if ((tree.children[at.id]?.length ?? 0) !== 1) return false;
-    if (!at.rect.every((value, i) => Math.abs(value - (node.rect[i] ?? value)) <= tolerancePx)) return false;
+    if (!sameBox(at, node, tolerancePx)) return false;
     if (TEXT_TAGS.has(at.tag)) return true;
   }
   return false;

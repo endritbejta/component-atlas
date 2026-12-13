@@ -23,9 +23,12 @@ import { EngineError } from './errors';
  * drawn as a CSS background, are media; a status dot its author names an
  * indicator is no decoration; navigations named by where they sit when
  * their label only ranks them; stat cards; boxed links around a heading
- * named as cards.
+ * named as cards. 0.9: the tightest box (`candidates/tightest-box.ts`): an
+ * unpainted wrapper around one link, button or painted box reports the
+ * child; indicator dots beside words and controls drawn in CSS are no
+ * decoration; a unit its author declares is named by the declared noun.
  */
-export const ENGINE_VERSION = '0.8.0';
+export const ENGINE_VERSION = '0.9.0';
 
 // --- Tunable thresholds (plan §6.2, §6.4–6.8) -----------------------------------
 
@@ -275,6 +278,18 @@ export const BADGE_MAX_HEIGHT_PX = 32;
 export const BADGE_MAX_TEXT_LENGTH = 16;
 /** A graphic at most this wide and tall is an icon; a bigger one is an image (a product photo). */
 export const ICON_MAX_PX = 48;
+/**
+ * An indicator dot (a status dot, an unread marker) is at most this wide and
+ * tall: a dot, not a swatch or an avatar. Status dots are 6–12 px in the
+ * design systems on the tuning pages.
+ */
+export const DOT_MAX_PX = 16;
+/**
+ * A control drawn in CSS is at least this wide and tall: a box a finger or
+ * pointer can hit (a 16 px checkbox, a toggle). A thinner empty box where
+ * the pointer starts is a mark: a bar of a clickable chart, a divider.
+ */
+export const DRAWN_CONTROL_MIN_PX = 12;
 /** Icons in a row, with no text, that read as a rating: three stars or more. */
 export const RATING_MIN_ICONS = 3;
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildNodes, el, type ElementSpec } from '../testing/snapshot-builder';
-import { buildLogicalTree } from './logical-tree';
+import { buildLogicalTree, sameBox } from './logical-tree';
 import { buildSnapshotTree } from './snapshot-tree';
 
 const RECT = [0, 0, 300, 200] as const;
@@ -56,5 +56,14 @@ describe('wrapper collapsing', () => {
   it('keeps a node with two children, whatever its rect', () => {
     const tree = logical(el('main', {}, el('div', { rect: [...RECT] }, card, card)));
     expect(tree.nodes).toContain(1);
+  });
+});
+
+describe('sameBox', () => {
+  it('reads rects within the tolerance as one box, and any edge beyond it as two', () => {
+    const [outer, inner] = buildNodes(el('li', { rect: [0, 0, 100, 40] }, el('a', { rect: [1, 0, 99, 41] })));
+    if (!outer || !inner) throw new Error('no nodes');
+    expect(sameBox(outer, inner, 1)).toBe(true);
+    expect(sameBox(outer, inner, 0)).toBe(false);
   });
 });

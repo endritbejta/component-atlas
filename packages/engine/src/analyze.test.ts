@@ -42,10 +42,11 @@ const page = buildSnapshot(
           { role: 'list' },
           ...times(
             5,
+            // The link fills its item: one box, so the item stays the component (tightest-box.ts).
             el(
               'li',
-              { role: 'listitem' },
-              el('a', { role: 'link', text: 'Shop', style: { display: 'block' } }),
+              { role: 'listitem', rect: [0, 0, 120, 40] },
+              el('a', { role: 'link', text: 'Shop', rect: [0, 0, 120, 40], style: { display: 'block' } }),
             ),
           ),
         ),
