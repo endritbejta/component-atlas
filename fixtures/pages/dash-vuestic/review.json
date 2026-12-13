@@ -1,0 +1,168 @@
+{
+  "reviewVersion": 1,
+  "draft": {
+    "labelsVersion": 1,
+    "snapshot": {
+      "sha256": "2add761a3f071833c371665ff188114be8f7bdc2500338bad3e5903551e8c374",
+      "nodeCount": 400,
+      "extractorVersion": "0.1.0"
+    },
+    "status": "draft",
+    "reviewedBy": null,
+    "components": [
+      {
+        "id": "navbar",
+        "name": "Navbar",
+        "synonyms": ["Header", "TopBar", "AppBar"],
+        "category": "layout",
+        "instances": [7],
+        "notes": "Draft: header.va-navbar"
+      },
+      {
+        "id": "navbar-item",
+        "name": "NavbarItem",
+        "synonyms": ["NavItem", "NavbarAction", "IconButton"],
+        "category": "navigation",
+        "instances": [15, 18, 21, 24, 27],
+        "notes": "Draft: .va-button in .app-navbar-actions: Support & Consulting, About, GitHub, Discord, notifications (text and icon-only are variants)"
+      },
+      {
+        "id": "avatar",
+        "name": "Avatar",
+        "synonyms": ["UserAvatar"],
+        "category": "media",
+        "instances": [37, 325],
+        "notes": "Draft: .va-avatar: profile menu and project team"
+      },
+      {
+        "id": "badge",
+        "name": "Badge",
+        "synonyms": ["Pill", "Tag", "StatusBadge"],
+        "category": "indicator",
+        "instances": [29, 320, 331],
+        "notes": "Draft: .va-badge: notification counter (floating) and IN PROGRESS status"
+      },
+      {
+        "id": "sidebar",
+        "name": "Sidebar",
+        "synonyms": ["SideNav", "Navigation"],
+        "category": "layout",
+        "instances": [41],
+        "notes": "Draft: aside.va-sidebar"
+      },
+      {
+        "id": "sidebar-item",
+        "name": "SidebarItem",
+        "synonyms": ["NavItem", "MenuItem", "SidebarLink"],
+        "category": "navigation",
+        "instances": [46, 55, 62, 69, 77, 85, 92, 99, 106],
+        "notes": "Draft: .va-sidebar__item (active and expandable are variants)"
+      },
+      {
+        "id": "breadcrumb",
+        "name": "Breadcrumb",
+        "synonyms": ["Breadcrumbs"],
+        "category": "navigation",
+        "instances": [118],
+        "notes": "Draft: div.va-breadcrumbs"
+      },
+      {
+        "id": "breadcrumb-item",
+        "name": "BreadcrumbItem",
+        "synonyms": [],
+        "category": "navigation",
+        "instances": [119, 122],
+        "notes": "Draft: span.va-breadcrumbs__item"
+      },
+      {
+        "id": "chart-card",
+        "name": "ChartCard",
+        "synonyms": ["RevenueReport", "Card", "Widget"],
+        "category": "card",
+        "instances": [129, 163, 181, 240],
+        "notes": "Draft: va-card with a title and a chart: Revenue report, Yearly breakup, Monthly earnings, Revenue by location"
+      },
+      {
+        "id": "stat-card",
+        "name": "StatCard",
+        "synonyms": ["KpiCard", "MetricCard", "Card"],
+        "category": "card",
+        "instances": [195, 206, 217, 228],
+        "notes": "Draft: the four va-cards with value, icon tile and change since last month"
+      },
+      {
+        "id": "table-card",
+        "name": "TableCard",
+        "synonyms": ["DataTableCard", "Card"],
+        "category": "card",
+        "instances": [246, 294],
+        "notes": "Draft: va-card holding a data table: Revenue by top regions, Projects"
+      },
+      {
+        "id": "timeline-card",
+        "name": "TimelineCard",
+        "synonyms": ["ActivityCard", "Card"],
+        "category": "card",
+        "instances": [336],
+        "notes": "Draft: the Timeline va-card (node 336)"
+      },
+      {
+        "id": "select",
+        "name": "Select",
+        "synonyms": ["Dropdown"],
+        "category": "form",
+        "instances": [133],
+        "notes": "Draft: .va-select__anchor (month picker)"
+      },
+      {
+        "id": "button",
+        "name": "Button",
+        "synonyms": ["LinkButton", "TextButton"],
+        "category": "control",
+        "instances": [142, 258, 297],
+        "notes": "Draft: small va-buttons in card headers: Export, Export, View all projects"
+      },
+      {
+        "id": "button-toggle",
+        "name": "ButtonToggle",
+        "synonyms": ["SegmentedControlItem", "ToggleGroupItem", "Tab"],
+        "category": "control",
+        "instances": [252, 254, 256],
+        "notes": "Draft: va-button in .va-button-group: Today, Week, Month"
+      },
+      {
+        "id": "table-row",
+        "name": "TableRow",
+        "synonyms": ["DataTableRow", "Row"],
+        "category": "list-item",
+        "instances": [272, 275, 278, 281, 284, 287, 290, 316, 327],
+        "notes": "Draft: tr in the tbody of each va-data-table"
+      },
+      {
+        "id": "timeline-item",
+        "name": "TimelineItem",
+        "synonyms": ["ActivityItem", "FeedItem"],
+        "category": "list-item",
+        "instances": [342, 351, 359, 368, 376, 384, 392],
+        "notes": "Draft: tr.va-timeline-item"
+      },
+      {
+        "id": "table-header-row",
+        "name": "TableHeaderRow",
+        "synonyms": ["TableHeader", "HeaderRow"],
+        "category": "list-item",
+        "instances": [264, 305],
+        "notes": "Draft: thead.va-data-table__table-thead > tr. Task 17: the header row of both data tables"
+      }
+    ],
+    "notes": "Draft from the screenshot and DOM. Cards are compositions of one va-card and are labelled by composition: stat cards, chart cards (bar chart, donut, line chart and map), table cards and the timeline card. Card titles, legends and inline links in the timeline are parts or typography. The Today/Week/Month buttons form a segmented control and are labelled apart from the Export-style buttons."
+  },
+  "draftSha256": "49e0afea10b0205bb205c81436d05b0c102c9a1931c743ee6f5601f6f6d08f41",
+  "items": {
+    "dash-vuestic-card-compositions": {
+      "outcome": "kept",
+      "note": "ChartCard holds: four va-cards whose body is a chart (bars, donut, area, map) under a small caps title, which a designer calls chart cards, as on dash-mui and dash-tabler. Support & Consulting and About are unboxed icon-and-text links in the navbar, so NavbarItems; the boxed Export and View all projects buttons are Buttons."
+    }
+  },
+  "checked": ["avatar", "badge", "breadcrumb", "breadcrumb-item", "button", "button-toggle", "chart-card", "navbar", "navbar-item", "select", "sidebar", "sidebar-item", "stat-card", "table-card", "table-header-row", "table-row", "timeline-card", "timeline-item"]
+}

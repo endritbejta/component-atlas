@@ -1,0 +1,87 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "3992fff66c016ec6",
+        "engineVersion": "0.8.0",
+        "name": "SectionLayout",
+        "instances": [303, 413, 686]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Page sections holding a varying mix of HeroCard and StoryCards: page layout, not a reusable unit."
+    },
+    {
+      "component": {
+        "id": "4124b52d591c9018",
+        "engineVersion": "0.8.0",
+        "name": "AdUnit",
+        "instances": [411, 585, 816]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Ad slots: left out everywhere."
+    },
+    {
+      "component": {
+        "id": "83e940944d477d67",
+        "engineVersion": "0.8.0",
+        "name": "Navigation",
+        "instances": [31]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "8f3f8e849a158754",
+        "engineVersion": "0.8.0",
+        "name": "IllinoisSection",
+        "instances": [522, 588]
+      },
+      "verdict": "renamed",
+      "name": "RankedList",
+      "addedAs": "ranked-list",
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real: the Most watched and Most read modules, a title over a numbered list of RankedStory items, the same module twice (as news-verge's ranked lists). The site's code name is not a component name a developer would accept."
+    },
+    {
+      "component": {
+        "id": "adb3be0a64d450c1",
+        "engineVersion": "0.8.0",
+        "name": "ContentLink",
+        "instances": [851, 854, 857, 860, 863, 866, 869, 872, 875, 878, 881, 884, 887, 890, 893, 896, 922, 925, 928, 931, 934, 937, 940, 943, 946, 949, 952]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "e0f47631fafe52e4",
+        "engineVersion": "0.8.0",
+        "name": "HeaderAnchor",
+        "instances": [24, 28]
+      },
+      "verdict": "renamed",
+      "name": "Button",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The link wraps the Register / Sign In button with the same box: the unit is the Button, already labelled."
+    }
+  ]
+}

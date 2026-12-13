@@ -5,8 +5,9 @@
     "nodeCount": 1142,
     "extractorVersion": "0.3.0"
   },
-  "status": "draft",
-  "reviewedBy": null,
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI pass)",
+  "reviewerKind": "ai",
   "components": [
     {
       "id": "announcement-bar",
@@ -159,6 +160,14 @@
       "category": "navigation",
       "instances": [935, 938, 941, 944, 947, 950, 953, 956, 959, 962, 965, 971, 974, 977, 980, 983, 986, 989, 992, 995, 998, 1001, 1004, 1007, 1010, 1013, 1016, 1019, 1022, 1028, 1031, 1034, 1037, 1040, 1043, 1046, 1049, 1052, 1055, 1058, 1061, 1064, 1070, 1073, 1076, 1079, 1085, 1088, 1091, 1094, 1100, 1103, 1106, 1109, 1112, 1115, 1118, 1121, 1124, 1127],
       "notes": "Draft: li of the footer link columns"
+    },
+    {
+      "id": "footer-column",
+      "name": "FooterColumn",
+      "synonyms": ["FooterLinkGroup", "LinkGroup", "FooterSection"],
+      "category": "navigation",
+      "instances": [932, 968, 1025, 1067, 1082, 1097],
+      "notes": "Review: nodes 932, 968, 1025, 1067, 1082, 1097. AI review (Claude (AI pass)): name verdict on engine 0.8.0 component cbd8cf0f13562489. Real: the footer's link columns (title and list), repeated six times; FooterBlock is a structure name. Added under the convention's reusable-unit rule."
     }
   ],
   "notes": "Draft from the screenshot and the DOM (task 15, fresh held-out). supabase.com home, Next.js and Tailwind (utility classes only, so several components are pinned by structure or node id). Product mock-ups (the storage tiles, the realtime cursor, the dashboard window, the template previews) are illustrations and not labelled. Left out: headings and paragraphs, the dismiss and theme icon buttons, the single dashboard window and code panel, the closing CTA section, the newsletter input (part of its form) and the tweet avatars (parts)."

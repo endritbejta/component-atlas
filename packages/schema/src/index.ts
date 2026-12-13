@@ -29,10 +29,12 @@ export {
   EVAL_SPLITS,
   LABELS_VERSION,
   LABEL_STATUSES,
+  REVIEWER_KINDS,
   evalCorpusSchema,
   labelledComponentSchema,
   labelledSnapshotSchema,
   pageLabelsSchema,
+  reviewerKindOf,
   type ComponentCategory,
   type EvalCorpus,
   type EvalCorpusPage,
@@ -41,6 +43,7 @@ export {
   type LabelledComponent,
   type LabelledSnapshot,
   type PageLabels,
+  type ReviewerKind,
 } from './labels';
 export {
   ITEM_OUTCOMES,
@@ -56,6 +59,7 @@ export {
   pageReviewSchema,
   reviewItemSchema,
   reviewItemsFileSchema,
+  verdictReviewerKind,
   type ItemDecision,
   type ItemOutcome,
   type JudgedComponent,

@@ -1,0 +1,96 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "dash-tabler",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "dash-tabler-table-rows": {
+        "outcome": "kept",
+        "note": "One component. All five are Tabler's tbody rows with the same height, padding and dividers; the columns are content. The convention lists table rows as one piece kind, and TableHeaderRow is already one component across tables."
+      },
+      "dash-tabler-flag": {
+        "outcome": "kept",
+        "note": "Kept, by the user's task 21 decision that avatars and flags are media components labelled wherever they repeat (unlike icons): the flag is a painted 20 × 16 image chip that repeats in every invoice row."
+      },
+      "dash-tabler-card-families": {
+        "outcome": "kept",
+        "note": "Checked each family against the screenshot: StatCard, MiniStatCard, ChartCard and TableCard are each one composition. PromoCard is kept as one: both are call-to-action cards built on the same card with a headline, text and one button; the stamp icon and the gradient are styling variants."
+      },
+      "dash-tabler-status-dot": {
+        "outcome": "kept",
+        "note": "One component: the same 8 px Tabler status-dot in three places; placement is not a design difference, and the convention calls status pills and dots one piece kind."
+      }
+    },
+    "edits": [
+      {
+        "op": "extend",
+        "component": "nav-item",
+        "source": {
+          "kind": "nodes",
+          "nodes": [49, 54, 59, 64, 69, 74, 79, 84, 92]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "extend",
+        "component": "footer-link",
+        "source": {
+          "kind": "nodes",
+          "nodes": [1204, 1206, 1208, 1210, 1217]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [48, 53, 58, 63, 68, 73, 78, 83, 91],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [1203, 1205, 1207, 1209, 1216],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      }
+    ]
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "9da463adefcba238",
+        "engineName": "TableRow",
+        "verdict": "accepted"
+      },
+      {
+        "component": "abc4f69db9386a45",
+        "engineName": "Dropdown",
+        "verdict": "renamed",
+        "name": "NavItem",
+        "note": "These are the primary nav's items (the link and its dropdown toggle); Dropdown names the menu they open, not the item."
+      },
+      {
+        "component": "b6b8dab5e04f5f74",
+        "engineName": "SmallTableRow",
+        "verdict": "renamed",
+        "name": "TableRow",
+        "note": "Real, but size is a variant: these are the same Tabler table rows as the others, one TableRow component."
+      },
+      {
+        "component": "d0464f56a86b39a3",
+        "engineName": "TableRow2",
+        "verdict": "renamed",
+        "name": "TableRow",
+        "note": "Real, but a numbered name is not a design-system name; these are TableRow."
+      },
+      {
+        "component": "31d62f0c93945244",
+        "engineName": "ListInlineItem",
+        "verdict": "renamed",
+        "name": "FooterLink",
+        "note": "The class name, not a component name: three are footer links (labelled FooterLink on the link); the fourth is the copyright line, which is text."
+      }
+    ]
+  }
+}

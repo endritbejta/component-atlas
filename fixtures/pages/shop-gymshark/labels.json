@@ -5,8 +5,9 @@
     "nodeCount": 6207,
     "extractorVersion": "0.1.0"
   },
-  "status": "draft",
-  "reviewedBy": null,
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI pass)",
+  "reviewerKind": "ai",
   "components": [
     {
       "id": "announcement-bar",
@@ -29,16 +30,16 @@
       "name": "NavItem",
       "synonyms": ["NavLink", "MenuCategory"],
       "category": "navigation",
-      "instances": [100, 103, 106, 109],
-      "notes": "Draft: span.navigation_desktop-menu-category: Sale, Women, Men, Accessories"
+      "instances": [99, 102, 105, 108],
+      "notes": "Draft: span.navigation_desktop-menu-category: Sale, Women, Men, Accessories Added: nodes 99, 102, 105, 108. AI review (Claude (AI pass)): Tightest box (task 21): the label moves from the text span to the link around it; the user decided the link carries a link row's label, and the a is the clickable item with the span's text inside."
     },
     {
       "id": "search-field",
       "name": "SearchField",
       "synonyms": ["Search", "SearchInput"],
       "category": "form",
-      "instances": [112],
-      "notes": "Draft: the first header_action-bar-item-wrap: search box"
+      "instances": [114],
+      "notes": "Draft: the first header_action-bar-item-wrap: search box Added: nodes 114. AI review (Claude (AI pass)): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
     },
     {
       "id": "icon-button",
@@ -105,22 +106,6 @@
       "notes": "Draft: button.colour-swatches_swatch-button (active and white are variants)"
     },
     {
-      "id": "more-swatches",
-      "name": "MoreSwatchesLink",
-      "synonyms": ["MoreColorsLink", "CountBadge"],
-      "category": "control",
-      "instances": [340, 387, 434, 481, 528, 575, 666, 759, 806, 895, 942, 989, 1036, 1171, 1218, 1307, 1398, 1445, 1492, 1539, 1586, 1633, 1680, 1861, 1954, 2001, 2048, 2179, 2226, 2273, 2320, 2415, 2462, 2509, 2556, 2603, 2650, 2959, 3680, 3727, 3822, 3869, 3962, 4009, 4056, 4103, 4150, 4197, 4244, 4337, 4426, 4473, 4520, 4615, 4662, 4709, 4804, 4851, 4898, 4945, 4992, 5087, 5134, 5225, 5316, 5491, 5538, 5765],
-      "notes": "Draft: a.colour-swatches_more-swatches (\"+9\")"
-    },
-    {
-      "id": "rating",
-      "name": "Rating",
-      "synonyms": ["StarRating", "ReviewScore"],
-      "category": "indicator",
-      "instances": [295, 342, 389, 436, 483, 530, 577, 621, 668, 714, 761, 808, 850, 897, 944, 991, 1038, 1082, 1126, 1173, 1220, 1262, 1309, 1353, 1400, 1447, 1494, 1541, 1588, 1635, 1682, 1728, 1772, 1816, 1863, 1909, 1956, 2003, 2050, 2094, 2181, 2228, 2275, 2322, 2370, 2417, 2464, 2511, 2558, 2605, 2652, 2698, 2786, 2872, 2914, 2961, 3009, 3055, 3101, 3143, 3271, 3317, 3365, 3411, 3453, 3495, 3541, 3587, 3635, 3682, 3729, 3777, 3824, 3871, 3917, 3964, 4011, 4058, 4105, 4152, 4199, 4246, 4292, 4339, 4381, 4428, 4475, 4522, 4570, 4617, 4664, 4711, 4759, 4806, 4853, 4900, 4947, 4994, 5042, 5089, 5136, 5180, 5227, 5271, 5318, 5362, 5404, 5446, 5493, 5540, 5588, 5636, 5678, 5720, 5767],
-      "notes": "Draft: span.product-card_rating (star and score)"
-    },
-    {
       "id": "pagination",
       "name": "Pagination",
       "synonyms": ["LoadMore", "Pager"],
@@ -175,7 +160,15 @@
       "category": "navigation",
       "instances": [5785, 5787, 5789, 5818],
       "notes": "Draft: nodes 5785, 5787, 5789, 5818. Task 17: the visible page buttons of the Pagination (1, 2, 3 and the last page); the 13 collapsed ones (li.pagination_page-link-hidden, 1 px) are left out. Below 10,000 px, from the DOM"
+    },
+    {
+      "id": "select",
+      "name": "Select",
+      "synonyms": ["Dropdown", "StoreSelector", "LanguageSelector"],
+      "category": "form",
+      "instances": [5939, 5948],
+      "notes": "Review: nodes 5939, 5948. AI review (Claude (AI pass)): name verdict on engine 0.8.0 component a9a7a8274d33c836. Real and unlabelled: the store and language selectors in the footer are the same select control; inputs are components wherever they repeat."
     }
   ],
-  "notes": "Draft from the screenshot (which stops at 10,000 px of 16,976) and the DOM. All 120 product cards are labelled, with every instance of their reusable parts: the discount tag, wishlist button, colour swatches, \"+N\" more-colours link and star rating. Name, fit, colour and price are card parts. The class names are CSS Modules (product-card_product-card__xxxxx); selectors in the notes drop the hash. The announcement bar is a vertical slick carousel whose 11 slides are stacked and clipped to the 48 px bar, so only one is ever visible; the bar is labelled, not its slides. Left out: the region pop-up (\"Are you in the right place?\"), the one-off -25% promo strip, the pagination numbers (visually hidden except two) and the footer feature images."
+  "notes": "Draft from the screenshot (which stops at 10,000 px of 16,976) and the DOM. All 120 product cards are labelled, with every instance of their reusable parts: the discount tag, wishlist button, colour swatches, \"+N\" more-colours link and star rating. Name, fit, colour and price are card parts. The class names are CSS Modules (product-card_product-card__xxxxx); selectors in the notes drop the hash. The announcement bar is a vertical slick carousel whose 11 slides are stacked and clipped to the 48 px bar, so only one is ever visible; the bar is labelled, not its slides. Left out: the region pop-up (\"Are you in the right place?\"), the one-off -25% promo strip, the pagination numbers (visually hidden except two) and the footer feature images.\n\nAI review (Claude (AI pass)) changed the draft:\n- deleted more-swatches: The +N more-colours links are unpainted text links (inline links are typography), as on shop-allbirds where the same links are left out.\n- deleted rating: The ★ score is unpainted text in the card's title line; meta text is part of its card by the user's task 21 decision.\n- added instances to search-field (nodes 114): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- took node 112 out of the labels: Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- added instances to nav-item (nodes 99, 102, 105, 108): Tightest box (task 21): the label moves from the text span to the link around it; the user decided the link carries a link row's label, and the a is the clickable item with the span's text inside.\n- took nodes 100, 103, 106, 109 out of the labels: Tightest box (task 21): the label moves from the text span to the link around it; the user decided the link carries a link row's label, and the a is the clickable item with the span's text inside."
 }

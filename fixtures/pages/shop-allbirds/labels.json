@@ -5,8 +5,9 @@
     "nodeCount": 1953,
     "extractorVersion": "0.1.0"
   },
-  "status": "draft",
-  "reviewedBy": null,
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI pass)",
+  "reviewerKind": "ai",
   "components": [
     {
       "id": "announcement-bar",
@@ -149,8 +150,8 @@
       "name": "FooterLink",
       "synonyms": ["NavLink"],
       "category": "navigation",
-      "instances": [1204, 1206, 1208, 1215, 1217, 1219, 1221, 1228, 1230, 1232, 1234, 1236, 1238, 1240, 1242, 1245, 1247],
-      "notes": "Draft: li in the footer link columns"
+      "instances": [1205, 1207, 1209, 1216, 1218, 1220, 1222, 1229, 1231, 1233, 1235, 1237, 1239, 1241, 1243, 1246, 1248],
+      "notes": "Draft: li in the footer link columns Added: nodes 1205, 1207, 1209, 1216, 1218, 1220, 1222, 1229, 1231, 1233, 1235, 1237, 1239, 1241, 1243, 1246, 1248. AI review (Claude (AI pass)): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
     },
     {
       "id": "social-link",
@@ -169,5 +170,5 @@
       "notes": "Draft: links in the bottom bar after the copyright"
     }
   ],
-  "notes": "Draft from the screenshot and DOM. Product card parts (image, name, colour name, price) belong to ProductCard; the badge, the Quick add button and the colour swatches are reusable and labelled apart. The \"+N\" more-colours links are left out. The shipping-country modal is open in the capture; it is one instance and is not labelled, nor is the \"Browse this collection?\" chat bubble. The cart drawer and the mega menus are closed (off-screen or hidden) and are not labelled. The four nested header wrappers have no box of their own, so the header is labelled on its visible bar."
+  "notes": "Draft from the screenshot and DOM. Product card parts (image, name, colour name, price) belong to ProductCard; the badge, the Quick add button and the colour swatches are reusable and labelled apart. The \"+N\" more-colours links are left out. The shipping-country modal is open in the capture; it is one instance and is not labelled, nor is the \"Browse this collection?\" chat bubble. The cart drawer and the mega menus are closed (off-screen or hidden) and are not labelled. The four nested header wrappers have no box of their own, so the header is labelled on its visible bar.\n\nAI review (Claude (AI pass)) changed the draft:\n- added instances to footer-link (nodes 1205, 1207, 1209, 1216, 1218, 1220, 1222, 1229, 1231, 1233, 1235, 1237, 1239, 1241, 1243, 1246, 1248): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- took nodes 1204, 1206, 1208, 1215, 1217, 1219, 1221, 1228, 1230, 1232, 1234, 1236, 1238, 1240, 1242, 1245, 1247 out of the labels: Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
 }

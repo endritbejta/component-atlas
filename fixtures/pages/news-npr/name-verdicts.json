@@ -1,0 +1,85 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "12a3b6510dac9040",
+        "engineVersion": "0.8.0",
+        "name": "ArticleCard",
+        "instances": [198, 621, 676, 700, 722, 786, 811, 867, 889, 914, 936, 982, 1013, 1068, 1264, 1319, 1343, 1815, 1870, 1926, 1948, 2003, 2059, 2114, 2160, 2215, 2239, 2465, 2489, 2513]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "44b9404c9b92e5c6",
+        "engineVersion": "0.8.0",
+        "name": "Rating",
+        "instances": [1543, 1807, 2457]
+      },
+      "verdict": "renamed",
+      "name": "CarouselDots",
+      "addedAs": "carousel-dots",
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real but not a rating: the dot pager of each area carousel (which slide is showing), a painted indicator that repeats three times."
+    },
+    {
+      "component": {
+        "id": "49baf448d5a13dee",
+        "engineVersion": "0.8.0",
+        "name": "IconButton",
+        "instances": [266, 300, 381, 431, 1240, 1427, 1458, 1504, 1535, 1707, 1738, 1769, 2323, 2355, 2387, 2418, 2449]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "5cbd42d99ee6cc91",
+        "engineVersion": "0.8.0",
+        "name": "AdvertisementSidebar",
+        "instances": [775, 1002, 1387, 1992]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Sponsor message ad slots: left out everywhere."
+    },
+    {
+      "component": {
+        "id": "75194b422151a39f",
+        "engineVersion": "0.8.0",
+        "name": "MenuItem",
+        "instances": [80, 84, 88, 92, 96]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "e35bd03db75e401f",
+        "engineVersion": "0.8.0",
+        "name": "CookieBanner",
+        "instances": [2690]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    }
+  ]
+}

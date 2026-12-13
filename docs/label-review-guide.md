@@ -1,9 +1,16 @@
 # Label review guide
 
-The 24 pages' labels are drafts: written from each page's screenshot and DOM, never from engine
-output, and never checked by a person. Plan §10's gates are measured against them, so a draft's
-mistake moves the score as much as an engine's. This guide is the workflow that turns the drafts
-into reviewed labels, and the engine's unmatched High names into verdicts, in `pnpm label`.
+The 24 pages' labels were written as drafts from each page's screenshot and DOM, never from engine
+output. Plan §10's gates are measured against them, so a label's mistake moves the score as much
+as an engine's. This guide is the workflow that turns drafts into reviewed labels, and the
+engine's unmatched High names into verdicts, in `pnpm label`.
+
+**All 24 pages carry an AI review, not a person's.** In task 21 (2026-12-12), at the user's
+request, an AI pass ("Claude (AI pass)", `reviewerKind: "ai"`) worked every page through this
+workflow: each item decided with a note, every component checked, the labels marked reviewed, and
+a verdict on every unmatched High name of engine 0.8.0. [`docs/ai-review-pass.md`](ai-review-pass.md)
+reports it. No person has reviewed a page yet; [Re-reviewing an AI pass](#re-reviewing-an-ai-pass)
+says how to.
 
 The rules for what a label is are in `docs/labelling.md`. This guide says how to review them, in
 what order, and how long it takes.
@@ -132,14 +139,42 @@ a verdict, it adds:
   pages, and unmatched ones without a current verdict, are counted as _unreviewed_, not as
   failures. Each group shows its reviewed and unreviewed counts, the accepted rate among the
   reviewed, and the accepted rate over all High (a floor until everything is reviewed). The
-  `reviewed labels` group is the reviewed-only view.
+  `reviewed labels (human)` and `reviewed labels (AI pass)` groups are the reviewed-only views,
+  one per kind of reviewer: an AI pass is never pooled with a person's review, in this table or
+  any other, and the per-page `labels` column says `AI review` for it.
 - **Review effect.** For each reviewed page, its scores against the frozen draft beside its scores
   against the reviewed labels, and what the review changed (components added, removed, renamed;
   instances moved). This is how much the drafts' mistakes moved the numbers.
 
+## Re-reviewing an AI pass
+
+A person's review goes over the AI pass in the same tool, and replaces it page by page:
+
+1. Run `pnpm label`, type your name in **Reviewer**, and open a page. Its status reads _reviewed
+   by Claude (AI pass) (AI review)_. Its `review.json` already holds the AI pass's decisions and
+   checked components, so the queue shows them as done: walk every entry with `J`/`K` anyway,
+   and read the page notes' "AI review (Claude (AI pass)) changed the draft" list and
+   `fixtures/review-plans/<slug>.json` for the reasons behind each decision.
+2. Change what you disagree with. Any label edit turns the page back into a draft; deciding an
+   item again replaces the AI's decision.
+3. Press ⇧R (the button stays enabled on an AI-reviewed page). The labels are then signed with
+   your name and `reviewerKind: "human"`, and the eval moves the page from the AI group to the
+   human one.
+4. In step 2 (`V`), each name shows the AI's verdict and note (", AI review"). Give your own
+   verdict on every name you judge: it replaces the AI's and is recorded as human. A name you do
+   not judge again keeps the AI verdict, still marked AI.
+
+`review.json` keeps the draft frozen when the AI pass began, so the eval's **Review effect** table
+still compares against the original draft.
+
 ## Calls that recur across pages
 
-Settle these once and apply them everywhere; several items below are instances of them.
+Settle these once and apply them everywhere; several items below are instances of them. The user
+settled the first three in task 21 (`docs/labelling.md` has the rules): layouts a designer names
+apart stay apart even under one class; the link carries a link row's label when an unpainted
+wrapper is bigger; mock-ups keep the draft's unit kinds plus the convention's pieces. They also
+decided that avatars and flags are components and unpainted meta text (times, counts, a text
+rating) is not.
 
 - **One site class, several layouts.** news-techcrunch (`loop-card`) and news-npr (`c-promo-card`)
   render every story with one class and layout modifiers. The drafts split them by layout, as the

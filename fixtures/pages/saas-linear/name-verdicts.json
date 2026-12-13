@@ -1,0 +1,155 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "0a7fb8342e04a9de",
+        "engineVersion": "0.8.0",
+        "name": "ActionButton",
+        "instances": [313, 316]
+      },
+      "verdict": "renamed",
+      "name": "IconButton",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Icon-only buttons of the hero chat composer (drawn as spans); they are icon buttons and now labelled in IconButton."
+    },
+    {
+      "component": {
+        "id": "0ca6546fd61bc0bd",
+        "engineVersion": "0.8.0",
+        "name": "ImageBadge",
+        "instances": [1347, 1369, 1403]
+      },
+      "verdict": "renamed",
+      "name": "StatusBadge",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "An agent status badge (Working...) in the drawn issue rows, covered by the code window in the screenshot, so left unlabelled."
+    },
+    {
+      "component": {
+        "id": "23a7992b8e6f28ca",
+        "engineVersion": "0.8.0",
+        "name": "FooterLink",
+        "instances": [1876, 1878, 1880, 1882, 1884, 1886, 1891, 1893, 1895, 1897, 1899, 1901, 1903, 1905, 1907, 1912, 1914, 1916, 1918, 1920, 1922, 1924, 1929, 1931, 1936, 1938, 1940, 1942, 1944, 1949, 1951, 1953, 1955, 1957]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "5092612abb0c91ba",
+        "engineVersion": "0.8.0",
+        "name": "Section",
+        "instances": [1873, 1888, 1909, 1926, 1946]
+      },
+      "verdict": "renamed",
+      "name": "FooterColumn",
+      "addedAs": "footer-column",
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real: the footer's link columns (title and links), repeated five times; Section is too generic. Added under the convention's reusable-unit rule, as on saas-stripe and shop-gymshark."
+    },
+    {
+      "component": {
+        "id": "7c162ba1e5ae27b8",
+        "engineVersion": "0.8.0",
+        "name": "Ingredient",
+        "instances": [804, 814, 1072, 1082, 1092, 1232, 1242, 1753, 1763, 1773]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "cab95619c9f493b4",
+        "engineVersion": "0.8.0",
+        "name": "Rating",
+        "instances": [255, 1125, 1146, 1174, 1201]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The drawn window's minimise / expand / close glyphs: plain icons, parts of the agent panel, and not a rating."
+    },
+    {
+      "component": {
+        "id": "d7059b27c71f578c",
+        "engineVersion": "0.8.0",
+        "name": "IconButton",
+        "instances": [451, 453, 508, 510, 584, 586, 645, 647]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "d73e820a87c95276",
+        "engineVersion": "0.8.0",
+        "name": "LabelButton",
+        "instances": [1289, 1305, 1321, 1323, 1345, 1367, 1387, 1401, 1427, 1441, 1455, 1469]
+      },
+      "verdict": "renamed",
+      "name": "LabelChip",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Label chips of the drawn issue rows, the same LabelChip as elsewhere; these sit under the code window in the screenshot and are covered, so they stay unlabelled."
+    },
+    {
+      "component": {
+        "id": "f18fb3bbf559135c",
+        "engineVersion": "0.8.0",
+        "name": "Sidebar",
+        "instances": [67]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "f275089d7bfe8568",
+        "engineVersion": "0.8.0",
+        "name": "ImageButton",
+        "instances": [1278, 1294, 1310]
+      },
+      "verdict": "renamed",
+      "name": "IssueRow",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real: rows of the drawn issue list. Not labelled: the user decided in task 21 that mock-ups keep only the unit kinds the draft chose plus the convention's pieces."
+    },
+    {
+      "component": {
+        "id": "f5b7e144b61ab001",
+        "engineVersion": "0.8.0",
+        "name": "ChatMessage",
+        "instances": [736, 744, 752]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real, but not labelled: the user decided in task 21 that mock-ups keep only the unit kinds the draft chose plus the convention's pieces."
+    }
+  ]
+}

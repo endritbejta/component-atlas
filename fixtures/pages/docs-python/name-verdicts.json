@@ -1,0 +1,60 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "24d09c0fa9276733",
+        "engineVersion": "0.8.0",
+        "name": "LargeBlock",
+        "instances": [53, 153, 253, 343]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Columns of the built-in index, a table drawn for layout: layout cells, not reusable units."
+    },
+    {
+      "component": {
+        "id": "40e6873b7d349e7b",
+        "engineVersion": "0.8.0",
+        "name": "Table",
+        "instances": [45, 4187]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "66d6880c0020e661",
+        "engineVersion": "0.8.0",
+        "name": "Badge",
+        "instances": [1335, 1337, 1850, 2255, 2822, 2881, 4198, 4205, 4212, 4219, 4226, 4233, 4240, 4564, 4601, 5477, 5552]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Inline code literals in admonition text: typography by the convention."
+    },
+    {
+      "component": {
+        "id": "b4cb7ff65e715b92",
+        "engineVersion": "0.8.0",
+        "name": "Internal",
+        "instances": [57, 61, 65, 69, 73, 77, 85, 89, 93, 97, 101, 109, 113, 117, 121, 125, 133, 137, 141, 145, 157, 161, 165, 173, 177, 181, 185, 189, 197, 201, 209, 213, 217, 221, 229, 233, 237, 241, 245, 249, 257, 261, 265, 273, 277, 281, 285, 293, 301, 305, 309, 313, 321, 325, 329, 347, 351, 355, 359, 367, 371, 375, 379, 383, 387, 391, 395, 399, 407, 411, 419, 427, 435, 1339, 2878, 3039, 6787]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Inline code links in the built-in index: inline links and inline code are typography."
+    }
+  ]
+}

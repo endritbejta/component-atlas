@@ -1,0 +1,41 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "dash-vuestic",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "dash-vuestic-card-compositions": {
+        "outcome": "kept",
+        "note": "ChartCard holds: four va-cards whose body is a chart (bars, donut, area, map) under a small caps title, which a designer calls chart cards, as on dash-mui and dash-tabler. Support & Consulting and About are unboxed icon-and-text links in the navbar, so NavbarItems; the boxed Export and View all projects buttons are Buttons."
+      }
+    },
+    "edits": []
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "a8b82bf4fd41fbe5",
+        "engineName": "CardTitle",
+        "verdict": "not-component",
+        "note": "A card's title is a heading inside the card: typography and a part of the card."
+      },
+      {
+        "component": "92641b13d8cb3a02",
+        "engineName": "DataTableTableTh",
+        "verdict": "not-component",
+        "note": "Header cells are parts of the TableHeaderRow, which is labelled."
+      },
+      {
+        "component": "53cfd73fd5413298",
+        "engineName": "Navigation",
+        "verdict": "renamed",
+        "name": "Breadcrumb",
+        "note": "The nav holds the page's breadcrumb trail (Dashboard / ...); Navigation is too generic for it."
+      }
+    ]
+  }
+}

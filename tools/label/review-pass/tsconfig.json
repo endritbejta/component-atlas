@@ -1,0 +1,6 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  // Node only: a client of the labelling server's review routes.
+  "compilerOptions": { "lib": ["ES2022"], "types": ["node"] },
+  "include": [".", "../shared", "../server"]
+}

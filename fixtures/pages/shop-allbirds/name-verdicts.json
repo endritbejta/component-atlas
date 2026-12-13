@@ -1,0 +1,33 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "216022a32dd7b208",
+        "engineVersion": "0.8.0",
+        "name": "Rating",
+        "instances": [235, 266, 295, 327, 357, 387, 413, 445, 499, 521, 543, 573, 605, 630, 657, 684, 708, 732, 761, 788, 817, 841, 869, 898, 927, 952, 983, 1007, 1032, 1057]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The row holding a card's colour swatches, not a rating; the swatches inside are labelled."
+    },
+    {
+      "component": {
+        "id": "e7e6ae3f23a283c7",
+        "engineVersion": "0.8.0",
+        "name": "Button",
+        "instances": [222, 252, 282, 313, 344, 374, 400, 431, 463, 485, 508, 530, 559, 591, 616, 643, 670, 695, 719, 747, 774, 803, 828, 856, 884, 913, 938, 969, 994, 1018, 1043, 1069, 1093, 1117]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "An invisible link stretched over each product image (absolute, inset 0): a part of the ProductCard, drawn as nothing."
+    }
+  ]
+}

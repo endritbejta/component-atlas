@@ -66,6 +66,7 @@ function pageViolations(base: PageLabels, current: PageLabels): AdditiveViolatio
   const changed: string[] = [];
   if (base.status !== current.status) changed.push(`status ${base.status} → ${current.status}`);
   if (base.reviewedBy !== current.reviewedBy) changed.push('reviewedBy');
+  if (base.reviewerKind !== current.reviewerKind) changed.push('reviewerKind');
   if (JSON.stringify(base.snapshot) !== JSON.stringify(current.snapshot)) changed.push('snapshot');
   // Page notes may gain a paragraph saying what was added; what a reviewer already read stays.
   if (!current.notes.startsWith(base.notes)) changed.push('notes (rewritten, not extended)');

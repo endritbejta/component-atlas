@@ -1,0 +1,123 @@
+{
+  "reviewVersion": 1,
+  "draft": {
+    "labelsVersion": 1,
+    "snapshot": {
+      "sha256": "3d89b209b0f792eba07ecce29b5d1f5fa78e17750c02f56a276ee33d294c8480",
+      "nodeCount": 728,
+      "extractorVersion": "0.1.0"
+    },
+    "status": "draft",
+    "reviewedBy": null,
+    "components": [
+      {
+        "id": "nav-bar",
+        "name": "NavBar",
+        "synonyms": ["Header", "TopNav"],
+        "category": "layout",
+        "instances": [8],
+        "notes": "Draft: header.VPNav"
+      },
+      {
+        "id": "nav-menu-item",
+        "name": "NavBarMenuItem",
+        "synonyms": ["NavItem", "Flyout", "NavLink"],
+        "category": "navigation",
+        "instances": [26, 30, 31, 35, 39, 43],
+        "notes": "Draft: div.vt-flyout and a.VPNavBarMenuLink in the nav menu"
+      },
+      {
+        "id": "switch",
+        "name": "Switch",
+        "synonyms": ["Toggle"],
+        "category": "control",
+        "instances": [48, 71],
+        "notes": "Draft: button.vt-switch (dark mode, API style)"
+      },
+      {
+        "id": "social-link",
+        "name": "SocialLink",
+        "synonyms": ["IconLink", "IconButton"],
+        "category": "control",
+        "instances": [53, 56, 59],
+        "notes": "Draft: a.vt-social-link"
+      },
+      {
+        "id": "sidebar",
+        "name": "Sidebar",
+        "synonyms": [],
+        "category": "layout",
+        "instances": [62],
+        "notes": "Draft: aside.VPSidebar"
+      },
+      {
+        "id": "sidebar-group",
+        "name": "SidebarGroup",
+        "synonyms": ["NavGroup", "NavSection"],
+        "category": "navigation",
+        "instances": [85, 93, 123, 143, 153, 167, 183, 195, 205],
+        "notes": "Draft: section.VPSidebarGroup"
+      },
+      {
+        "id": "sidebar-link",
+        "name": "SidebarLink",
+        "synonyms": ["NavItem", "NavLink"],
+        "category": "navigation",
+        "instances": [88, 90, 96, 98, 100, 102, 104, 106, 108, 110, 112, 114, 116, 118, 120, 126, 128, 130, 132, 134, 136, 138, 140, 146, 148, 150, 156, 158, 160, 162, 164, 170, 172, 174, 176, 178, 180, 186, 188, 190, 192, 198, 200, 202, 208, 210, 212, 214, 216, 218, 220],
+        "notes": "Draft: a.link in a sidebar group (active is a variant)"
+      },
+      {
+        "id": "outline-link",
+        "name": "OutlineLink",
+        "synonyms": ["TocLink", "TableOfContentsItem"],
+        "category": "navigation",
+        "instances": [236, 238, 240, 242, 244, 246],
+        "notes": "Draft: a.outline-link in \"On this page\""
+      },
+      {
+        "id": "sponsor-logo",
+        "name": "SponsorLogo",
+        "synonyms": ["SponsorItem", "LogoTile"],
+        "category": "media",
+        "instances": [252, 256, 260, 264, 268, 272, 274, 278, 280, 284],
+        "notes": "Draft: a.spsr-item with a logo"
+      },
+      {
+        "id": "sponsor-action",
+        "name": "SponsorAction",
+        "synonyms": ["SponsorItem", "Button"],
+        "category": "control",
+        "instances": [250, 288],
+        "notes": "Draft: a.spsr-item.action (text tiles)"
+      },
+      {
+        "id": "custom-block",
+        "name": "CustomBlock",
+        "synonyms": ["Callout", "Admonition", "Alert"],
+        "category": "content",
+        "instances": [302, 403],
+        "notes": "Draft: div.custom-block (info and tip are variants)"
+      },
+      {
+        "id": "code-block",
+        "name": "CodeBlock",
+        "synonyms": ["Code", "CodeSnippet"],
+        "category": "content",
+        "instances": [323, 358, 428, 505, 608],
+        "notes": "Draft: div.language-* around each pre"
+      },
+      {
+        "id": "next-step-card",
+        "name": "NextStepCard",
+        "synonyms": ["Card", "LinkCard", "Box"],
+        "category": "card",
+        "instances": [715, 718, 721],
+        "notes": "Draft: a.vt-box"
+      }
+    ],
+    "notes": "Draft from the screenshot and DOM. Headings, paragraphs and inline links are typography, not components. The ad, the Vue Mastery banner and the counter demo appear once and are left out."
+  },
+  "draftSha256": "8f14a7d39935f59eb5e31773aa89d4f5edd8d8de59b8f89876bd017d1b6ad047",
+  "items": {},
+  "checked": ["code-block", "custom-block", "nav-bar", "nav-menu-item", "next-step-card", "outline-link", "sidebar", "sidebar-group", "sidebar-link", "social-link", "sponsor-action", "sponsor-logo", "switch"]
+}

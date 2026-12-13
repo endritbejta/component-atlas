@@ -1,0 +1,89 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "docs-angular",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "docs-angular-sidebar": {
+        "outcome": "kept",
+        "note": "Checked against the DOM below 900 px: 7 top-level groups (header plus item list) and 50 item rows inside them, two-line labels included; no item is a group or vice versa. FeatureSection (illustrated header plus card grid) holds its FeatureCards: a correct nesting, not a merge."
+      },
+      "docs-angular-left-out": {
+        "outcome": "kept",
+        "note": "Agreed: the cookie popup is a one-off overlay, the version picker and Back to the top are single controls. The popup's two buttons are the page's two primary buttons and stay labelled."
+      }
+    },
+    "edits": [
+      {
+        "op": "extend",
+        "component": "sidebar-item",
+        "source": {
+          "kind": "nodes",
+          "nodes": [
+            62, 72, 76, 79, 82, 85, 89, 93, 97, 100, 103, 106, 110, 113, 150, 153, 156, 178, 202, 205, 208,
+            235
+          ]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "extend",
+        "component": "footer-link",
+        "source": {
+          "kind": "nodes",
+          "nodes": [
+            487, 489, 491, 493, 495, 497, 499, 504, 506, 508, 510, 512, 517, 519, 524, 526, 528, 530, 532,
+            534, 536, 538, 540, 542
+          ]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [
+          61, 71, 75, 78, 81, 84, 88, 92, 96, 99, 102, 105, 109, 112, 149, 152, 155, 177, 201, 204, 207, 234
+        ],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [
+          486, 488, 490, 492, 494, 496, 498, 503, 505, 507, 509, 511, 516, 518, 523, 525, 527, 529, 531, 533,
+          535, 537, 539, 541
+        ],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      }
+    ]
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "8509f2aaff6d0e65",
+        "engineName": "Block",
+        "verdict": "renamed",
+        "name": "FooterColumn",
+        "add": {
+          "category": "navigation",
+          "synonyms": ["FooterLinkGroup", "LinkGroup", "FooterSection"]
+        },
+        "note": "Real: the footer's link columns (title and link list), a unit a designer names and that repeats four times; the convention's reusable-unit rule makes it a component, as on saas-stripe and shop-gymshark."
+      },
+      {
+        "component": "9958f1fd7f35d2db",
+        "engineName": "NavBadge",
+        "verdict": "not-component",
+        "note": "The ⌘ K key hints are glyphs inside the search button, like inline code: typography and a part of the button."
+      },
+      {
+        "component": "297ad42042d06797",
+        "engineName": "Navigation",
+        "verdict": "not-component",
+        "note": "A row wrapper around the callout's PillLinks; the pills are the components, the row has no design of its own."
+      }
+    ]
+  }
+}

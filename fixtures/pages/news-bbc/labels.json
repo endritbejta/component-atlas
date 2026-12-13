@@ -5,8 +5,9 @@
     "nodeCount": 962,
     "extractorVersion": "0.1.0"
   },
-  "status": "draft",
-  "reviewedBy": null,
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI pass)",
+  "reviewerKind": "ai",
   "components": [
     {
       "id": "site-header",
@@ -39,14 +40,6 @@
       "category": "navigation",
       "instances": [77, 80, 83, 86, 89, 92, 95, 98, 101, 104, 107],
       "notes": "Draft: li.SubNavigationItemStyled"
-    },
-    {
-      "id": "section-title",
-      "name": "SectionTitle",
-      "synonyms": ["SectionHeading"],
-      "category": "content",
-      "instances": [312, 422, 528, 594, 695],
-      "notes": "Draft: h2.SectionTitleStyled"
     },
     {
       "id": "hero-card",
@@ -101,8 +94,8 @@
       "name": "FooterNavLink",
       "synonyms": ["NavLink", "ContentLink"],
       "category": "navigation",
-      "instances": [851, 854, 857, 860, 863, 866, 869, 872, 875, 878, 881, 884, 887, 890, 893, 896],
-      "notes": "Draft: li[data-testid=contentlink-li]"
+      "instances": [853, 856, 859, 862, 865, 868, 871, 874, 877, 880, 883, 886, 889, 892, 895, 898],
+      "notes": "Draft: li[data-testid=contentlink-li] Added: nodes 853, 856, 859, 862, 865, 868, 871, 874, 877, 880, 883, 886, 889, 892, 895, 898. AI review (Claude (AI pass)): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
     },
     {
       "id": "social-button",
@@ -117,8 +110,8 @@
       "name": "LegalLink",
       "synonyms": ["FooterLink"],
       "category": "navigation",
-      "instances": [922, 925, 928, 931, 934, 937, 940, 943, 946, 949, 952],
-      "notes": "Draft: li.LegalLinksLIStyled"
+      "instances": [924, 927, 930, 933, 936, 939, 942, 945, 948, 951, 954],
+      "notes": "Draft: li.LegalLinksLIStyled Added: nodes 924, 927, 930, 933, 936, 939, 942, 945, 948, 951, 954. AI review (Claude (AI pass)): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
     },
     {
       "id": "category-tag",
@@ -127,7 +120,15 @@
       "category": "indicator",
       "instances": [145, 165, 179, 193, 231, 249, 336, 356, 374, 392, 410, 446, 466, 484, 502, 520, 779],
       "notes": "Draft: [class*=MetaDataTagStyled]. Task 17: the topic tag (World, Technology, Football) in the metadata line of story cards"
+    },
+    {
+      "id": "ranked-list",
+      "name": "RankedList",
+      "synonyms": ["MostReadList", "MostWatched", "NumberedList"],
+      "category": "layout",
+      "instances": [522, 588],
+      "notes": "Review: nodes 522, 588. AI review (Claude (AI pass)): name verdict on engine 0.8.0 component 8f3f8e849a158754. Real: the Most watched and Most read modules, a title over a numbered list of RankedStory items, the same module twice (as news-verge's ranked lists). The site's code name is not a component name a developer would accept."
     }
   ],
-  "notes": "Draft from the screenshot and DOM. The BBC names its card layouts after places (data-testid london/dundee/manchester/chester/cambridge); they are labelled as separate components with those names as synonyms. Ad slots render empty (0 px tall) and are left out, as is the one-off newsletter sign-up."
+  "notes": "Draft from the screenshot and DOM. The BBC names its card layouts after places (data-testid london/dundee/manchester/chester/cambridge); they are labelled as separate components with those names as synonyms. Ad slots render empty (0 px tall) and are left out, as is the one-off newsletter sign-up.\n\nAI review (Claude (AI pass)) changed the draft:\n- deleted section-title: Unpainted h2 section headings are typography by the convention, as for the sidebar titles on dash-shadcn and docs-react.\n- added instances to footer-nav-link (nodes 853, 856, 859, 862, 865, 868, 871, 874, 877, 880, 883, 886, 889, 892, 895, 898): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- added instances to legal-link (nodes 924, 927, 930, 933, 936, 939, 942, 945, 948, 951, 954): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- took nodes 851, 854, 857, 860, 863, 866, 869, 872, 875, 878, 881, 884, 887, 890, 893, 896 out of the labels: Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- took nodes 922, 925, 928, 931, 934, 937, 940, 943, 946, 949, 952 out of the labels: Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
 }

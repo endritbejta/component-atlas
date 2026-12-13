@@ -1,0 +1,124 @@
+{
+  "reviewVersion": 1,
+  "draft": {
+    "labelsVersion": 1,
+    "snapshot": {
+      "sha256": "28c8c1dbed7bd9e1b16b5df487f073a162436ee54273490ce2b94f165b3dea3c",
+      "nodeCount": 343,
+      "extractorVersion": "0.1.0"
+    },
+    "status": "draft",
+    "reviewedBy": null,
+    "components": [
+      {
+        "id": "top-nav",
+        "name": "NavBar",
+        "synonyms": ["Header", "TopNav", "SiteHeader"],
+        "category": "layout",
+        "instances": [4],
+        "notes": "Draft: nav[aria-label=Primary]"
+      },
+      {
+        "id": "nav-link",
+        "name": "NavLink",
+        "synonyms": ["NavItem", "NavDropdown"],
+        "category": "navigation",
+        "instances": [9, 12, 14, 15, 16],
+        "notes": "Draft: a in div.links: Docs, Playground (with dropdown), Tutorial, Packages, Blog"
+      },
+      {
+        "id": "search",
+        "name": "Search",
+        "synonyms": ["SearchBox", "SearchInput"],
+        "category": "form",
+        "instances": [18],
+        "notes": "Draft: form.search-container"
+      },
+      {
+        "id": "social-link",
+        "name": "SocialLink",
+        "synonyms": ["IconLink", "ExternalLink"],
+        "category": "control",
+        "instances": [24, 26, 28],
+        "notes": "Draft: a in div.external-links (Discord, Bluesky, GitHub)"
+      },
+      {
+        "id": "icon-button",
+        "name": "IconButton",
+        "synonyms": ["Button", "ToggleButton"],
+        "category": "control",
+        "instances": [30, 32, 263],
+        "notes": "Draft: button.raised: font toggle, dark mode toggle, copy to clipboard"
+      },
+      {
+        "id": "sidebar",
+        "name": "Sidebar",
+        "synonyms": ["DocsNav", "SideNav"],
+        "category": "layout",
+        "instances": [37],
+        "notes": "Draft: nav[aria-label=Docs]"
+      },
+      {
+        "id": "sidebar-section",
+        "name": "SidebarSection",
+        "synonyms": ["NavGroup", "SidebarGroup"],
+        "category": "navigation",
+        "instances": [39, 50, 69, 112, 123, 140, 153, 174, 215],
+        "notes": "Draft: ul.sidebar > li: heading plus its link list"
+      },
+      {
+        "id": "sidebar-link",
+        "name": "SidebarLink",
+        "synonyms": ["NavLink", "NavItem"],
+        "category": "navigation",
+        "instances": [43, 45, 47, 49, 54, 56, 58, 60, 62, 64, 66, 68, 73, 75, 77, 79, 81, 83, 85, 87, 89, 91, 93, 95, 97, 99, 101, 103, 105, 107, 109, 111, 116, 118, 120, 122, 127, 129, 131, 133, 135, 137, 139, 144, 146, 148, 150, 152, 157, 159, 161, 163, 165, 167, 169, 171, 173, 178, 180, 182, 184, 186, 188, 190, 192, 194, 196, 198, 200, 202, 204, 206, 208, 210, 212, 214, 219, 221, 223, 225, 227, 229, 231, 233, 235, 237, 239, 241],
+        "notes": "Draft: a.page in ul.sidebar (current page is a variant)"
+      },
+      {
+        "id": "breadcrumb",
+        "name": "Breadcrumb",
+        "synonyms": ["Breadcrumbs"],
+        "category": "navigation",
+        "instances": [245],
+        "notes": "Draft: div.breadcrumbs"
+      },
+      {
+        "id": "on-this-page",
+        "name": "OnThisPage",
+        "synonyms": ["TableOfContents", "Toc"],
+        "category": "navigation",
+        "instances": [249],
+        "notes": "Draft: aside.on-this-page"
+      },
+      {
+        "id": "code-block",
+        "name": "CodeBlock",
+        "synonyms": ["Code", "CodeSnippet"],
+        "category": "content",
+        "instances": [259],
+        "notes": "Draft: div.code-block (filename bar and pre)"
+      },
+      {
+        "id": "pager",
+        "name": "Pager",
+        "synonyms": ["Pagination", "PrevNext"],
+        "category": "navigation",
+        "instances": [335],
+        "notes": "Draft: div.controls with previous and next"
+      }
+    ],
+    "notes": "Draft from the screenshot and DOM. The docs sidebar is its own scroll container: its sections and links below the visible part (down to 2,890 px) are in the DOM and labelled. Headings, paragraphs and inline links are typography. Left out: the JS/TS toggle (one instance), the two \"Edit this page\" / \"llms.txt\" links under the article, and the skip link."
+  },
+  "draftSha256": "b93832711def42506fce577ffa430b8ef7b28b55b1ed12dfa0167fce4683cf48",
+  "items": {
+    "docs-svelte-sidebar-link-node": {
+      "outcome": "kept",
+      "note": "The a stays labelled, as the user decided in task 21: when an unpainted li is bigger than the link inside it, the link (the tightest box) carries the label."
+    },
+    "docs-svelte-left-out": {
+      "outcome": "kept",
+      "note": "Agreed: Edit this page and llms.txt are an unpainted pair of icon-and-text links under the article (docs-vue leaves its Edit link out too), and the JS/TS toggle is a single control."
+    }
+  },
+  "checked": ["breadcrumb", "code-block", "icon-button", "nav-link", "on-this-page", "pager", "search", "sidebar", "sidebar-link", "sidebar-section", "social-link", "top-nav"]
+}

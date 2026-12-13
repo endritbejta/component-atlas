@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { componentNameSchema, hash64Schema } from './analysis';
-import { pageLabelsSchema } from './labels';
+import { REVIEWER_KINDS, pageLabelsSchema, type ReviewerKind } from './labels';
 
 /**
  * The review of the draft labels (task 20): what a reviewer is asked to
@@ -143,6 +143,10 @@ export const nameVerdictSchema = z
     /** The label component the reviewer added for it, if they did. */
     addedAs: componentId.nullable(),
     reviewedBy: text,
+    /** Absent means `human`, as for the labels' `reviewerKind`. */
+    reviewerKind: z.enum(REVIEWER_KINDS).optional(),
+    /** Why, in the reviewer's words: what a later reviewer re-checking the verdict reads first. */
+    note: text.optional(),
   })
   .superRefine((verdict, ctx) => {
     if ((verdict.verdict === 'renamed') !== (verdict.name !== null)) {
@@ -190,3 +194,6 @@ export type NameVerdictKind = (typeof NAME_VERDICT_KINDS)[number];
 export type JudgedComponent = z.infer<typeof judgedComponentSchema>;
 export type NameVerdict = z.infer<typeof nameVerdictSchema>;
 export type NameVerdictsFile = z.infer<typeof nameVerdictsFileSchema>;
+
+/** Who gave the verdict. Verdicts from before `reviewerKind` were given by people. */
+export const verdictReviewerKind = (verdict: NameVerdict): ReviewerKind => verdict.reviewerKind ?? 'human';

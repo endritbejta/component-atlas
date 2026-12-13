@@ -5,6 +5,7 @@ import {
   nameVerdictsFileSchema,
   pageReviewSchema,
   reviewItemsFileSchema,
+  verdictReviewerKind,
   type NameVerdict,
   type ReviewItem,
 } from './review';
@@ -122,6 +123,14 @@ describe('name verdicts', () => {
     expect(
       issues(nameVerdictsFileSchema, file([verdict({ verdict: 'not-component', addedAs: 'box' })])),
     ).toEqual(['a non-component is not added to the labels']);
+  });
+
+  it('records who judged and why, and reads a verdict without a kind as a human one', () => {
+    const ai = verdict({ reviewerKind: 'ai', note: 'A layout wrapper around the cards.' });
+    expect(issues(nameVerdictsFileSchema, file([ai]))).toEqual([]);
+    expect(verdictReviewerKind(ai)).toBe('ai');
+    expect(verdictReviewerKind(verdict())).toBe('human');
+    expect(issues(nameVerdictsFileSchema, file([verdict({ note: ' ' })]))).toHaveLength(1);
   });
 
   it('keeps one verdict per component', () => {

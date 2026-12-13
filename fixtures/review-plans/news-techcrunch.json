@@ -1,0 +1,78 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "news-techcrunch",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "news-techcrunch-loop-cards": {
+        "outcome": "kept",
+        "note": "Kept split by layout, as the user decided in task 21: layouts a designer asks for by different names are different components even when the site draws them with one class and modifiers. Each of the six follows one loop-card modifier (featured-bg, vertical, none, horizontal, list, video), as the component notes say."
+      },
+      "news-techcrunch-category-tag": {
+        "outcome": "kept",
+        "note": "Right: In Brief sits in the same place with the same type as the linked tags; whether it links is a state, not a different design, so it is a variant of CategoryTag."
+      },
+      "news-techcrunch-left-out": {
+        "outcome": "kept",
+        "note": "Agreed: ad creatives are left out on every page, and the Disrupt promo box is a single instance, which the convention makes optional."
+      }
+    },
+    "edits": []
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "6c89fd5a537da4fa",
+        "engineName": "Card",
+        "verdict": "renamed",
+        "name": "StoryCard",
+        "note": "Real, but Card is too generic, and it joins FeaturedStoryCard and StoryRow, two layouts the user decided are different components."
+      },
+      {
+        "component": "65ca73e839f58446",
+        "engineName": "ArticleCard",
+        "verdict": "renamed",
+        "name": "StoryRow",
+        "note": "The li around each StoryRow: a horizontal row with a thumbnail, not a card; StoryRow is labelled on the loop card inside."
+      },
+      {
+        "component": "3f8fef50d0497f93",
+        "engineName": "Video",
+        "verdict": "renamed",
+        "name": "VideoItem",
+        "note": "An item of the video carousel, not a video player; VideoItem is labelled inside the li."
+      },
+      {
+        "component": "9bac62562c06c3e9",
+        "engineName": "LargeArticleCard",
+        "verdict": "not-component",
+        "note": "Whole hero-package sections holding several story cards and a button: page layout, not a card."
+      },
+      {
+        "component": "da246175f5ebd3f0",
+        "engineName": "Post",
+        "verdict": "renamed",
+        "name": "HeadlineItem",
+        "note": "The li around each Most Popular headline; Post is the WordPress class, and the unit is the HeadlineItem inside it."
+      },
+      {
+        "component": "6b0c316ac9df1d87",
+        "engineName": "SmallCard",
+        "verdict": "renamed",
+        "name": "HeadlineItem",
+        "note": "A bulleted headline with no image or box, not a card: the HeadlineItem layout."
+      },
+      {
+        "component": "7cd14abcb9243fd6",
+        "engineName": "NewsletterSignupItemSelect",
+        "verdict": "renamed",
+        "name": "NewsletterOption",
+        "note": "The button fills the option card's box: the unit is the NewsletterOption, already labelled; the generated name repeats the class."
+      }
+    ]
+  }
+}

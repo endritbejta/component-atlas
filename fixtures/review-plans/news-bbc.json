@@ -1,0 +1,96 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "news-bbc",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "news-bbc-section-title": {
+        "outcome": "changed",
+        "note": "Removed. The section titles (More to explore, Also in news, Most watched...) are plain h2 text with no box or background of their own; headings are typography by the convention. The rule above them belongs to the section, not the heading."
+      }
+    },
+    "edits": [
+      {
+        "op": "delete",
+        "component": "section-title",
+        "reason": "Unpainted h2 section headings are typography by the convention, as for the sidebar titles on dash-shadcn and docs-react."
+      },
+      {
+        "op": "extend",
+        "component": "footer-nav-link",
+        "source": {
+          "kind": "nodes",
+          "nodes": [853, 856, 859, 862, 865, 868, 871, 874, 877, 880, 883, 886, 889, 892, 895, 898]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "extend",
+        "component": "legal-link",
+        "source": {
+          "kind": "nodes",
+          "nodes": [924, 927, 930, 933, 936, 939, 942, 945, 948, 951, 954]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [851, 854, 857, 860, 863, 866, 869, 872, 875, 878, 881, 884, 887, 890, 893, 896],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [922, 925, 928, 931, 934, 937, 940, 943, 946, 949, 952],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      }
+    ]
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "adb3be0a64d450c1",
+        "engineName": "ContentLink",
+        "verdict": "accepted"
+      },
+      {
+        "component": "3992fff66c016ec6",
+        "engineName": "SectionLayout",
+        "verdict": "not-component",
+        "note": "Page sections holding a varying mix of HeroCard and StoryCards: page layout, not a reusable unit."
+      },
+      {
+        "component": "4124b52d591c9018",
+        "engineName": "AdUnit",
+        "verdict": "not-component",
+        "note": "Ad slots: left out everywhere."
+      },
+      {
+        "component": "8f3f8e849a158754",
+        "engineName": "IllinoisSection",
+        "verdict": "renamed",
+        "name": "RankedList",
+        "add": {
+          "category": "layout",
+          "synonyms": ["MostReadList", "MostWatched", "NumberedList"]
+        },
+        "note": "Real: the Most watched and Most read modules, a title over a numbered list of RankedStory items, the same module twice (as news-verge's ranked lists). The site's code name is not a component name a developer would accept."
+      },
+      {
+        "component": "e0f47631fafe52e4",
+        "engineName": "HeaderAnchor",
+        "verdict": "renamed",
+        "name": "Button",
+        "note": "The link wraps the Register / Sign In button with the same box: the unit is the Button, already labelled."
+      },
+      {
+        "component": "83e940944d477d67",
+        "engineName": "Navigation",
+        "verdict": "accepted"
+      }
+    ]
+  }
+}

@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import type { ReviewPageData } from '../../shared/protocol';
 import { isComplete, pageProgress } from '../../shared/review-queue';
 import { useReviewer } from '../hooks';
+import { humanReviewer, reviewedByLine, signedByPerson } from '../reviewer';
 import type { ReviewStep } from '../route';
 import { LabelStep } from './LabelStep';
 import { NameStep } from './NameStep';
@@ -37,6 +38,8 @@ export function PageReview({ data, step, order, onStep, onPage, onOverview }: Pa
   const [reviewer, setReviewer] = useReviewer();
   const [message, setMessage] = useState('');
   const reviewed = session.labels.status === 'reviewed';
+  // An AI pass can be signed over by a person without editing anything; a person's review is final.
+  const canSign = !signedByPerson(session.labels);
   const progress = pageProgress(data.items, session.labels, session.review);
   const slug = data.page.slug;
 
@@ -80,7 +83,7 @@ export function PageReview({ data, step, order, onStep, onPage, onOverview }: Pa
     const open =
       progress.items.total - progress.items.done + (progress.components.total - progress.components.done);
     if (open > 0 && !window.confirm(`${open} entries are still open. Mark ${slug} reviewed anyway?`)) return;
-    handle.dispatch({ type: 'markReviewed', reviewer: name });
+    handle.dispatch({ type: 'markReviewed', reviewer: humanReviewer(name) });
     setMessage(`${slug} is reviewed. Press V for the name verdicts.`);
   };
 
@@ -90,7 +93,7 @@ export function PageReview({ data, step, order, onStep, onPage, onOverview }: Pa
         <strong>{slug}</strong>
         {data.page.split && <span className="split">{data.page.split}</span>}
         <span className={`status ${session.labels.status}`} data-testid="status">
-          {reviewed ? `reviewed by ${session.labels.reviewedBy ?? ''}` : 'draft'}
+          {reviewed ? reviewedByLine(session.labels) : 'draft'}
         </span>
         <nav aria-label="Review step" className="steps">
           <button
@@ -138,7 +141,7 @@ export function PageReview({ data, step, order, onStep, onPage, onOverview }: Pa
           <button
             type="button"
             onClick={markReviewed}
-            disabled={reviewed}
+            disabled={!canSign}
             className={isComplete(progress.items) && isComplete(progress.components) ? 'primary' : undefined}
           >
             Mark reviewed <kbd>⇧R</kbd>

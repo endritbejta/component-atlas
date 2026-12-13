@@ -1,0 +1,58 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "shop-allbirds",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "shop-allbirds-swatches-switch": {
+        "outcome": "kept",
+        "note": "The swatch label and its wrapper div share one 24 × 24 box, so they are one box and the painted label is right. The Men/Women switch items and the Filter button are clickable controls a designer would name (a segmented control and a filter toggle); they stay."
+      },
+      "shop-allbirds-left-out": {
+        "outcome": "kept",
+        "note": "Agreed. The shipping modal and the chat bubble are single instances (optional by the convention), the cart drawer and mega menus are hidden, and the +N links are plain underlined text. The legal links are a row of their own in the bottom bar, apart from the footer columns, as NavLink and FooterLink are kept apart on news-hn."
+      }
+    },
+    "edits": [
+      {
+        "op": "extend",
+        "component": "footer-link",
+        "source": {
+          "kind": "nodes",
+          "nodes": [
+            1205, 1207, 1209, 1216, 1218, 1220, 1222, 1229, 1231, 1233, 1235, 1237, 1239, 1241, 1243, 1246,
+            1248
+          ]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [
+          1204, 1206, 1208, 1215, 1217, 1219, 1221, 1228, 1230, 1232, 1234, 1236, 1238, 1240, 1242, 1245, 1247
+        ],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      }
+    ]
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "e7e6ae3f23a283c7",
+        "engineName": "Button",
+        "verdict": "not-component",
+        "note": "An invisible link stretched over each product image (absolute, inset 0): a part of the ProductCard, drawn as nothing."
+      },
+      {
+        "component": "216022a32dd7b208",
+        "engineName": "Rating",
+        "verdict": "not-component",
+        "note": "The row holding a card's colour swatches, not a rating; the swatches inside are labelled."
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 import type { LabelledComponent, PageReview } from '@component-atlas/schema';
 import { isDone, type QueueEntry } from '../../shared/review-queue';
-import type { ReviewSession } from './review-session';
+import type { ReviewSession } from '../../shared/review-session';
 
 /**
  * Which labelled components a queue entry is about, as they are now: the

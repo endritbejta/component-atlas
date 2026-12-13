@@ -1,4 +1,4 @@
-import type { NameVerdict, NameVerdictKind } from '@component-atlas/schema';
+import { verdictReviewerKind, type NameVerdict, type NameVerdictKind } from '@component-atlas/schema';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type {
   HighNameCandidate,
@@ -12,7 +12,9 @@ import { addComponent, fetchNames } from '../api';
 import { Canvas, type Outline } from '../components/Canvas';
 import { Help } from '../components/Help';
 import { usePointer, useShortcuts } from '../hooks';
-import { uniqueId, withoutEmpty } from '../state/labels-reducer';
+import { humanReviewer } from '../reviewer';
+import { uniqueId, withoutEmpty } from '../../shared/labels-reducer';
+import { verdictFor } from '../../shared/verdicts';
 import { PromptDialog } from './dialogs';
 import type { PageNavigation } from './PageReview';
 import { ProgressBar } from './ProgressBar';
@@ -141,7 +143,14 @@ function NameVerdicts({
       }
       dispatch({
         type: 'verdict',
-        verdict: verdictFor(candidate, names.engineVersion, kind, rightName, reviewer.trim(), verdict),
+        verdict: verdictFor({
+          candidate,
+          engineVersion: names.engineVersion,
+          kind,
+          rightName,
+          reviewer: humanReviewer(reviewer),
+          previous: verdict,
+        }),
       });
       advance();
     },
@@ -172,7 +181,15 @@ function NameVerdicts({
         notes: `Name verdict on engine ${names.engineVersion} component ${candidate.id}.`,
       });
       const base =
-        verdict ?? verdictFor(candidate, names.engineVersion, 'accepted', null, reviewer.trim(), undefined);
+        verdict ??
+        verdictFor({
+          candidate,
+          engineVersion: names.engineVersion,
+          kind: 'accepted',
+          rightName: null,
+          reviewer: humanReviewer(reviewer),
+          previous: undefined,
+        });
       addBoxes(result.boxes);
       dispatch({ type: 'addFromVerdict', labels: result.labels, verdict: { ...base, addedAs: id } });
       advance();
@@ -443,24 +460,6 @@ function CandidateDetail(props: {
   );
 }
 
-function verdictFor(
-  candidate: HighNameCandidate,
-  engineVersion: string,
-  kind: NameVerdictKind,
-  rightName: string | null,
-  reviewer: string,
-  previous: NameVerdict | undefined,
-): NameVerdict {
-  return {
-    component: { id: candidate.id, engineVersion, name: candidate.name, instances: [...candidate.instances] },
-    verdict: kind,
-    name: kind === 'renamed' ? rightName : null,
-    // A component the reviewer already added stays added, unless they now say it is none.
-    addedAs: kind === 'not-component' ? null : (previous?.addedAs ?? null),
-    reviewedBy: reviewer,
-  };
-}
-
 /**
  * How a verdict applies to the candidate: the server's resolution for the
  * stored verdict; a verdict given in this session was given on this very
@@ -483,15 +482,17 @@ const isJudged = (candidate: HighNameCandidate, verdict: NameVerdict | undefined
 };
 
 function describeVerdict(verdict: NameVerdict): string {
-  const by = ` (${verdict.reviewedBy}, engine ${verdict.component.engineVersion})`;
+  const kind = verdictReviewerKind(verdict) === 'ai' ? ', AI review' : '';
+  const by = ` (${verdict.reviewedBy}${kind}, engine ${verdict.component.engineVersion})`;
+  const why = verdict.note ? `. ${verdict.note}` : '';
   const added = verdict.addedAs ? `; in the labels as ${verdict.addedAs}` : '';
   switch (verdict.verdict) {
     case 'accepted':
-      return `Real component, name accepted${added}${by}`;
+      return `Real component, name accepted${added}${by}${why}`;
     case 'renamed':
-      return `Real component, should be ${verdict.name ?? '?'}${added}${by}`;
+      return `Real component, should be ${verdict.name ?? '?'}${added}${by}${why}`;
     case 'not-component':
-      return `Not a component${by}`;
+      return `Not a component${by}${why}`;
   }
 }
 

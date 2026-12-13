@@ -1,0 +1,75 @@
+{
+  "reviewVersion": 1,
+  "draft": {
+    "labelsVersion": 1,
+    "snapshot": {
+      "sha256": "1f50d04ec04af8a237b945d7355b828de53af22da9f588d5af3d24e33fc13ae0",
+      "nodeCount": 779,
+      "extractorVersion": "0.1.0"
+    },
+    "status": "draft",
+    "reviewedBy": null,
+    "components": [
+      {
+        "id": "top-bar",
+        "name": "Header",
+        "synonyms": ["TopBar", "NavBar"],
+        "category": "layout",
+        "instances": [7],
+        "notes": "Draft: the orange table holding logo, links and login (node 7)"
+      },
+      {
+        "id": "header-nav-link",
+        "name": "NavLink",
+        "synonyms": ["HeaderLink", "NavItem"],
+        "category": "navigation",
+        "instances": [17, 18, 19, 20, 21, 22, 23, 26],
+        "notes": "Draft: a in span.pagetop, except the site name"
+      },
+      {
+        "id": "story-row",
+        "name": "StoryRow",
+        "synonyms": ["StoryItem", "ListItem", "NewsItem"],
+        "category": "list-item",
+        "instances": [32, 56, 80, 104, 128, 152, 176, 200, 224, 248, 272, 296, 320, 344, 368, 392, 416, 440, 464, 488, 512, 536, 560, 584, 608, 632, 656, 680, 704, 728],
+        "notes": "Draft: tr.athing: rank, vote arrow, title and site. The story has no single root; its meta line is the next row"
+      },
+      {
+        "id": "story-meta",
+        "name": "StoryMeta",
+        "synonyms": ["Subtext", "StoryMetaRow"],
+        "category": "list-item",
+        "instances": [45, 69, 93, 117, 141, 165, 189, 213, 237, 261, 285, 309, 333, 357, 381, 405, 429, 453, 477, 501, 525, 549, 573, 597, 621, 645, 669, 693, 717, 741],
+        "notes": "Draft: tr holding td.subtext (points, user, age, comments)"
+      },
+      {
+        "id": "vote-button",
+        "name": "VoteButton",
+        "synonyms": ["UpvoteButton", "VoteArrow"],
+        "category": "control",
+        "instances": [37, 61, 85, 109, 133, 157, 181, 205, 229, 253, 277, 301, 325, 349, 373, 397, 421, 445, 469, 493, 517, 541, 565, 589, 613, 637, 661, 685, 709, 733],
+        "notes": "Draft: a around div.votearrow"
+      },
+      {
+        "id": "footer-link",
+        "name": "FooterLink",
+        "synonyms": ["NavLink"],
+        "category": "navigation",
+        "instances": [767, 768, 769, 770, 771, 772, 773, 774],
+        "notes": "Draft: a in span.yclinks"
+      },
+      {
+        "id": "search-form",
+        "name": "SearchForm",
+        "synonyms": ["Search"],
+        "category": "form",
+        "instances": [777],
+        "notes": "Draft: the footer form"
+      }
+    ],
+    "notes": "Draft from the screenshot and DOM. A story is two table rows with no common root, so its title row and meta row are labelled as two components."
+  },
+  "draftSha256": "8688c49048591541df9f166b8621fe4e6405eebb6cec382c4734b63eebb49388",
+  "items": {},
+  "checked": ["footer-link", "header-nav-link", "search-form", "story-meta", "story-row", "top-bar", "vote-button"]
+}

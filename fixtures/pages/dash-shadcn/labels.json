@@ -5,8 +5,9 @@
     "nodeCount": 610,
     "extractorVersion": "0.1.0"
   },
-  "status": "draft",
-  "reviewedBy": null,
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI pass)",
+  "reviewerKind": "ai",
   "components": [
     {
       "id": "site-header",
@@ -63,14 +64,6 @@
       "category": "navigation",
       "instances": [81, 85, 89, 93, 97, 104, 108, 112, 116, 123, 127, 131],
       "notes": "Draft: li.group/menu-item in the sidebar groups (not the team header or the user)"
-    },
-    {
-      "id": "sidebar-group-label",
-      "name": "SidebarGroupLabel",
-      "synonyms": ["NavHeader"],
-      "category": "content",
-      "instances": [79, 102],
-      "notes": "Draft: \"Home\" and \"Documents\" group labels"
     },
     {
       "id": "stat-card",
@@ -161,5 +154,5 @@
       "notes": "Draft: footer"
     }
   ],
-  "notes": "Draft from the screenshot and DOM. Tailwind classes name nothing, so several components are pinned by node id; StatCard and ChartCard are compositions of one Card primitive and are labelled separately."
+  "notes": "Draft from the screenshot and DOM. Tailwind classes name nothing, so several components are pinned by node id; StatCard and ChartCard are compositions of one Card primitive and are labelled separately.\n\nAI review (Claude (AI pass)) changed the draft:\n- deleted sidebar-group-label: Home and Documents are unpainted sidebar section titles: headings are typography in the convention (the same call as dash-adminlte's nav headers and docs-react's sidebar titles)."
 }

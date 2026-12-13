@@ -7,6 +7,7 @@ import { ComponentList } from './components/ComponentList';
 import { Help } from './components/Help';
 import { Inspector } from './components/Inspector';
 import { usePointer, useReviewer, useShortcuts } from './hooks';
+import { humanReviewer, reviewedByLine } from './reviewer';
 import { GESTURES, SHORTCUTS, commandFor, type Command } from './shortcuts';
 import { selectInArea } from './state/geometry';
 import {
@@ -17,7 +18,7 @@ import {
   uniqueId,
   withoutEmpty,
   type LabelsAction,
-} from './state/labels-reducer';
+} from '../shared/labels-reducer';
 import { historyOf, undoable } from './state/undoable';
 
 const labelsHistory = undoable(labelsReducer);
@@ -149,8 +150,8 @@ export function Editor({ data, onDirtyChange }: EditorProps) {
       reviewerInput.current?.focus();
       return;
     }
-    const next = labelsReducer(labels, { type: 'markReviewed', reviewer: name });
-    dispatch({ type: 'markReviewed', reviewer: name });
+    const next = labelsReducer(labels, { type: 'markReviewed', reviewer: humanReviewer(name) });
+    dispatch({ type: 'markReviewed', reviewer: humanReviewer(name) });
     void save(next);
   }, [reviewer, labels, save, dispatch]);
 
@@ -282,7 +283,7 @@ export function Editor({ data, onDirtyChange }: EditorProps) {
     <div className="editor">
       <div className="toolbar">
         <span className={`status ${labels.status}`} data-testid="status">
-          {labels.status === 'reviewed' ? `reviewed by ${labels.reviewedBy ?? ''}` : 'draft'}
+          {labels.status === 'reviewed' ? reviewedByLine(labels) : 'draft'}
         </span>
         <span>
           {labels.components.length} components · {instanceCount} instances

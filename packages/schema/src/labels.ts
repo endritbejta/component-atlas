@@ -40,8 +40,16 @@ export const COMPONENT_CATEGORIES = [
   'other',
 ] as const;
 
-/** `draft` until a person has checked every component in the labelling tool. */
+/** `draft` until a reviewer has checked every component in the labelling tool. */
 export const LABEL_STATUSES = ['draft', 'reviewed'] as const;
+
+/**
+ * Who reviewed a page or gave a name verdict: a person, or an AI pass. An AI
+ * reviewer has seen how the engine behaves, so its review is not the
+ * independent check plan §10 asks for; the eval reports the two apart, and a
+ * later human review replaces an AI one rather than mixing with it.
+ */
+export const REVIEWER_KINDS = ['human', 'ai'] as const;
 
 const nodeId = z.number().int().nonnegative();
 /** Lower-case kebab-case, unique within the page: `product-card`. */
@@ -76,6 +84,11 @@ export const pageLabelsSchema = z
     status: z.enum(LABEL_STATUSES),
     /** Who confirmed the labels; null while they are a draft. */
     reviewedBy: z.string().trim().min(1).nullable(),
+    /**
+     * Set with `reviewedBy` since task 21. Absent on a reviewed page means
+     * `human`: every review before the field existed was a person's.
+     */
+    reviewerKind: z.enum(REVIEWER_KINDS).optional(),
     components: z.array(labelledComponentSchema),
     notes: z.string(),
   })
@@ -85,6 +98,13 @@ export const pageLabelsSchema = z
         code: 'custom',
         path: ['reviewedBy'],
         message: 'reviewedBy is set exactly when status is reviewed',
+      });
+    }
+    if (labels.status === 'draft' && labels.reviewerKind !== undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['reviewerKind'],
+        message: 'a draft has no reviewer kind',
       });
     }
     const ids = new Set<string>();
@@ -167,9 +187,14 @@ export const evalCorpusSchema = z
 
 export type ComponentCategory = (typeof COMPONENT_CATEGORIES)[number];
 export type LabelStatus = (typeof LABEL_STATUSES)[number];
+export type ReviewerKind = (typeof REVIEWER_KINDS)[number];
 export type LabelledComponent = z.infer<typeof labelledComponentSchema>;
 export type LabelledSnapshot = z.infer<typeof labelledSnapshotSchema>;
 export type PageLabels = z.infer<typeof pageLabelsSchema>;
 export type EvalSplit = (typeof EVAL_SPLITS)[number];
 export type EvalCorpus = z.infer<typeof evalCorpusSchema>;
 export type EvalCorpusPage = EvalCorpus['pages'][number];
+
+/** Who reviewed the page; null for a draft. Files from before `reviewerKind` were reviewed by people. */
+export const reviewerKindOf = (labels: PageLabels): ReviewerKind | null =>
+  labels.status === 'reviewed' ? (labels.reviewerKind ?? 'human') : null;

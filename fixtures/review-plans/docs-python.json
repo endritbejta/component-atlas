@@ -1,0 +1,56 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "docs-python",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "docs-python-tables": {
+        "outcome": "kept",
+        "note": "Right as labelled and as the convention says: the index table is one tall layout row with no repeated rows to label, its header row joins the ApiEntry table's header row, and the ApiEntry table's seven body rows are TableRows."
+      },
+      "docs-python-sidebar-name": {
+        "outcome": "changed",
+        "note": "SideNav added: a developer would accept it for a sidebar of links. MainNav is not accepted: this sidebar holds previous/next topic and page links, not the site's main navigation."
+      }
+    },
+    "edits": [
+      {
+        "op": "synonyms",
+        "component": "sidebar",
+        "synonyms": ["SideNav"],
+        "reason": "SideNav names the same thing; MainNav would misdescribe a sidebar of previous/next and page links."
+      }
+    ]
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "b4cb7ff65e715b92",
+        "engineName": "Internal",
+        "verdict": "not-component",
+        "note": "Inline code links in the built-in index: inline links and inline code are typography."
+      },
+      {
+        "component": "66d6880c0020e661",
+        "engineName": "Badge",
+        "verdict": "not-component",
+        "note": "Inline code literals in admonition text: typography by the convention."
+      },
+      {
+        "component": "24d09c0fa9276733",
+        "engineName": "LargeBlock",
+        "verdict": "not-component",
+        "note": "Columns of the built-in index, a table drawn for layout: layout cells, not reusable units."
+      },
+      {
+        "component": "40e6873b7d349e7b",
+        "engineName": "Table",
+        "verdict": "accepted"
+      }
+    ]
+  }
+}

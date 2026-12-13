@@ -1,0 +1,47 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "297ad42042d06797",
+        "engineVersion": "0.8.0",
+        "name": "Navigation",
+        "instances": [474]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "A row wrapper around the callout's PillLinks; the pills are the components, the row has no design of its own."
+    },
+    {
+      "component": {
+        "id": "8509f2aaff6d0e65",
+        "engineVersion": "0.8.0",
+        "name": "Block",
+        "instances": [483, 500, 513, 520]
+      },
+      "verdict": "renamed",
+      "name": "FooterColumn",
+      "addedAs": "footer-column",
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real: the footer's link columns (title and link list), a unit a designer names and that repeats four times; the convention's reusable-unit rule makes it a component, as on saas-stripe and shop-gymshark."
+    },
+    {
+      "component": {
+        "id": "9958f1fd7f35d2db",
+        "engineVersion": "0.8.0",
+        "name": "NavBadge",
+        "instances": [21, 22]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The ⌘ K key hints are glyphs inside the search button, like inline code: typography and a part of the button."
+    }
+  ]
+}

@@ -12,6 +12,7 @@ export default defineConfig({
       // The label tool's code shared by its server and app, and the server itself.
       'tools/label/shared/**/*.test.ts',
       'tools/label/server/**/*.test.ts',
+      'tools/label/review-pass/**/*.test.ts',
     ],
   },
 });

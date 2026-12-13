@@ -1,0 +1,128 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "news-npr",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "news-npr-link-node": {
+        "outcome": "kept",
+        "note": "In the snapshot each li and its link or article share one box exactly (a.more-button 66 × 49, the spike articles 484 × 30 and 314 × 51), so they are one box; the inner element carries the paint (the pill's fill, the spike's top rule) and stays labelled."
+      },
+      "news-npr-promo-card": {
+        "outcome": "kept",
+        "note": "Kept split by layout, as the user decided in task 21: layouts a designer asks for by different names are different components even when the site draws them with one class and modifiers. FeaturedPromoCard (presentation-media-focused, large image) and PromoCard (image beside, above or none) are two such layouts; the text-only cards differ from the image ones only by the optional image, a variant."
+      },
+      "news-npr-audio-controls": {
+        "outcome": "kept",
+        "note": "Button level is right: the listen pill, the add-to-playlist button and each audio tool are buttons, and buttons are components wherever they repeat; the audio module around them is part of the card."
+      },
+      "news-npr-cookie-banner": {
+        "outcome": "kept",
+        "note": "Kept out: it is a single instance, which the convention makes optional, and it is a third-party overlay rather than part of NPR's own UI."
+      },
+      "news-npr-playlist-name": {
+        "outcome": "kept",
+        "note": "Not accepted. The button adds the story to the playlist; PlaylistButton would equally describe the header's My Playlist button, which opens it. AddToPlaylistButton and QueueButton say what it does."
+      },
+      "news-npr-left-out": {
+        "outcome": "kept",
+        "note": "Agreed: sponsor messages are ad slots, the station finder is a single instance, and the section title bars are headings, which are typography."
+      }
+    },
+    "edits": [
+      {
+        "op": "extend",
+        "component": "utility-link",
+        "source": {
+          "kind": "nodes",
+          "nodes": [60]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "extend",
+        "component": "nav-item",
+        "source": {
+          "kind": "nodes",
+          "nodes": [82, 86, 90, 94, 98]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "extend",
+        "component": "footer-link",
+        "source": {
+          "kind": "nodes",
+          "nodes": [
+            2604, 2606, 2608, 2610, 2612, 2617, 2619, 2621, 2623, 2625, 2627, 2629, 2631, 2636, 2638, 2640,
+            2642, 2644, 2646, 2651, 2653, 2655, 2657, 2659
+          ]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [58],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [80, 84, 88, 92, 96],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [
+          2603, 2605, 2607, 2609, 2611, 2616, 2618, 2620, 2622, 2624, 2626, 2628, 2630, 2635, 2637, 2639,
+          2641, 2643, 2645, 2650, 2652, 2654, 2656, 2658
+        ],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      }
+    ]
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "12a3b6510dac9040",
+        "engineName": "ArticleCard",
+        "verdict": "accepted"
+      },
+      {
+        "component": "49baf448d5a13dee",
+        "engineName": "IconButton",
+        "verdict": "accepted"
+      },
+      {
+        "component": "75194b422151a39f",
+        "engineName": "MenuItem",
+        "verdict": "accepted"
+      },
+      {
+        "component": "5cbd42d99ee6cc91",
+        "engineName": "AdvertisementSidebar",
+        "verdict": "not-component",
+        "note": "Sponsor message ad slots: left out everywhere."
+      },
+      {
+        "component": "44b9404c9b92e5c6",
+        "engineName": "Rating",
+        "verdict": "renamed",
+        "name": "CarouselDots",
+        "add": {
+          "category": "indicator",
+          "synonyms": ["PaginationDots", "DotIndicator", "PageIndicator"]
+        },
+        "note": "Real but not a rating: the dot pager of each area carousel (which slide is showing), a painted indicator that repeats three times."
+      },
+      {
+        "component": "e35bd03db75e401f",
+        "engineName": "CookieBanner",
+        "verdict": "accepted"
+      }
+    ]
+  }
+}

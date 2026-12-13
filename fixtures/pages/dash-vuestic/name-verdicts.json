@@ -1,0 +1,47 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "53cfd73fd5413298",
+        "engineVersion": "0.8.0",
+        "name": "Navigation",
+        "instances": [117]
+      },
+      "verdict": "renamed",
+      "name": "Breadcrumb",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The nav holds the page's breadcrumb trail (Dashboard / ...); Navigation is too generic for it."
+    },
+    {
+      "component": {
+        "id": "92641b13d8cb3a02",
+        "engineVersion": "0.8.0",
+        "name": "DataTableTableTh",
+        "instances": [306, 309, 312]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Header cells are parts of the TableHeaderRow, which is labelled."
+    },
+    {
+      "component": {
+        "id": "a8b82bf4fd41fbe5",
+        "engineVersion": "0.8.0",
+        "name": "CardTitle",
+        "instances": [164, 182, 241, 247, 337]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "A card's title is a heading inside the card: typography and a part of the card."
+    }
+  ]
+}

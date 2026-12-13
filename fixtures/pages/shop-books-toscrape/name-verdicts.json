@@ -1,0 +1,18 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "02c78a112ec30f03",
+        "engineVersion": "0.8.0",
+        "name": "Sidebar",
+        "instances": [15]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    }
+  ]
+}

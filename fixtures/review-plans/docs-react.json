@@ -1,0 +1,56 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "docs-react",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "docs-react-sidebar-sandpack": {
+        "outcome": "kept",
+        "note": "The link is right here: an expanded sidebar li also holds its sub-list, so the a is the row's box. A static code block and a live playground (file tab, toolbar, editor, preview, Show more) are two components a designer names apart."
+      }
+    },
+    "edits": []
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "555ecdede3ba4051",
+        "engineName": "FontDisplay",
+        "verdict": "not-component",
+        "note": "Section headings (h2) of the article: typography."
+      },
+      {
+        "component": "a095cb8b1e428742",
+        "engineName": "NavLink",
+        "verdict": "accepted"
+      },
+      {
+        "component": "2d0bd5e07998f7ba",
+        "engineName": "Input",
+        "verdict": "not-component",
+        "note": "The code editor pane of each Sandpack, always one per Sandpack and never apart from it: a part of the Sandpack component."
+      },
+      {
+        "component": "6fea614113bbcc4c",
+        "engineName": "DownloadButton",
+        "verdict": "accepted"
+      },
+      {
+        "component": "0012d015083df552",
+        "engineName": "Badge",
+        "verdict": "not-component",
+        "note": "Inline code in prose and in a diagram caption: typography."
+      },
+      {
+        "component": "a0dd495ac11f2a33",
+        "engineName": "NavBadge",
+        "verdict": "not-component",
+        "note": "The ⌘ K key hints are glyphs inside the search button: a part of it, like inline code."
+      }
+    ]
+  }
+}

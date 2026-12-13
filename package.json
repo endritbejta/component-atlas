@@ -17,6 +17,7 @@
     "capture": "tsx tools/capture/src/cli.ts",
     "atlas": "tsx tools/atlas/src/cli.ts",
     "label": "tsx tools/label/server/main.ts",
+    "label:apply": "tsx tools/label/review-pass/main.ts",
     "bench": "pnpm build && tsx apps/extension/e2e/bench/cli.ts",
     "zip": "pnpm --filter @component-atlas/extension zip",
     "store:screenshots": "pnpm build && tsx apps/extension/e2e/store/screenshots.ts",

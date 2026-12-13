@@ -170,27 +170,28 @@ pnpm install
 pnpm --filter @component-atlas/extension exec playwright install chromium
 ```
 
-| Command                                                | What it does                                                                                       |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| `pnpm build`                                           | Builds the extension into `apps/extension/.output/chrome-mv3`                                      |
-| `pnpm typecheck`                                       | `tsc` for every package                                                                            |
-| `pnpm lint`                                            | ESLint (typescript-eslint `strictTypeChecked`) + Prettier check                                    |
-| `pnpm format`                                          | Prettier write                                                                                     |
-| `pnpm test`                                            | Vitest unit tests, then the Playwright smoke tests (run `pnpm build` first)                        |
-| `pnpm --filter @component-atlas/extension dev`         | WXT dev mode with live reload                                                                      |
-| `pnpm capture …`                                       | Captures fixture pages; see [Fixture corpus](#fixture-corpus)                                      |
-| `pnpm atlas …`                                         | Engine reports over fixtures; see [Detection](#detection-engine-v2)                                |
-| `pnpm atlas eval`                                      | Detection metrics against labels; see [Evaluation](#evaluation)                                    |
-| `pnpm label`                                           | Label review and editing at http://127.0.0.1:5178/; see [Evaluation](#evaluation)                  |
-| `pnpm atlas review-items [--write]`                    | Checks the label review's items and the guide rendered from them                                   |
-| `pnpm atlas select` / `add-component` / `check-labels` | Selector → node ids; validated label edits; label file checks; see [Evaluation](#evaluation)       |
-| `pnpm atlas schema [--write]`                          | Checks (rewrites) the export's published JSON Schema; see [Export](#export)                        |
-| `pnpm bench`                                           | Scan benchmark against the plan's budgets; see [Performance](#performance)                         |
-| `pnpm test:page-errors`                                | Page errors with and without the extension on the 20 corpus pages                                  |
-| `pnpm test:alignment`                                  | Overlay alignment on the 20 corpus pages                                                           |
-| `pnpm zip`                                             | Builds the store package and checks its manifest and icons; see [Store](#store-package-and-gate-1) |
-| `pnpm icons`                                           | Renders the toolbar and store icons from `apps/extension/assets/icon.svg`                          |
-| `pnpm store:screenshots`                               | Builds, then writes the 1280×800 store screenshots; see [Store](#store-package-and-gate-1)         |
+| Command                                                | What it does                                                                                            |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `pnpm build`                                           | Builds the extension into `apps/extension/.output/chrome-mv3`                                           |
+| `pnpm typecheck`                                       | `tsc` for every package                                                                                 |
+| `pnpm lint`                                            | ESLint (typescript-eslint `strictTypeChecked`) + Prettier check                                         |
+| `pnpm format`                                          | Prettier write                                                                                          |
+| `pnpm test`                                            | Vitest unit tests, then the Playwright smoke tests (run `pnpm build` first)                             |
+| `pnpm --filter @component-atlas/extension dev`         | WXT dev mode with live reload                                                                           |
+| `pnpm capture …`                                       | Captures fixture pages; see [Fixture corpus](#fixture-corpus)                                           |
+| `pnpm atlas …`                                         | Engine reports over fixtures; see [Detection](#detection-engine-v2)                                     |
+| `pnpm atlas eval`                                      | Detection metrics against labels; see [Evaluation](#evaluation)                                         |
+| `pnpm label`                                           | Label review and editing at http://127.0.0.1:5178/; see [Evaluation](#evaluation)                       |
+| `pnpm atlas review-items [--write]`                    | Checks the label review's items and the guide rendered from them                                        |
+| `pnpm label:apply labels\|names <plan.json>...`        | Applies review plans through a running `pnpm label` server (the AI pass); see [Evaluation](#evaluation) |
+| `pnpm atlas select` / `add-component` / `check-labels` | Selector → node ids; validated label edits; label file checks; see [Evaluation](#evaluation)            |
+| `pnpm atlas schema [--write]`                          | Checks (rewrites) the export's published JSON Schema; see [Export](#export)                             |
+| `pnpm bench`                                           | Scan benchmark against the plan's budgets; see [Performance](#performance)                              |
+| `pnpm test:page-errors`                                | Page errors with and without the extension on the 20 corpus pages                                       |
+| `pnpm test:alignment`                                  | Overlay alignment on the 20 corpus pages                                                                |
+| `pnpm zip`                                             | Builds the store package and checks its manifest and icons; see [Store](#store-package-and-gate-1)      |
+| `pnpm icons`                                           | Renders the toolbar and store icons from `apps/extension/assets/icon.svg`                               |
+| `pnpm store:screenshots`                               | Builds, then writes the 1280×800 store screenshots; see [Store](#store-package-and-gate-1)              |
 
 Done means `pnpm install`, `pnpm build`, `pnpm typecheck`, `pnpm lint` and `pnpm test` all pass.
 
@@ -929,12 +930,16 @@ shows how every class name in the corpus is normalised: the tuning loop for the 
 
 Ground truth is in `fixtures/pages/<slug>/labels.json` (schema: `packages/schema/src/labels.ts`):
 named components, each a list of snapshot node indices, plus `status` (`draft` or `reviewed`),
-`reviewedBy`, and the sha256 of the snapshot the labels were made on. Nodes no component lists are
+`reviewedBy`, `reviewerKind` (`human` or `ai` on a reviewed page; absent means human), and the
+sha256 of the snapshot the labels were made on. Nodes no component lists are
 "not a component". [`docs/labelling.md`](docs/labelling.md) has the labelling rules and the review
 workflow, and [`docs/label-review-guide.md`](docs/label-review-guide.md) the review itself.
 `fixtures/eval-corpus.json` lists the evaluated pages (all 20 corpus pages, four each of shop, SaaS,
-docs, news and dashboard, plus four fresh held-out pages, all still drafts) and marks the held-out
-ones.
+docs, news and dashboard, plus four fresh held-out pages) and marks the held-out ones. All 24
+pages carry an **AI review, not a person's**: task 21 reviewed every page and gave every unmatched
+High name a verdict as "Claude (AI pass)" (`reviewerKind: "ai"`), at the user's request;
+[`docs/ai-review-pass.md`](docs/ai-review-pass.md) reports what it changed and why, and the
+before and after eval. No page has a human review yet.
 
 ```bash
 pnpm atlas select <fixture-dir> '<css selector>'
@@ -979,6 +984,19 @@ pnpm atlas review-items [--write]
 that matches, and that the guide's list is rendered from the file; `--write` re-renders it.
 
 ```bash
+pnpm label:apply labels|names <plan.json>... [--server http://127.0.0.1:5178/]
+```
+
+`label:apply` is the scripted review the AI pass used: it applies review plans
+(`fixtures/review-plans/<slug>.json`, schema in `tools/label/review-pass/plan.ts`) through a
+running `pnpm label` server's own routes, so every change passes the app's validation. `labels`
+decides each review item, applies the plan's edits with their reasons (written into the page
+notes), confirms every component and marks the page reviewed with the plan's reviewer and kind;
+`names` gives the verdicts on the unmatched High components. It refuses a page already reviewed,
+an item left open and an edit that changes nothing. In the app, a person signs over an AI review
+with ⇧R (`docs/label-review-guide.md`, "Re-reviewing an AI pass").
+
+```bash
 pnpm atlas eval [--page <slug> | --split tuning|held-out|fresh-held-out] [--set <setting>=<value>]... [--update-baseline]
 ```
 
@@ -993,8 +1011,10 @@ union of labelled and predicted nodes; a node missing on one side is a singleton
 - **Worst errors per page:** splits (a labelled component spread over predicted ones or not
   predicted), merges (a predicted component mixing labelled ones) and noise (a predicted
   component nobody labelled).
-- **Averages:** micro (all items pooled) and macro (mean of pages), for all pages, reviewed and
-  draft labels, and the tuning, held-out and fresh held-out sets, with the accepted-name rate micro (`names µ`,
+- **Averages:** micro (all items pooled) and macro (mean of pages), for all pages, reviewed labels
+  (human), reviewed labels (AI pass), draft labels, and the tuning, held-out and fresh held-out
+  sets (an AI review is never pooled with a person's; the per-page `labels` column says
+  `AI review`), with the accepted-name rate micro (`names µ`,
   every matched component pooled) and macro (`names M`, the mean of the pages' rates).
 - **High confidence:** for the same groups, how many components the engine scored High, the
   share of them matched to a labelled component (plan §6.8 asks ≥ 90%), and the share named as
@@ -1004,12 +1024,13 @@ union of labelled and predicted nodes; a node missing on one side is a singleton
   page a matched High component is judged by its label's names and an unmatched one by its verdict
   in `name-verdicts.json`; the rest, every High component of a draft page included, is counted as
   unreviewed rather than failed, and stale verdicts (the engine changed the component) are counted
-  apart. Every group shows its reviewed and unreviewed counts; `reviewed labels` is the reviewed-only
-  group.
+  apart. Every group shows its reviewed and unreviewed counts; `reviewed labels (human)` and
+  `reviewed labels (AI pass)` are the reviewed-only groups.
 - **Review effect** (for reviewed pages with a `review.json`): each page's P, R, F1 and name rate
   against its frozen draft beside the reviewed labels, and what the review changed.
 
-With no reviewed page and no verdict the report is exactly the draft-only report.
+With no reviewed page and no verdict the report is the draft-only report (its human and AI rows
+empty).
 
 `--set` overrides one engine setting (any `EngineSettings` field) for a sweep, for example
 `--set minConfidence=0.7 --set mergeThreshold=0.8`; the report then starts by naming the overrides,

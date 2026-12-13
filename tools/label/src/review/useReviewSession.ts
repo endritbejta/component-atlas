@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import type { NodeBox, ReviewPageData, ReviewSaveBody } from '../../shared/protocol';
 import { saveReview } from '../api';
-import { withoutEmpty } from '../state/labels-reducer';
-import { reviewReducer, type ReviewAction, type ReviewSession } from '../state/review-session';
+import { withoutEmpty } from '../../shared/labels-reducer';
+import { reviewReducer, type ReviewAction, type ReviewSession } from '../../shared/review-session';
 import { historyOf, undoable } from '../state/undoable';
 
 /** Quiet time after an edit before it is saved: a burst of keys is one write. */

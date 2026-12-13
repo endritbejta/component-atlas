@@ -4,6 +4,7 @@ import {
   readLabels,
   readNameVerdicts,
   readPageReview,
+  writeLabels,
 } from '@component-atlas/atlas';
 import type { ReviewItemsFile } from '@component-atlas/schema';
 import { expect, test, type Page } from '@playwright/test';
@@ -17,7 +18,8 @@ import { startLabelServer, type LabelServer } from '../server/server';
  * scratch items file: the committed labels and items are never touched. It
  * works one page through by keyboard (an item, a rename, undo, a split, a
  * merge, mark reviewed) and then its name verdicts, checking the files on
- * disk at each step.
+ * disk at each step. Each page starts as its draft: a committed page that is
+ * reviewed (task 21's AI pass) gives the draft its review froze.
  */
 const SLUG = 'shop-books-toscrape';
 const PAGES = [SLUG, 'news-hn'] as const;
@@ -51,6 +53,8 @@ test.beforeEach(async () => {
     for (const file of FIXTURE_FILES) {
       await fs.copyFile(path.join(DEFAULT_PAGES_DIR, slug, file), path.join(pagesDir, slug, file));
     }
+    const review = await readPageReview(path.join(DEFAULT_PAGES_DIR, slug));
+    if (review !== null) await writeLabels(path.join(pagesDir, slug), review.draft);
   }
   const reviewItemsFile = path.join(root, 'review-items.json');
   await fs.writeFile(reviewItemsFile, JSON.stringify(ITEMS));
@@ -188,6 +192,32 @@ test('reviews a page by keyboard, then gives its name verdicts', async ({ page }
   // Back in the overview, the page shows as done or with names left, never as a draft.
   await page.keyboard.press('g');
   await expect(page.getByRole('table', { name: 'Pages to review' })).toContainText(/done|names/);
+});
+
+test('a person signs over an AI review, which then reads as theirs', async ({ page }) => {
+  const draft = await labelsOnDisk();
+  if (draft === undefined) throw new Error('no labels');
+  await writeLabels(dir(), {
+    ...draft,
+    status: 'reviewed',
+    reviewedBy: 'Claude (AI pass)',
+    reviewerKind: 'ai',
+  });
+  await openPage(page);
+  await expect(page.getByTestId('status')).toHaveText('reviewed by Claude (AI pass) (AI review)');
+
+  await page.getByLabel('Reviewer').fill('E2E Reviewer');
+  await page.keyboard.press('Escape');
+  page.once('dialog', (dialog) => void dialog.accept());
+  const markReviewed = page.getByRole('button', { name: /Mark reviewed/ });
+  await expect(markReviewed).toBeEnabled();
+  await markReviewed.click();
+  await expect(page.getByTestId('status')).toHaveText('reviewed by E2E Reviewer');
+  await saved(page);
+  const signed = await labelsOnDisk();
+  expect(signed).toMatchObject({ status: 'reviewed', reviewedBy: 'E2E Reviewer' });
+  expect(signed?.reviewerKind).toBe('human');
+  await expect(markReviewed).toBeDisabled();
 });
 
 test('refuses verdicts while the labels are a draft', async ({ page }) => {

@@ -8,7 +8,7 @@ import { Help } from '../components/Help';
 import { Inspector } from '../components/Inspector';
 import { usePointer, useShortcuts } from '../hooks';
 import { selectInArea } from '../state/geometry';
-import { componentOf, nextCategory, renamedId, uniqueId, withoutEmpty } from '../state/labels-reducer';
+import { componentOf, nextCategory, renamedId, uniqueId, withoutEmpty } from '../../shared/labels-reducer';
 import { entryComponents, entryNodes, nextOpen } from '../state/review-view';
 import { AddDialog, MergeDialog, PromptDialog, type NewComponent } from './dialogs';
 import { EntryDetail, type FocusRequests } from './EntryDetail';

@@ -5,8 +5,9 @@
     "nodeCount": 1974,
     "extractorVersion": "0.1.0"
   },
-  "status": "draft",
-  "reviewedBy": null,
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI pass)",
+  "reviewerKind": "ai",
   "components": [
     {
       "id": "site-header",
@@ -117,8 +118,8 @@
       "name": "FooterLink",
       "synonyms": ["NavLink"],
       "category": "navigation",
-      "instances": [1876, 1878, 1880, 1882, 1884, 1886, 1891, 1893, 1895, 1897, 1899, 1901, 1903, 1905, 1907, 1912, 1914, 1916, 1918, 1920, 1922, 1924, 1929, 1931, 1933, 1936, 1938, 1940, 1942, 1944, 1949, 1951, 1953, 1955, 1957],
-      "notes": "Draft: li.Jmh1Wq_sectionItem"
+      "instances": [1877, 1879, 1881, 1883, 1885, 1887, 1892, 1894, 1896, 1898, 1900, 1902, 1904, 1906, 1908, 1913, 1915, 1917, 1919, 1921, 1923, 1925, 1930, 1932, 1934, 1937, 1939, 1941, 1943, 1945, 1950, 1952, 1954, 1956, 1958],
+      "notes": "Draft: li.Jmh1Wq_sectionItem Added: nodes 1877, 1879, 1881, 1883, 1885, 1887, 1892, 1894, 1896, 1898, 1900, 1902, 1904, 1906, 1908, 1913, 1915, 1917, 1919, 1921, 1923, 1925, 1930, 1932, 1934, 1937, 1939, 1941, 1943, 1945, 1950, 1952, 1954, 1956, 1958. AI review (Claude (AI pass)): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
     },
     {
       "id": "label-chip",
@@ -141,9 +142,17 @@
       "name": "IconButton",
       "synonyms": ["ToolbarButton", "ActionButton"],
       "category": "control",
-      "instances": [134, 136, 142, 144, 148, 150, 152, 451, 453, 508, 510, 584, 586, 645, 647, 770, 772, 774, 777, 779, 782],
-      "notes": "Draft: button._1uFtza_buttonBase, button._1uFtza_navButton, button._1uFtza_pillButton, button.qM9FAa_iconButton, button.qM9FAa_headerButton. Task 17: icon buttons of the drawn app: issue header, previous/next, round pill actions, the chat toolbar and the board column + and ⋯ (size and outline are variants)"
+      "instances": [75, 77, 134, 136, 142, 144, 148, 150, 152, 155, 158, 313, 316, 319, 451, 453, 508, 510, 584, 586, 645, 647, 768, 770, 772, 774, 777, 779, 782, 785, 788],
+      "notes": "Draft: button._1uFtza_buttonBase, button._1uFtza_navButton, button._1uFtza_pillButton, button.qM9FAa_iconButton, button.qM9FAa_headerButton. Task 17: icon buttons of the drawn app: issue header, previous/next, round pill actions, the chat toolbar and the board column + and ⋯ (size and outline are variants) Added: nodes 75, 77, 155, 158, 768, 785, 788, 313, 316, 319. AI review (Claude (AI pass)): Icon-only buttons of the drawn app the draft missed: the hero sidebar's search and new-issue buttons, the issue header's split pair, the hero chat composer's expand, attach and send buttons (drawn as spans), and the thread composer's attach, send and send-options buttons."
+    },
+    {
+      "id": "footer-column",
+      "name": "FooterColumn",
+      "synonyms": ["FooterLinkGroup", "LinkGroup", "FooterSection"],
+      "category": "navigation",
+      "instances": [1873, 1888, 1909, 1926, 1946],
+      "notes": "Review: nodes 1873, 1888, 1909, 1926, 1946. AI review (Claude (AI pass)): name verdict on engine 0.8.0 component 5092612abb0c91ba. Real: the footer's link columns (title and links), repeated five times; Section is too generic. Added under the convention's reusable-unit rule, as on saas-stripe and shop-gymshark."
     }
   ],
-  "notes": "Draft from the screenshot and DOM. The product mock-ups (issue view, chat, roadmap, diff) are rendered UI; only their clearly repeated units (issue cards, app sidebar items) are labelled, and the reviewer should decide whether more of the mock-ups count."
+  "notes": "Draft from the screenshot and DOM. The product mock-ups (issue view, chat, roadmap, diff) are rendered UI; only their clearly repeated units (issue cards, app sidebar items) are labelled, and the reviewer should decide whether more of the mock-ups count.\n\nAI review (Claude (AI pass)) changed the draft:\n- added instances to icon-button (nodes 75, 77, 155, 158, 768, 785, 788, 313, 316, 319): Icon-only buttons of the drawn app the draft missed: the hero sidebar's search and new-issue buttons, the issue header's split pair, the hero chat composer's expand, attach and send buttons (drawn as spans), and the thread composer's attach, send and send-options buttons.\n- added instances to footer-link (nodes 1877, 1879, 1881, 1883, 1885, 1887, 1892, 1894, 1896, 1898, 1900, 1902, 1904, 1906, 1908, 1913, 1915, 1917, 1919, 1921, 1923, 1925, 1930, 1932, 1934, 1937, 1939, 1941, 1943, 1945, 1950, 1952, 1954, 1956, 1958): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- took nodes 1876, 1878, 1880, 1882, 1884, 1886, 1891, 1893, 1895, 1897, 1899, 1901, 1903, 1905, 1907, 1912, 1914, 1916, 1918, 1920, 1922, 1924, 1929, 1931, 1933, 1936, 1938, 1940, 1942, 1944, 1949, 1951, 1953, 1955, 1957 out of the labels: Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
 }

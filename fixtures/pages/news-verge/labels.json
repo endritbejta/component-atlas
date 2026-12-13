@@ -5,8 +5,9 @@
     "nodeCount": 3098,
     "extractorVersion": "0.3.0"
   },
-  "status": "draft",
-  "reviewedBy": null,
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI pass)",
+  "reviewerKind": "ai",
   "components": [
     {
       "id": "header",
@@ -29,8 +30,8 @@
       "name": "NavItem",
       "synonyms": ["NavLink", "MenuItem"],
       "category": "navigation",
-      "instances": [24, 27, 30, 33, 36, 39],
-      "notes": "Draft: li of nav[aria-label=\"Top Navigation\"]: Tech, Reviews, Science, Entertainment, AI, Policy"
+      "instances": [25, 28, 31, 34, 37, 40],
+      "notes": "Draft: li of nav[aria-label=\"Top Navigation\"]: Tech, Reviews, Science, Entertainment, AI, Policy Added: nodes 25, 28, 31, 34, 37, 40. AI review (Claude (AI pass)): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
     },
     {
       "id": "icon-button",
@@ -137,14 +138,6 @@
       "notes": "Draft: Latest / Following above the river"
     },
     {
-      "id": "comment-count",
-      "name": "CommentCount",
-      "synonyms": ["CommentsLink", "CommentBadge"],
-      "category": "indicator",
-      "instances": [338, 361, 382, 403, 424, 457, 484, 507, 530, 565, 589, 612, 635, 760, 787, 810, 833, 868, 910, 933, 956, 974, 992, 1010, 1028, 1100, 1133, 1175, 1214, 1255, 1303, 1339, 1378, 1416, 1444, 1496, 1524, 1547, 1570, 1593, 1628, 1661, 1689, 1725, 1762, 1808, 1838, 1876, 1923, 1953, 1976, 2002, 2027, 2050, 2073, 2112, 2146, 2208, 2247, 2275, 2304, 2334, 2365, 2425, 2447, 2469, 2501, 2526, 2551, 2576, 2610, 2632, 2654, 2676, 2708, 2730, 2755, 2777, 2811, 2835, 2860, 2882, 2914, 2936, 2958, 2980],
-      "notes": "Draft: speech-bubble icon with the comment count on cards and posts"
-    },
-    {
       "id": "copy-link-button",
       "name": "CopyLinkButton",
       "synonyms": ["ShareButton", "IconButton"],
@@ -159,14 +152,6 @@
       "category": "media",
       "instances": [1081, 1115, 1148, 1190, 1229, 1313, 1354, 1393, 1474, 1603, 1643, 1701, 1740, 1777, 1848, 1891, 2085, 2127, 2161, 2225, 2285, 2344],
       "notes": "Draft: author photos on the quick posts"
-    },
-    {
-      "id": "timestamp",
-      "name": "Timestamp",
-      "synonyms": ["Time", "Date", "RelativeTime"],
-      "category": "content",
-      "instances": [335, 661, 678, 695, 712, 729, 953, 971, 989, 1007, 1025, 1084, 1118, 1151, 1193, 1232, 1280, 1300, 1316, 1357, 1396, 1441, 1466, 1477, 1521, 1544, 1567, 1590, 1606, 1646, 1686, 1704, 1743, 1780, 1835, 1851, 1894, 1918, 1950, 1973, 1999, 2024, 2047, 2070, 2088, 2130, 2164, 2228, 2272, 2288, 2331, 2347],
-      "notes": "Draft: span.duet--article--timestamp: relative or absolute time on cards and posts"
     },
     {
       "id": "footer",
@@ -189,8 +174,8 @@
       "name": "FooterLink",
       "synonyms": ["FooterNavLink", "Link"],
       "category": "navigation",
-      "instances": [3019, 3021, 3023, 3025, 3027, 3029, 3031, 3034, 3036, 3038, 3040, 3042, 3044, 3046, 3048, 3050, 3052],
-      "notes": "Draft: footer link list items (Manage Privacy Settings is a button in the same list)"
+      "instances": [3020, 3022, 3024, 3026, 3028, 3030, 3032, 3035, 3037, 3039, 3041, 3043, 3045, 3047, 3049, 3051, 3053],
+      "notes": "Draft: footer link list items (Manage Privacy Settings is a button in the same list) Added: nodes 3020, 3022, 3024, 3026, 3028, 3030, 3032, 3035, 3037, 3039, 3041, 3043, 3045, 3047, 3049, 3051, 3053. AI review (Claude (AI pass)): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
     },
     {
       "id": "gallery-arrow",
@@ -199,7 +184,23 @@
       "category": "control",
       "instances": [2191, 2193],
       "notes": "Draft: section.duet--article--gallery > div > button. Task 17: previous and next buttons of the photo gallery in a QuickPost (below 10,000 px, labelled from the DOM)"
+    },
+    {
+      "id": "badge",
+      "name": "Badge",
+      "synonyms": ["Label", "Tag", "Kicker"],
+      "category": "indicator",
+      "instances": [775, 2540, 2849],
+      "notes": "Review: nodes 775, 2540, 2849. AI review (Claude (AI pass)): name verdict on engine 0.8.0 component 299ef09cfc7cc305. Real and unlabelled: the red Optimizer and Hands-on labels on story cards are painted badges, which the convention labels wherever they repeat."
+    },
+    {
+      "id": "ranked-list",
+      "name": "RankedList",
+      "synonyms": ["MostPopularList", "MostPopular", "NumberedList"],
+      "category": "layout",
+      "instances": [643, 939],
+      "notes": "Review: nodes 643, 939. AI review (Claude (AI pass)): name verdict on engine 0.8.0 component 3f44c87e43b70470. Real: the Most Popular and Most Discussed modules, a title over a numbered list of RankedStoryItems, the same module twice (as news-bbc's). A hashed class is not a name."
     }
   ],
-  "notes": "Draft from the screenshot and the DOM (task 15, fresh held-out). The Verge homepage, captured deep (the screenshot stops at 10000 px; the rest is labelled from the DOM). Left out: ads and their slots, the privacy banner and the skip link, the Kicker newsletter card and the hero (single compositions, the hero is kept as HeroCard only because it is a card), the Subscribe and Sign In links (one each), the More Stories button, rank numbers (parts of their items), and the PMC network bar at the bottom."
+  "notes": "Draft from the screenshot and the DOM (task 15, fresh held-out). The Verge homepage, captured deep (the screenshot stops at 10000 px; the rest is labelled from the DOM). Left out: ads and their slots, the privacy banner and the skip link, the Kicker newsletter card and the hero (single compositions, the hero is kept as HeroCard only because it is a card), the Subscribe and Sign In links (one each), the More Stories button, rank numbers (parts of their items), and the PMC network bar at the bottom.\n\nAI review (Claude (AI pass)) changed the draft:\n- deleted timestamp: Unpainted meta-line text; the user decided in task 21 that meta text (times, counts) is part of its card, not a component.\n- deleted comment-count: An unboxed icon-and-number link in the meta line; meta text is part of its card by the user's task 21 decision.\n- added instances to nav-item (nodes 25, 28, 31, 34, 37, 40): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- added instances to footer-link (nodes 3020, 3022, 3024, 3026, 3028, 3030, 3032, 3035, 3037, 3039, 3041, 3043, 3045, 3047, 3049, 3051, 3053): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- took nodes 24, 27, 30, 33, 36, 39 out of the labels: Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- took nodes 3019, 3021, 3023, 3025, 3027, 3029, 3031, 3034, 3036, 3038, 3040, 3042, 3044, 3046, 3048, 3050, 3052 out of the labels: Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
 }

@@ -1,0 +1,32 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "docs-svelte",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "docs-svelte-sidebar-link-node": {
+        "outcome": "kept",
+        "note": "The a stays labelled, as the user decided in task 21: when an unpainted li is bigger than the link inside it, the link (the tightest box) carries the label."
+      },
+      "docs-svelte-left-out": {
+        "outcome": "kept",
+        "note": "Agreed: Edit this page and llms.txt are an unpainted pair of icon-and-text links under the article (docs-vue leaves its Edit link out too), and the JS/TS toggle is a single control."
+      }
+    },
+    "edits": []
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "28653b4ed2da6845",
+        "engineName": "Badge",
+        "verdict": "not-component",
+        "note": "The ⌘ K key hints inside the search button: glyphs and a part of the button, not badges."
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "3b9f6b93ccfd8abe",
+        "engineVersion": "0.8.0",
+        "name": "WillChangeTransForm",
+        "instances": [356, 358, 360]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Image layers of a feature card's illustration; the name is a CSS utility class."
+    },
+    {
+      "component": {
+        "id": "cbd8cf0f13562489",
+        "engineVersion": "0.8.0",
+        "name": "FooterBlock",
+        "instances": [932, 968, 1025, 1067, 1082, 1097]
+      },
+      "verdict": "renamed",
+      "name": "FooterColumn",
+      "addedAs": "footer-column",
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real: the footer's link columns (title and list), repeated six times; FooterBlock is a structure name. Added under the convention's reusable-unit rule."
+    }
+  ]
+}

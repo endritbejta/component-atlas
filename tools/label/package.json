@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc -p . && tsc -p server && tsc -p e2e",
+    "typecheck": "tsc -p . && tsc -p server && tsc -p e2e && tsc -p review-pass",
     "test:e2e": "playwright test"
   },
   "dependencies": {

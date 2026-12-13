@@ -1,0 +1,114 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "0ec0435a6ef3f81e",
+        "engineVersion": "0.8.0",
+        "name": "Button",
+        "instances": [328, 354, 375, 396, 417, 449, 473, 499, 522, 557, 581, 604, 627, 655, 672, 689, 706, 723, 752, 779, 802, 825, 860, 884, 902, 925, 951, 969, 987, 1005, 1023, 1090, 1091, 1095, 1124, 1128, 1201, 1250, 1273, 1293, 1363, 1364, 1365, 1434, 1459, 1483, 1515, 1537, 1561, 1584, 1612, 1652, 1656, 1679, 1710, 1749, 1750, 1803, 1828, 1857, 1858, 1859, 1900, 1901, 1902, 1911, 1944, 1966, 1989, 2018, 2040, 2063, 2094, 2136, 2137, 2141, 2172, 2265, 2294, 2295, 2299, 2324, 2354, 2356, 2360, 2401, 2418, 2440, 2462, 2494, 2519, 2544, 2569, 2603, 2625, 2647, 2669, 2701, 2723, 2745, 2770, 2804, 2828, 2853, 2875, 2907, 2929, 2951, 2973]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The headline links of the story cards: unpainted headings, typography and a part of each card."
+    },
+    {
+      "component": {
+        "id": "299ef09cfc7cc305",
+        "engineVersion": "0.8.0",
+        "name": "Badge",
+        "instances": [775, 2540, 2849]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": "badge",
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real and unlabelled: the red Optimizer and Hands-on labels on story cards are painted badges, which the convention labels wherever they repeat."
+    },
+    {
+      "component": {
+        "id": "3f44c87e43b70470",
+        "engineVersion": "0.8.0",
+        "name": "Pnbklw0",
+        "instances": [643, 939]
+      },
+      "verdict": "renamed",
+      "name": "RankedList",
+      "addedAs": "ranked-list",
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real: the Most Popular and Most Discussed modules, a title over a numbered list of RankedStoryItems, the same module twice (as news-bbc's). A hashed class is not a name."
+    },
+    {
+      "component": {
+        "id": "588d9a01a9c2d55f",
+        "engineVersion": "0.8.0",
+        "name": "MAd",
+        "instances": [1693, 1817, 1932, 2006, 2077, 2217, 2313]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Ad units: left out everywhere."
+    },
+    {
+      "component": {
+        "id": "6380ff2fffc36049",
+        "engineVersion": "0.8.0",
+        "name": "TopNavigation",
+        "instances": [19]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "943913169ab1d934",
+        "engineVersion": "0.8.0",
+        "name": "Modal",
+        "instances": [3068]
+      },
+      "verdict": "renamed",
+      "name": "PrivacyBanner",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real but not a modal: a non-blocking privacy notice bar across the page. A third-party single instance, left unlabelled."
+    },
+    {
+      "component": {
+        "id": "b05c9f03df01877a",
+        "engineVersion": "0.8.0",
+        "name": "Carousel",
+        "instances": [2180]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "b89bce1aa8ea3a71",
+        "engineVersion": "0.8.0",
+        "name": "NavLink",
+        "instances": [24, 27, 30, 33, 36, 39]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    }
+  ]
+}

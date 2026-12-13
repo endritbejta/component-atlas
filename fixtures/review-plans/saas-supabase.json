@@ -1,0 +1,47 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "saas-supabase",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "saas-supabase-storage-mockup": {
+        "outcome": "kept",
+        "note": "Kept out. The convention (task 17) has mock-ups follow the depth the page's draft chose, and this draft treats every mock-up as an illustration; the tiles are icons, which are parts in any case."
+      },
+      "saas-supabase-buttons-tabs": {
+        "outcome": "kept",
+        "note": "The three header buttons (GitHub stars, Sign in, Start your project) are the same small outline and solid buttons as the rest, so they belong in Button. The pill tabs and the framework icon tabs look different (pills vs a segmented row of icon cells), so two components."
+      },
+      "saas-supabase-mockups-rule": {
+        "outcome": "kept",
+        "note": "The user settled this in task 17: mock-ups follow each page's draft depth. Nothing on this page asks for an exception; a single corpus-wide rule is the user's call if they want to revisit it."
+      }
+    },
+    "edits": []
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "cbd8cf0f13562489",
+        "engineName": "FooterBlock",
+        "verdict": "renamed",
+        "name": "FooterColumn",
+        "add": {
+          "category": "navigation",
+          "synonyms": ["FooterLinkGroup", "LinkGroup", "FooterSection"]
+        },
+        "note": "Real: the footer's link columns (title and list), repeated six times; FooterBlock is a structure name. Added under the convention's reusable-unit rule."
+      },
+      {
+        "component": "3b9f6b93ccfd8abe",
+        "engineName": "WillChangeTransForm",
+        "verdict": "not-component",
+        "note": "Image layers of a feature card's illustration; the name is a CSS utility class."
+      }
+    ]
+  }
+}

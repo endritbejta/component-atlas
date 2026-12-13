@@ -1,0 +1,45 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "94c30aae1b2fd301",
+        "engineVersion": "0.8.0",
+        "name": "Widget",
+        "instances": [266, 269]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "affdcea475b29f52",
+        "engineVersion": "0.8.0",
+        "name": "Sidebar",
+        "instances": [259]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "b8b7e229e8d33b78",
+        "engineVersion": "0.8.0",
+        "name": "NavItem",
+        "instances": [56, 64, 241, 249]
+      },
+      "verdict": "renamed",
+      "name": "PageNumber",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Page numbers of the shop's pagination, not navigation items; labelled as PageNumber."
+    }
+  ]
+}

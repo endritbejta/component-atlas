@@ -1,7 +1,7 @@
 import type { LabelledComponent, PageLabels, ReviewItem } from '@component-atlas/schema';
 import { describe, expect, it } from 'vitest';
 import type { QueueEntry } from '../../shared/review-queue';
-import type { ReviewSession } from './review-session';
+import type { ReviewSession } from '../../shared/review-session';
 import { entryComponents, entryNodes, nextOpen } from './review-view';
 
 const component = (id: string, instances: number[]): LabelledComponent => ({
