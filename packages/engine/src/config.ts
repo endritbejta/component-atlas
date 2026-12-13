@@ -27,8 +27,13 @@ import { EngineError } from './errors';
  * unpainted wrapper around one link, button or painted box reports the
  * child; indicator dots beside words and controls drawn in CSS are no
  * decoration; a unit its author declares is named by the declared noun.
+ * 0.10: High needs a strong name of its own (`CONFIDENCE_HIGH_MIN_SEMANTIC`);
+ * header cells, computer text set in a line and unpainted blocks of type
+ * are no candidates; a class naming a generic landmark's kind names it;
+ * per-instance test ids name by their common words; a run of CSS dots is a
+ * dot indicator, not a rating.
  */
-export const ENGINE_VERSION = '0.9.0';
+export const ENGINE_VERSION = '0.10.0';
 
 // --- Tunable thresholds (plan §6.2, §6.4–6.8) -----------------------------------
 
@@ -259,6 +264,19 @@ export const CONFIDENCE_WEIGHTS = {
 /** Lower bounds of the High and Medium bands. */
 export const CONFIDENCE_HIGH = 0.8;
 export const CONFIDENCE_MEDIUM = 0.6;
+
+/**
+ * The least `semantic` input a High component needs, besides its score: a
+ * name from a strong rule that no other component also earned. High is the
+ * band the panel shows first and plan §10 judges by its names; a component
+ * named by a guess (a weak rule: its landmark, any class), by the tag alone,
+ * or only told apart by a qualifier is one the engine cannot yet say what it
+ * is, however well it repeats. On the tuning pages (engine 0.9.0) the 31
+ * High components below this held 5 names a reviewer accepted and 22 they
+ * did not. It bands, and never cuts: such a component stays in the
+ * inventory as Medium.
+ */
+export const CONFIDENCE_HIGH_MIN_SEMANTIC = 1;
 
 // --- Text flow (docs/labelling.md: typography) ------------------------------------
 

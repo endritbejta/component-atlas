@@ -37,7 +37,22 @@ describe('confidence', () => {
     [0.6, 'medium'],
     [0.59, 'low'],
   ] as const)('bands %d as %s', (score, band) => {
-    expect(confidenceBand(score)).toBe(band);
+    expect(confidenceBand(score, 1)).toBe(band);
+  });
+
+  it('keeps a High score out of the High band when its name is a guess, the tag or not its own', () => {
+    for (const semantic of [
+      semanticScore('weak'),
+      semanticScore('fallback'),
+      semanticScore('strong', 'qualified'),
+    ])
+      expect(confidenceBand(0.95, semantic)).toBe('medium');
+    expect(confidenceBand(0.95, semanticScore('strong'))).toBe('high');
+  });
+
+  it('never cuts a component for its name: the gate moves High to Medium, not Medium to Low', () => {
+    expect(confidenceBand(0.7, 0)).toBe('medium');
+    expect(confidenceBand(0.59, 1)).toBe('low');
   });
 
   it('leaves the Low band out of the inventory by default', () => {

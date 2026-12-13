@@ -802,6 +802,8 @@ eval harness sweeps); the stages are exported for it too. In order (plan §6.2�
    list items. Cohesion had 0.35 in the plan's priors, but clusters merge only above
    `mergeThreshold`, so nearly every component scores 0.95–1 and it told nothing apart. The
    source-evidence override waits for Phase 3. Bands: high ≥ 0.80, medium ≥ 0.60, low below.
+   High also needs a strong name of the component's own (semantic 1, `CONFIDENCE_HIGH_MIN_SEMANTIC`):
+   a score of 0.80 or more under a guessed, structural or qualified name bands Medium, never Low.
 10. **Confidence cut.** Components below `minConfidence` (0.6, the Medium band's floor) are left
     out with their parts and atoms, after names are settled, so a cut never renames the
     components it keeps. On the draft labels 1 of the 24 pages' 121 Low components matched a
@@ -1085,6 +1087,112 @@ The engine under-reports three kinds of the newly labelled pieces, which is the 
 
 The baseline (`fixtures/eval-baseline.json`) was re-recorded with the user's go-ahead on all 24
 pages, the fresh held-out pages included for the first time: engine 0.6.0, macro F1 0.742.
+
+### Engine 0.10 results (AI-reviewed labels)
+
+Task 23 worked on plan §10's High-confidence name rate ("accepted (reviewed)" in `pnpm atlas eval`),
+which engine 0.9.0 left at 56% overall and 48% on the held-out set. Everything was diagnosed and
+tuned on the 14 tuning pages, reading only their labels and name verdicts; the held-out and fresh
+held-out sets were looked at once (`docs/labelling.md`). The baseline was engine 0.9.0 on the
+AI-reviewed labels (macro F1 0.800); after the task, with the user's go-ahead, it was re-recorded
+at engine 0.10.0 (macro F1 0.801). These labels were reviewed by an AI pass, not a person (0 of
+24 pages have a human review): the numbers are not §10 gate results.
+
+**How a High component is counted.** On a reviewed page, a High component that matches a labelled
+one is judged by the label's name and synonyms; one that matches none is judged by its name
+verdict, if the verdict still applies (same id and instances): "not a component" is rejected,
+"accepted" is accepted while the name is the one judged, "renamed" is accepted once the engine
+gives the reviewer's name and rejected while it keeps the judged one. A High component with no
+verdict, or whose name changed to one nobody judged (a stale verdict), is unreviewed: left out of
+"accepted (reviewed)", counted as not accepted in "accepted (all)". So taking a rejected
+component out of High, or renaming an unmatched one to an unjudged name, raises "accepted
+(reviewed)" without a better name; the second is a metric effect, and none of this task's
+changes did it (below).
+
+**Diagnosis (engine 0.9.0, tuning pages).** 179 High components: 99 accepted, 71 rejected, 9
+unreviewed.
+
+| cause                                | n (0.9.0) | examples                                                                                                                              | fixable                                                                                                       | n (0.10.0) |
+| ------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------- |
+| unmatched, verdict "not a component" | 23        | inline code `code` ×17 and ⌘ K `kbd` hints named Badge; sortable column headers; card titles `div(h1)`; ad slots; a MUI badge wrapper | engine: typography and table slots are no candidates (7 gone); 6 more were named by a guess (Medium)          | 10         |
+| unmatched, verdict "renamed"         | 9         | a `nav` named Navigation (Breadcrumb); page links named Button (PageLink); a cookie card named Modal                                  | partly: 3 named by a guess or the tag alone went Medium; the rest need words the page does not carry          | 6          |
+| matched, name not accepted           | 39        | IconButton for colour swatches, `FiltersPanelFilterOptionLabelDiscounthtlSelect` (one instance's test id), ListItem, Navigation       | engine for generic and per-instance names (2 now accepted, 14 Medium); the rest are design names (VoteButton) | 24         |
+| unreviewed: no verdict               | 4         | a `div(svg)` checkbox, a sidebar link named Button                                                                                    | metric: new since the AI pass; not failures                                                                   | 3          |
+| unreviewed: stale verdict            | 5         | Chip2 (judged as Badge2), SmallButton (judged as LabelButton)                                                                         | metric: the engine renamed them after the verdict; 3 went Medium                                              | 2          |
+| accepted (matched 86, verdict 13)    | 99        |                                                                                                                                       |                                                                                                               | 96         |
+
+The strongest signal was the name's own evidence: the 31 High components whose `semantic` input
+was below 1 (named by a weak rule, by the tag alone, or told apart only by a qualifier or number)
+held 5 accepted names and 22 rejected ones. Single-instance components (nearly all landmarks) were not a cause: 31 of the 38 were accepted. Where the 71 rejected went: 39 kept their verdict or label outcome, 2 became accepted
+(Navbar, DotIndicator), 23 moved to Medium, 7 are no longer candidates; none was renamed into
+"stale" or "unreviewed". 5 accepted components moved to Medium with them (FooterLink ×85 and
+NavLink, named by their landmark; Day, DirectChatMessage, TimelineItem, named by a qualified or
+weak rule).
+
+**Changes**, each a general rule with unit tests (tuning "accepted (reviewed)" is the running total):
+
+| change                                                                                                                                                                                                                                                                                                                          | tuning names               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| **High needs a strong name of its own** (`components/confidence.ts`, `CONFIDENCE_HIGH_MIN_SEMANTIC` = 1): a score of 0.80 or more with a name from a weak rule, the structural fallback or a qualifier bands Medium. It bands and never cuts, so precision and recall do not move                                               | 58% → 66% (High 179 → 148) |
+| **Header cells are slots** (`candidates/rules.ts` `isTableSlot`): a `th`, `columnheader` or `rowheader` is a piece of its header row even where the pointer starts (sorting is the table's behaviour); a clickable data cell (a calendar day) still stays                                                                       | → 67%                      |
+| **A class naming a generic landmark's kind names it** (`naming/rules.ts`): a `navigation` or `region` landmark whose class holds another layout or navigation word (`nav.navbar`, `section.promo-banner`) is named by the class rule, not "Navigation" or "Section" (`GENERIC_LANDMARK_WORDS`)                                  | → 67% (Navbar accepted)    |
+| **Per-instance test ids** (`naming/subject.ts`, `rules.ts`): a test id at least half the instances share names the component strongly; ids that differ per instance (`filter-option-label-discount-select`) name it weakly, by the words all of them share, after the class rules. Before, one instance's id won alphabetically | → 68%                      |
+| **Computer text in a line** (`rules.ts` `isComputerText`): `code`, `kbd`, `samp` and `var` laid out inline are typography, painted or not, inside a sentence or not; a code block (a `pre`, laid out as a block) stays                                                                                                          | → 69%                      |
+| **Blocks of type** (`text-flow.ts` `isTypesetBlock`): an unpainted box holding a heading or paragraph and otherwise only unpainted text elements (a card's title row, a heading and its lede) is typography; a semantic unit, a custom element, a declared unit or anything to click is not                                     | → 70%                      |
+| **A run of CSS dots is a dot indicator** (`fingerprint/atomic.ts`): three or more identical round painted empty boxes, no text, are `dot-indicator` (named DotIndicator), not a rating of icons                                                                                                                                 | → 71%                      |
+
+Tried and not kept: reweighting confidence (cohesion's 0.10 to `semantic`) lifted names as much
+but dropped 50 components below `minConfidence`, 8 of them matched, so it would have cost recall;
+the gate moves the same components to Medium without cutting any. `minConfidence` was not swept
+again: the gate changes bands, not scores, and the other rules only remove candidates.
+
+**Before and after** (engine 0.9.0 → 0.10.0, AI-reviewed labels, settings unchanged; look 1):
+
+| group              | macro P       | macro R       | macro F1      | macro ARI     | micro P       | micro R       | micro F1      | micro ARI     |
+| ------------------ | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| all 24 pages       | 0.827 → 0.833 | 0.789 → 0.786 | 0.800 → 0.801 | 0.693 → 0.695 | 0.821 → 0.826 | 0.785 → 0.783 | 0.802 → 0.804 | 0.893 → 0.894 |
+| tuning (14)        | 0.867 → 0.876 | 0.800 → 0.795 | 0.829 → 0.829 | 0.733 → 0.736 | 0.866 → 0.875 | 0.811 → 0.809 | 0.838 → 0.840 | 0.943 → 0.944 |
+| held-out (6)       | 0.792 → 0.792 | 0.783 → 0.783 | 0.782 → 0.782 | 0.694 → 0.694 | 0.770 → 0.770 | 0.750 → 0.750 | 0.760 → 0.760 | 0.582 → 0.582 |
+| fresh held-out (4) | 0.742 → 0.744 | 0.759 → 0.758 | 0.728 → 0.729 | 0.551 → 0.551 | 0.724 → 0.726 | 0.731 → 0.729 | 0.728 → 0.728 | 0.447 → 0.447 |
+| 20 baseline pages  | 0.845 → 0.851 | 0.795 → 0.791 | 0.815 → 0.815 | –             | –             | –             | –             | –             |
+| §10 target         | ≥ 0.80        | ≥ 0.70        |               |               |               |               |               |               |
+
+| group              | High      | High matched | High names / all | High names / matched | §10: accepted (reviewed), ≥ 60% | names µ / M        |
+| ------------------ | --------- | ------------ | ---------------- | -------------------- | ------------------------------- | ------------------ |
+| all 24 pages       | 298 → 229 | 71% → 77%    | 46% → 56%        | 65% → 73%            | 56% → **67%**                   | 54 / 53 → 55 / 54% |
+| tuning (14)        | 179 → 141 | 70% → 76%    | 48% → 59%        | 69% → 78%            | 58% → **71%**                   | 58 / 58 → 59 / 59% |
+| held-out (6)       | 62 → 49   | 74% → 80%    | 40% → 51%        | 54% → 64%            | 48% → **60%**                   | 43 / 42 → 43 / 42% |
+| fresh held-out (4) | 57 → 39   | 70% → 77%    | 46% → 51%        | 65% → 67%            | 56% → **62%**                   | 55 / 53 → 55 / 53% |
+
+Against the §10 targets on these AI-reviewed labels: the High name rate is met on every set (67%
+overall; held-out 60%, 29 of 48 reviewed, with no margin); precision is met on the 20 pages, the
+tuning and the held-out sets, not on the fresh set (0.744); recall is met everywhere. Most of the
+gain is High being narrower and more often right, not better names: High shrank by 23% and a larger
+share of it matches a label (71% → 77%); names over matched High rose 65% → 73%, partly because the
+gate took out guessed names. "names µ / M" over every matched component, whatever its band, barely
+moved (54% → 55%): the engine names its components about as before. 6 High components are
+unreviewed (2 with stale verdicts).
+
+Per page (F1): docs-python 0.543 → 0.533, the only drop over 0.003: its 17 inline-code nodes are
+no longer predicted, and B-cubed over the union of nodes counted each as a recalled singleton
+(precision 0.668 → 0.698, recall 0.458 → 0.431, every labelled component's recall unchanged).
+dash-vuestic +0.008, saas-stripe +0.007; every other page within ±0.003.
+
+**Why the fresh set's precision lags** (0.744, from look 1's error lists, not chased). Its gap is
+mostly two pages, news-verge (P 0.541) and docs-react (0.706). news-verge's noise is a
+109-instance cluster of links named Button, 22 meta rows (share, comment count, bookmark) and a
+merge of three story-card layouts into one cluster; docs-react's is code-editor lines
+(`div.cm-line` of spans and breaks), headings with their anchor links, and sidebar items split from
+their links. None of these is among the tuning pages' rejected High components, and the rules
+above barely touch them (+0.002). They are site structures the tuning set lacks, as task 19 found
+("Engine 0.8 results").
+
+**Bench** (`pnpm bench`, median of 5 runs, against `fixtures/bench/reference.json`): 5,056
+elements 656 ms (budget 2,000), 20,045 elements 1,145 ms (budget 6,000); every corpus page within
+its budget (largest news-verge 2,798 ms of 6,000, almost all page capture); no scan-attributable
+main-thread task over 50 ms on the page or in the panel. The new facts are one cached pass per
+tree (`typesetNodes`) or read per candidate. The run built the engine before the self-review's
+last restructure, whose output is identical on all 24 pages.
 
 ### Engine 0.9 results (AI-reviewed labels)
 

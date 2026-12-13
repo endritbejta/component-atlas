@@ -1,5 +1,10 @@
 import type { ConfidenceBand, NameStrength } from '@component-atlas/schema';
-import { CONFIDENCE_HIGH, CONFIDENCE_MEDIUM, CONFIDENCE_WEIGHTS } from '../config';
+import {
+  CONFIDENCE_HIGH,
+  CONFIDENCE_HIGH_MIN_SEMANTIC,
+  CONFIDENCE_MEDIUM,
+  CONFIDENCE_WEIGHTS,
+} from '../config';
 import type { NameDistinction } from '../naming/collisions';
 
 /**
@@ -8,6 +13,7 @@ import type { NameDistinction } from '../naming/collisions';
  *
  *   0.10 cohesion + 0.20 support + 0.20 separation + 0.15 semantic + 0.10 consistency + 0.25 standalone
  *
+ * High also needs a strong name of its own (`CONFIDENCE_HIGH_MIN_SEMANTIC`).
  * The source-evidence override waits for Phase 3 and its source identities.
  */
 export interface ConfidenceInputs {
@@ -37,7 +43,7 @@ export function confidence(inputs: ConfidenceInputs): Confidence {
     score += CONFIDENCE_WEIGHTS[key] * inputs[key];
   }
   score = clamp01(score);
-  return { score, band: confidenceBand(score), inputs };
+  return { score, band: confidenceBand(score, inputs.semantic), inputs };
 }
 
 const STRENGTH_SCORES: Readonly<Record<NameStrength, number>> = { strong: 1, weak: 0.5, fallback: 0 };
@@ -63,8 +69,11 @@ const DISTINCTION_SCORES: Readonly<Record<NameDistinction, number>> = {
 export const semanticScore = (strength: NameStrength, distinction: NameDistinction = 'sole'): number =>
   STRENGTH_SCORES[strength] * DISTINCTION_SCORES[distinction];
 
-export const confidenceBand = (score: number): ConfidenceBand =>
-  score >= CONFIDENCE_HIGH ? 'high' : score >= CONFIDENCE_MEDIUM ? 'medium' : 'low';
+/** The band of a score; a High score with a name the engine cannot stand behind is Medium. */
+export function confidenceBand(score: number, semantic: number): ConfidenceBand {
+  if (score >= CONFIDENCE_HIGH && semantic >= CONFIDENCE_HIGH_MIN_SEMANTIC) return 'high';
+  return score >= CONFIDENCE_MEDIUM ? 'medium' : 'low';
+}
 
 export const support = (instanceCount: number): number => Math.min(1, Math.log2(instanceCount + 1) / 3);
 

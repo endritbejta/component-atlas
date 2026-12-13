@@ -1,12 +1,12 @@
 shop-books-toscrape  https://books.toscrape.com/
-522 nodes → 520 logical → 183 candidates → 19 atoms → 18 clusters → 6 components (+2 parts, 9 atoms)   (engine 0.9.0)
-rejected: hidden 0 · too_small 5 · too_large 4 · plain_text 91 · not_meaningful 237
+522 nodes → 520 logical → 183 candidates → 19 atoms → 18 clusters → 6 components (+2 parts, 9 atoms)   (engine 0.10.0)
+rejected: hidden 0 · too_small 5 · too_large 4 · plain_text 92 · not_meaningful 236
 
   1. SidebarLink  ×52  navigation  a [link]  cbaeee88085f0829
      name    context (weak): a inside complementary
      a
      style   bg:none fg:48c bd:none r:0 sh:0 fs:m fw:4 op:1
-     conf    0.81 high (cohesion 1.00 · support 1.00 · separation 0.43 · semantic 0.50 · consistency 1.00 · standalone 1.00)
+     conf    0.81 medium (cohesion 1.00 · support 1.00 · separation 0.43 · semantic 0.50 · consistency 1.00 · standalone 1.00)
      sample  #12  div.page_inner > ul.breadcrumb > li > a
      nodes   12 20 23 25 27 29 31 33 35 37 39 41 …+40
      atom    ×51 cbaeee88085f0829  a | bg:none fg:48c bd:none r:0 sh:0 fs:m fw:4 op:1

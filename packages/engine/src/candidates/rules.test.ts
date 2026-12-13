@@ -39,6 +39,30 @@ describe('isLandmark', () => {
   });
 });
 
+describe('computer text (code, kbd)', () => {
+  it('keeps a code block whose unpainted pre collapses onto the code: the box is laid out as a block', () => {
+    const logical = buildLogicalTree(
+      buildSnapshotTree(
+        buildNodes(
+          el(
+            'pre',
+            { rect: [...big], style: { display: 'block' } },
+            el('code', {
+              rect: [...big],
+              text: 'x = 1',
+              style: { ...box, display: 'inline', backgroundColor: 'rgb(30, 30, 30)' },
+            }),
+          ),
+        ),
+      ),
+      DEFAULT_SETTINGS.wrapperRectTolerancePx,
+    );
+    const [code] = logical.nodes;
+    expect(code).toBe(1);
+    expect(rejectionReason(nodeFacts(logical, code ?? -1), DEFAULT_SETTINGS)).toBeNull();
+  });
+});
+
 describe('candidate rules (plan §6.4)', () => {
   it.each<readonly [string, ElementSpec, RejectionReason | null]>([
     // Size and visibility.
@@ -74,6 +98,81 @@ describe('candidate rules (plan §6.4)', () => {
     [
       'a block text link (nav item)',
       el('a', { role: 'link', text: 'Home', style: { display: 'block' } }),
+      null,
+    ],
+    // Computer text in a line is typography, painted or not, in a sentence or not.
+    [
+      'a painted inline code literal',
+      el('code', {
+        text: 'str.join',
+        style: { ...box, display: 'inline', backgroundColor: 'rgb(214, 214, 214)' },
+      }),
+      'plain_text',
+    ],
+    [
+      'a boxed key hint set inline-block',
+      el('kbd', { text: 'K', style: { ...box, display: 'inline-block', borderStyle: 'solid' } }),
+      'plain_text',
+    ],
+    [
+      'a code element laid out as a block (a code panel)',
+      el('code', { text: 'npm install', style: { ...box, display: 'block' } }),
+      null,
+    ],
+    [
+      'a clickable inline code chip',
+      el('code', { role: 'button', text: 'copy', style: { ...box, display: 'inline-block' } }),
+      null,
+    ],
+    // A block of type: headings, paragraphs and phrasing, unpainted.
+    [
+      'a padded title row holding a heading',
+      el('div', { style: box }, el('h3', { role: 'heading', text: 'Revenue' })),
+      'plain_text',
+    ],
+    [
+      'a heading and its lede',
+      el(
+        'div',
+        {},
+        el('h2', { role: 'heading', text: 'Built for scale' }),
+        el('p', { text: 'Ship faster.' }),
+      ),
+      'plain_text',
+    ],
+    [
+      'a painted box holding a heading and text (a card)',
+      el(
+        'div',
+        { style: { ...box, backgroundColor: 'rgb(255, 255, 255)', boxShadow: true } },
+        el('h3', { role: 'heading', text: 'Plan' }),
+        el('p', { text: 'For teams' }),
+      ),
+      null,
+    ],
+    [
+      'a heading beside an icon',
+      el(
+        'div',
+        {},
+        el('svg', { leaf: 'svg', rect: [0, 0, 24, 24] }),
+        el('h3', { role: 'heading', text: 'Fast' }),
+      ),
+      null,
+    ],
+    [
+      'a heading over a painted count',
+      el(
+        'div',
+        {},
+        el('h3', { role: 'heading', text: 'Inbox' }),
+        el('span', { text: '3', style: { ...box, backgroundColor: 'rgb(255, 0, 0)' } }),
+      ),
+      null,
+    ],
+    [
+      'a list item of words (a semantic unit)',
+      el('li', { role: 'listitem' }, span('Fast'), span('builds')),
       null,
     ],
     // Meaningful.
@@ -178,6 +277,19 @@ describe('candidate rules in their surroundings', () => {
       el('td', { role: 'cell', style: { cursor: 'pointer' } }, span(), span()),
       0,
       null,
+    ],
+    ['a column header', el('th', { role: 'columnheader' }, span(), span()), 0, 'not_meaningful'],
+    [
+      'a sortable column header, clickable but still a piece of its header row',
+      el('div', { role: 'columnheader', style: { cursor: 'pointer' } }, span(), span()),
+      0,
+      'not_meaningful',
+    ],
+    [
+      'a clickable row header',
+      el('th', { role: 'rowheader', style: { cursor: 'pointer' } }, span(), span()),
+      0,
+      'not_meaningful',
     ],
     [
       'the face filling a button',

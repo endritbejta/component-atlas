@@ -1,6 +1,6 @@
 docs-svelte  https://svelte.dev/docs/svelte/overview
-343 nodes → 334 logical → 148 candidates → 41 atoms → 36 clusters → 9 components (+3 parts, 17 atoms)   (engine 0.9.0)
-rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 81 · not_meaningful 101
+343 nodes → 334 logical → 146 candidates → 39 atoms → 35 clusters → 8 components (+3 parts, 15 atoms)   (engine 0.10.0)
+rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 84 · not_meaningful 100
 
   1. NavLink  ×93  navigation  a [link]  853275097eb578ac
      name    context (weak): a inside navigation
@@ -22,7 +22,7 @@ rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 81 · not_meaning
      li(h3, ul(li(a)+))
      style   unstyled
      scope   svelte-1dx26b8
-     conf    0.92 high (cohesion 0.97 · support 1.00 · separation 1.00 · semantic 0.50 · consistency 1.00 · standalone 1.00)
+     conf    0.92 medium (cohesion 0.97 · support 1.00 · separation 1.00 · semantic 0.50 · consistency 1.00 · standalone 1.00)
      sample  #39  div.toc-container > nav > ul.sidebar > li
      nodes   39 50 69 112 123 140 153 174 215
      atom    ×7 b7dc41fc032151be  li(h3, ul(li(a)+)) | unstyled
@@ -37,24 +37,11 @@ rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 81 · not_meaning
      a(span)
      style   bg:none fg:c30 bd:none r:0 sh:0 fs:l fw:4 op:1
      scope   svelte-wf8082
-     conf    0.82 high (cohesion 1.00 · support 0.67 · separation 1.00 · semantic 0.25 · consistency 1.00 · standalone 1.00)
+     conf    0.82 medium (cohesion 1.00 · support 0.67 · separation 1.00 · semantic 0.25 · consistency 1.00 · standalone 1.00)
      sample  #24  div.desktop > div.menu > div.external-links > a
      nodes   24 26 28
 
-  4. Badge  ×2  indicator  kbd  28653b4ed2da6845
-     name    content (strong): a small rounded label
-     kbd
-     style   bg:eee fg:888 bd:none r:1-4 sh:0 fs:s fw:4 op:1
-     scope   svelte-curb4c
-     conf    0.90 high (cohesion 0.95 · support 0.53 · separation 1.00 · semantic 1.00 · consistency 1.00 · standalone 1.00)
-     sample  #21  div.menu > form.search-container > div.shortcut > kbd
-     nodes   21 22
-     atom    ×1 28653b4ed2da6845  kbd | bg:eee fg:888 bd:none r:1-4 sh:0 fs:s fw:4 op:1
-     atom    ×1 3959f96f12fe9283  kbd | bg:eee fg:888 bd:none r:pill sh:0 fs:s fw:4 op:1
-     variant ×1 default  (1 atoms)
-     variant ×1 rounded  (1 atoms)
-
-  5. IconButton  ×2  control  button [button]  ac1829bf69dd6d54
+  4. IconButton  ×2  control  button [button]  ac1829bf69dd6d54
      name    aria (strong): button with only an icon
      button(span)
      style   bg:none fg:222 bd:box r:1-4 sh:0 fs:xs fw:4 op:1
@@ -63,7 +50,7 @@ rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 81 · not_meaning
      sample  #30  nav > div.desktop > div.menu > button.raised
      nodes   30 32
 
-  6. Link  ×2  navigation  a [link]  b9babb96d1fe6984
+  5. Link  ×2  navigation  a [link]  b9babb96d1fe6984
      name    structure (fallback): <a>
      a(svg)
      style   bg:none fg:c30 bd:none r:0 sh:0 fs:s fw:4 op:1
@@ -72,7 +59,7 @@ rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 81 · not_meaning
      sample  #331  div.page > div > p.edit > a
      nodes   331 333
 
-  7. TableOfContents  ×1  navigation  aside [complementary]  1c3c6f67f92322fe  landmark
+  6. TableOfContents  ×1  navigation  aside [complementary]  1c3c6f67f92322fe  landmark
      name    text (strong): heading "on this page"
      aside(label(h3), nav(ul(li(…))))
      style   bg:none fg:222 bd:none r:0 sh:0 fs:xs fw:4 op:1
@@ -83,7 +70,7 @@ rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 81 · not_meaning
      nodes   249
      part    ×1 Navigation 5bf03b625d8029e8  nav(ul(li(a)))  (in 100%)
 
-  8. DocsNav  ×1  navigation  nav [navigation]  a2cc9accf2d17925  landmark
+  7. DocsNav  ×1  navigation  nav [navigation]  a2cc9accf2d17925  landmark
      name    text (strong): aria-label "docs"
      nav(ul(li(h3, ul(…)), li(h3, ul(…))+, li(h3, ul(…)), li(h3, ul(…))+))
      style   bg:none fg:222 bd:none r:0 sh:0 fs:xs fw:4 op:1
@@ -93,7 +80,7 @@ rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 81 · not_meaning
      sample  #37  main > div > div.toc-container > nav
      nodes   37
 
-  9. Navbar  ×1  navigation  nav [navigation]  d901193368dff1f7  landmark
+  8. Navbar  ×1  navigation  nav [navigation]  d901193368dff1f7  landmark
      name    aria (strong): navigation across the top
      nav(a, div(div(a(…)+, a+), div(form(…), div(…), button(…)+)))
      style   bg:fff fg:222 bd:none r:0 sh:0 fs:xs fw:4 op:1

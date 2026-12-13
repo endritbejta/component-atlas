@@ -5,7 +5,14 @@ import { framesIcon } from './graphics';
 import { rejectionReason, type NodeFacts } from './rules';
 import { isTextContent } from './text-content';
 import { tightestBox } from './tightest-box';
-import { fillsTextElement, holdsWords, isTextBlock, isTextLine, surroundingTextLength } from './text-flow';
+import {
+  fillsTextElement,
+  holdsWords,
+  isTextBlock,
+  isTextLine,
+  isTypesetBlock,
+  surroundingTextLength,
+} from './text-flow';
 
 export interface CandidateSelection {
   /** Logical node ids that are candidates, ascending. */
@@ -73,8 +80,10 @@ export function nodeFacts(logical: LogicalTree, id: number): NodeFacts {
     surroundingText: surroundingTextLength(logical.tree, outer),
     textBlock: isTextBlock(logical.tree, id),
     textLine: isTextLine(logical.tree, id),
+    typesetBlock: isTypesetBlock(logical.tree, id),
     fillsTextElement: fillsTextElement(logical.tree, id, logical.rectTolerancePx),
     framesIcon: framesIcon(logical, id),
     rectTolerancePx: logical.rectTolerancePx,
+    setInLine: nodes[outer]?.style?.display.startsWith('inline') === true,
   };
 }

@@ -24,12 +24,15 @@ import { declaredKind } from './declared-kind';
  *   text or in a label inside it: a status pill, a counter, a chip. Also an
  *   indicator dot (`isIndicatorDot`), whose colour is its word.
  * - `rating`: a run of identical icons with no text: stars.
+ * - `dot-indicator`: a run of identical dots drawn in CSS with no text: a
+ *   carousel's pager, a step indicator. Its dots are one indicator, not
+ *   icons; a rating's marks are glyphs.
  *
  * A class or test id that names the node a control or an indicator
  * (`declared-kind.ts`) makes it one too: a category tag drawn as plain text
  * has no box or role to show it.
  */
-export type AtomicKind = 'control' | 'icon-control' | 'badge' | 'rating';
+export type AtomicKind = 'control' | 'icon-control' | 'badge' | 'rating' | 'dot-indicator';
 
 export function atomicKind(logical: LogicalTree, id: number): AtomicKind | null {
   const facts = nodeFacts(logical, id);
@@ -44,7 +47,8 @@ export function atomicKind(logical: LogicalTree, id: number): AtomicKind | null 
   if (isDrawnControl(facts)) return 'icon-control';
   if (isPointerStart(facts) && hasVisibleBox(node.style) && isIconOnly(logical, id)) return 'icon-control';
   if (isBadge(logical, id, node) || isIndicatorDot(facts)) return 'badge';
-  return isRating(logical, id, node) ? 'rating' : null;
+  if (!isMarkRun(logical, id, node)) return null;
+  return logical.childrenOf(id).every((child) => isDrawnDot(logical, child)) ? 'dot-indicator' : 'rating';
 }
 
 /** No text of its own and, down a chain of single children, one icon (or itself one). */
@@ -81,10 +85,22 @@ function isBadge(logical: LogicalTree, id: number, node: NodeRecord): boolean {
   return text > 0 && text <= BADGE_MAX_TEXT_LENGTH;
 }
 
-function isRating(logical: LogicalTree, id: number, node: NodeRecord): boolean {
+/** A run of identical icons with no text: a rating's stars, or a pager's dots (`isDrawnDot`). */
+function isMarkRun(logical: LogicalTree, id: number, node: NodeRecord): boolean {
   if (node.text.kind !== 'none' && node.text.kind !== 'number') return false;
   const children = logical.childrenOf(id);
   if (children.length < RATING_MIN_ICONS) return false;
   const tags = new Set(children.map((child) => logical.tree.nodes[child]?.tag));
   return tags.size === 1 && children.every((child) => isIcon(logical, child));
+}
+
+/** An empty round box drawn in CSS: no element, text or children of its own, only paint. */
+function isDrawnDot(logical: LogicalTree, id: number): boolean {
+  const node = logical.tree.nodes[id];
+  if (!node?.style || node.leaf !== null || node.text.kind !== 'none') return false;
+  return (
+    logical.childrenOf(id).length === 0 &&
+    node.style.borderRadius === 'pill' &&
+    (hasVisibleBackground(node.style) || hasBorder(node.style))
+  );
 }

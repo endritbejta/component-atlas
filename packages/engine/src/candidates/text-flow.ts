@@ -1,5 +1,6 @@
 import type { NodeRecord } from '@component-atlas/schema';
 import { PROSE_MIN_TEXT_LENGTH } from '../config';
+import { isPainted } from '../normalise/style-facts';
 import { sameBox } from '../tree/logical-tree';
 import type { SnapshotTree } from '../tree/snapshot-tree';
 
@@ -215,4 +216,61 @@ export function fillsTextElement(tree: SnapshotTree, id: number, tolerancePx: nu
     if (TEXT_TAGS.has(at.tag)) return true;
   }
   return false;
+}
+
+/** What typeset text is made of: text elements, phrasing and line breaks. */
+const TYPESET_TAGS: ReadonlySet<string> = new Set([
+  ...TEXT_HOLDER_TAGS,
+  ...TEXT_TAGS,
+  ...PHRASING_TAGS,
+  'br',
+]);
+
+/** Roles that keep a text element text: a heading or paragraph is still words. Any other role makes it a unit. */
+const TEXT_ROLES: ReadonlySet<string | null> = new Set([null, 'heading', 'paragraph']);
+
+/**
+ * Per node, whether it is typeset text: a text element or phrasing,
+ * unpainted, with no role but a heading's or paragraph's, holding words or nothing but
+ * typeset text. One reverse pass, children before their parent.
+ */
+function typesetNodes(tree: SnapshotTree): Uint8Array {
+  const { nodes, children } = tree;
+  const typeset = new Uint8Array(nodes.length);
+  for (let id = nodes.length - 1; id >= 0; id--) {
+    const node = nodes[id];
+    if (!node || !isTypesetElement(node)) continue;
+    if ((children[id] ?? []).every((child) => typeset[child] === 1)) typeset[id] = 1;
+  }
+  return typeset;
+}
+
+const isTypesetElement = (node: NodeRecord): boolean =>
+  TYPESET_TAGS.has(node.tag) &&
+  (node.leaf === null || node.leaf === 'text') &&
+  TEXT_ROLES.has(node.role) &&
+  !isPainted(node.style);
+
+const typesetCache = new WeakMap<SnapshotTree, Uint8Array>();
+
+/**
+ * A block of type: an unpainted box holding a heading or paragraph and
+ * otherwise only typeset text, nothing painted, to click or to show (a
+ * card's title row, a section's heading and lede). Its look is the type's;
+ * a component draws a box, shows media, or does something. Padding is
+ * spacing, not a box. A row of spans (a meta line) holds no heading or
+ * paragraph and is left to the line rules (`isTextLine`).
+ */
+export function isTypesetBlock(tree: SnapshotTree, id: number): boolean {
+  const node = tree.nodes[id];
+  const children = tree.children[id] ?? [];
+  if (!node || isPainted(node.style)) return false;
+  let typeset = typesetCache.get(tree);
+  if (!typeset) typesetCache.set(tree, (typeset = typesetNodes(tree)));
+  const isTypesetChild = (child: number): boolean => typeset[child] === 1;
+  const isTextHolderChild = (child: number): boolean => {
+    const kid = tree.nodes[child];
+    return kid !== undefined && isTextHolder(kid) && (lineTextOf(tree)[child] ?? 0) > 0;
+  };
+  return children.every(isTypesetChild) && children.some(isTextHolderChild);
 }

@@ -14,6 +14,7 @@ import type { LogicalTree } from '../tree/logical-tree';
 import { namespacePrefixes, stripNamespace } from './namespaces';
 import { toPascalCase } from './identifier';
 import { phraseWords } from './text-language';
+import { meaningfulWords } from './words';
 import {
   agreedText,
   blockLabel,
@@ -69,8 +70,8 @@ export interface NamingSubject {
    * component-wide set is empty, without design-system namespaces (`namespaces.ts`).
    */
   readonly classTokens: readonly string[];
-  /** `data-testid` values on the instances' wrapper chains, most common first. */
-  readonly testIds: readonly string[];
+  /** What the instances' `data-testid` values say (`testIdEvidence`). */
+  readonly testIds: TestIdEvidence;
   readonly atomic: AtomicKind | null;
   readonly landmark: boolean;
   /** Role of the nearest landmark around most instances, or null. */
@@ -88,6 +89,20 @@ export interface NamingSubject {
    */
   readonly text: (AgreedText & { readonly kind: LabelKind }) | null;
   readonly page: PageGeometry;
+}
+
+/**
+ * Test ids name a component for the team's own tests, in one of two ways.
+ * A value most instances carry (`product-card`) is the component's own; per
+ * instance values (`footer-link-returns`, `footer-link-delivery`) name the
+ * instance, and only the words every one of them shares (`footer link`) name
+ * the component.
+ */
+export interface TestIdEvidence {
+  /** Values on the wrapper chains of at least half the instances, most common first. */
+  readonly shared: readonly string[];
+  /** Without a shared value: the words in every instance's values, in the representative's order. */
+  readonly commonWords: readonly string[];
 }
 
 export interface SubjectInput {
@@ -147,7 +162,7 @@ export function buildSubject(
         ),
       ),
     ],
-    testIds: testIds(input.members, logical),
+    testIds: testIdEvidence(input.members, logical),
     atomic: representative.atomic,
     landmark: representative.landmark,
     context: majorityContext(input.members, logical, nearestLandmark),
@@ -210,15 +225,36 @@ function memberText(
   return agreed && { ...agreed, kind };
 }
 
-function testIds(members: readonly Candidate[], logical: LogicalTree): string[] {
+function testIdEvidence(members: readonly Candidate[], logical: LogicalTree): TestIdEvidence {
+  const perMember = members.map((member) => chainTestIds(member, logical));
   const counts = new Map<string, number>();
-  for (const member of members) {
-    for (let id = member.outer; id <= member.node; id++) {
-      const value = logical.tree.nodes[id]?.attrs['data-testid']?.trim();
-      if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
-    }
+  for (const values of perMember)
+    for (const value of new Set(values)) counts.set(value, (counts.get(value) ?? 0) + 1);
+  const shared = [...counts]
+    .filter(([, count]) => count * 2 >= members.length)
+    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+    .map(([value]) => value);
+  return { shared, commonWords: shared.length > 0 ? [] : wordsInEvery(perMember) };
+}
+
+/** `data-testid` values from the outermost node of a member's wrapper chain to the member. */
+function chainTestIds(member: Candidate, logical: LogicalTree): string[] {
+  const values: string[] = [];
+  for (let id = member.outer; id <= member.node; id++) {
+    const value = logical.tree.nodes[id]?.attrs['data-testid']?.trim();
+    if (value) values.push(value);
   }
-  return [...counts].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([value]) => value);
+  return values;
+}
+
+/** The words of the first member's values that every member's values hold; none when a member has no value. */
+function wordsInEvery(perMember: readonly (readonly string[])[]): string[] {
+  const wordSets = perMember.map((values) => new Set(values.flatMap(meaningfulWords)));
+  const [first] = perMember;
+  if (!first || wordSets.some((words) => words.size === 0)) return [];
+  return [
+    ...new Set(first.flatMap(meaningfulWords).filter((word) => wordSets.every((words) => words.has(word)))),
+  ];
 }
 
 /** The landmark role around more than half of the instances, nearest landmark per instance. */

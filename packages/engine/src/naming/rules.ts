@@ -18,6 +18,7 @@ import { meaningfulWords } from './words';
 import {
   BLOCK_NOUN,
   CONTEXT_PREFIXES,
+  GENERIC_LANDMARK_WORDS,
   NAVIGATION_KINDS,
   ROLE_NOUNS,
   TAG_NOUNS,
@@ -69,17 +70,38 @@ const customElement: NamingRule = {
   },
 };
 
-/** A test id names the component for the team's own tests: `data-testid="product-card-3"`. */
+/** A test id the instances share names the component for the team's own tests: `data-testid="product-card"`. */
 const testId: NamingRule = {
   id: 'test-id',
   strength: 'strong',
   apply: ({ testIds }) => {
-    for (const value of testIds) {
+    for (const value of testIds.shared) {
       const words = meaningfulWords(value);
       if (words.length > 0)
         return { name: toPascalCase(words), category: categoryOf(words), signal: `data-testid "${value}"` };
     }
     return null;
+  },
+};
+
+/**
+ * Test ids that differ per instance (`footer-link-returns`) name each
+ * instance; the words they all share (`footer link`) are the component's
+ * name, as far as the ids say. A guess: what was left out was a per-instance
+ * word, but the words left are the test's structure (`filters-panel`), not
+ * always the design system's name.
+ */
+const testIdWords: NamingRule = {
+  id: 'test-id',
+  strength: 'weak',
+  apply: ({ testIds }) => {
+    const words = testIds.commonWords;
+    if (words.length === 0) return null;
+    return {
+      name: toPascalCase(words),
+      category: categoryOf(words),
+      signal: `words of every data-testid "${words.join(' ')}"`,
+    };
   },
 };
 
@@ -187,8 +209,50 @@ const aria: NamingRule = {
       if (where === 'top')
         return { name: 'Navbar', category: 'navigation', signal: 'navigation across the top' };
     }
+    // `landmarkClass` names it in the author's words, which say more than "a navigation".
+    if (landmark && landmarkKindToken(role, classTokens) !== undefined) return null;
     const noun = ROLE_NOUNS[role];
     return noun ? fromNoun(noun, `role ${role}`) : null;
+  },
+};
+
+/** Layout and navigation words: what kind of page part a landmark is. */
+const LANDMARK_KIND_CATEGORIES: ReadonlySet<ComponentCategory> = new Set(['layout', 'navigation']);
+
+/**
+ * The class token that says which part of the page a landmark with a
+ * generic role is (`GENERIC_LANDMARK_WORDS`), if one does: `nav.navbar` is a
+ * Navbar and `section.promo-banner` a PromoBanner, while `nav.main-nav` says
+ * no more than its role.
+ */
+function landmarkKindToken(role: string | null, classTokens: readonly string[]): string | undefined {
+  const roleWords = role === null ? undefined : GENERIC_LANDMARK_WORDS[role];
+  if (!roleWords) return undefined;
+  const namesKind = (word: string): boolean => {
+    const entry = VOCABULARY.get(word);
+    return (
+      entry !== undefined &&
+      entry.generic !== true &&
+      LANDMARK_KIND_CATEGORIES.has(entry.category) &&
+      !roleWords.has(word)
+    );
+  };
+  return bestToken(classTokens, (words) => words.some(namesKind));
+}
+
+/** A generic landmark named by the class that says which part of the page it is (`landmarkKindToken`). */
+const landmarkClass: NamingRule = {
+  id: 'class',
+  strength: 'strong',
+  apply: ({ root, landmark, classTokens }) => {
+    const token = landmark ? landmarkKindToken(root.role, classTokens) : undefined;
+    if (token === undefined) return null;
+    const words = meaningfulWords(token);
+    return {
+      name: toPascalCase(words),
+      category: categoryOf(words),
+      signal: `class "${token}" on a landmark`,
+    };
   },
 };
 
@@ -218,6 +282,8 @@ const content: NamingRule = {
     const boxed = hasVisibleBox(root.style);
     if (atomic === 'rating')
       return { name: 'Rating', category: 'indicator', signal: 'a row of identical icons' };
+    if (atomic === 'dot-indicator')
+      return { name: 'DotIndicator', category: 'indicator', signal: 'a row of identical dots' };
     if (atomic === 'badge') return { name: 'Badge', category: 'indicator', signal: 'a small rounded label' };
     if (c.inputs > 0 && (root.tag === 'form' || c.controls > 0)) {
       if (c.searchInputs > 0) return { name: 'SearchForm', category: 'form', signal: 'a search input' };
@@ -368,12 +434,14 @@ export const NAMING_RULES: readonly NamingRule[] = [
   logo,
   text,
   aria,
+  landmarkClass,
   declared,
   content,
   footerLink,
   testId,
   classVocabulary,
   context,
+  testIdWords,
   className,
   geometry,
   structure,

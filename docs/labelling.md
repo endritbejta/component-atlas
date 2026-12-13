@@ -353,3 +353,25 @@ Two label questions came out of task 22, for the human review (the labels were n
   pointer starts on the empty `label` inside it (29 × 22), whose `::before` draws the box. By the
   tightest-box rule and "what the user clicks", the `label` is the checkbox. Engine 0.9.0 reports
   the `label`, so the six instances count as missed and as noise.
+
+Task 23 (2026-12-13) looked once: one plain `pnpm atlas eval` on all 24 pages after all tuning on
+the 14 tuning pages, so it was the held-out set's and the fresh set's look 1 for this task (held-out
+0.792 / 0.783 / 0.782 macro P / R / F1, unchanged from engine 0.9.0; fresh 0.744 / 0.758 / 0.729).
+The baseline is engine 0.9.0 on the AI-reviewed labels (macro F1 0.800).
+
+- The diagnosis and every rule were made on the tuning pages, reading only their labels and name
+  verdicts (README, "Engine 0.10 results"). The fresh set's error lists printed by look 1 were read
+  afterwards, for the README's account of why its precision lags; nothing changed after it.
+- Task 19's look 2 reverted two rules much like two of these (inline code, and unpainted headings,
+  read as typography) because removing unlabelled predicted nodes lowers B-cubed recall over the
+  union of nodes. This time the fresh set's F1 rose (0.728 → 0.729) and the held-out set did not
+  move; the one page that fell is docs-python (F1 −0.010), from that same effect: 17 unlabelled
+  inline-code nodes the engine no longer predicts each counted as a recalled singleton, while every
+  labelled component's recall is unchanged.
+- After look 1 the self-review moved the landmark-class naming into a rule of its own
+  (`landmarkClass`), so that the token naming the landmark's kind is the one used. The engine's
+  names, bands, rules and instances were compared on all 24 pages before and after, with no
+  labels or scores read: identical, so no look was spent on it.
+- Two looks are left for this task, unused. The baseline was then re-recorded at engine 0.10.0
+  with the user's go-ahead (`pnpm atlas eval --update-baseline`): a re-measure, its scores identical
+  to look 1.
