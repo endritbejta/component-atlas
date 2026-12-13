@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { InventoryComponent } from '../inventory/inventory-state';
 import type { ComponentEdits } from '../overrides/use-component-edits';
+import { Button } from '../ui';
 
 interface ComponentEditBarProps {
   entry: InventoryComponent;
@@ -40,7 +41,7 @@ export function ComponentEditBar({
         }}
       >
         <input
-          className="rename-input"
+          className="field"
           aria-label="New name"
           data-testid="rename-input"
           value={name}
@@ -52,18 +53,16 @@ export function ComponentEditBar({
             if (event.key === 'Escape') setMode('idle');
           }}
         />
-        <button type="submit" data-testid="rename-save">
+        <Button variant="primary" type="submit" data-testid="rename-save">
           Save
-        </button>
-        <button
-          type="button"
-          className="secondary"
+        </Button>
+        <Button
           onClick={() => {
             setMode('idle');
           }}
         >
           Cancel
-        </button>
+        </Button>
       </form>
     );
   }
@@ -78,6 +77,7 @@ export function ComponentEditBar({
         }}
       >
         <select
+          className="field"
           aria-label="Component to merge into this one"
           data-testid="merge-source"
           value={source}
@@ -92,27 +92,23 @@ export function ComponentEditBar({
             </option>
           ))}
         </select>
-        <button type="submit" data-testid="merge-save" disabled={!source}>
+        <Button variant="primary" type="submit" data-testid="merge-save" disabled={!source}>
           Merge
-        </button>
-        <button
-          type="button"
-          className="secondary"
+        </Button>
+        <Button
           onClick={() => {
             setMode('idle');
           }}
         >
           Cancel
-        </button>
+        </Button>
       </form>
     );
   }
 
   return (
     <div className="edit-bar">
-      <button
-        type="button"
-        className="secondary"
+      <Button
         data-testid="rename"
         onClick={() => {
           setName(component.name);
@@ -120,30 +116,21 @@ export function ComponentEditBar({
         }}
       >
         Rename
-      </button>
+      </Button>
       {marks.hidden ? (
-        <button
-          type="button"
-          className="secondary"
-          data-testid="unhide"
-          onClick={() => void run(edits.unhide(component.id))}
-        >
+        <Button data-testid="unhide" onClick={() => void run(edits.unhide(component.id))}>
           Show again
-        </button>
+        </Button>
       ) : (
-        <button
-          type="button"
-          className="secondary"
+        <Button
           data-testid="hide"
           title="Not a component: leave it out of the list and of exports"
           onClick={() => void run(edits.hide(component.id))}
         >
           Not a component
-        </button>
+        </Button>
       )}
-      <button
-        type="button"
-        className="secondary"
+      <Button
         data-testid="merge"
         disabled={others.length === 0}
         onClick={() => {
@@ -152,7 +139,7 @@ export function ComponentEditBar({
         }}
       >
         Merge…
-      </button>
+      </Button>
     </div>
   );
 }

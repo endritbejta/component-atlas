@@ -51,7 +51,7 @@ export const PAGE_CHANGED_NOTICE_RATIO = 0.05;
 // --- Side panel -----------------------------------------------------------------
 
 /** Height of one inventory row; the virtualised list needs it up front. */
-export const INVENTORY_ROW_HEIGHT_PX = 26;
+export const INVENTORY_ROW_HEIGHT_PX = 38;
 
 /** Rows rendered beyond the visible ones, so fast scrolling shows no blank rows. */
 export const INVENTORY_OVERSCAN_ROWS = 12;

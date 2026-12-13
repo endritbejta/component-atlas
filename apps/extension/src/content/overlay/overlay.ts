@@ -9,6 +9,7 @@ import {
   type LayerOrigins,
   type ViewportBox,
 } from './geometry';
+import { tokensStyleSheet } from '../../design/tokens';
 import { HOST_STYLE, OVERLAY_CSS } from './overlay-styles';
 import { composedParent, createPositioningResolver, type Positioning } from './positioning';
 
@@ -191,7 +192,7 @@ export class Overlay {
     const shadow = host.attachShadow({ mode: 'closed' });
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(OVERLAY_CSS);
-    shadow.adoptedStyleSheets = [sheet];
+    shadow.adoptedStyleSheets = [tokensStyleSheet(), sheet];
     const layer = (kind: LayerKind) => {
       const element = this.document.createElement('div');
       element.className = 'layer';

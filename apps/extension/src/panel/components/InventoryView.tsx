@@ -5,6 +5,7 @@ import { INVENTORY_OVERSCAN_ROWS, INVENTORY_ROW_HEIGHT_PX } from '../../config';
 import { formatCount } from '../format';
 import type { InventoryAction, InventoryComponent, InventoryState } from '../inventory/inventory-state';
 import type { Thumbnails } from '../thumbnails/use-thumbnails';
+import { Badge, Button, Icon, Switch, classNames } from '../ui';
 import { CaptureAllButton } from './CaptureAllButton';
 import { ThumbnailSlot } from './ThumbnailSlot';
 
@@ -46,38 +47,42 @@ export function InventoryView({
     if (visible.length > 0) virtualizer.scrollToIndex(state.cursor, { align: 'auto' });
   }, [virtualizer, state.cursor, visible.length]);
 
+  const listed =
+    visible.length === total ? formatCount(total) : `${formatCount(visible.length)} of ${formatCount(total)}`;
   const activeId = visible[state.cursor] ? `component-${visible[state.cursor]?.component.id}` : undefined;
 
   return (
     <section className="inventory">
-      <div className="inventory-bar">
+      <label className="search">
+        <Icon name="search" />
         <input
           ref={searchRef}
           type="search"
-          className="search"
-          placeholder="Search components  /"
+          className="search__input"
+          placeholder="Search components…"
           aria-label="Search components"
           value={state.query}
           onChange={(event) => {
             dispatch({ type: 'search', query: event.target.value });
           }}
         />
-        <button
-          type="button"
-          className={`toggle${state.xray ? ' on' : ''}`}
-          aria-pressed={state.xray}
+        <kbd className="search__key" aria-hidden="true">
+          /
+        </kbd>
+      </label>
+      <div className="inventory-bar">
+        <Switch
+          on={state.xray}
           title="Outline every component at once (x)"
           onClick={() => {
             dispatch({ type: 'toggleXray' });
           }}
         >
           X-ray
-        </button>
+        </Switch>
         {hiddenCount > 0 && (
-          <button
-            type="button"
-            className={`toggle${state.showHidden ? ' on' : ''}`}
-            aria-pressed={state.showHidden}
+          <Switch
+            on={state.showHidden}
             data-testid="show-hidden"
             title="List the components you marked “not a component”"
             onClick={() => {
@@ -85,22 +90,18 @@ export function InventoryView({
             }}
           >
             Hidden {formatCount(hiddenCount)}
-          </button>
+          </Switch>
         )}
         <CaptureAllButton thumbnails={thumbnails} />
+        <span className="divider" aria-hidden="true" />
         {actions}
       </div>
-      <div className="list-head" aria-hidden="true">
-        <span>
-          {visible.length === total
-            ? `${formatCount(total)} components`
-            : `${formatCount(visible.length)} of ${formatCount(total)}`}
-        </span>
-        <span className="columns">
-          <span title="Looks the component comes in">variants</span>
-          <span title="Exact atoms clustered into the component">atoms</span>
-          <span>instances</span>
-        </span>
+      <div className="list-head grid-row" aria-hidden="true">
+        <span className="list-head__name">Component ({listed})</span>
+        <span>Type</span>
+        <ColumnLabel full="Variants" short="Var." title="Looks the component comes in" />
+        <ColumnLabel full="Atoms" short="Atm." title="Exact atoms clustered into the component" />
+        <ColumnLabel full="Instances" short="Inst." />
       </div>
       <div
         ref={listRef}
@@ -138,6 +139,16 @@ export function InventoryView({
   );
 }
 
+/** A count column's heading, abbreviated when the panel is too narrow for the word. */
+function ColumnLabel({ full, short, title }: { full: string; short: string; title?: string }) {
+  return (
+    <span className="numeric" title={title}>
+      <span className="label-full">{full}</span>
+      <span className="label-short">{short}</span>
+    </span>
+  );
+}
+
 interface ComponentRowProps {
   entry: InventoryComponent;
   index: number;
@@ -163,7 +174,13 @@ function ComponentRow({
       id={`component-${component.id}`}
       role="option"
       aria-selected={cursor}
-      className={`row${cursor ? ' cursor' : ''}${pinned ? ' pinned' : ''}${marks.hidden ? ' hidden' : ''}`}
+      className={classNames(
+        'row',
+        'grid-row',
+        cursor && 'cursor',
+        pinned && 'pinned',
+        marks.hidden && 'hidden',
+      )}
       style={{ transform: `translateY(${top}px)`, height: INVENTORY_ROW_HEIGHT_PX }}
       data-testid="component-row"
       data-component-id={component.id}
@@ -191,44 +208,49 @@ function ComponentRow({
             : undefined
         }
       />
-      <span className="name" data-testid="component-name" title={component.descriptor}>
-        {component.name}
+      <span className="row__name">
+        <span className="name" data-testid="component-name" title={component.descriptor}>
+          {component.name}
+        </span>
+        {component.landmark && <Badge>landmark</Badge>}
+        {marks.hidden && <Badge>hidden</Badge>}
+        {isEdited(marks) && !marks.hidden && (
+          <Badge tone="accent" testId="edited" title="You changed this component">
+            edited
+          </Badge>
+        )}
       </span>
       <span className="category" data-testid="component-category">
         {component.category}
       </span>
-      {component.landmark && <span className="pill">landmark</span>}
-      {marks.hidden && <span className="pill">hidden</span>}
-      {isEdited(marks) && !marks.hidden && (
-        <span className="pill edited" data-testid="edited" title="You changed this component">
-          edited
-        </span>
-      )}
       <span
-        className="variant-count"
+        className="numeric variant-count"
         data-testid="variant-count"
         title={component.variants.map((variant) => variant.label).join(' · ')}
       >
         {formatCount(component.variants.length)}
       </span>
-      <span className="atom-count" data-testid="atom-count" title={`${component.atoms.length} member atoms`}>
+      <span
+        className="numeric atom-count"
+        data-testid="atom-count"
+        title={`${component.atoms.length} member atoms`}
+      >
         {formatCount(component.atoms.length)}
       </span>
-      <span className="count" data-testid="instance-count">
+      <span className="numeric count" data-testid="instance-count">
         {formatCount(component.instanceCount)}
       </span>
-      <button
-        type="button"
+      <Button
+        variant="ghost"
         className="open"
         aria-label={`Open ${component.name}`}
         title="Details (Enter)"
+        icon="chevronRight"
         onClick={(event) => {
           event.stopPropagation();
           dispatch({ type: 'open', component: component.id });
         }}
-      >
-        ›
-      </button>
+      />
     </div>
   );
 }

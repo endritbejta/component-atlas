@@ -3,6 +3,7 @@ import type { PageIdentity } from '@component-atlas/storage';
 import { useState } from 'react';
 import { formatCount, formatKilobytes, formatTime } from '../format';
 import type { PageHistory } from '../history/use-page-history';
+import { Button, Notice } from '../ui';
 
 interface HistoryViewProps {
   page: PageIdentity | null;
@@ -33,12 +34,12 @@ export function HistoryView({ page, history, shownScanId, onOpen }: HistoryViewP
   return (
     <section className="history" data-testid="history">
       {history.error && (
-        <p className="notice" role="alert" data-testid="history-error">
+        <Notice tone="error" role="alert" testId="history-error">
           {history.error}
-        </p>
+        </Notice>
       )}
 
-      <h3>This page</h3>
+      <h3 className="section-title">This page</h3>
       <p className="muted history-key">{page.key}</p>
       {history.pageScans.length === 0 ? (
         <p className="muted">{history.loaded ? 'No saved scans yet.' : 'Loading…'}</p>
@@ -60,7 +61,7 @@ export function HistoryView({ page, history, shownScanId, onOpen }: HistoryViewP
 
       {otherPages.length > 0 && (
         <>
-          <h3>Elsewhere on {page.origin}</h3>
+          <h3 className="section-title">Elsewhere on {page.origin}</h3>
           <ul className="site-pages" data-testid="site-pages">
             {otherPages.map(({ key }) => (
               <li key={key}>
@@ -80,9 +81,8 @@ export function HistoryView({ page, history, shownScanId, onOpen }: HistoryViewP
         {confirming ? (
           <>
             <span>Delete every scan and override saved for {page.origin}?</span>
-            <button
-              type="button"
-              className="danger"
+            <Button
+              variant="danger"
               data-testid="confirm-clear-site"
               onClick={() => {
                 setConfirming(false);
@@ -90,28 +90,24 @@ export function HistoryView({ page, history, shownScanId, onOpen }: HistoryViewP
               }}
             >
               Delete
-            </button>
-            <button
-              type="button"
-              className="secondary"
+            </Button>
+            <Button
               onClick={() => {
                 setConfirming(false);
               }}
             >
               Keep
-            </button>
+            </Button>
           </>
         ) : (
-          <button
-            type="button"
-            className="secondary"
+          <Button
             data-testid="clear-site"
             onClick={() => {
               setConfirming(true);
             }}
           >
             Clear site data
-          </button>
+          </Button>
         )}
       </div>
     </section>
@@ -138,19 +134,18 @@ function ScanRow({ scan, shown = false, onOpen, onDelete }: ScanRowProps) {
         {scan.request.deep && ' · deep'}
       </span>
       {onOpen && (
-        <button type="button" className="link" data-testid="open-scan" disabled={shown} onClick={onOpen}>
+        <Button variant="link" data-testid="open-scan" disabled={shown} onClick={onOpen}>
           {shown ? 'Shown' : 'Open'}
-        </button>
+        </Button>
       )}
-      <button
-        type="button"
-        className="link"
+      <Button
+        variant="link"
         data-testid="delete-scan"
         aria-label={`Delete the scan from ${formatTime(scan.scannedAt)}`}
         onClick={onDelete}
       >
         Delete
-      </button>
+      </Button>
     </li>
   );
 }

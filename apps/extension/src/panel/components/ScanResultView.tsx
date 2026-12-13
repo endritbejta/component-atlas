@@ -18,6 +18,7 @@ import { captureAllShortfall } from '../thumbnails/capture-all-report';
 import { useThumbnails } from '../thumbnails/use-thumbnails';
 import type { ScanTimeline } from '../scan-timeline';
 import { usePageChanges } from '../use-page-changes';
+import { Button, Notice } from '../ui';
 import { ComponentDetailView } from './ComponentDetailView';
 import { ExportButtons } from './ExportButtons';
 import { InventoryView } from './InventoryView';
@@ -105,40 +106,40 @@ export function ScanResultView({ source, overrides, pageGone, onRescan, onBackTo
         />
       )}
       {saved === null && pageGone && (
-        <p className="notice" role="status" data-testid="page-gone">
+        <Notice tone="warning" role="status" testId="page-gone">
           The page navigated or reloaded, so highlights are off.{' '}
-          <button type="button" className="link" onClick={onRescan}>
+          <Button variant="link" onClick={onRescan}>
             Scan again
-          </button>
-        </p>
+          </Button>
+        </Notice>
       )}
       {saved === null && !pageGone && change && change.mutatedRatio >= PAGE_CHANGED_NOTICE_RATIO && (
-        <p className="notice" role="status" data-testid="page-changed">
+        <Notice tone="info" role="status" testId="page-changed">
           {Math.round(change.mutatedRatio * 100)}% of the page changed since the scan.{' '}
-          <button type="button" className="link" onClick={onRescan}>
+          <Button variant="link" onClick={onRescan}>
             Rescan
-          </button>
-        </p>
+          </Button>
+        </Notice>
       )}
       {highlightError && !pageGone && (
-        <p className="notice" role="status">
+        <Notice tone="error" role="status">
           Highlighting failed: {highlightError}
-        </p>
+        </Notice>
       )}
       {failure && (
-        <p className="notice" role="alert" data-testid="overrides-failed">
+        <Notice tone="error" role="alert" testId="overrides-failed">
           Your overrides could not be applied to this scan, so it is shown without them: {failure}
-        </p>
+        </Notice>
       )}
       {shortfall && (
-        <p className="notice" role="status" data-testid="capture-all-shortfall">
+        <Notice tone="warning" role="status" testId="capture-all-shortfall">
           {shortfall}
-        </p>
+        </Notice>
       )}
       {thumbnails.state.storageNote && (
-        <p className="notice" role="status" data-testid="thumbnail-storage">
+        <Notice tone="warning" role="status" testId="thumbnail-storage">
           Thumbnails: {thumbnails.state.storageNote}
-        </p>
+        </Notice>
       )}
       <OverridesBar inventory={inventory} overrides={overrides} readOnly={readOnly} />
       {openComponent ? (

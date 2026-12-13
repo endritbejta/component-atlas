@@ -1,3 +1,4 @@
+import { Notice, type NoticeTone } from '../ui';
 import type { ScanFailure, ScanFailureCode } from '../use-scan';
 
 const FILE_ACCESS_HINT =
@@ -16,10 +17,19 @@ const COPY: Record<ScanFailureCode, (failure: ScanFailure) => string> = {
   internal: ({ message }) => `Scan failed: ${message}`,
 };
 
+/** A page the extension may not read, or may not read yet, is a warning; the rest failed. */
+const TONE: Record<ScanFailureCode, NoticeTone> = {
+  restricted_page: 'warning',
+  no_access: 'warning',
+  cancelled: 'info',
+  invalid_snapshot: 'error',
+  internal: 'error',
+};
+
 export function ScanFailureView({ failure }: { failure: ScanFailure }) {
   return (
-    <p className="notice" role="alert" data-testid="scan-error" data-code={failure.code}>
+    <Notice tone={TONE[failure.code]} role="alert" testId="scan-error" data={{ 'data-code': failure.code }}>
       {COPY[failure.code](failure)}
-    </p>
+    </Notice>
   );
 }

@@ -1,4 +1,5 @@
 import { formatTime } from '../format';
+import { Button, Notice } from '../ui';
 
 /** Whether a saved scan's instances can be outlined on the live page, and why not. */
 export type OutlineState =
@@ -26,17 +27,17 @@ const OUTLINE_COPY: Readonly<Record<OutlineState, string>> = {
 /** The banner over a saved scan: read-only, and whether the page can show its instances. */
 export function SavedScanNotice({ scannedAt, outlines, onRescan, onBackToLive }: SavedScanNoticeProps) {
   return (
-    <p className="notice saved" role="status" data-testid="saved-scan" data-outlines={outlines}>
+    <Notice tone="info" role="status" testId="saved-scan" data={{ 'data-outlines': outlines }}>
       Saved scan from {formatTime(scannedAt)}, read-only. {OUTLINE_COPY[outlines]}{' '}
       {onBackToLive ? (
-        <button type="button" className="link" onClick={onBackToLive}>
+        <Button variant="link" onClick={onBackToLive}>
           Back to the live scan
-        </button>
+        </Button>
       ) : (
-        <button type="button" className="link" onClick={onRescan}>
+        <Button variant="link" onClick={onRescan}>
           Rescan
-        </button>
+        </Button>
       )}
-    </p>
+    </Notice>
   );
 }

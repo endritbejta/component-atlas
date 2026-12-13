@@ -1,5 +1,6 @@
 import type { PageIdentity } from '@component-atlas/storage';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { EmptyState } from '../../panel/components/EmptyState';
 import { HistoryView } from '../../panel/components/HistoryView';
 import type { OutlineState } from '../../panel/components/SavedScanNotice';
 import { ScanFailureView } from '../../panel/components/ScanFailureView';
@@ -10,6 +11,7 @@ import { currentPage } from '../../panel/history/current-page';
 import { useOverrides } from '../../panel/history/use-overrides';
 import { usePageHistory } from '../../panel/history/use-page-history';
 import { useSavedScan } from '../../panel/history/use-saved-scan';
+import { Button, Checkbox, Notice } from '../../panel/ui';
 import { useScan, type ScanOutcome } from '../../panel/use-scan';
 
 type Pane = 'inventory' | 'history';
@@ -91,55 +93,66 @@ export function App() {
   return (
     <div className="app">
       <header className="toolbar">
-        <h1>Component Atlas</h1>
+        {/* Chrome's side panel header already shows the name; the heading stays for screen readers. */}
+        <h1 className="visually-hidden">Component Atlas</h1>
+        <div className="segmented" role="group" aria-label="View">
+          <Button
+            variant="ghost"
+            icon="components"
+            aria-pressed={pane === 'inventory'}
+            onClick={() => {
+              setPane('inventory');
+            }}
+          >
+            Components
+          </Button>
+          <Button
+            variant="ghost"
+            icon="history"
+            aria-pressed={pane === 'history'}
+            data-testid="history-toggle"
+            title="Saved scans of this page and site"
+            onClick={() => {
+              setPane(pane === 'history' ? 'inventory' : 'history');
+            }}
+          >
+            History
+            {history.pageScans.length > 0 && (
+              <span className="segmented__count"> {history.pageScans.length}</span>
+            )}
+          </Button>
+        </div>
         <fieldset className="options" disabled={scanning}>
-          <label title="Scroll through the page first, so lazy content renders">
-            <input
-              type="checkbox"
-              checked={deep}
-              onChange={(event) => {
-                setDeep(event.target.checked);
-              }}
-            />
+          <legend className="visually-hidden">Scan options</legend>
+          <Checkbox
+            checked={deep}
+            onChange={setDeep}
+            title="Scroll through the page first, so lazy content renders"
+          >
             Deep
-          </label>
-          <label title="Leave text samples out of the snapshot">
-            <input
-              type="checkbox"
-              checked={redactText}
-              onChange={(event) => {
-                setRedactText(event.target.checked);
-              }}
-            />
-            No text
-          </label>
+          </Checkbox>
+          <Checkbox
+            checked={redactText}
+            onChange={setRedactText}
+            title="Leave text samples out of the snapshot"
+          >
+            Hide text
+          </Checkbox>
         </fieldset>
-        <button
-          type="button"
-          className={`toggle${pane === 'history' ? ' on' : ''}`}
-          aria-pressed={pane === 'history'}
-          data-testid="history-toggle"
-          title="Saved scans of this page and site"
-          onClick={() => {
-            setPane(pane === 'history' ? 'inventory' : 'history');
-          }}
-        >
-          History{history.pageScans.length > 0 && ` ${history.pageScans.length}`}
-        </button>
         {scanning ? (
-          <button type="button" className="secondary" onClick={cancel}>
+          <Button className="toolbar__action" onClick={cancel}>
             Cancel
-          </button>
+          </Button>
         ) : (
-          <button type="button" onClick={scan}>
+          <Button variant="primary" icon="play" className="toolbar__action" onClick={scan}>
             Scan page
-          </button>
+          </Button>
         )}
       </header>
       {history.error && pane === 'inventory' && (
-        <p className="notice" role="alert" data-testid="storage-error">
+        <Notice tone="error" role="alert" testId="storage-error">
           History: {history.error}
-        </p>
+        </Notice>
       )}
       {pane === 'history' ? (
         <HistoryView
@@ -156,10 +169,11 @@ export function App() {
           {scanning && <ScanProgressView step={state.step} />}
           {state.status === 'failed' && opened === null && <ScanFailureView failure={state.failure} />}
           {savedScan.status === 'failed' && (
-            <p className="notice" role="alert" data-testid="saved-scan-error">
+            <Notice tone="error" role="alert" testId="saved-scan-error">
               {savedScan.message}
-            </p>
+            </Notice>
           )}
+          {state.status === 'idle' && wanted === null && (page === null || history.loaded) && <EmptyState />}
           {!scanning && source && (
             // Keyed by scan: another scan starts the inventory over (cursor, pins, search).
             <ScanResultView

@@ -10,6 +10,7 @@ import type { ComponentEdits } from '../overrides/use-component-edits';
 import type { PageClient } from '../page-client';
 import type { ThumbnailImage } from '../thumbnails/thumbnail-session';
 import type { Thumbnails } from '../thumbnails/use-thumbnails';
+import { Badge, Button, Notice } from '../ui';
 import { ComponentEditBar } from './ComponentEditBar';
 import { ThumbnailSlot } from './ThumbnailSlot';
 
@@ -109,16 +110,16 @@ export function ComponentDetailView({
   return (
     <section className="detail" data-testid="component-detail" data-component-id={component.id}>
       <header className="detail-head">
-        <button type="button" className="ghost" onClick={onBack} title="Back to the list (Esc)">
-          ‹ Components
-        </button>
-        <span className="swatch" style={{ background: colour }} />
+        <Button variant="ghost" icon="chevronLeft" onClick={onBack} title="Back to the list (Esc)">
+          Components
+        </Button>
         <span className="count">{formatCount(component.instanceCount)} instances</span>
       </header>
 
       <h2 className="detail-name" data-testid="detail-name">
+        <span className="swatch" style={{ background: colour }} />
         {component.name}
-        {marks.hidden && <span className="pill">hidden</span>}
+        {marks.hidden && <Badge>hidden</Badge>}
       </h2>
       <ThumbnailSlot
         view={thumbnails.componentView(component)}
@@ -140,9 +141,9 @@ export function ComponentDetailView({
         />
       )}
       {editMessage && (
-        <p className="notice" role="alert" data-testid="edit-error">
+        <Notice tone="error" role="alert" testId="edit-error">
           {editMessage}
-        </p>
+        </Notice>
       )}
       <p className="descriptor-full">{component.descriptor}</p>
       <dl className="facts">
@@ -152,7 +153,7 @@ export function ComponentDetailView({
         <dd>
           <code>{`<${component.tag}>`}</code>
           {component.role && ` role=${component.role}`}
-          {component.landmark && <span className="pill">landmark</span>}
+          {component.landmark && <Badge>landmark</Badge>}
         </dd>
         <dt>Confidence</dt>
         <dd
@@ -163,7 +164,8 @@ export function ComponentDetailView({
             .flatMap(([name, value]) => (value === undefined ? [] : [`${name} ${value.toFixed(2)}`]))
             .join(' · ')}
         >
-          {BAND_COPY[confidence.band]} <span className="muted">({confidence.score.toFixed(2)})</span>
+          <span className={`band band--${confidence.band}`}>{BAND_COPY[confidence.band]}</span>{' '}
+          <span className="muted">({confidence.score.toFixed(2)})</span>
           {shortfall && (
             <span className="muted band-why" data-testid="confidence-why">
               {shortfall}
@@ -184,7 +186,7 @@ export function ComponentDetailView({
         )}
       </dl>
 
-      <h3>Style</h3>
+      <h3 className="section-title">Style</h3>
       {style.length === 0 ? (
         <p className="muted">Not styled by the scan.</p>
       ) : (
@@ -201,7 +203,7 @@ export function ComponentDetailView({
         </dl>
       )}
 
-      <h3>Variants</h3>
+      <h3 className="section-title">Variants</h3>
       <ul className="members" data-testid="variant-list">
         {component.variants.map((variant) => (
           <li key={variant.id}>
@@ -232,9 +234,8 @@ export function ComponentDetailView({
               </span>
             </button>
             {splittable && !variant.atoms.includes(component.id) && (
-              <button
-                type="button"
-                className="link"
+              <Button
+                variant="link"
                 data-testid="split-variant"
                 title="Make this variant a component of its own"
                 onClick={() => {
@@ -242,7 +243,7 @@ export function ComponentDetailView({
                 }}
               >
                 Split off
-              </button>
+              </Button>
             )}
           </li>
         ))}
@@ -250,7 +251,7 @@ export function ComponentDetailView({
 
       {component.parts.length > 0 && (
         <>
-          <h3>Parts</h3>
+          <h3 className="section-title">Parts</h3>
           <ul className="members" data-testid="part-list">
             {component.parts.map((part) => (
               <li key={part.id} data-testid="part">
@@ -267,7 +268,7 @@ export function ComponentDetailView({
         </>
       )}
 
-      <h3>Atoms</h3>
+      <h3 className="section-title">Atoms</h3>
       <ul className="members" data-testid="atom-list">
         {members.map((atom, index) => (
           <li key={atom.id} data-testid="atom" title={atom.styleSignature}>
@@ -279,9 +280,8 @@ export function ComponentDetailView({
               {index === 0 && ' · medoid'}
             </span>
             {splittable && index > 0 && (
-              <button
-                type="button"
-                className="link"
+              <Button
+                variant="link"
                 data-testid="split-atom"
                 title="Make this atom a component of its own"
                 onClick={() => {
@@ -289,13 +289,13 @@ export function ComponentDetailView({
                 }}
               >
                 Split off
-              </button>
+              </Button>
             )}
           </li>
         ))}
       </ul>
 
-      <h3>Instances</h3>
+      <h3 className="section-title">Instances</h3>
       <ol className="instances" data-testid="instance-list">
         {component.instances.map((node, index) => {
           const rect = rects[index] ?? 'pending';

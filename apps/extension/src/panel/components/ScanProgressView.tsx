@@ -18,8 +18,11 @@ export function ScanProgressView({ step }: { step: ScanStep | null }) {
         ? `Receiving snapshot: ${formatCount(step.nodes)} elements…`
         : `Finding components in ${formatCount(step.nodes)} elements…`;
   return (
-    <p className="progress" aria-live="polite">
-      {text}
-    </p>
+    <div className="progress" data-testid="scan-progress">
+      <span className="progress__bar" aria-hidden="true" />
+      <p className="progress__text" aria-live="polite">
+        {text}
+      </p>
+    </div>
   );
 }

@@ -22,9 +22,13 @@ export const HOST_STYLE: Record<string, string> = {
 };
 
 /**
- * Styles inside the closed shadow root. Adopted as a constructed stylesheet:
- * CSSOM is not subject to the page's `style-src` CSP, unlike a <style> element.
- * Each box carries its colour as `--c`.
+ * Styles inside the closed shadow root, adopted after the design tokens as
+ * constructed stylesheets: CSSOM is not subject to the page's `style-src` CSP,
+ * unlike a <style> element. Each box carries its component's colour as `--c`.
+ *
+ * Badges are Butter Bloom labels: primary text on the base surface, keyed by a
+ * bar of the component's colour. The colour alone varies too much (and the
+ * page beneath it more) for any text colour to read on every one of them.
  */
 export const OVERLAY_CSS = `
 .layer { position: absolute; left: 0; top: 0; width: 0; height: 0; }
@@ -49,13 +53,15 @@ export const OVERLAY_CSS = `
 .badge {
   position: absolute; left: -2px; bottom: 100%;
   height: ${BADGE_HEIGHT_PX}px; padding: 0 4px;
-  font: 600 10px/${BADGE_HEIGHT_PX}px ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: #fff; background: var(--c);
-  text-shadow: 0 0 2px rgb(0 0 0 / 0.6);
-  border-radius: 2px 2px 0 0;
+  box-sizing: border-box;
+  font: var(--font-weight-bold) var(--font-size-xs)/${BADGE_HEIGHT_PX - 2}px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary); background: var(--surface-base);
+  border: 1px solid var(--c); border-left-width: 3px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   white-space: nowrap;
 }
-.badge[data-inside] { bottom: auto; top: 0; left: 0; border-radius: 0 0 2px 0; }
+.badge[data-inside] { bottom: auto; top: 0; left: 0; border-radius: 0 0 var(--radius-sm) 0; }
 
 @keyframes pulse {
   from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 75%, transparent); }
