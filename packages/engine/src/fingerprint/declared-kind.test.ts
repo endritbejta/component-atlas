@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildNodes, el, type ElementSpec } from '../testing/snapshot-builder';
-import { declaredKind, headWord } from './declared-kind';
+import { declaration, declaredKind, headWord } from './declared-kind';
 
 const kindOf = (spec: ElementSpec) => {
   const [node] = buildNodes(spec);
@@ -45,5 +45,36 @@ describe('declaredKind', () => {
     expect(kindOf(el('div', { classes: ['card'] }))).toBeNull();
     // Utility classes are not the author's words for the unit.
     expect(kindOf(el('div', { classes: ['rounded-md', 'inline-flex'] }))).toBeNull();
+  });
+});
+
+describe('declaration', () => {
+  const declared = (classes: string[]) => {
+    const [node] = buildNodes(el('span', { classes }));
+    if (!node) throw new Error('no node');
+    return declaration(node);
+  };
+
+  it('gives the noun the author declared, read in their spelling', () => {
+    // Lowercased, `muicheckbox` would hide the word; the humps of the fused prefix are breaks.
+    expect(declared(['MuiButtonBase-root', 'MuiCheckbox-root'])).toEqual({
+      kind: 'control',
+      noun: 'Checkbox',
+      category: 'form',
+    });
+    expect(declared(['btn', 'btn-primary'])).toEqual({
+      kind: 'control',
+      noun: 'Button',
+      category: 'control',
+    });
+  });
+
+  it('reads a CSS module’s token without its hash', () => {
+    expect(declared(['tag_tag___4XRl'])).toEqual({ kind: 'indicator', noun: 'Tag', category: 'indicator' });
+  });
+
+  it('declares nothing for a list of them or a wrapper of one', () => {
+    expect(declared(['tags'])).toBeNull();
+    expect(declared(['button-wrapper'])).toBeNull();
   });
 });

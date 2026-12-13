@@ -158,6 +158,23 @@ describe('naming rules, one at a time', () => {
     expect(named(subject({ content: stat })).name).not.toBe('StatCard');
   });
 
+  it('names a unit its author declares by the declared noun, ahead of the content rule', () => {
+    expect(named(subject({ atomic: 'badge', root: { classes: ['MetaDataTagStyled'] } }))).toMatchObject({
+      name: 'Tag',
+      category: 'indicator',
+    });
+    expect(named(subject({ atomic: 'icon-control', root: { classes: ['MuiCheckbox-root'] } }))).toMatchObject(
+      {
+        name: 'Checkbox',
+        category: 'form',
+      },
+    );
+    // The roles still come first: a button with a `btn-close` class is an IconButton by its content.
+    expect(
+      named(subject({ atomic: 'icon-control', root: { role: 'button', classes: ['btn-close'] } })).name,
+    ).toBe('IconButton');
+  });
+
   it('rule 4: atomic kinds name ratings and badges', () => {
     expect(named(subject({ atomic: 'rating' })).name).toBe('Rating');
     expect(named(subject({ atomic: 'badge' })).name).toBe('Badge');

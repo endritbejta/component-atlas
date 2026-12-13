@@ -31,6 +31,17 @@ export function hasVisibleBox(style: StyleVector | undefined): boolean {
 }
 
 /**
+ * Paint of the element's own: a background, a border on any side, or a
+ * shadow. Unlike `hasVisibleBox`, rounded corners alone do not count: they
+ * round a box that is not drawn. A border on one side (a row's divider)
+ * does: it shows where the row is.
+ */
+export function hasPaint(style: StyleVector | undefined): boolean {
+  if (!style) return false;
+  return hasVisibleBackground(style) || hasBorder(style) || style.boxShadow;
+}
+
+/**
  * Paint that draws a box: a background, a shadow or a border all round.
  * Rounded corners alone paint nothing (inline code in Sphinx themes keeps the
  * radius of a background it does not have), and a border on some sides only

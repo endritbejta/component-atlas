@@ -9,6 +9,7 @@ import {
   PRODUCT_CARD_MAX_PRICES,
   TEXT_NAME_MAX_WORDS,
 } from '../config';
+import { declaration } from '../fingerprint/declared-kind';
 import { hasVisibleBox } from '../normalise/style-facts';
 import { isPascalCase, toPascalCase } from './identifier';
 import type { NamingSubject } from './subject';
@@ -191,6 +192,24 @@ const aria: NamingRule = {
   },
 };
 
+/**
+ * A small unit its author declares (`declared-kind.ts`) is called what the
+ * author calls it: `MuiCheckbox-root` is a Checkbox, `MetaDataTagStyled` a
+ * Tag, `chip` a Chip. Ahead of the content rule, which reads only the box
+ * and would call all three a Badge or nothing; after the roles, which
+ * already say what a `button` is.
+ */
+const declared: NamingRule = {
+  id: 'class',
+  strength: 'strong',
+  apply: ({ root }) => {
+    const unit = declaration(root);
+    return unit
+      ? { name: unit.noun, category: unit.category, signal: `declared ${unit.noun.toLowerCase()}` }
+      : null;
+  },
+};
+
 /** Plan rule 4: content signatures and atomic kinds. Image + heading + price is a product card. */
 const content: NamingRule = {
   id: 'content',
@@ -349,6 +368,7 @@ export const NAMING_RULES: readonly NamingRule[] = [
   logo,
   text,
   aria,
+  declared,
   content,
   footerLink,
   testId,

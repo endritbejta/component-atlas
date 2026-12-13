@@ -72,6 +72,17 @@ describe('atomicKind', () => {
     expect(kindOf(checkbox, { style: { cursor: 'pointer' } })).toBeNull();
   });
 
+  it('reads an empty control drawn in CSS as an icon control, and a dot beside words as a badge', () => {
+    const label = el('label', { rect: [0, 0, 29, 22], style: { padding: [0, 0, 0, 28], cursor: 'pointer' } });
+    expect(kindOf(label)).toBe('icon-control');
+    const dot = el('span', {
+      rect: [0, 0, 8, 8],
+      style: { backgroundColor: 'rgb(0, 128, 0)', borderRadius: 'pill' },
+    });
+    expect(kindOf(dot, { text: 'Active' })).toBe('badge');
+    expect(kindOf(dot)).toBeNull();
+  });
+
   it('reads what the author names a control or an indicator as one', () => {
     expect(kindOf(el('span', { text: 'World', classes: ['meta-data-tag'] }))).toBe('badge');
     expect(kindOf(el('div', { text: 'On', classes: ['toggle-switch'] }))).toBe('control');

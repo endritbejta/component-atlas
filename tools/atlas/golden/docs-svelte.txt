@@ -1,16 +1,21 @@
 docs-svelte  https://svelte.dev/docs/svelte/overview
-343 nodes → 334 logical → 236 candidates → 42 atoms → 38 clusters → 9 components (+4 parts, 17 atoms)   (engine 0.8.0)
-rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 82 · not_meaningful 12
+343 nodes → 334 logical → 148 candidates → 41 atoms → 36 clusters → 9 components (+3 parts, 17 atoms)   (engine 0.9.0)
+rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 81 · not_meaningful 101
 
-  1. NavLink  ×88  navigation  li [listitem]  fee6d5c2a853e057
-     name    context (weak): li inside navigation
-     li(a)
+  1. NavLink  ×93  navigation  a [link]  853275097eb578ac
+     name    context (weak): a inside navigation
+     a
      style   bg:none fg:222 bd:none r:0 sh:0 fs:l fw:4 op:1
-     scope   svelte-1dx26b8
-     conf    0.79 medium (cohesion 1.00 · support 1.00 · separation 0.30 · semantic 0.50 · consistency 1.00 · standalone 1.00)
-     sample  #42  ul.sidebar > li > ul > li
-     nodes   42 44 46 48 53 55 57 59 61 63 65 67 …+76
-     part    ×88 NavLink 853275097eb578ac  a  (in 100%, 4 outside)
+     conf    0.76 medium (cohesion 1.00 · support 1.00 · separation 0.21 · semantic 0.50 · consistency 0.96 · standalone 0.99)
+     sample  #14  nav > div.desktop > div.links > a
+     nodes   14 15 16 43 45 47 49 54 56 58 60 62 …+81
+     atom    ×87 853275097eb578ac  a | bg:none fg:222 bd:none r:0 sh:0 fs:l fw:4 op:1
+     atom    ×3 3955dd370bbd04b3  a | bg:none fg:222 bd:none r:0 sh:0 fs:l fw:4 op:1
+     atom    ×2 18500de3aa376f79  a | bg:none fg:c30 bd:none r:0 sh:0 fs:l fw:4 op:1
+     atom    ×1 4b0b8ca71950b25f  a | bg:none fg:111 bd:none r:0 sh:0 fs:l fw:4 op:1
+     variant ×90 default  (2 atoms)
+     variant ×2 orange text  (1 atoms)
+     variant ×1 active  (1 atoms)
 
   2. NavItem  ×9  navigation  li [listitem]  b7dc41fc032151be
      name    context (weak): li inside navigation

@@ -121,6 +121,7 @@ const inline = (tag: string, text: string, style: Partial<StyleVector> = {}) =>
 const paint: Partial<StyleVector> = { backgroundColor: 'rgb(240, 240, 240)', padding: [2, 4, 2, 4] };
 const sentence = 'The function returns a new list of the items.';
 const square: [number, number, number, number] = [0, 0, 40, 40];
+const dot: Partial<StyleVector> = { backgroundColor: 'rgb(47, 179, 68)', borderRadius: 'pill' };
 
 describe('candidate rules in their surroundings', () => {
   it.each<readonly [string, ElementSpec, number, RejectionReason | null]>([
@@ -202,6 +203,76 @@ describe('candidate rules in their surroundings', () => {
       el('span', { rect: [0, 0, 8, 8], classes: ['badge', 'bg-red'], style: paint }),
       0,
       null,
+    ],
+    // A round painted dot beside words is an indicator; on a chip, or in a run of dots, decoration.
+    [
+      'a status dot beside its word',
+      el('td', { role: 'cell', text: 'Active' }, el('span', { rect: [0, 0, 8, 8], style: dot })),
+      1,
+      null,
+    ],
+    [
+      'a status dot beside a label span',
+      el('div', {}, el('span', { rect: [0, 0, 8, 8], style: dot }), el('span', { text: 'Online' })),
+      1,
+      null,
+    ],
+    [
+      'a dot on a painted chip: the chip’s face',
+      el('span', { text: 'Bug', style: paint }, el('span', { rect: [0, 0, 8, 8], style: dot })),
+      1,
+      'not_meaningful',
+    ],
+    [
+      'a dot of a pager: no words beside it',
+      el('div', {}, ...times(3, el('span', { rect: [0, 0, 8, 8], style: dot }))),
+      1,
+      'not_meaningful',
+    ],
+    [
+      'a square painted mark beside words (a legend swatch)',
+      el('div', { text: 'Sales' }, el('span', { rect: [0, 0, 8, 8], style: paint })),
+      1,
+      'not_meaningful',
+    ],
+    [
+      'a round painted box too big to be a dot',
+      el('div', { text: 'Sales' }, el('span', { rect: [0, 0, 24, 24], style: dot })),
+      1,
+      'not_meaningful',
+    ],
+    // An empty box where the pointer starts, of a size to hit, is a control drawn in CSS.
+    [
+      'an empty label where the pointer starts (a checkbox its ::before draws)',
+      el(
+        'div',
+        {},
+        el('label', { rect: [0, 0, 29, 22], style: { padding: [0, 0, 0, 28], cursor: 'pointer' } }),
+      ),
+      1,
+      null,
+    ],
+    [
+      'a painted empty box where the pointer starts (a toggle)',
+      el('div', {}, el('span', { rect: [0, 0, 36, 20], style: { ...paint, cursor: 'pointer' } })),
+      1,
+      null,
+    ],
+    [
+      'a thin bar where the pointer starts (a bar of a clickable chart)',
+      el('div', {}, el('div', { rect: [0, 0, 4, 40], style: { ...paint, cursor: 'pointer' } })),
+      1,
+      'not_meaningful',
+    ],
+    [
+      'an empty label where the pointer is inherited',
+      el(
+        'div',
+        { style: { cursor: 'pointer' } },
+        el('label', { rect: [0, 0, 29, 22], style: { padding: [0, 0, 0, 28], cursor: 'pointer' } }),
+      ),
+      1,
+      'not_meaningful',
     ],
     [
       'a round background picture (an avatar drawn as a span)',

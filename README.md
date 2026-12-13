@@ -1086,6 +1086,109 @@ The engine under-reports three kinds of the newly labelled pieces, which is the 
 The baseline (`fixtures/eval-baseline.json`) was re-recorded with the user's go-ahead on all 24
 pages, the fresh held-out pages included for the first time: engine 0.6.0, macro F1 0.742.
 
+### Engine 0.9 results (AI-reviewed labels)
+
+Task 22 made the engine follow the labelling convention's tightest-box rule and looked for the
+pieces task 21 said it still missed. Everything was diagnosed and tuned on the 14 tuning pages;
+the held-out and fresh held-out sets were looked at twice (`docs/labelling.md`). The baseline is
+engine 0.8.0 on the AI-reviewed labels (macro F1 0.746); after the task, with the user's go-ahead,
+it was re-recorded at engine 0.9.0 (macro F1 0.800). These labels were reviewed by an AI pass,
+not a person: the numbers are not §10 gate results.
+
+**Diagnosis (engine 0.8.0, tuning pages).** 399 predicted instances on 13 of the 14 pages sat on a
+wrapper with exactly one labelled node inside it. 358 of them were unpainted list items around one
+link or button, most of them the boxes the user's Q4 decision moved the labels off:
+
+| page                | predicted wrapper → labelled child                                            | instances |
+| ------------------- | ----------------------------------------------------------------------------- | --------- |
+| docs-svelte         | sidebar `li` → SidebarLink `a`                                                | 88        |
+| shop-books-toscrape | category `li` → CategoryNavItem `a`                                           | 50        |
+| saas-stripe         | logo `li` → LogoItem `a` (30); carousel `li` → CaseStudyCard `a`, one box (8) | 38        |
+| news-bbc            | footer `li` → FooterNavLink, LegalLink (27); ranked `li` → RankedStory (15)   | 42        |
+| docs-angular        | footer `li` → FooterLink (24); sidebar `li` → SidebarItem (17)                | 41        |
+| saas-linear         | footer `li` → FooterLink (34); nav `li` → Button (1)                          | 35        |
+| news-npr            | footer `li` → FooterLink (24), NavItem (5), PillLink (3), PlayerLink (2)      | 34        |
+| dash-adminlte       | sidebar `li` → SidebarNavItem `a`                                             | 18        |
+| saas-nuxt           | nav `li` → NavItem (6); file `li` → FileTreeItem `button` (2)                 | 8         |
+| shop-gymshark       | pagination `li` → PageLink `a`                                                | 4         |
+
+The other 41 sit on other wrappers: saas-linear's bare `div` around each feature button (10)
+is a frame and now yields; a panel around a tag, or a vuestic sidebar group holding its collapsed
+body, holds more than the labelled child and is left alone.
+
+The missed kinds were mostly not detection misses on the tuning pages:
+
+- **Text-only tags:** news-bbc's CategoryTag (17 of 17) and shop-gymshark's Tag (120 of 120) were
+  already predicted, through their classes, but named Badge.
+- **Indicator dots:** no tuning page labels a dot. Its round painted empty boxes are a chip's face
+  (saas-linear, 9), a carousel pager (news-npr, 15), one notification dot (dash-mui) and square
+  legend marks (dash-vuestic, 4), all unlabelled; they set the rule's exclusions. dash-tabler's
+  StatusDot (fresh) is the case it is for.
+- **Custom checkboxes:** dash-mui's 21 were predicted but named `MuidatagridCheckboxInput`.
+  dash-adminlte's 6 were missed: the input is hidden and the box is the `::before` of an empty
+  `label` where the pointer starts.
+- **Carousel arrows:** news-npr's CarouselArrow (3 of 3) is predicted; arrows are no tuning miss,
+  so no rule was added (news-verge's GalleryArrow stays merged with its copy-link buttons).
+
+**Changes**, each a general rule with unit tests (tuning macro F1 is the running total):
+
+| change                                                                                                                                                                                                                                                                                                                                                                      | tuning                                                     |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **The tightest box** (`candidates/tightest-box.ts`): a candidate that is an unpainted frame (no background, border or shadow; padding and rounded corners alone draw nothing) around one link, button or painted box, bigger than that child, is reported as the child, down a chain of such frames. Grouping, naming, confidence and the highlight then all read the child | F1 0.744 → 0.820                                           |
+| A frame the same size as its child stays: a list item and the painted link filling it are one box, and the tuning labels put it on the list item 85 times in 93                                                                                                                                                                                                             | F1 → 0.829 (after look 1)                                  |
+| **Indicator dots** (`rules.ts` `isIndicatorDot`): a round painted empty box of at most 16 px beside words, not on a painted chip, is no decoration and reads as a badge. **Controls drawn in CSS** (`isDrawnControl`): an empty box of at least 12 px where the pointer starts (an empty `label`, or a painted box) is an icon control                                      | F1 −0.001 (dash-adminlte −0.004: the label question below) |
+| **Declared names** (`naming/rules.ts`): a unit its class or test id declares is called by the declared noun (`MuiCheckbox-root` → Checkbox, `MetaDataTagStyled` → Tag), read in the author's spelling so a fused prefix still splits                                                                                                                                        | High names accepted 57% → 59%                              |
+
+`minConfidence` was swept on the tuning pages (macro F1 0.812 at 0.5, 0.819 at 0.6, 0.818 at 0.65,
+0.798 at 0.7) and stays 0.6. Pseudo-elements are still not captured: the corpus snapshots are
+frozen (the labels point at their node ids), so a new snapshot fact could not be measured, and
+the one corpus case is caught from structure. A checkbox drawn by the `::before` of an empty,
+unpainted `span` inside a text label is still missed.
+
+**Before and after** (engine 0.8.0 → 0.9.0, AI-reviewed labels, settings unchanged; look 2):
+
+| group              | macro P       | macro R       | macro F1      | macro ARI     | micro P       | micro R       | micro F1      | micro ARI     |
+| ------------------ | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| all 24 pages       | 0.770 → 0.827 | 0.735 → 0.789 | 0.746 → 0.800 | 0.549 → 0.693 | 0.772 → 0.821 | 0.740 → 0.785 | 0.756 → 0.802 | 0.848 → 0.893 |
+| tuning (14)        | 0.774 → 0.867 | 0.720 → 0.800 | 0.744 → 0.829 | 0.503 → 0.733 | 0.795 → 0.866 | 0.754 → 0.811 | 0.774 → 0.838 | 0.896 → 0.943 |
+| held-out (6)       | 0.785 → 0.792 | 0.766 → 0.783 | 0.771 → 0.782 | 0.664 → 0.694 | 0.756 → 0.770 | 0.723 → 0.750 | 0.739 → 0.760 | 0.514 → 0.582 |
+| fresh held-out (4) | 0.732 → 0.742 | 0.739 → 0.759 | 0.714 → 0.728 | 0.538 → 0.551 | 0.709 → 0.724 | 0.708 → 0.731 | 0.708 → 0.728 | 0.431 → 0.447 |
+| 20 baseline pages  | 0.778 → 0.845 | 0.734 → 0.795 | 0.752 → 0.815 | –             | –             | –             | –             | –             |
+| §10 target         | ≥ 0.80        | ≥ 0.70        |               |               |               |               |               |               |
+
+| group              | High      | High matched | High names / all | High names / matched | §10: accepted (reviewed), ≥ 60% | names µ / M        |
+| ------------------ | --------- | ------------ | ---------------- | -------------------- | ------------------------------- | ------------------ |
+| all 24 pages       | 297 → 298 | 68% → 71%    | 44% → 46%        | 64% → 65%            | 54% → **56%**                   | 52 / 52 → 54 / 53% |
+| tuning (14)        | 178 → 179 | 68% → 70%    | 46% → 48%        | 67% → 69%            | 56% → **58%**                   | 56 / 58 → 58 / 58% |
+| held-out (6)       | 65 → 62   | 69% → 74%    | 38% → 40%        | 56% → 54%            | 46% → **48%**                   | 41 / 40 → 43 / 42% |
+| fresh held-out (4) | 54 → 57   | 67% → 70%    | 44% → 46%        | 67% → 65%            | 56% → **56%**                   | 55 / 52 → 55 / 53% |
+
+The 20-page row is the mean of the per-page table (the eval prints no such group). Against the
+§10 targets on these AI-reviewed labels: precision is met on the 20 pages, the tuning and the
+held-out sets, not on the fresh set (0.742); recall is met everywhere; the High name rate (56%) is
+not. High did not flood: one more High component overall, and a larger share of High matches a
+label. 12 High components are unreviewed (new since the AI pass's verdicts) and 5 verdicts are stale.
+
+Per page (F1, before → after): docs-svelte 0.562 → 0.934, shop-books-toscrape 0.705 → 0.979,
+news-bbc 0.730 → 0.901, docs-angular 0.695 → 0.821, saas-linear 0.675 → 0.757, saas-stripe 0.737
+→ 0.792, news-npr 0.745 → 0.794, shop-allbirds 0.681 → 0.730, dash-adminlte 0.770 → 0.801,
+saas-nuxt 0.727 → 0.756, news-verge 0.606 → 0.634, dash-tabler 0.625 → 0.644; ten pages moved by
+under 0.011, and no page fell by more than 0.0004. Look 1 had one regression, shop-scrapeme-woo
+0.915 → 0.793, from moving same-size page-number items to their links; the same-size rule above
+came from the tuning pages' labels and brought it back to 0.915.
+
+**Bench** (`pnpm bench`, median of 5 runs, against `fixtures/bench/reference.json`): 5,056
+elements 652 ms (budget 2,000), 20,045 elements 1,125 ms (budget 6,000); every corpus page within
+its budget (largest news-verge 2,771 ms of 6,000, almost all page capture); no scan-attributable
+main-thread task over 50 ms on the page or in the panel. The new facts are read once per node
+(`holdsWords` is one cached pass per tree) and the tightest box only for candidates.
+
+**Label questions** (logged in `docs/labelling.md`, labels unchanged): the eval merges a same-size
+wrapper and its child only when the wrapper has no role, so a list item and the link filling it are
+two nodes, and the corpus labels such pairs on either side; and dash-adminlte's Checkbox is
+labelled on its `div.icheck-primary` wrapper while the pointer starts on the `label` inside it,
+which the engine now reports.
+
 ### Engine 0.8 results (draft labels)
 
 Task 19 diagnosed why the fresh held-out pages lag, then worked on what High predicts and how it
