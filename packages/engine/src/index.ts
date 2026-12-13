@@ -19,9 +19,11 @@ export {
   confidence,
   confidenceBand,
   consistency,
+  highShortfall,
   semanticScore,
   support,
   type ConfidenceInputs,
+  type HighShortfall,
   type InstanceContext,
 } from './components/confidence';
 export { findFrames, type FrameInput } from './components/frames';

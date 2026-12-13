@@ -114,6 +114,8 @@ test('"Capture all" scrolls through the page, reports progress, restores the scr
   expect(await scrollY(page)).toBe(333);
   for (const name of ['ProductCard', 'Header', 'AddButton', 'Button', 'FeedRow', 'Badge'])
     await expectThumbnail(panel, name);
+  // The fixed toolbar is never in the captured area, so not every thumbnail was taken: no notice for that.
+  await expect(panel.getByTestId('capture-all-shortfall')).toHaveCount(0);
   const longTasks = await panel.evaluate(() => (window as unknown as { longTasks: number[] }).longTasks);
   expect(longTasks).toEqual([]);
 
@@ -133,6 +135,37 @@ test('"Capture all" scrolls through the page, reports progress, restores the scr
   expect(withImages.thumbnails).toBe(true);
   const card = withImages.components.find(({ name }) => name === 'ProductCard');
   expect(card?.thumbnail?.dataUri).toMatch(/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/);
+  expect(panel.errors).toEqual([]);
+});
+
+test('"Capture all" under a dialog that covers the page says why it captured nothing, until the dialog goes', async ({
+  extension,
+}) => {
+  const { page, panel } = await scanFixture(extension);
+  // A region or cookie dialog, as many real sites show on arrival: it covers every instance.
+  await page.evaluate(() => {
+    const cover = Object.assign(document.createElement('div'), { id: 'region-dialog' });
+    cover.style.cssText = 'position: fixed; inset: 0; z-index: 2147483646; background: #fff;';
+    document.body.append(cover);
+  });
+  await page.bringToFront();
+
+  await panel.getByTestId('capture-all').click();
+  await expect(panel.getByTestId('capture-all')).toBeVisible({ timeout: 30_000 });
+  await expect(panel.getByTestId('capture-all-shortfall')).toContainText(
+    /Capture all could not capture any of the \d+ missing thumbnails.*Most were covered by another element: if a dialog or banner covers the page, close it/,
+  );
+  await expect(row(panel, 'ProductCard').getByTestId('thumbnail-placeholder')).toHaveAttribute(
+    'data-reason',
+    'not_visible',
+  );
+
+  await page.evaluate(() => {
+    document.getElementById('region-dialog')?.remove();
+    window.scrollBy(0, 1);
+  });
+  await expectThumbnail(panel, 'ProductCard');
+  await expect(panel.getByTestId('capture-all-shortfall')).toHaveCount(0);
   expect(panel.errors).toEqual([]);
 });
 

@@ -2,6 +2,8 @@ import 'fake-indexeddb/auto';
 import type { Override } from '@component-atlas/schema';
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+// What engine 0.3.0, the first build with a history, made of a corpus page.
+import engine030 from '../../../../fixtures/legacy-analyses/engine-0.3.0.shop-books-toscrape.json';
 import { StorageError } from '../errors';
 import type { RetentionPolicy } from '../retention';
 import type { AtlasStore } from '../store';
@@ -449,6 +451,29 @@ describe('migrations', () => {
     expect(await store.listThumbnails('s1')).toEqual([]);
     await store.saveThumbnails('s1', [newThumbnail(atom(1), 50)]);
     expect((await store.listScans({ page: HOME }))[0]?.bytes).toBe(1_050);
+  });
+
+  it('opens a scan engine 0.3.0 saved in a version 1 history, as the first build with a history left it', async () => {
+    const factory = new IDBFactory();
+    const { scan } = newScan('s1');
+    const [version1] = MIGRATIONS;
+    if (!version1) throw new Error('no migrations');
+    const old = await openRaw(factory, 'atlas-test', 1, (db, tx) => {
+      version1.upgrade(db, tx);
+      tx.objectStore(STORES.pages).put({ key: HOME, origin: SHOP, lastScannedAt: scan.scannedAt });
+      tx.objectStore(STORES.scans).put({ ...scan, engineVersion: '0.3.0', bytes: 1_000 });
+      tx.objectStore(STORES.analyses).put({ scanId: 's1', analysis: engine030 });
+    });
+    old.close();
+
+    const store = open(RELAXED, factory);
+    expect((await store.listScans({ page: HOME })).map(({ engineVersion }) => engineVersion)).toEqual([
+      '0.3.0',
+    ]);
+    const analysis = await store.loadAnalysis('s1');
+    expect(analysis.engineVersion).toBe('0.3.0');
+    expect(analysis.components.length).toBeGreaterThan(0);
+    expect(analysis).toEqual(engine030);
   });
 
   it('runs only the migrations a database has not had, in order, over its existing records', async () => {

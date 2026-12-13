@@ -4,6 +4,7 @@ import type { ComponentMarks } from '@component-atlas/inventory';
 import { useEffect, useMemo, useState } from 'react';
 import { formatCount } from '../format';
 import type { InventoryComponent } from '../inventory/inventory-state';
+import { BAND_COPY, describeHighShortfall } from '../inventory/confidence-copy';
 import { summariseStyle } from '../inventory/style-summary';
 import type { ComponentEdits } from '../overrides/use-component-edits';
 import type { PageClient } from '../page-client';
@@ -37,8 +38,6 @@ interface ComponentDetailViewProps {
  * instance is no longer there; `offline` when no live page can be asked.
  */
 type InstanceRect = DocumentRect | 'pending' | 'gone' | 'offline';
-
-const CONFIDENCE_COPY = { high: 'High', medium: 'Medium', low: 'Low' } as const;
 
 /**
  * One component: its name and why, its structure, the medoid's coarse style,
@@ -100,6 +99,7 @@ export function ComponentDetailView({
   };
 
   const { confidence } = component;
+  const shortfall = describeHighShortfall(confidence);
   const omitted = component.instanceCount - component.instances.length;
   const split = (atomIds: readonly string[]) => {
     if (edits) void edits.split(component.id, atomIds).then(setEditMessage);
@@ -163,7 +163,12 @@ export function ComponentDetailView({
             .flatMap(([name, value]) => (value === undefined ? [] : [`${name} ${value.toFixed(2)}`]))
             .join(' · ')}
         >
-          {CONFIDENCE_COPY[confidence.band]} <span className="muted">({confidence.score.toFixed(2)})</span>
+          {BAND_COPY[confidence.band]} <span className="muted">({confidence.score.toFixed(2)})</span>
+          {shortfall && (
+            <span className="muted band-why" data-testid="confidence-why">
+              {shortfall}
+            </span>
+          )}
         </dd>
         {component.classTokens.length > 0 && (
           <>

@@ -124,34 +124,41 @@ builds the extension and writes `apps/extension/.output/component-atlas-<version
 then checks the packaged `manifest.json`: exactly the three permissions above, no host
 permissions, no optional permissions and no content scripts, and every icon it names in the
 package as a PNG of its declared size, or it exits 1. It warns if an icon size the store uses is
-missing. Before a submission, bump `version` in `apps/extension/package.json`; the store refuses a
-version it has seen.
+missing. It checks the package of the version in `apps/extension/package.json`, and that the
+manifest carries that version in a form Chrome accepts; packages of earlier versions left in
+`.output/` are ignored. The store refuses a version it has seen, so bump it before each upload.
 
 ## Ready to submit
 
-What the repository provides, and what only the publisher can do.
+The release candidate is **0.1.0** (`apps/extension/package.json`; what changed and its known
+limits are in [`CHANGELOG.md`](../CHANGELOG.md)). What the repository provides, and what only the
+publisher can do.
 
-Done here:
+Done here (task 24, 2026-12-13, engine 0.10.0):
 
-- [x] The package: `pnpm zip`, checked (three permissions, no host access, icons).
+- [x] The package `apps/extension/.output/component-atlas-0.1.0-chrome.zip`, built and checked by
+      `pnpm zip`: manifest version 0.1.0, exactly `activeTab`, `scripting` and `sidePanel`, no host
+      or optional permissions, no content scripts, the four icons; no warnings.
 - [x] The listing text, single purpose, permission justifications and data-usage answers above.
 - [x] The privacy policy text: [`docs/privacy-policy.md`](privacy-policy.md).
-- [x] A placeholder icon in all four sizes, and three screenshots (`pnpm store:screenshots`).
+- [x] A placeholder icon in all four sizes, and the three screenshots, regenerated from the 0.1.0
+      build (`pnpm store:screenshots`).
 
-Left for the publisher:
+Left for the publisher, in this order:
 
-- [ ] **A Chrome Web Store developer account**, registered (one-time fee) and verified, with the
-      publisher's contact email.
-- [ ] **The privacy policy at a public URL.** Fill in its contact line (the support email), then
-      publish `docs/privacy-policy.md` somewhere stable (the repository is private), and paste the
-      URL in the dashboard's privacy tab.
-- [ ] **The final icon**, if the placeholder is to be replaced: edit
-      `apps/extension/assets/icon.svg`, run `pnpm icons`, and use the new
-      `apps/extension/public/icon/128.png` as the store icon.
-- [ ] **The version**: bump `version` in `apps/extension/package.json` if this is not the first
-      upload, then `pnpm zip`.
-- [ ] **The upload**: `apps/extension/.output/component-atlas-<version>-chrome.zip`, then the three
-      PNGs from `apps/extension/.output/store-screenshots/` (regenerate them with
-      `pnpm store:screenshots` after any UI change), the listing text, the category and language,
-      the permission justifications and the data-usage certifications, all from this file.
-- [ ] **Submit for review**, and record the outcome in `docs/mvp-checklist.md` (item 13).
+1. **Register a Chrome Web Store developer account** (one-time fee), verify it and set the
+   publisher's contact email.
+2. **Publish the privacy policy.** Fill in its contact line (the support email) in
+   `docs/privacy-policy.md`, publish it at a stable public URL (the repository is private), and
+   keep the URL for the dashboard's privacy tab.
+3. **Replace the icon, if the placeholder is not to ship:** edit `apps/extension/assets/icon.svg`,
+   then run `pnpm icons` and `pnpm zip` again, and use the new
+   `apps/extension/public/icon/128.png` as the store icon. Skip this step to ship the placeholder.
+4. **Upload** `apps/extension/.output/component-atlas-0.1.0-chrome.zip` in the dashboard, then
+   fill in the listing from this file: the text, category and language, the three PNGs from
+   `apps/extension/.output/store-screenshots/`, the permission justifications, the data-usage
+   certifications and the privacy policy URL.
+5. **Submit for review**, and record the outcome in `docs/mvp-checklist.md` (item 13).
+
+For a later upload, bump `version` in `apps/extension/package.json` first (the store refuses a
+version it has seen), run `pnpm zip`, and regenerate the screenshots after any UI change.

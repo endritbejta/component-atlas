@@ -14,6 +14,7 @@ import { useInventory } from '../inventory/use-inventory';
 import { useShortcuts } from '../inventory/use-shortcuts';
 import { useComponentEdits } from '../overrides/use-component-edits';
 import type { PageClient } from '../page-client';
+import { captureAllShortfall } from '../thumbnails/capture-all-report';
 import { useThumbnails } from '../thumbnails/use-thumbnails';
 import type { ScanTimeline } from '../scan-timeline';
 import { usePageChanges } from '../use-page-changes';
@@ -89,6 +90,8 @@ export function ScanResultView({ source, overrides, pageGone, onRescan, onBackTo
     detailOpen: openComponent !== undefined,
   });
   const hiddenCount = listed.filter(({ marks }) => marks.hidden).length;
+  const { captureAllReport } = thumbnails.state;
+  const shortfall = captureAllReport && captureAllShortfall(captureAllReport);
 
   return (
     <>
@@ -125,6 +128,11 @@ export function ScanResultView({ source, overrides, pageGone, onRescan, onBackTo
       {failure && (
         <p className="notice" role="alert" data-testid="overrides-failed">
           Your overrides could not be applied to this scan, so it is shown without them: {failure}
+        </p>
+      )}
+      {shortfall && (
+        <p className="notice" role="status" data-testid="capture-all-shortfall">
+          {shortfall}
         </p>
       )}
       {thumbnails.state.storageNote && (

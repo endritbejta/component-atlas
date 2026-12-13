@@ -1,5 +1,6 @@
 import type { ThumbnailRecord } from '@component-atlas/schema';
 import type { NewThumbnail, SavedThumbnails } from '@component-atlas/storage';
+import { reportCaptureAll, type CaptureAllReport } from './capture-all-report';
 import type { ThumbnailCapturer } from './capturer';
 import { gapOf, isCaptureError, type ThumbnailGap } from './errors';
 import type { CaptureSubject } from './subjects';
@@ -28,6 +29,12 @@ export interface ThumbnailState {
   readonly blocked: BlockingGap | null;
   /** While "Capture all" runs. */
   readonly progress: { readonly done: number; readonly total: number } | null;
+  /**
+   * How the last "Capture all" that ran to its end went, until a later capture
+   * takes a thumbnail: a page left under a dialog or banner ends it with every
+   * thumbnail missing, which the panel must say rather than leave blank boxes.
+   */
+  readonly captureAllReport: CaptureAllReport | null;
   /** Why thumbnails were not saved, in words; they are still shown. */
   readonly storageNote: string | null;
 }
@@ -47,6 +54,7 @@ const EMPTY: ThumbnailState = {
   gaps: new Map(),
   blocked: null,
   progress: null,
+  captureAllReport: null,
   storageNote: null,
 };
 
@@ -138,8 +146,8 @@ export class ThumbnailSession {
     try {
       await this.#passing; // one capture at a time
       const pending = this.#pending();
-      this.#update({ progress: { done: 0, total: pending.length } });
-      const { unreachable } = await capturer.captureAll(
+      this.#update({ progress: { done: 0, total: pending.length }, captureAllReport: null });
+      const result = await capturer.captureAll(
         pending,
         ({ done, total, captured }) => {
           this.#update({ progress: { done, total }, blocked: null });
@@ -148,8 +156,8 @@ export class ThumbnailSession {
         controller.signal,
       );
       const gaps = new Map(this.#state.gaps);
-      for (const key of unreachable) gaps.set(key, 'not_visible');
-      this.#update({ gaps });
+      for (const key of result.unreachable) gaps.set(key, 'not_visible');
+      this.#update({ gaps, captureAllReport: reportCaptureAll(pending.length, result) });
     } catch (error) {
       if (!controller.signal.aborted) this.#fail(error);
     } finally {
@@ -171,7 +179,8 @@ export class ThumbnailSession {
       try {
         const { captured, gaps } = await capturer.pass(pending);
         this.#updateGaps(pending, gaps);
-        this.#update({ blocked: null });
+        // Something new came into view (a dialog closed, say): the report no longer describes the page.
+        this.#update(captured.length > 0 ? { blocked: null, captureAllReport: null } : { blocked: null });
         this.#add(captured);
       } catch (error) {
         this.#fail(error);
