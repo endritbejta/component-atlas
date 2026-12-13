@@ -1,4 +1,4 @@
-import type { CaptureFrame, CaptureLease, FrameInstance } from '@component-atlas/schema';
+import type { CaptureFrame, CaptureLease, FrameInstance, Obstruction } from '@component-atlas/schema';
 import type { NewThumbnail } from '@component-atlas/storage';
 import { THUMBNAIL_ENCODING } from '../../config';
 import { nextStop, type ScrollTarget } from './capture-plan';
@@ -53,6 +53,11 @@ export interface CaptureAllProgress {
 export interface CaptureAllResult {
   /** Subjects no stop could capture whole, by key. */
   readonly unreachable: readonly string[];
+  /**
+   * The last obstruction seen on an in-view instance of each unreachable
+   * subject; a subject never seen obstructed (never in view, say) has none.
+   */
+  readonly obstructions: ReadonlyMap<string, Obstruction>;
 }
 
 const GAP_OF_CHOICE: Partial<Record<Choice['kind'], PassGap>> = {
@@ -122,6 +127,7 @@ export class ThumbnailCapturer {
     let pending = [...subjects];
     const total = pending.length;
     const tried = new Set<string>();
+    const obstructions = new Map<string, Obstruction>();
     let origin: { x: number; y: number } | null = null;
     try {
       for (let stop = 0; stop < captureAll.maxStops && pending.length > 0; stop++) {
@@ -141,6 +147,10 @@ export class ThumbnailCapturer {
           (subject) => !result.gaps.has(subject.key) && !subject.atoms.some((atom) => taken.has(atom)),
         );
         onProgress({ done: total - pending.length, total, captured: result.captured });
+        for (const subject of pending) {
+          const obstruction = obstructionOf(subject, result.instances);
+          if (obstruction) obstructions.set(subject.key, obstruction);
+        }
 
         const targets = pending.flatMap((subject) => {
           const target = tried.has(subject.key)
@@ -156,7 +166,15 @@ export class ThumbnailCapturer {
     } finally {
       if (origin) await page.scrollWindow(origin.x, origin.y).catch(() => undefined); // the page may be gone
     }
-    return { unreachable: pending.map(({ key }) => key) };
+    return {
+      unreachable: pending.map(({ key }) => key),
+      obstructions: new Map(
+        pending.flatMap(({ key }) => {
+          const obstruction = obstructions.get(key);
+          return obstruction ? [[key, obstruction] as const] : [];
+        }),
+      ),
+    };
   }
 
   /** Captures the tab with the overlay hidden, provided the page has not scrolled since it was measured. */
@@ -210,6 +228,18 @@ function scrollTarget(
     const [, , width, height] = instance.rect;
     if (width >= minSidePx && height >= minSidePx && instance.view?.positioning !== 'fixed')
       return { key: subject.key, rect: instance.rect };
+  }
+  return null;
+}
+
+/** What obstructs the first of a subject's candidates that is in view and obstructed; null when none is. */
+function obstructionOf(
+  subject: CaptureSubject,
+  instances: ReadonlyMap<number, FrameInstance | null>,
+): Obstruction | null {
+  for (const { node } of subject.candidates) {
+    const obstruction = instances.get(node)?.view?.obstruction;
+    if (obstruction) return obstruction;
   }
   return null;
 }

@@ -6,6 +6,15 @@ import { BrowserCdp } from './cdp';
 
 const EXTENSION_DIR = path.resolve(import.meta.dirname, '../../.output/chrome-mv3');
 
+/**
+ * Room a page's window leaves beside and above its viewport: the side panel
+ * (about 390 px wide when it opens, wider if resized) and the browser's tab
+ * strip and toolbar (about 95 px). More than enough costs nothing, since the
+ * capturer crops to the viewport.
+ */
+const SIDE_PANEL_ALLOWANCE_PX = 600;
+const BROWSER_UI_ALLOWANCE_PX = 200;
+
 export interface LaunchOptions {
   /** The pages' viewport; Playwright's default is 1280x720. */
   viewport?: { width: number; height: number };
@@ -87,14 +96,45 @@ export class ExtensionBrowser {
     return { page, tabId };
   }
 
+  /**
+   * Makes `page`'s window large enough to show its whole emulated viewport
+   * beside the side panel. Playwright lays the page out at the viewport it
+   * was given whatever the window's size, but `captureVisibleTab` captures
+   * only what the window shows: in a window the viewport's size, the side
+   * panel the toolbar click opens and the browser's own UI hide its right and
+   * bottom, so thumbnails there could never be taken. In Chrome as users run
+   * it the viewport is what the window shows, and the capture is all of it.
+   */
+  async fitWindowToViewport(page: Page): Promise<void> {
+    const viewport = page.viewportSize();
+    if (!viewport) return; // no emulation: the page is laid out in what the window shows
+    const { windowId } = await this.cdp.send<{ windowId: number }>('Browser.getWindowForTarget', {
+      targetId: await this.#targetId(page, 'page'),
+    });
+    await this.cdp.send('Browser.setWindowBounds', {
+      windowId,
+      bounds: {
+        width: viewport.width + SIDE_PANEL_ALLOWANCE_PX,
+        height: viewport.height + BROWSER_UI_ALLOWANCE_PX,
+      },
+    });
+  }
+
   /** Simulates clicking the extension's toolbar icon while `page` is the active tab. */
   async clickToolbarIcon(page: Page): Promise<void> {
+    // triggerAction wants the `tab` target, not the page in it.
+    const targetId = await this.#targetId(page, 'tab');
+    await this.cdp.send('Extensions.triggerAction', { id: this.extensionId, targetId });
+  }
+
+  /** The browser-level id of the `type` target showing `page`. */
+  async #targetId(page: Page, type: 'tab' | 'page'): Promise<string> {
     const { targetInfos } = await this.cdp.send<{ targetInfos: TargetInfo[] }>('Target.getTargets', {
-      filter: [{}], // include `tab` targets, which triggerAction requires
+      filter: [{}], // include `tab` targets, which the default filter leaves out
     });
-    const tab = targetInfos.find((target) => target.type === 'tab' && target.url === page.url());
-    if (!tab) throw new Error(`No tab target for ${page.url()}`);
-    await this.cdp.send('Extensions.triggerAction', { id: this.extensionId, targetId: tab.targetId });
+    const target = targetInfos.find((info) => info.type === type && info.url === page.url());
+    if (!target) throw new Error(`No ${type} target for ${page.url()}`);
+    return target.targetId;
   }
 
   /**

@@ -159,7 +159,7 @@ describe('ThumbnailSession', () => {
       await new Promise<void>((resolve) => {
         finishAll = resolve;
       });
-      return { unreachable: ['b'] };
+      return { unreachable: ['b'], obstructions: new Map() };
     });
     const thumbnails = session({ pass, captureAll });
     thumbnails.setSubjects([subject('a'), subject('b')]);
@@ -176,6 +176,55 @@ describe('ThumbnailSession', () => {
     expect(state.progress).toBeNull();
     expect(state.gaps.get('b')).toBe('not_visible');
     expect(state.images.has('a')).toBe(true);
+  });
+
+  it('reports what a finished "Capture all" left out, until a later capture takes a thumbnail', async () => {
+    const pass = vi
+      .fn<ThumbnailCapturer['pass']>()
+      .mockResolvedValueOnce(passResult([]))
+      .mockResolvedValueOnce(passResult([thumbnail('b')]));
+    const captureAll = vi
+      .fn<ThumbnailCapturer['captureAll']>()
+      .mockResolvedValue({ unreachable: ['a', 'b'], obstructions: new Map([['a', 'covered']]) });
+    const thumbnails = session({ pass, captureAll });
+    thumbnails.setSubjects([subject('a'), subject('b')]);
+    thumbnails.start();
+    await settle();
+    expect(thumbnails.getState().captureAllReport).toBeNull();
+
+    await thumbnails.captureAll();
+    expect(thumbnails.getState().captureAllReport).toEqual({
+      total: 2,
+      unreachable: 2,
+      obstructions: { clipped: 0, covered: 1, invisible: 0 },
+    });
+
+    // The dialog closed and the page scrolled: what is in view now is captured, and the report goes.
+    thumbnails.requestPass();
+    await settle();
+    expect(thumbnails.getState().images.has('b')).toBe(true);
+    expect(thumbnails.getState().captureAllReport).toBeNull();
+  });
+
+  it('reports nothing for a "Capture all" that was stopped', async () => {
+    const pass = vi.fn<ThumbnailCapturer['pass']>().mockResolvedValue(passResult([]));
+    const captureAll = vi.fn<ThumbnailCapturer['captureAll']>(
+      (_subjects, _onProgress, signal) =>
+        new Promise((_resolve, reject) => {
+          signal.addEventListener('abort', () => {
+            reject(new Error('aborted'));
+          });
+        }),
+    );
+    const thumbnails = session({ pass, captureAll });
+    thumbnails.setSubjects([subject('a')]);
+    thumbnails.start();
+    await settle();
+    const running = thumbnails.captureAll();
+    await settle();
+    thumbnails.cancelCaptureAll();
+    await running;
+    expect(thumbnails.getState().captureAllReport).toBeNull();
   });
 
   it('stops capturing when the page goes', async () => {

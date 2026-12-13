@@ -69,6 +69,7 @@ describe('thumbnailView', () => {
     gaps: new Map(),
     blocked: null,
     progress: null,
+    captureAllReport: null,
     storageNote: null,
     ...change,
   });

@@ -1,13 +1,13 @@
 import { defineConfig } from 'wxt';
-import { STORE_ICONS } from './scripts/store-manifest';
+import { STORE_ARTIFACT_TEMPLATE, STORE_ICONS } from './scripts/store-manifest';
 
 export default defineConfig({
   srcDir: 'src',
   modules: ['@wxt-dev/module-react'],
   // The panel spawns the engine as a module worker (`type: 'module'`), so bundle it as one.
   vite: () => ({ worker: { format: 'es' } }),
-  // The store package; WXT would name it after the scoped package (`component-atlasextension`).
-  zip: { artifactTemplate: 'component-atlas-{{version}}-{{browser}}.zip' },
+  // The store package; `pnpm zip` checks the one of package.json's version by this name.
+  zip: { artifactTemplate: STORE_ARTIFACT_TEMPLATE },
   manifest: {
     name: 'Component Atlas',
     description: 'Find reusable UI components on any page by grouping repeated DOM structures.',

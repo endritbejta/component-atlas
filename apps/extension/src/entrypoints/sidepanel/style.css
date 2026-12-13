@@ -385,6 +385,10 @@ button.link {
   font-size: 14px;
 }
 
+.band-why {
+  display: block;
+}
+
 .why-name {
   margin: 2px 0 0;
   color: var(--muted);

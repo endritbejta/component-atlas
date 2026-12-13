@@ -2,31 +2,44 @@
 import AdmZip from 'adm-zip';
 import fs from 'node:fs';
 import path from 'node:path';
-import { reviewStoreManifest } from './store-manifest';
+import { reviewStoreManifest, storePackageName } from './store-manifest';
 
-const OUTPUT_DIR = path.resolve(import.meta.dirname, '../.output');
+const EXTENSION_DIR = path.resolve(import.meta.dirname, '..');
+const OUTPUT_DIR = path.join(EXTENSION_DIR, '.output');
+
+/** The version `wxt zip` released: WXT writes package.json's into the manifest and the file name. */
+function releasedVersion(): string {
+  const { version } = JSON.parse(fs.readFileSync(path.join(EXTENSION_DIR, 'package.json'), 'utf8')) as {
+    version?: unknown;
+  };
+  if (typeof version !== 'string') throw new Error('apps/extension/package.json has no version');
+  return version;
+}
 
 function main(): number {
-  const packages = fs.readdirSync(OUTPUT_DIR).filter((file) => file.endsWith('-chrome.zip'));
-  if (packages.length !== 1) {
-    console.error(`Expected one *-chrome.zip in ${OUTPUT_DIR}, found ${packages.length}: run \`pnpm zip\`.`);
+  // Packages of earlier versions stay in .output (it is never cleaned): check this version's.
+  const version = releasedVersion();
+  const file = storePackageName(version);
+  if (!fs.existsSync(path.join(OUTPUT_DIR, file))) {
+    console.error(`${file} is not in ${OUTPUT_DIR}: run \`pnpm zip\`.`);
     return 1;
   }
-  const [file = ''] = packages;
   const zip = new AdmZip(path.join(OUTPUT_DIR, file));
   const entry = zip.getEntry('manifest.json');
   if (!entry) {
     console.error(`${file} has no manifest.json at its root.`);
     return 1;
   }
-  const { errors, warnings } = reviewStoreManifest(
-    JSON.parse(entry.getData().toString('utf8')),
-    (name) => zip.getEntry(name)?.getData() ?? null,
-  );
+  const { errors, warnings } = reviewStoreManifest(JSON.parse(entry.getData().toString('utf8')), {
+    readFile: (name) => zip.getEntry(name)?.getData() ?? null,
+    version,
+  });
   for (const warning of warnings) console.warn(`warning: ${warning}`);
   for (const error of errors) console.error(`error: ${error}`);
   if (errors.length > 0) return 1;
-  console.log(`${file}: manifest has exactly the store permissions, no host access, and its icons.`);
+  console.log(
+    `${file}: manifest ${version} has exactly the store permissions, no host access, and its icons.`,
+  );
   return 0;
 }
 

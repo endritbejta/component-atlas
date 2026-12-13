@@ -5,6 +5,8 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    // Tests read recorded engine output (fixtures/legacy-analyses) as JSON modules.
+    "resolveJsonModule": true,
     "lib": ["ES2022"],
     "types": [],
     "strict": true,

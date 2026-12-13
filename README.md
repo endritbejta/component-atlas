@@ -5,7 +5,8 @@ components (cards, buttons, navs, forms) by grouping repeated DOM structures. It
 Manifest V3 extension with its UI in the side panel. It has no backend, and it sends no page data
 anywhere.
 
-> **Status:** task 14, store readiness and the Gate 1 validation kit; see
+> **Status:** release candidate 0.1.0 (task 24; [`CHANGELOG.md`](CHANGELOG.md),
+> [`docs/release-0.1.0.md`](docs/release-0.1.0.md)), ready for the Gate 1 testers and the store; see
 > [`docs/mvp-checklist.md`](docs/mvp-checklist.md) for where each §10 item stands. A scan in the side panel extracts a
 > versioned snapshot of the page, runs the engine on it in a Web Worker and lists the page's
 > components: clusters of near-duplicate atoms, with their parts folded in, a deterministic name
@@ -363,8 +364,10 @@ submit").
 
 - **Package.** `pnpm zip` writes `apps/extension/.output/component-atlas-<version>-chrome.zip`
   and checks its manifest (`apps/extension/scripts/store-manifest.ts`): exactly `activeTab`,
-  `scripting` and `sidePanel`, no host or optional permissions, no content scripts, and every
-  icon it names in the package as a PNG of its declared size.
+  `scripting` and `sidePanel`, no host or optional permissions, no content scripts, every
+  icon it names in the package as a PNG of its declared size, and the version in
+  `apps/extension/package.json` (0.1.0), in a form Chrome accepts. It checks that version's
+  package, so older ones left in `.output/` do not get in the way.
 - **Icons.** `apps/extension/assets/icon.svg` is the one source, a placeholder: four tiles, three
   alike and one outlined, on an 8-unit grid that is one pixel at 16 px. `pnpm icons` renders it
   with Playwright's Chromium to `apps/extension/public/icon/{16,32,48,128}.png` (committed, so
@@ -375,7 +378,8 @@ submit").
   writes three 1280×800 PNGs, the page beside the panel, to the git-ignored
   `apps/extension/.output/store-screenshots/`: the inventory after a scan, a component
   highlighted on the page, and the detail view.
-- **Gate 1 users.** [`docs/gate-1-validation.md`](docs/gate-1-validation.md) is the kit for
+- **Gate 1 users.** [`docs/gate-1-validation.md`](docs/gate-1-validation.md), with its one-page
+  [tester handout](docs/gate-1-tester-handout.md), is the kit for
   "6 of 10 users would use it weekly": installing the unpacked build, a 15-minute session on the
   tester's own sites, a neutral questionnaire and a results table. It adds no telemetry; the
   corrections per page are read off the panel's override count.
@@ -403,7 +407,8 @@ in the worker); it unfolds to the snapshot's statistics.
 
 The detail view shows the thumbnail, large, then the name with a "why this name" line (the evidence, the rule and its
 strength, and the qualifier when the bare name was taken), the structure descriptor, the
-category, the root, the confidence band (its inputs on hover), the medoid's coarse style, the
+category, the root, the confidence band (its inputs on hover; for a Medium component, what keeps
+it out of High: its score, its name or both, by the engine's `highShortfall`), the medoid's coarse style, the
 variants with their own thumbnails (click one to outline only its instances on the page, click it again for all), the
 parts with their names (instances, the share of the component's instances that contain each, and
 any outside them), the member atoms (the medoid first) and the instances with their positions.
@@ -577,7 +582,10 @@ grant lasts. Tunables are in `apps/extension/src/config.ts` (`THUMBNAIL_*`, `CAP
   it a quarter down the viewport (below a typical sticky header), captures at each stop, shows
   its progress, and scrolls back to where the user was, also when it fails or is stopped. A fixed
   element in view is never scrolled for; one out of view costs one stop. A target still not
-  capturable at its own stop is reported, not retried.
+  capturable at its own stop is reported, not retried. When a Capture all captures none of what
+  it set out to (a dialog over the page, say), the panel says so, with what was in the way of most
+  of them: covered (close the dialog) or clipped (scroll the box they are in); a partial shortfall
+  is left to the placeholders' tooltips (`capture-all-report.ts`).
 - **How** (`capturer.ts`). The page hides the overlay under a lease (`visibility: hidden`, back
   on its own after 3 s if the panel goes away) and answers once a frame without it has been
   painted, with the scroll offsets: if they moved since measuring, the capture is dropped and the

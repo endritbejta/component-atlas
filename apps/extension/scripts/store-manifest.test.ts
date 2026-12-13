@@ -6,14 +6,17 @@ import wxtConfig from '../wxt.config';
 import {
   STORE_ICONS,
   STORE_PERMISSIONS,
+  isChromeVersion,
   pngSize,
   reviewStoreManifest,
+  storePackageName,
   type PackageReader,
 } from './store-manifest';
 
 const manifest = (fields: Record<string, unknown> = {}) => ({
   manifest_version: 3,
   name: 'Component Atlas',
+  version: '0.1.0',
   permissions: ['activeTab', 'scripting', 'sidePanel'],
   icons: STORE_ICONS,
   ...fields,
@@ -98,18 +101,20 @@ describe('reviewStoreManifest with the package files', () => {
   const withAction = manifest({ action: { default_icon: STORE_ICONS } });
 
   it('accepts icons that are in the package as PNGs of their declared size', () => {
-    expect(reviewStoreManifest(withAction, packageWith())).toEqual({ errors: [], warnings: [] });
+    expect(reviewStoreManifest(withAction, { readFile: packageWith() })).toEqual({
+      errors: [],
+      warnings: [],
+    });
   });
 
   it('rejects an icon that is missing, not a PNG or the wrong size', () => {
-    const review = reviewStoreManifest(
-      withAction,
-      packageWith({
+    const review = reviewStoreManifest(withAction, {
+      readFile: packageWith({
         'icon/16.png': null,
         'icon/32.png': new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"/>'),
         'icon/48.png': pngHeader(64, 64),
       }),
-    );
+    });
     expect(review.errors).toEqual([
       'icon icon/16.png is not in the package',
       'icon icon/32.png is not a PNG',
@@ -118,11 +123,39 @@ describe('reviewStoreManifest with the package files', () => {
   });
 
   it('checks the toolbar action icons too', () => {
-    const review = reviewStoreManifest(
-      manifest({ action: { default_icon: { '16': 'action/16.png' } } }),
-      packageWith(),
-    );
+    const review = reviewStoreManifest(manifest({ action: { default_icon: { '16': 'action/16.png' } } }), {
+      readFile: packageWith(),
+    });
     expect(review.errors).toEqual(['icon action/16.png is not in the package']);
+  });
+});
+
+describe('the released version', () => {
+  it('is the version the package is released as', () => {
+    expect(reviewStoreManifest(manifest(), { version: '0.1.0' }).errors).toEqual([]);
+    expect(reviewStoreManifest(manifest(), { version: '0.2.0' }).errors).toEqual([
+      'version is 0.1.0, but the package is released as 0.2.0',
+    ]);
+  });
+
+  it.each([undefined, '', '0.1.0-rc.1', '01.0', '1.2.3.4.5', '70000'])(
+    'rejects %j, which Chrome would refuse',
+    (version) => {
+      expect(isChromeVersion(String(version))).toBe(false);
+      expect(reviewStoreManifest(manifest({ version })).errors).toEqual([
+        expect.stringMatching(/is not a Chrome extension version/),
+      ]);
+    },
+  );
+
+  it.each(['0.1.0', '1', '1.0.0.65535'])('accepts %s', (version) => {
+    expect(isChromeVersion(version)).toBe(true);
+  });
+
+  // `pnpm zip` checks this file by name, so a package of an earlier version left in .output is ignored.
+  it('names the package after the version, as wxt.config.ts has WXT write it', () => {
+    expect(storePackageName('0.1.0')).toBe('component-atlas-0.1.0-chrome.zip');
+    expect(wxtConfig.zip?.artifactTemplate).toBe('component-atlas-{{version}}-{{browser}}.zip');
   });
 });
 

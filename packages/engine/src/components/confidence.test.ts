@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIDENCE_MEDIUM, DEFAULT_SETTINGS } from '../config';
-import { confidence, confidenceBand, consistency, semanticScore, support } from './confidence';
+import { confidence, confidenceBand, consistency, highShortfall, semanticScore, support } from './confidence';
 
 describe('confidence', () => {
   it('weights the inputs as CONFIDENCE_WEIGHTS says', () => {
@@ -48,6 +48,21 @@ describe('confidence', () => {
     ])
       expect(confidenceBand(0.95, semantic)).toBe('medium');
     expect(confidenceBand(0.95, semanticScore('strong'))).toBe('high');
+  });
+
+  it('says what keeps a Medium component out of High, by the rule that banded it', () => {
+    const weak = semanticScore('weak');
+    const shortfall = (score: number, semantic: number) =>
+      highShortfall(score, semantic, confidenceBand(score, semantic));
+    expect(shortfall(0.91, weak)).toEqual({ scoreUnder: null, name: true });
+    expect(shortfall(0.7, 1)).toEqual({ scoreUnder: 0.8, name: false });
+    expect(shortfall(0.7, weak)).toEqual({ scoreUnder: 0.8, name: true });
+    expect(shortfall(0.9, 1)).toBeNull(); // High
+    expect(shortfall(0.5, 1)).toBeNull(); // Low
+  });
+
+  it('finds nothing short in a Medium band an older engine set by another rule', () => {
+    expect(highShortfall(0.85, 1, 'medium')).toBeNull();
   });
 
   it('never cuts a component for its name: the gate moves High to Medium, not Medium to Low', () => {

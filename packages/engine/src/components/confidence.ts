@@ -75,6 +75,29 @@ export function confidenceBand(score: number, semantic: number): ConfidenceBand 
   return score >= CONFIDENCE_MEDIUM ? 'medium' : 'low';
 }
 
+/** What keeps a component out of High: a score under `CONFIDENCE_HIGH`, a name the engine cannot stand behind, or both. */
+export interface HighShortfall {
+  /** The High score it is under; null when its score is High enough. */
+  readonly scoreUnder: number | null;
+  /** Its name is a guess, the tag alone, or not its own. */
+  readonly name: boolean;
+}
+
+/**
+ * Why a Medium component is not High, by the same rule as `confidenceBand`,
+ * for the panel to say so: a Medium score of 0.91 is no contradiction, its
+ * name is. Null for High and Low, and for a band an older engine set by
+ * another rule, where neither is short.
+ */
+export function highShortfall(score: number, semantic: number, band: ConfidenceBand): HighShortfall | null {
+  if (band !== 'medium') return null;
+  const shortfall: HighShortfall = {
+    scoreUnder: score < CONFIDENCE_HIGH ? CONFIDENCE_HIGH : null,
+    name: semantic < CONFIDENCE_HIGH_MIN_SEMANTIC,
+  };
+  return shortfall.scoreUnder !== null || shortfall.name ? shortfall : null;
+}
+
 export const support = (instanceCount: number): number => Math.min(1, Math.log2(instanceCount + 1) / 3);
 
 /** What consistency looks at for one instance. */

@@ -134,7 +134,7 @@ describe('ThumbnailCapturer.captureAll', () => {
     fake.fixed.add(6);
     const { capturer, captures } = setup(fake);
     const progress: string[] = [];
-    const { unreachable } = await capturer.captureAll(
+    const { unreachable, obstructions } = await capturer.captureAll(
       subjects({ a: [1], b: [2], c: [3], d: [4], e: [5], toolbar: [6] }),
       ({ done, total, captured }) =>
         progress.push(`${done}/${total} +${captured.map(({ atomId }) => atomId).join(',')}`),
@@ -144,6 +144,13 @@ describe('ThumbnailCapturer.captureAll', () => {
     expect(captures).toEqual([50, 1800, 4300]);
     expect(progress).toEqual(['1/6 +atom-a', '3/6 +atom-b,atom-c', '4/6 +atom-d', '4/6 +']);
     expect(unreachable).toEqual(['e', 'toolbar']);
+    // Seen in view and covered, so the panel can say what was in the way.
+    expect(obstructions).toEqual(
+      new Map([
+        ['e', 'covered'],
+        ['toolbar', 'covered'],
+      ]),
+    );
     expect(fake.log.filter((entry) => entry.startsWith('scroll'))).toEqual([
       'scroll 1800',
       'scroll 4300',

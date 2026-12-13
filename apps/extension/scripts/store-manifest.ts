@@ -25,6 +25,26 @@ export const STORE_ICONS: Readonly<Record<StoreIconSize, string>> = {
   '128': 'icon/128.png',
 };
 
+/**
+ * The store package's file name, as `wxt zip` writes it (WXT would otherwise
+ * name it after the scoped package, `component-atlasextension`).
+ */
+export const STORE_ARTIFACT_TEMPLATE = 'component-atlas-{{version}}-{{browser}}.zip';
+
+/** The Chrome package `pnpm zip` writes for `version`. */
+export const storePackageName = (version: string): string =>
+  STORE_ARTIFACT_TEMPLATE.replace('{{version}}', version).replace('{{browser}}', 'chrome');
+
+/**
+ * A version Chrome accepts: one to four dot-separated integers of 0 to 65535,
+ * without leading zeros. The store also refuses a version it has seen before.
+ */
+const CHROME_VERSION = /^(0|[1-9]\d{0,4})(\.(0|[1-9]\d{0,4})){0,3}$/;
+
+export function isChromeVersion(version: string): boolean {
+  return CHROME_VERSION.test(version) && version.split('.').every((part) => Number(part) <= 65_535);
+}
+
 export interface ManifestReview {
   /** Breaks a promise the listing makes: the package must not be submitted. */
   errors: string[];
@@ -35,12 +55,24 @@ export interface ManifestReview {
 /** Reads a file of the package by its manifest path; null when the package lacks it. */
 export type PackageReader = (file: string) => Uint8Array | null;
 
+/** What a review may also check the manifest against. */
+export interface PackageContext {
+  /** The package's files: every icon the manifest names must be among them. */
+  readonly readFile?: PackageReader;
+  /** The version the package is released as (`apps/extension/package.json`). */
+  readonly version?: string;
+}
+
 /**
  * Checks a packaged manifest.json against what the store listing and privacy
  * policy say. With `readFile`, also checks that every icon the manifest names
- * is in the package, as a PNG of its declared size.
+ * is in the package, as a PNG of its declared size; with `version`, that the
+ * manifest is released as that version.
  */
-export function reviewStoreManifest(manifest: unknown, readFile?: PackageReader): ManifestReview {
+export function reviewStoreManifest(
+  manifest: unknown,
+  { readFile, version }: PackageContext = {},
+): ManifestReview {
   const errors: string[] = [];
   const warnings: string[] = [];
   if (typeof manifest !== 'object' || manifest === null)
@@ -48,6 +80,7 @@ export function reviewStoreManifest(manifest: unknown, readFile?: PackageReader)
   const field = (name: string): unknown => (manifest as Record<string, unknown>)[name];
 
   if (field('manifest_version') !== 3) errors.push('manifest_version is not 3');
+  errors.push(...reviewVersion(field('version'), version));
   const permissions = field('permissions');
   const listed = Array.isArray(permissions) ? permissions.map(String) : [];
   const expected = [...STORE_PERMISSIONS].sort();
@@ -77,6 +110,14 @@ export function reviewStoreManifest(manifest: unknown, readFile?: PackageReader)
     errors.push(...reviewIconFiles({ ...icons, ...actionIcons }, readFile));
   }
   return { errors, warnings };
+}
+
+function reviewVersion(declared: unknown, expected: string | undefined): string[] {
+  if (typeof declared !== 'string' || !isChromeVersion(declared))
+    return [`version ${JSON.stringify(declared)} is not a Chrome extension version`];
+  if (expected !== undefined && declared !== expected)
+    return [`version is ${declared}, but the package is released as ${expected}`];
+  return [];
 }
 
 /** A manifest icon dictionary (`{ "16": "icon/16.png" }`), keeping only well-formed entries. */

@@ -1,0 +1,478 @@
+{
+  "engineVersion": "0.9.0",
+  "counts": {
+    "nodes": 522,
+    "logicalNodes": 520,
+    "candidates": 183,
+    "groups": 19,
+    "atoms": 9,
+    "clusters": 18,
+    "components": 6,
+    "parts": 2,
+    "frames": 1
+  },
+  "rejected": { "hidden": 0, "too_small": 5, "too_large": 4, "plain_text": 91, "not_meaningful": 237 },
+  "timings": {
+    "tree": 0.6183330000000069,
+    "candidates": 3.8452079999999853,
+    "fingerprints": 6.774499999999989,
+    "atoms": 0.4091250000000173,
+    "clustering": 2.3947499999999877,
+    "refine": 4.332166999999998,
+    "total": 18.374082999999985
+  },
+  "components": [
+    {
+      "id": "cbaeee88085f0829",
+      "atoms": ["cbaeee88085f0829", "c2402cd9d74bc332"],
+      "descriptor": "a",
+      "tag": "a",
+      "role": "link",
+      "instanceCount": 52,
+      "instances": [
+        12, 20, 23, 25, 27, 29, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49, 51, 53, 55, 57, 59, 61, 63, 65, 67,
+        69, 71, 73, 75, 77, 79, 81, 83, 85, 87, 89, 91, 93, 95, 97, 99, 101, 103, 105, 107, 109, 111, 113,
+        115, 117, 119, 121
+      ],
+      "name": "SidebarLink",
+      "nameEvidence": {
+        "rule": "context",
+        "strength": "weak",
+        "signal": "a inside complementary",
+        "qualifier": null
+      },
+      "category": "navigation",
+      "variants": [
+        {
+          "id": "cbaeee88085f0829",
+          "label": "default",
+          "differences": [],
+          "atoms": ["cbaeee88085f0829", "c2402cd9d74bc332"],
+          "instanceCount": 52,
+          "instances": [
+            12, 20, 23, 25, 27, 29, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49, 51, 53, 55, 57, 59, 61, 63, 65,
+            67, 69, 71, 73, 75, 77, 79, 81, 83, 85, 87, 89, 91, 93, 95, 97, 99, 101, 103, 105, 107, 109, 111,
+            113, 115, 117, 119, 121
+          ]
+        }
+      ],
+      "styleSignature": "bg:none fg:48c bd:none r:0 sh:0 fs:m fw:4 op:1",
+      "landmark": false,
+      "classTokens": [],
+      "scopeIds": [],
+      "confidence": {
+        "score": 0.8107142857123627,
+        "band": "high",
+        "inputs": {
+          "cohesion": 0.9999999999807693,
+          "support": 1,
+          "separation": 0.4285714285714286,
+          "semantic": 0.5,
+          "consistency": 1,
+          "standalone": 1
+        }
+      },
+      "parts": []
+    },
+    {
+      "id": "16285643f4936689",
+      "atoms": ["16285643f4936689"],
+      "descriptor": "button",
+      "tag": "button",
+      "role": "button",
+      "instanceCount": 20,
+      "instances": [
+        154, 173, 192, 211, 230, 249, 268, 287, 306, 325, 344, 363, 382, 401, 420, 439, 458, 477, 496, 515
+      ],
+      "name": "AddToCartButton",
+      "nameEvidence": {
+        "rule": "text",
+        "strength": "strong",
+        "signal": "text \"add to basket\" on 20 of 20",
+        "qualifier": null
+      },
+      "category": "control",
+      "variants": [
+        {
+          "id": "16285643f4936689",
+          "label": "default",
+          "differences": [],
+          "atoms": ["16285643f4936689"],
+          "instanceCount": 20,
+          "instances": [
+            154, 173, 192, 211, 230, 249, 268, 287, 306, 325, 344, 363, 382, 401, 420, 439, 458, 477, 496, 515
+          ]
+        }
+      ],
+      "styleSignature": "bg:48c fg:fff bd:box r:1-4 sh:0 fs:m fw:4 op:1",
+      "landmark": false,
+      "classTokens": ["btn"],
+      "scopeIds": [],
+      "confidence": {
+        "score": 1,
+        "band": "high",
+        "inputs": {
+          "cohesion": 1,
+          "support": 1,
+          "separation": 1,
+          "semantic": 1,
+          "consistency": 1,
+          "standalone": 1
+        }
+      },
+      "parts": []
+    },
+    {
+      "id": "6fbd744325e4d1ec",
+      "atoms": ["6fbd744325e4d1ec"],
+      "descriptor": "p(i+)",
+      "tag": "p",
+      "role": null,
+      "instanceCount": 20,
+      "instances": [
+        141, 160, 179, 198, 217, 236, 255, 274, 293, 312, 331, 350, 369, 388, 407, 426, 445, 464, 483, 502
+      ],
+      "name": "Rating",
+      "nameEvidence": {
+        "rule": "content",
+        "strength": "strong",
+        "signal": "a row of identical icons",
+        "qualifier": null
+      },
+      "category": "indicator",
+      "variants": [
+        {
+          "id": "6fbd744325e4d1ec",
+          "label": "default",
+          "differences": [],
+          "atoms": ["6fbd744325e4d1ec"],
+          "instanceCount": 20,
+          "instances": [
+            141, 160, 179, 198, 217, 236, 255, 274, 293, 312, 331, 350, 369, 388, 407, 426, 445, 464, 483, 502
+          ]
+        }
+      ],
+      "styleSignature": "bg:none fg:ccc bd:none r:0 sh:0 fs:m fw:4 op:1",
+      "landmark": false,
+      "classTokens": ["star-rating"],
+      "scopeIds": [],
+      "confidence": {
+        "score": 1,
+        "band": "high",
+        "inputs": {
+          "cohesion": 1,
+          "support": 1,
+          "separation": 1,
+          "semantic": 1,
+          "consistency": 1,
+          "standalone": 1
+        }
+      },
+      "parts": []
+    },
+    {
+      "id": "c27bceca1996aff3",
+      "atoms": ["c27bceca1996aff3"],
+      "descriptor": "article(div(a(img)), p(i+), h3(a), div(p[price], p(i), form(button)))",
+      "tag": "article",
+      "role": "article",
+      "instanceCount": 20,
+      "instances": [
+        137, 156, 175, 194, 213, 232, 251, 270, 289, 308, 327, 346, 365, 384, 403, 422, 441, 460, 479, 498
+      ],
+      "name": "ProductCard",
+      "nameEvidence": {
+        "rule": "content",
+        "strength": "strong",
+        "signal": "price + image + heading + call to action",
+        "qualifier": null
+      },
+      "category": "card",
+      "variants": [
+        {
+          "id": "c27bceca1996aff3",
+          "label": "default",
+          "differences": [],
+          "atoms": ["c27bceca1996aff3"],
+          "instanceCount": 20,
+          "instances": [
+            137, 156, 175, 194, 213, 232, 251, 270, 289, 308, 327, 346, 365, 384, 403, 422, 441, 460, 479, 498
+          ]
+        }
+      ],
+      "styleSignature": "bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1",
+      "landmark": false,
+      "classTokens": ["product_pod"],
+      "scopeIds": [],
+      "confidence": {
+        "score": 1,
+        "band": "high",
+        "inputs": {
+          "cohesion": 1,
+          "support": 1,
+          "separation": 1,
+          "semantic": 1,
+          "consistency": 1,
+          "standalone": 1
+        }
+      },
+      "parts": [
+        {
+          "id": "7d2d6da39ea531a8",
+          "atoms": ["7d2d6da39ea531a8"],
+          "descriptor": "div(p[price], p(i), form(button))",
+          "tag": "div",
+          "role": null,
+          "instanceCount": 20,
+          "instances": [
+            149, 168, 187, 206, 225, 244, 263, 282, 301, 320, 339, 358, 377, 396, 415, 434, 453, 472, 491, 510
+          ],
+          "name": "ProductCard",
+          "category": "card",
+          "coverage": 1,
+          "outside": 0
+        },
+        {
+          "id": "f2d17dc3bb4fcf3f",
+          "atoms": ["f2d17dc3bb4fcf3f"],
+          "descriptor": "a(img)",
+          "tag": "a",
+          "role": "link",
+          "instanceCount": 20,
+          "instances": [
+            139, 158, 177, 196, 215, 234, 253, 272, 291, 310, 329, 348, 367, 386, 405, 424, 443, 462, 481, 500
+          ],
+          "name": "Link",
+          "category": "navigation",
+          "coverage": 1,
+          "outside": 0
+        }
+      ]
+    },
+    {
+      "id": "02c78a112ec30f03",
+      "atoms": ["02c78a112ec30f03"],
+      "descriptor": "aside(div, div(ul(li(…))))",
+      "tag": "aside",
+      "role": "complementary",
+      "instanceCount": 1,
+      "instances": [15],
+      "name": "Sidebar",
+      "nameEvidence": {
+        "rule": "aria",
+        "strength": "strong",
+        "signal": "role complementary",
+        "qualifier": null
+      },
+      "category": "layout",
+      "variants": [
+        {
+          "id": "02c78a112ec30f03",
+          "label": "default",
+          "differences": [],
+          "atoms": ["02c78a112ec30f03"],
+          "instanceCount": 1,
+          "instances": [15]
+        }
+      ],
+      "styleSignature": "bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1",
+      "landmark": true,
+      "classTokens": ["sidebar"],
+      "scopeIds": [],
+      "confidence": {
+        "score": 0.8666666666666667,
+        "band": "high",
+        "inputs": {
+          "cohesion": 1,
+          "support": 0.3333333333333333,
+          "separation": 1,
+          "semantic": 1,
+          "consistency": 1,
+          "standalone": 1
+        }
+      },
+      "parts": []
+    },
+    {
+      "id": "2214d247d7e3a897",
+      "atoms": ["2214d247d7e3a897"],
+      "descriptor": "header(div(div(div(…))))",
+      "tag": "header",
+      "role": "banner",
+      "instanceCount": 1,
+      "instances": [2],
+      "name": "Header",
+      "nameEvidence": { "rule": "aria", "strength": "strong", "signal": "role banner", "qualifier": null },
+      "category": "layout",
+      "variants": [
+        {
+          "id": "2214d247d7e3a897",
+          "label": "default",
+          "differences": [],
+          "atoms": ["2214d247d7e3a897"],
+          "instanceCount": 1,
+          "instances": [2]
+        }
+      ],
+      "styleSignature": "bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1",
+      "landmark": true,
+      "classTokens": ["header"],
+      "scopeIds": [],
+      "confidence": {
+        "score": 0.8666666666666667,
+        "band": "high",
+        "inputs": {
+          "cohesion": 1,
+          "support": 0.3333333333333333,
+          "separation": 1,
+          "semantic": 1,
+          "consistency": 1,
+          "standalone": 1
+        }
+      },
+      "parts": []
+    }
+  ],
+  "atoms": [
+    {
+      "id": "cbaeee88085f0829",
+      "shapeHash": "c11fb2b50a33faa0",
+      "styleSignature": "bg:none fg:48c bd:none r:0 sh:0 fs:m fw:4 op:1",
+      "descriptor": "a",
+      "tag": "a",
+      "role": "link",
+      "landmark": false,
+      "instanceCount": 51,
+      "instances": [
+        12, 23, 25, 27, 29, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49, 51, 53, 55, 57, 59, 61, 63, 65, 67, 69,
+        71, 73, 75, 77, 79, 81, 83, 85, 87, 89, 91, 93, 95, 97, 99, 101, 103, 105, 107, 109, 111, 113, 115,
+        117, 119, 121
+      ],
+      "classTokens": [],
+      "scopeIds": [],
+      "component": "cbaeee88085f0829"
+    },
+    {
+      "id": "7d2d6da39ea531a8",
+      "shapeHash": "3f21e1a39c98cf1d",
+      "styleSignature": "bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1",
+      "descriptor": "div(p[price], p(i), form(button))",
+      "tag": "div",
+      "role": null,
+      "landmark": false,
+      "instanceCount": 20,
+      "instances": [
+        149, 168, 187, 206, 225, 244, 263, 282, 301, 320, 339, 358, 377, 396, 415, 434, 453, 472, 491, 510
+      ],
+      "classTokens": ["product_price"],
+      "scopeIds": [],
+      "component": "c27bceca1996aff3"
+    },
+    {
+      "id": "c27bceca1996aff3",
+      "shapeHash": "4987b11124f65af4",
+      "styleSignature": "bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1",
+      "descriptor": "article(div(a(img)), p(i+), h3(a), div(p[price], p(i), form(button)))",
+      "tag": "article",
+      "role": "article",
+      "landmark": false,
+      "instanceCount": 20,
+      "instances": [
+        137, 156, 175, 194, 213, 232, 251, 270, 289, 308, 327, 346, 365, 384, 403, 422, 441, 460, 479, 498
+      ],
+      "classTokens": ["product_pod"],
+      "scopeIds": [],
+      "component": "c27bceca1996aff3"
+    },
+    {
+      "id": "16285643f4936689",
+      "shapeHash": "6801a58e9619fd97",
+      "styleSignature": "bg:48c fg:fff bd:box r:1-4 sh:0 fs:m fw:4 op:1",
+      "descriptor": "button",
+      "tag": "button",
+      "role": "button",
+      "landmark": false,
+      "instanceCount": 20,
+      "instances": [
+        154, 173, 192, 211, 230, 249, 268, 287, 306, 325, 344, 363, 382, 401, 420, 439, 458, 477, 496, 515
+      ],
+      "classTokens": ["btn"],
+      "scopeIds": [],
+      "component": "16285643f4936689"
+    },
+    {
+      "id": "f2d17dc3bb4fcf3f",
+      "shapeHash": "7ee2238c6bf51f25",
+      "styleSignature": "bg:none fg:48c bd:none r:0 sh:0 fs:m fw:4 op:1",
+      "descriptor": "a(img)",
+      "tag": "a",
+      "role": "link",
+      "landmark": false,
+      "instanceCount": 20,
+      "instances": [
+        139, 158, 177, 196, 215, 234, 253, 272, 291, 310, 329, 348, 367, 386, 405, 424, 443, 462, 481, 500
+      ],
+      "classTokens": [],
+      "scopeIds": [],
+      "component": "c27bceca1996aff3"
+    },
+    {
+      "id": "6fbd744325e4d1ec",
+      "shapeHash": "8943207ad2b9257a",
+      "styleSignature": "bg:none fg:ccc bd:none r:0 sh:0 fs:m fw:4 op:1",
+      "descriptor": "p(i+)",
+      "tag": "p",
+      "role": null,
+      "landmark": false,
+      "instanceCount": 20,
+      "instances": [
+        141, 160, 179, 198, 217, 236, 255, 274, 293, 312, 331, 350, 369, 388, 407, 426, 445, 464, 483, 502
+      ],
+      "classTokens": ["star-rating"],
+      "scopeIds": [],
+      "component": "6fbd744325e4d1ec"
+    },
+    {
+      "id": "c2402cd9d74bc332",
+      "shapeHash": "6c20216116f81be3",
+      "styleSignature": "bg:none fg:48c bd:none r:0 sh:0 fs:m fw:4 op:1",
+      "descriptor": "a",
+      "tag": "a",
+      "role": "link",
+      "landmark": false,
+      "instanceCount": 1,
+      "instances": [20],
+      "classTokens": [],
+      "scopeIds": [],
+      "component": "cbaeee88085f0829"
+    },
+    {
+      "id": "2214d247d7e3a897",
+      "shapeHash": "6e52f3906d3cb325",
+      "styleSignature": "bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1",
+      "descriptor": "header(div(div(div(…))))",
+      "tag": "header",
+      "role": "banner",
+      "landmark": true,
+      "instanceCount": 1,
+      "instances": [2],
+      "classTokens": ["header"],
+      "scopeIds": [],
+      "component": "2214d247d7e3a897"
+    },
+    {
+      "id": "02c78a112ec30f03",
+      "shapeHash": "ccab604a00e097d6",
+      "styleSignature": "bg:none fg:333 bd:none r:0 sh:0 fs:m fw:4 op:1",
+      "descriptor": "aside(div, div(ul(li(…))))",
+      "tag": "aside",
+      "role": "complementary",
+      "landmark": true,
+      "instanceCount": 1,
+      "instances": [15],
+      "classTokens": ["sidebar"],
+      "scopeIds": [],
+      "component": "02c78a112ec30f03"
+    }
+  ]
+}

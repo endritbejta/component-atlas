@@ -10,8 +10,10 @@ import { collectErrors, expect, test } from './support/test';
  * panel), in the same window as the page. captureVisibleTab captures the tab
  * showing in the window, so the tests bring the page to the front to capture.
  * Playwright's emulated viewport (1280x720) is larger than what headless
- * Chromium captures, so the fixed toolbar at the bottom right is never in the
- * captured area: no test expects its thumbnail.
+ * Chromium captures in a window that size beside the side panel, so the fixed
+ * toolbar at the bottom right is not in the captured area unless the window
+ * is fitted to the viewport (as corpus pages are): only the test that fits it
+ * expects the toolbar's thumbnail.
  */
 
 let server: Awaited<ReturnType<typeof serveFixture>>;
@@ -114,6 +116,8 @@ test('"Capture all" scrolls through the page, reports progress, restores the scr
   expect(await scrollY(page)).toBe(333);
   for (const name of ['ProductCard', 'Header', 'AddButton', 'Button', 'FeedRow', 'Badge'])
     await expectThumbnail(panel, name);
+  // The fixed toolbar is never in the captured area, so not every thumbnail was taken: no notice for that.
+  await expect(panel.getByTestId('capture-all-shortfall')).toHaveCount(0);
   const longTasks = await panel.evaluate(() => (window as unknown as { longTasks: number[] }).longTasks);
   expect(longTasks).toEqual([]);
 
@@ -133,6 +137,51 @@ test('"Capture all" scrolls through the page, reports progress, restores the scr
   expect(withImages.thumbnails).toBe(true);
   const card = withImages.components.find(({ name }) => name === 'ProductCard');
   expect(card?.thumbnail?.dataUri).toMatch(/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/);
+  expect(panel.errors).toEqual([]);
+});
+
+test('"Capture all" captures to the corners of a viewport the window shows whole, as Chrome shows it to users', async ({
+  extension,
+}) => {
+  const { page, panel } = await scanFixture(extension);
+  await extension.fitWindowToViewport(page);
+  await page.bringToFront();
+
+  await panel.getByTestId('capture-all').click();
+  await expect(panel.getByTestId('capture-all')).toBeVisible({ timeout: 30_000 });
+  // Fixed at the bottom right: outside what a window the viewport's size shows beside the side panel.
+  await expectThumbnail(panel, 'ToolbarButton');
+  expect(panel.errors).toEqual([]);
+});
+
+test('"Capture all" under a dialog that covers the page says why it captured nothing, until the dialog goes', async ({
+  extension,
+}) => {
+  const { page, panel } = await scanFixture(extension);
+  // A region or cookie dialog, as many real sites show on arrival: it covers every instance.
+  await page.evaluate(() => {
+    const cover = Object.assign(document.createElement('div'), { id: 'region-dialog' });
+    cover.style.cssText = 'position: fixed; inset: 0; z-index: 2147483646; background: #fff;';
+    document.body.append(cover);
+  });
+  await page.bringToFront();
+
+  await panel.getByTestId('capture-all').click();
+  await expect(panel.getByTestId('capture-all')).toBeVisible({ timeout: 30_000 });
+  await expect(panel.getByTestId('capture-all-shortfall')).toContainText(
+    /Capture all could not capture any of the \d+ missing thumbnails.*Most were covered by another element: if a dialog or banner covers the page, close it/,
+  );
+  await expect(row(panel, 'ProductCard').getByTestId('thumbnail-placeholder')).toHaveAttribute(
+    'data-reason',
+    'not_visible',
+  );
+
+  await page.evaluate(() => {
+    document.getElementById('region-dialog')?.remove();
+    window.scrollBy(0, 1);
+  });
+  await expectThumbnail(panel, 'ProductCard');
+  await expect(panel.getByTestId('capture-all-shortfall')).toHaveCount(0);
   expect(panel.errors).toEqual([]);
 });
 
