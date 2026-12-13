@@ -1,5 +1,6 @@
 import type { Inventory } from '@component-atlas/inventory';
 import type { OverridesController } from '../history/use-overrides';
+import { Button, Notice } from '../ui';
 import { UNMATCHED_COPY, describeOverride } from '../overrides/describe';
 
 interface OverridesBarProps {
@@ -21,22 +22,25 @@ export function OverridesBar({ inventory, overrides, readOnly }: OverridesBarPro
   const unmatched = outcomes.filter((outcome) => outcome.status === 'unmatched');
 
   return (
-    <section className="overrides" data-testid="overrides" aria-label="Your overrides">
+    <section
+      className={`overrides${unmatched.length > 0 ? ' overrides--unmatched' : ''}`}
+      data-testid="overrides"
+      aria-label="Your overrides"
+    >
       <div className="overrides-head">
         <span data-testid="override-count">
           {outcomes.length} {outcomes.length === 1 ? 'override' : 'overrides'}
-          {unmatched.length > 0 && <strong className="warn"> · {unmatched.length} unmatched</strong>}
+          {unmatched.length > 0 && <strong> · {unmatched.length} unmatched</strong>}
         </span>
         {last && !readOnly && (
-          <button
-            type="button"
-            className="link"
+          <Button
+            variant="link"
             data-testid="undo-override"
             title={`Undo: ${describeOverride(last.override)}`}
             onClick={() => void overrides.undo()}
           >
             Undo {describeOverride(last.override)}
-          </button>
+          </Button>
         )}
       </div>
       {unmatched.length > 0 && (
@@ -48,18 +52,18 @@ export function OverridesBar({ inventory, overrides, readOnly }: OverridesBarPro
                 <span className="muted">{UNMATCHED_COPY[outcome.reason]}</span>
               </span>
               {!readOnly && (
-                <button type="button" className="link" onClick={() => void overrides.remove(outcome.id)}>
+                <Button variant="link" onClick={() => void overrides.remove(outcome.id)}>
                   Remove
-                </button>
+                </Button>
               )}
             </li>
           ))}
         </ul>
       )}
       {overrides.error && (
-        <p className="notice" role="alert" data-testid="overrides-error">
+        <Notice tone="error" role="alert" testId="overrides-error">
           {overrides.error}
-        </p>
+        </Notice>
       )}
     </section>
   );

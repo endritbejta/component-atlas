@@ -1,5 +1,6 @@
 import type { PageAnalysis } from '@component-atlas/schema';
 import { formatCount, formatDuration } from '../format';
+import { Icon, StatTile } from '../ui';
 import type { ScanDraft } from '../history/scan-record';
 import { SnapshotStatsView } from './SnapshotStatsView';
 
@@ -8,7 +9,7 @@ interface ScanSummaryViewProps {
   scan: ScanDraft;
 }
 
-/** One dense line of counts and timings, with the snapshot's statistics folded away below it. */
+/** The counts and timings as one row of tiles, with the snapshot's statistics folded away below it. */
 export function ScanSummaryView({ analysis, scan: { stats, timings, pageKey } }: ScanSummaryViewProps) {
   return (
     <details className="summary">
@@ -20,14 +21,18 @@ export function ScanSummaryView({ analysis, scan: { stats, timings, pageKey } }:
         data-analyse-ms={timings.analyse.toFixed(1)}
         data-engine-ms={timings.engine.toFixed(1)}
       >
-        <span>
-          <strong>{formatCount(analysis.counts.components)}</strong> components ·{' '}
-          {formatCount(analysis.counts.atoms)} atoms · {formatCount(analysis.counts.candidates)} candidates ·{' '}
-          {formatCount(stats.elements)} elements
-        </span>
-        <span className="muted" title="Extract in the page · transfer · analyse in the worker">
-          {formatDuration(timings.total)} ms ({formatDuration(timings.extract)} +{' '}
-          {formatDuration(timings.transfer)} + {formatDuration(timings.analyse)})
+        <StatTile icon="components" value={formatCount(analysis.counts.components)} label="Components" />
+        <StatTile icon="atoms" value={formatCount(analysis.counts.atoms)} label="Atoms" />
+        <StatTile icon="candidates" value={formatCount(analysis.counts.candidates)} label="Candidates" />
+        <StatTile icon="elements" value={formatCount(stats.elements)} label="Elements" />
+        <StatTile
+          icon="timer"
+          value={`${formatDuration(timings.total)} ms`}
+          label={`${formatDuration(timings.extract)} + ${formatDuration(timings.transfer)} + ${formatDuration(timings.analyse)}`}
+          title="Extract in the page · transfer · analyse in the worker"
+        />
+        <span className="summary__toggle" title="Snapshot details">
+          <Icon name="chevronDown" />
         </span>
       </summary>
       <SnapshotStatsView stats={stats} url={pageKey} />

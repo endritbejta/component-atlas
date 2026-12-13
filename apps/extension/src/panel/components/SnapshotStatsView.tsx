@@ -1,5 +1,6 @@
 import type { SnapshotStats } from '@component-atlas/schema';
 import { formatCount, formatDuration, formatKilobytes } from '../format';
+import { Notice } from '../ui';
 
 const PHASES = [
   ['stabilise', 'Waiting for the page'],
@@ -12,7 +13,7 @@ const PHASES = [
 /** The snapshot's statistics; `url` is the page's history key (origin and path). */
 export function SnapshotStatsView({ stats, url }: { stats: SnapshotStats; url: string }) {
   return (
-    <section data-testid="snapshot-stats">
+    <section className="snapshot-stats" data-testid="snapshot-stats">
       <dl className="stats">
         <dt>Elements</dt>
         <dd data-testid="stat-elements">{formatCount(stats.elements)}</dd>
@@ -36,12 +37,16 @@ export function SnapshotStatsView({ stats, url }: { stats: SnapshotStats; url: s
       </table>
 
       {stats.truncated && (
-        <p className="notice">Large page: the scan stopped at {formatCount(stats.elements)} elements.</p>
+        <Notice tone="warning" role="status">
+          Large page: the scan stopped at {formatCount(stats.elements)} elements.
+        </Notice>
       )}
       {!stats.settled && (
-        <p className="notice">The page was still changing; the snapshot may be incomplete.</p>
+        <Notice tone="warning" role="status">
+          The page was still changing; the snapshot may be incomplete.
+        </Notice>
       )}
-      <p className="muted">
+      <p className="muted snapshot-stats__note">
         {stats.omitted > 0 && `${formatCount(stats.omitted)} repeated list items counted, not extracted. `}
         {stats.shadowRoots > 0 &&
           `Includes ${formatCount(stats.shadowRoots)} shadow ${stats.shadowRoots === 1 ? 'root' : 'roots'}. `}

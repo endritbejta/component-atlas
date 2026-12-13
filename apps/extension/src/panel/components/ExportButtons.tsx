@@ -1,6 +1,7 @@
 import type { ExportScan, ExportThumbnail, Inventory, ThumbnailLookup } from '@component-atlas/inventory';
 import { useState } from 'react';
 import { exportInventory, type ExportFormat } from '../export/export-inventory';
+import { Button, Checkbox, Notice } from '../ui';
 
 interface ExportButtonsProps {
   inventory: Inventory;
@@ -26,20 +27,16 @@ export function ExportButtons({ inventory, scan, thumbnails }: ExportButtonsProp
   };
   return (
     <span className="export">
-      <label title="Embed each component's thumbnail in the file. They show page content and make it much larger.">
-        <input
-          type="checkbox"
-          data-testid="export-thumbnails"
-          checked={withThumbnails}
-          onChange={(event) => {
-            setWithThumbnails(event.target.checked);
-          }}
-        />
+      <Checkbox
+        checked={withThumbnails}
+        onChange={setWithThumbnails}
+        testId="export-thumbnails"
+        title="Embed each component's thumbnail in the file. They show page content and make it much larger."
+      >
         Thumbnails
-      </label>
-      <button
-        type="button"
-        className="secondary"
+      </Checkbox>
+      <Button
+        icon="braces"
         aria-label="Export as JSON"
         data-testid="export-json"
         title="Versioned JSON"
@@ -48,10 +45,9 @@ export function ExportButtons({ inventory, scan, thumbnails }: ExportButtonsProp
         }}
       >
         JSON
-      </button>
-      <button
-        type="button"
-        className="secondary"
+      </Button>
+      <Button
+        icon="markdown"
         aria-label="Export as Markdown"
         data-testid="export-markdown"
         title="Readable report"
@@ -60,11 +56,11 @@ export function ExportButtons({ inventory, scan, thumbnails }: ExportButtonsProp
         }}
       >
         Markdown
-      </button>
+      </Button>
       {error && (
-        <span className="notice" role="alert">
+        <Notice tone="error" role="alert" inline>
           Export failed: {error}
-        </span>
+        </Notice>
       )}
     </span>
   );
