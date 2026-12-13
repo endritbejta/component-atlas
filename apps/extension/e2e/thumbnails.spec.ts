@@ -10,8 +10,10 @@ import { collectErrors, expect, test } from './support/test';
  * panel), in the same window as the page. captureVisibleTab captures the tab
  * showing in the window, so the tests bring the page to the front to capture.
  * Playwright's emulated viewport (1280x720) is larger than what headless
- * Chromium captures, so the fixed toolbar at the bottom right is never in the
- * captured area: no test expects its thumbnail.
+ * Chromium captures in a window that size beside the side panel, so the fixed
+ * toolbar at the bottom right is not in the captured area unless the window
+ * is fitted to the viewport (as corpus pages are): only the test that fits it
+ * expects the toolbar's thumbnail.
  */
 
 let server: Awaited<ReturnType<typeof serveFixture>>;
@@ -135,6 +137,20 @@ test('"Capture all" scrolls through the page, reports progress, restores the scr
   expect(withImages.thumbnails).toBe(true);
   const card = withImages.components.find(({ name }) => name === 'ProductCard');
   expect(card?.thumbnail?.dataUri).toMatch(/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/);
+  expect(panel.errors).toEqual([]);
+});
+
+test('"Capture all" captures to the corners of a viewport the window shows whole, as Chrome shows it to users', async ({
+  extension,
+}) => {
+  const { page, panel } = await scanFixture(extension);
+  await extension.fitWindowToViewport(page);
+  await page.bringToFront();
+
+  await panel.getByTestId('capture-all').click();
+  await expect(panel.getByTestId('capture-all')).toBeVisible({ timeout: 30_000 });
+  // Fixed at the bottom right: outside what a window the viewport's size shows beside the side panel.
+  await expectThumbnail(panel, 'ToolbarButton');
   expect(panel.errors).toEqual([]);
 });
 

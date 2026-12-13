@@ -74,14 +74,17 @@ const LOAD_TIMEOUT_MS = 15_000;
 const SETTLE_MS = 1_000;
 
 /**
- * Opens a replayed corpus page and waits until it has settled enough to scan:
- * `load` (or LOAD_TIMEOUT_MS), then SETTLE_MS more.
+ * Opens a replayed corpus page in a window that shows its whole viewport (so
+ * thumbnails can be taken anywhere in it, as in Chrome as users run it) and
+ * waits until it has settled enough to scan: `load` (or LOAD_TIMEOUT_MS),
+ * then SETTLE_MS more.
  */
 export async function openCorpusPage(
   extension: ExtensionBrowser,
   url: string,
 ): Promise<{ page: Page; tabId: number }> {
   const opened = await extension.openTab(url, { waitUntil: 'domcontentloaded' });
+  await extension.fitWindowToViewport(opened.page);
   await settleCorpusPage(opened.page);
   return opened;
 }
