@@ -1,20 +1,20 @@
 {
   "baselineVersion": 1,
-  "engineVersion": "0.9.0",
+  "engineVersion": "0.10.0",
   "pages": {
     "dash-adminlte": {
       "labelsSha256": "eb9b9f818bdabc3e423a60b4828cb8c325386cf040b8428d02347fc407296d70",
       "precision": 0.8616,
-      "recall": 0.7479,
-      "f1": 0.8007,
-      "ari": 0.8277
+      "recall": 0.7427,
+      "f1": 0.7977,
+      "ari": 0.8273
     },
     "dash-mui": {
       "labelsSha256": "15502e7bd9d62611b13186a40e8d3be5c609512cc4f28dbcf3e7356c99ec802a",
-      "precision": 0.9075,
+      "precision": 0.9135,
       "recall": 0.8379,
-      "f1": 0.8713,
-      "ari": 0.873
+      "f1": 0.874,
+      "ari": 0.8785
     },
     "dash-shadcn": {
       "labelsSha256": "4640772324e23ab9dc483916166b482d975ff59e03d412b68ebf91226062f77e",
@@ -32,38 +32,38 @@
     },
     "dash-vuestic": {
       "labelsSha256": "a9fa0f7b96e121085e30906f70b3a62b521a5451f26f4476870b038da84a0f27",
-      "precision": 0.7817,
-      "recall": 0.7251,
-      "f1": 0.7524,
-      "ari": 0.5748
+      "precision": 0.8377,
+      "recall": 0.6962,
+      "f1": 0.7604,
+      "ari": 0.6094
     },
     "docs-angular": {
       "labelsSha256": "d4e3b8cf9da928bf10ae701166922ee5b60de1b87bcf230000ca6742f35746b2",
-      "precision": 0.9623,
-      "recall": 0.7162,
-      "f1": 0.8212,
-      "ari": 0.6106
+      "precision": 0.9682,
+      "recall": 0.7126,
+      "f1": 0.8209,
+      "ari": 0.6098
     },
     "docs-python": {
       "labelsSha256": "116a84ee0c53e763b411771035ab78297a1dc2ddd4af63b29f86bda36a43f427",
-      "precision": 0.6676,
-      "recall": 0.4575,
-      "f1": 0.543,
-      "ari": -0.0214
+      "precision": 0.6983,
+      "recall": 0.431,
+      "f1": 0.533,
+      "ari": -0.0193
     },
     "docs-react": {
       "labelsSha256": "d84758011fd0fdb05910cf62f55edb6a8f72146ac0a44be453bdd95d257a31e5",
-      "precision": 0.6994,
-      "recall": 0.8723,
-      "f1": 0.7763,
-      "ari": 0.6852
+      "precision": 0.7063,
+      "recall": 0.8699,
+      "f1": 0.7796,
+      "ari": 0.6863
     },
     "docs-svelte": {
       "labelsSha256": "de472611976f717965d8d8fdbc810f9ba4c2746ae4ef2abb3c0bbc75a1277f22",
-      "precision": 0.904,
-      "recall": 0.9658,
-      "f1": 0.9339,
-      "ari": 0.8722
+      "precision": 0.9108,
+      "recall": 0.9653,
+      "f1": 0.9373,
+      "ari": 0.8666
     },
     "docs-vue": {
       "labelsSha256": "5a4fe573b8035fc53671f3c8c8fb4b399b3ff6b050ef9dedc9644c4ab44a1c9a",
@@ -102,17 +102,17 @@
     },
     "news-verge": {
       "labelsSha256": "f1780e170d5ff5dabbc6a90b8978b37e701ddf4812cb690eaf5481354142b990",
-      "precision": 0.5388,
-      "recall": 0.769,
-      "f1": 0.6337,
-      "ari": 0.1557
+      "precision": 0.5405,
+      "recall": 0.7671,
+      "f1": 0.6342,
+      "ari": 0.1552
     },
     "saas-linear": {
       "labelsSha256": "0e7bda21984f204ee33a2e968e84681ef0faa66fd6705a36c2be66d90d6c3810",
-      "precision": 0.7232,
-      "recall": 0.7942,
-      "f1": 0.757,
-      "ari": 0.6993
+      "precision": 0.7248,
+      "recall": 0.7927,
+      "f1": 0.7572,
+      "ari": 0.6994
     },
     "saas-nuxt": {
       "labelsSha256": "9cc6d957f42cc5f8f72860f26e4c9ea00b6106396d4a1d78e9efeedf12ccddf0",
@@ -123,10 +123,10 @@
     },
     "saas-stripe": {
       "labelsSha256": "a3b9c0eb279bd20a5ce4745be94cb159b6ed602e0125cee1876b0db8b7a2ac04",
-      "precision": 0.7866,
-      "recall": 0.797,
-      "f1": 0.7917,
-      "ari": 0.9139
+      "precision": 0.8086,
+      "recall": 0.7889,
+      "f1": 0.7986,
+      "ari": 0.916
     },
     "saas-supabase": {
       "labelsSha256": "b29e9afaabbac7a6bf6c1fc63fc0eb9d361e084b733c4893878a77ebd2f8817c",

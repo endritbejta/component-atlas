@@ -153,9 +153,17 @@ describe('pnpm label:apply', () => {
     expect(await readPageReview(dir)).toBeNull();
   });
 
+  /**
+   * A label pass that leaves a High component unmatched, so the name pass has
+   * something to judge whatever the engine version: deleting the label a High
+   * component matches does that without relying on the engine's misses.
+   */
+  const unmatchingPlan = (): ReviewPlan =>
+    plan({ edits: [{ op: 'delete', component: 'icon-button', reason: 'Left for the name pass to judge.' }] });
+
   it('runs the label pass once, then gives a verdict on every unmatched High component', async () => {
-    await applyLabelPlan(api, plan());
-    await expect(applyLabelPlan(api, plan())).rejects.toThrow(/reviewed already/);
+    await applyLabelPlan(api, unmatchingPlan());
+    await expect(applyLabelPlan(api, unmatchingPlan())).rejects.toThrow(/reviewed already/);
 
     const listed = await api.names(slug);
     expect(listed.components.length).toBeGreaterThan(0);
@@ -181,7 +189,7 @@ describe('pnpm label:apply', () => {
   });
 
   it('adds a real component from its verdict once, and a re-run only refreshes the note', async () => {
-    await applyLabelPlan(api, plan());
+    await applyLabelPlan(api, unmatchingPlan());
     const listed = await api.names(slug);
     const [first, ...rest] = listed.components;
     if (!first) throw new Error('nothing to judge');

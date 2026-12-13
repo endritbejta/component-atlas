@@ -1,5 +1,5 @@
 shop-scrapeme-woo  https://scrapeme.live/shop/
-293 nodes → 270 logical → 133 candidates → 42 atoms → 40 clusters → 16 components (+9 parts, 27 atoms)   (engine 0.9.0)
+293 nodes → 270 logical → 133 candidates → 42 atoms → 40 clusters → 16 components (+9 parts, 27 atoms)   (engine 0.10.0)
 rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 72 · not_meaningful 33
 
   1. Button  ×16  control  a [button]  e3a92d632846f6cd
@@ -25,7 +25,7 @@ rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 72 · not_meanin
      name    context (weak): li inside navigation
      li(a[number])
      style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
-     conf    0.86 high (cohesion 1.00 · support 1.00 · separation 0.66 · semantic 0.50 · consistency 1.00 · standalone 1.00)
+     conf    0.86 medium (cohesion 1.00 · support 1.00 · separation 0.66 · semantic 0.50 · consistency 1.00 · standalone 1.00)
      sample  #58  div.storefront-sorting > nav.woocommerce-pagination > ul.page-numbers > li
      nodes   58 60 62 66 68 70 72 243 245 247 251 253 …+2
      part    ×14 Button 749984a199bdd817  a[number]  (in 100%)
@@ -42,7 +42,7 @@ rejected: hidden 0 · too_small 32 · too_large 0 · plain_text 72 · not_meanin
      name    context (weak): li inside navigation
      li(span[number])
      style   bg:none fg:666 bd:none r:0 sh:0 fs:m fw:4 op:1
-     conf    0.88 high (cohesion 1.00 · support 0.77 · separation 1.00 · semantic 0.50 · consistency 1.00 · standalone 1.00)
+     conf    0.88 medium (cohesion 1.00 · support 0.77 · separation 1.00 · semantic 0.50 · consistency 1.00 · standalone 1.00)
      sample  #56  div.storefront-sorting > nav.woocommerce-pagination > ul.page-numbers > li
      nodes   56 64 241 249
      part    ×2 PageNumbers 9a67465ed1e80d8b  span[number]  (in 50%)

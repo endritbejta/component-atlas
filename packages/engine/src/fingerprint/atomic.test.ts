@@ -47,6 +47,22 @@ describe('atomicKind', () => {
     expect(kindOf(el('p', {}, icon(), icon(), el('svg', { leaf: 'svg', rect: [0, 0, 16, 16] })))).toBeNull();
   });
 
+  it('reads a row of three or more dots drawn in CSS as a dot indicator, not a rating', () => {
+    const dot = (style = {}) =>
+      el('div', {
+        rect: [0, 0, 8, 8],
+        style: { backgroundColor: 'rgb(87, 87, 87)', borderRadius: 'pill', ...style },
+      });
+    expect(kindOf(el('div', {}, dot(), dot(), dot()))).toBe('dot-indicator');
+    // Square marks are drawn icons (a rating of CSS stars), and two dots are no run.
+    expect(
+      kindOf(
+        el('div', {}, dot({ borderRadius: '0' }), dot({ borderRadius: '0' }), dot({ borderRadius: '0' })),
+      ),
+    ).toBe('rating');
+    expect(kindOf(el('div', {}, dot(), dot()))).toBeNull();
+  });
+
   it('reads a chip whose words sit in a plain label inside it as a badge', () => {
     const style = { backgroundColor: 'rgb(246, 254, 246)', borderRadius: 'pill' as const };
     const chip = (...children: ElementSpec[]) => el('div', { rect: [0, 0, 53, 20], style }, ...children);

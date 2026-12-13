@@ -101,6 +101,16 @@ export const ROLE_NOUNS: Readonly<Record<string, Noun>> = {
   separator: noun('Divider', 'other'),
 };
 
+/**
+ * Landmark roles whose noun only says "a part of the page", with the words
+ * that say no more than the role does. A class naming any other layout or
+ * navigation word (`navbar`, `toolbar`, `tabs`) says which part it is.
+ */
+export const GENERIC_LANDMARK_WORDS: Readonly<Record<string, ReadonlySet<string>>> = {
+  navigation: new Set(['nav', 'navigation']),
+  region: new Set(['section']),
+};
+
 /** Navigation landmarks recognised by their label or class: `nav[aria-label*=breadcrumb i]`. */
 export const NAVIGATION_KINDS: readonly (readonly [pattern: RegExp, noun: Noun])[] = [
   [/breadcrumb/i, noun('Breadcrumb', 'navigation')],

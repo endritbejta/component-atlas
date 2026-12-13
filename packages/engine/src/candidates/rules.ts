@@ -47,12 +47,16 @@ export interface NodeFacts extends BoxFacts {
   readonly textBlock: boolean;
   /** A block holding only inline phrasing and line breaks: one line of text (see `text-flow.ts`). */
   readonly textLine: boolean;
+  /** An unpainted box holding only headings, paragraphs and phrasing (see `text-flow.ts`). */
+  readonly typesetBlock: boolean;
   /** The whole content of a heading, paragraph or text span (see `text-flow.ts`). */
   readonly fillsTextElement: boolean;
   /** No text, and one child that is an icon (`graphics.ts`). */
   readonly framesIcon: boolean;
   /** The rect tolerance wrapper collapsing used: two rects this close are one box. */
   readonly rectTolerancePx: number;
+  /** The chain's outermost node is laid out in a line of text (`display: inline…`), not as a block. */
+  readonly setInLine: boolean;
 }
 
 /**
@@ -123,18 +127,26 @@ const isMeaningful = (facts: NodeFacts): boolean =>
   isCustomElement(facts.node) ||
   declaredKind(facts.node) !== null;
 
-const TABLE_CELL_TAGS: ReadonlySet<string> = new Set(['td', 'th']);
-const TABLE_CELL_ROLES: ReadonlySet<string> = new Set(['cell', 'gridcell', 'columnheader', 'rowheader']);
+const DATA_CELL_TAGS: ReadonlySet<string> = new Set(['td']);
+const DATA_CELL_ROLES: ReadonlySet<string> = new Set(['cell', 'gridcell']);
+const HEADER_CELL_TAGS: ReadonlySet<string> = new Set(['th']);
+const HEADER_CELL_ROLES: ReadonlySet<string> = new Set(['columnheader', 'rowheader']);
+
+const isCellOf = (node: NodeRecord, tags: ReadonlySet<string>, roles: ReadonlySet<string>): boolean =>
+  tags.has(node.tag) || (node.role !== null && roles.has(node.role));
 
 /**
- * A data cell is a slot of its row: what it is comes from its column, and
- * no design system reuses "a cell" apart from the table that lays it out.
- * The row is the component. A cell the user acts on (a calendar day, a
- * selectable grid cell) shows it with a pointer and stays a candidate.
+ * A cell is a slot of its row: what it is comes from its column, and no
+ * design system reuses "a cell" apart from the table that lays it out. The
+ * row is the component. A data cell the user acts on (a calendar day, a
+ * selectable grid cell) shows it with a pointer and stays a candidate. A
+ * header cell stays a slot even then: clicking it sorts or resizes its
+ * column, which is the table's behaviour, and it is drawn as a piece of the
+ * header row it labels.
  */
 const isTableSlot = (node: NodeRecord): boolean =>
-  (TABLE_CELL_TAGS.has(node.tag) || (node.role !== null && TABLE_CELL_ROLES.has(node.role))) &&
-  node.style?.cursor !== 'pointer';
+  isCellOf(node, HEADER_CELL_TAGS, HEADER_CELL_ROLES) ||
+  (isCellOf(node, DATA_CELL_TAGS, DATA_CELL_ROLES) && node.style?.cursor !== 'pointer');
 
 /**
  * The face of a control: the only child of a button or styled link, filling
@@ -246,6 +258,36 @@ const isPlainLine = (facts: NodeFacts): boolean =>
   !isInteractive(facts) &&
   declaredKind(facts.node) === null;
 
+/** HTML's text-level semantics for computer text: code, a key to press, program output, a variable. */
+const COMPUTER_TEXT_TAGS: ReadonlySet<string> = new Set(['code', 'kbd', 'samp', 'var']);
+
+/**
+ * Computer text set in a line: a code literal in an admonition, the ⌘ K
+ * hint in a search button. It marks up words, as `em` does, and is
+ * typography wherever it sits and however it is painted (docs/labelling.md),
+ * not only inside a sentence (`isProse`). A code block is a `pre` laid out
+ * as a block and stays a candidate; a declared or clickable unit is never
+ * typography.
+ */
+const isComputerText = (facts: NodeFacts): boolean =>
+  COMPUTER_TEXT_TAGS.has(facts.node.tag) &&
+  facts.setInLine &&
+  !isInteractive(facts) &&
+  declaredKind(facts.node) === null;
+
+/**
+ * A heading block or a title and its lede, unpainted (`isTypesetBlock`): a
+ * card's title row, a section's intro. Typography, like the text elements
+ * it holds (docs/labelling.md); a semantic unit, a custom element, a
+ * declared unit, or one to click is never typography.
+ */
+const isTypeset = (facts: NodeFacts): boolean =>
+  facts.typesetBlock &&
+  !isSemantic(facts.node) &&
+  !isCustomElement(facts.node) &&
+  !isInteractive(facts) &&
+  declaredKind(facts.node) === null;
+
 const MEDIA_LEAVES: ReadonlySet<string> = new Set(['img', 'svg', 'video', 'canvas']);
 
 /**
@@ -312,7 +354,9 @@ export const REJECTION_RULES: readonly RejectionRule[] = [
       isProse(facts.surroundingText, isPainted(facts.node.style)) ||
       (facts.textBlock && !isPainted(facts.node.style)) ||
       isTextLink(facts) ||
-      isPlainLine(facts),
+      isPlainLine(facts) ||
+      isComputerText(facts) ||
+      isTypeset(facts),
   },
   {
     reason: 'not_meaningful',

@@ -47,7 +47,7 @@ const subject = (
   } = {},
 ): NamingSubject => ({
   classTokens: [],
-  testIds: [],
+  testIds: { shared: [], commonWords: [] },
   atomic: null,
   landmark: false,
   context: null,
@@ -124,6 +124,43 @@ describe('naming rules, one at a time', () => {
     );
   });
 
+  it('rule 3: a class saying which part of the page it is names a generic landmark over its role', () => {
+    const nav = { tag: 'nav', role: 'navigation', rect: [400, 900, 600, 40] as NodeRecord['rect'] };
+    expect(
+      named(subject({ landmark: true, root: nav, classTokens: ['navbar', 'navbar-expand'] })),
+    ).toMatchObject({ name: 'Navbar', rule: 'class' });
+    const region = { tag: 'section', role: 'region', attrs: { 'aria-label': 'Offers' } };
+    expect(named(subject({ landmark: true, root: region, classTokens: ['promo-banner'] }))).toMatchObject({
+      name: 'PromoBanner',
+      rule: 'class',
+    });
+  });
+
+  it('rule 3: the token naming the landmark kind wins over other class words and a shared test id', () => {
+    const nav = { tag: 'nav', role: 'navigation', rect: [400, 900, 600, 40] as NodeRecord['rect'] };
+    const kind = named(
+      subject({
+        landmark: true,
+        root: nav,
+        classTokens: ['card', 'navbar'],
+        testIds: { shared: ['level1-navigation-container'], commonWords: [] },
+      }),
+    );
+    expect(kind).toMatchObject({ name: 'Navbar', rule: 'class', strength: 'strong' });
+  });
+
+  it('rule 3: a class only repeating the role, or naming no part of the page, leaves the role noun', () => {
+    const nav = { tag: 'nav', role: 'navigation', rect: [400, 900, 600, 40] as NodeRecord['rect'] };
+    for (const classTokens of [['main-nav'], ['site-navigation'], ['docs-pill-row'], ['nav-item']])
+      expect(named(subject({ landmark: true, root: nav, classTokens }))).toMatchObject({
+        name: 'Navigation',
+        rule: 'aria',
+      });
+    // A specific role keeps its noun whatever the class says.
+    const footer = { tag: 'footer', role: 'contentinfo' };
+    expect(named(subject({ landmark: true, root: footer, classTokens: ['navbar'] })).name).toBe('Footer');
+  });
+
   it('rule 3: an unnamed form is no landmark, so the role does not name it', () => {
     expect(named(subject({ root: { tag: 'form', role: 'form' } })).rule).not.toBe('aria');
     expect(named(subject({ root: { tag: 'form', role: 'form' }, landmark: true })).name).toBe('Form');
@@ -178,14 +215,33 @@ describe('naming rules, one at a time', () => {
   it('rule 4: atomic kinds name ratings and badges', () => {
     expect(named(subject({ atomic: 'rating' })).name).toBe('Rating');
     expect(named(subject({ atomic: 'badge' })).name).toBe('Badge');
+    expect(named(subject({ atomic: 'dot-indicator' }))).toMatchObject({
+      name: 'DotIndicator',
+      category: 'indicator',
+    });
   });
 
-  it('a test id names the component after the role and content rules', () => {
-    expect(named(subject({ testIds: ['product-tile-3'] }))).toMatchObject({
+  it('a test id the instances share names the component after the role and content rules', () => {
+    expect(named(subject({ testIds: { shared: ['product-tile'], commonWords: [] } }))).toMatchObject({
       name: 'ProductTile',
       rule: 'test-id',
+      strength: 'strong',
     });
-    expect(named(subject({ testIds: ['main-footer'], root: { role: 'contentinfo' } })).name).toBe('Footer');
+    const footer = { root: { role: 'contentinfo' }, testIds: { shared: ['main-footer'], commonWords: [] } };
+    expect(named(subject(footer)).name).toBe('Footer');
+  });
+
+  it('per-instance test ids name the component by their common words, weakly and after the class rules', () => {
+    const perInstance = { testIds: { shared: [], commonWords: ['filter', 'option'] } };
+    expect(named(subject(perInstance))).toMatchObject({
+      name: 'FilterOption',
+      rule: 'test-id',
+      strength: 'weak',
+    });
+    expect(named(subject({ ...perInstance, classTokens: ['radio-option'] }))).toMatchObject({
+      name: 'RadioOption',
+      rule: 'class',
+    });
   });
 
   it('rule 5: a class token with a component word names it in the author’s words; the shortest wins', () => {
@@ -299,7 +355,7 @@ describe('naming rules, one at a time', () => {
     const inFooter = subject({
       root: link,
       classTokens: ['section-item'],
-      testIds: ['footer-panel-link-returns'],
+      testIds: { shared: ['footer-panel-link-returns'], commonWords: [] },
       context: 'contentinfo',
       content: { links: 1 },
     });
@@ -519,5 +575,39 @@ describe('naming in the analysis', () => {
     const first = analyzeSnapshot(buildSnapshot(page)).components.map((c) => c.name);
     expect(analyzeSnapshot(buildSnapshot(page)).components.map((c) => c.name)).toEqual(first);
     expect(first).toContain('LearnMoreLink');
+  });
+
+  describe('test ids on a page', () => {
+    const tile = (testId: string) =>
+      el(
+        'div',
+        { attrs: { 'data-testid': testId }, style: { ...PLAIN_STYLE, boxShadow: true } },
+        el('span', { text: 'Some words' }),
+        el('img', { leaf: 'img', rect: [0, 0, 100, 60] }),
+      );
+    const nameOf = (...testIds: string[]) =>
+      analyzeSnapshot(buildSnapshot(el('body', {}, ...testIds.map(tile)))).components.find(
+        (c) => c.tag === 'div',
+      );
+
+    it('names by the value the instances share, strongly', () => {
+      expect(nameOf('promo-tile', 'promo-tile', 'promo-tile')?.nameEvidence).toMatchObject({
+        rule: 'test-id',
+        strength: 'strong',
+      });
+      expect(nameOf('promo-tile', 'promo-tile', 'promo-tile')?.name).toBe('PromoTile');
+    });
+
+    it('names per-instance values by the words they share, never by one instance’s own word', () => {
+      const named = nameOf('promo-tile-returns', 'promo-tile-delivery', 'promo-tile-sizes');
+      expect(named?.name).toBe('PromoTile');
+      expect(named?.nameEvidence).toMatchObject({ rule: 'test-id', strength: 'weak' });
+    });
+
+    it('says nothing when an instance has no test id or the values share no word', () => {
+      expect(nameOf('promo-tile-returns', 'hero-card', 'promo-tile-sizes')?.nameEvidence.rule).not.toBe(
+        'test-id',
+      );
+    });
   });
 });
