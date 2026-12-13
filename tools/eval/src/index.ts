@@ -17,16 +17,28 @@ export { BASELINE_PRECISION, DEFAULT_THRESHOLDS, type EvalThresholds } from './c
 export {
   GROUPS,
   evaluateCorpus,
+  median,
   summarise,
   summariseGroups,
   type CorpusEvaluation,
   type EvalPageInput,
   type EvalPageResult,
   type GroupKey,
+  type CorrectionSummary,
   type GroupSummary,
   type PageReviewEffect,
   type Scores,
 } from './corpus';
+export {
+  CORRECTION_REASONS,
+  correctionCount,
+  estimateCorrections,
+  splitUnits,
+  type Correction,
+  type CorrectionEstimate,
+  type CorrectionInput,
+  type CorrectionReason,
+} from './corrections';
 export { EvalError, type EvalErrorCode } from './errors';
 export { formatEvalReport } from './format';
 export { adjustedRandIndex } from './metrics/ari';
@@ -57,6 +69,7 @@ export {
   analysedPrediction,
   componentClusters,
   componentPredictor,
+  type ClusterStructure,
   type PredictedCluster,
   type Prediction,
   type Predictor,

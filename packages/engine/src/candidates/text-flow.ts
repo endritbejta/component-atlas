@@ -165,6 +165,8 @@ const isInlinePhrasingNode = (tree: SnapshotTree, id: number): boolean => {
   return node !== undefined && isInlinePhrasing(node);
 };
 
+const HEADING_TAGS: ReadonlySet<string> = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
+
 /**
  * Elements whose job is to hold text, whatever its length: paragraphs,
  * headings, preformatted code, definition terms and captions. The phrasing
@@ -239,10 +241,32 @@ function typesetNodes(tree: SnapshotTree): Uint8Array {
   const typeset = new Uint8Array(nodes.length);
   for (let id = nodes.length - 1; id >= 0; id--) {
     const node = nodes[id];
-    if (!node || !isTypesetElement(node)) continue;
+    if (!node || !(isTypesetElement(node) || isHeadingPermalink(tree, node))) continue;
     if ((children[id] ?? []).every((child) => typeset[child] === 1)) typeset[id] = 1;
   }
   return typeset;
+}
+
+/**
+ * A heading's link to itself (`<h2><a href="#usage">Usage</a></h2>`): the
+ * anchor docs pages put on each section title so it can be shared, around
+ * the title's words or as a glyph beside them. It leads to the heading, so
+ * it is the heading's type, not a link out of it. Only an unpainted link
+ * with a fragment, directly in a heading, qualifies; the href is not
+ * resolved against the page's URL, so a heading linking to another page's
+ * section counts too, a rare case.
+ */
+function isHeadingPermalink(tree: SnapshotTree, node: NodeRecord): boolean {
+  const parent = tree.nodes[node.parent];
+  return (
+    node.role === 'link' &&
+    (node.attrs.href?.includes('#') ?? false) &&
+    parent !== undefined &&
+    HEADING_TAGS.has(parent.tag) &&
+    TYPESET_TAGS.has(node.tag) &&
+    (node.leaf === null || node.leaf === 'text') &&
+    !isPainted(node.style)
+  );
 }
 
 const isTypesetElement = (node: NodeRecord): boolean =>
@@ -258,8 +282,10 @@ const typesetCache = new WeakMap<SnapshotTree, Uint8Array>();
  * otherwise only typeset text, nothing painted, to click or to show (a
  * card's title row, a section's heading and lede). Its look is the type's;
  * a component draws a box, shows media, or does something. Padding is
- * spacing, not a box. A row of spans (a meta line) holds no heading or
- * paragraph and is left to the line rules (`isTextLine`).
+ * spacing, not a box. A heading counts by its words even when they sit in
+ * its permalink, laid out as a block (`isHeadingPermalink`). A row of spans
+ * (a meta line) holds no heading or paragraph and is left to the line rules
+ * (`isTextLine`).
  */
 export function isTypesetBlock(tree: SnapshotTree, id: number): boolean {
   const node = tree.nodes[id];
@@ -267,10 +293,43 @@ export function isTypesetBlock(tree: SnapshotTree, id: number): boolean {
   if (!node || isPainted(node.style)) return false;
   let typeset = typesetCache.get(tree);
   if (!typeset) typesetCache.set(tree, (typeset = typesetNodes(tree)));
-  const isTypesetChild = (child: number): boolean => typeset[child] === 1;
   const isTextHolderChild = (child: number): boolean => {
     const kid = tree.nodes[child];
     return kid !== undefined && isTextHolder(kid) && (lineTextOf(tree)[child] ?? 0) > 0;
   };
-  return children.every(isTypesetChild) && children.some(isTextHolderChild);
+  // A heading's words may all sit in its permalink, laid out as a block: it holds them all the same.
+  const isHeadingChild = (child: number): boolean =>
+    HEADING_TAGS.has(tree.nodes[child]?.tag ?? '') && holdsWords(tree, child);
+  const isTypesetChild = (child: number): boolean => typeset[child] === 1;
+  return (
+    children.every(isTypesetChild) &&
+    children.some((child) => isTextHolderChild(child) || isHeadingChild(child))
+  );
+}
+
+/**
+ * Where text is typed: an editable text box (`role="textbox"`, which code
+ * editors such as CodeMirror and Monaco set on their editable surface) or a
+ * `textarea`. What sits inside one is the text being edited, line by line,
+ * not a component of the page.
+ */
+const isTextEntry = (node: NodeRecord): boolean => node.role === 'textbox' || node.tag === 'textarea';
+
+/** Per node, whether an ancestor is a text entry. One forward pass: a parent's id is below its children's. */
+function textEntryContents(tree: SnapshotTree): Uint8Array {
+  const inside = new Uint8Array(tree.nodes.length);
+  for (const node of tree.nodes) {
+    const parent = tree.nodes[node.parent];
+    if (parent && (inside[parent.id] === 1 || isTextEntry(parent))) inside[node.id] = 1;
+  }
+  return inside;
+}
+
+const textEntryCache = new WeakMap<SnapshotTree, Uint8Array>();
+
+/** Whether the element is inside a text entry (see `isTextEntry`): the lines of a code editor, say. */
+export function isInsideTextEntry(tree: SnapshotTree, id: number): boolean {
+  let inside = textEntryCache.get(tree);
+  if (!inside) textEntryCache.set(tree, (inside = textEntryContents(tree)));
+  return inside[id] === 1;
 }

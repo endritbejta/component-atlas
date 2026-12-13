@@ -1,5 +1,5 @@
 docs-svelte  https://svelte.dev/docs/svelte/overview
-343 nodes → 334 logical → 146 candidates → 39 atoms → 35 clusters → 8 components (+3 parts, 15 atoms)   (engine 0.10.0)
+343 nodes → 334 logical → 146 candidates → 39 atoms → 35 clusters → 8 components (+3 parts, 15 atoms)   (engine 0.11.0)
 rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 84 · not_meaningful 100
 
   1. NavLink  ×93  navigation  a [link]  853275097eb578ac

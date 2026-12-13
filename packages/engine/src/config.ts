@@ -32,8 +32,12 @@ import { EngineError } from './errors';
  * are no candidates; a class naming a generic landmark's kind names it;
  * per-instance test ids name by their common words; a run of CSS dots is a
  * dot indicator, not a rating.
+ * 0.11: atoms with the same elements below the root, a shared class and
+ * only the skin apart are declared variants whatever their shape hash; a
+ * heading's permalink is its text; what is inside an editable text box (a
+ * code editor's lines) is text.
  */
-export const ENGINE_VERSION = '0.10.0';
+export const ENGINE_VERSION = '0.11.0';
 
 // --- Tunable thresholds (plan §6.2, §6.4–6.8) -----------------------------------
 

@@ -382,7 +382,9 @@ submit").
   [tester handout](docs/gate-1-tester-handout.md), is the kit for
   "6 of 10 users would use it weekly": installing the unpacked build, a 15-minute session on the
   tester's own sites, a neutral questionnaire and a results table. It adds no telemetry; the
-  corrections per page are read off the panel's override count.
+  corrections per page are read off the panel's override count. `pnpm atlas eval` prints an offline estimate of
+  that count on the AI-reviewed labels ("Corrections per page (offline Gate 1 estimate)"), which
+  is not the Gate 1 measurement.
 
 ## Inventory and overlay
 
@@ -1038,6 +1040,8 @@ union of labelled and predicted nodes; a node missing on one side is a singleton
   `reviewed labels (AI pass)` are the reviewed-only groups.
 - **Review effect** (for reviewed pages with a `review.json`): each page's P, R, F1 and name rate
   against its frozen draft beside the reviewed labels, and what the review changed.
+- **Corrections per page** (`fixes` per page, then median, mean and overrides by kind per group):
+  the offline estimate of Gate 1's measure, defined below.
 
 With no reviewed page and no verdict the report is the draft-only report (its human and AI rows
 empty).
@@ -1054,6 +1058,44 @@ the pages it can compare drops by more than 0.02, or any page's F1 drops by more
 (thresholds in `tools/eval/src/config.ts`). Pages whose labels changed since the baseline are
 reported, not judged. `--update-baseline` records the run's scores after an intended change. The
 command is CI-ready but runs locally.
+
+#### Corrections per page (offline Gate 1 estimate)
+
+Gate 1 (plan §11) wants a median of 5 or fewer corrections per page, read off the panel's override
+count. `tools/eval/src/corrections.ts` estimates that count on the labels: **the fewest panel
+overrides that turn the engine's inventory, as the panel lists it, into the labels**. It uses only
+the panel's actions (`OVERRIDE_KINDS` in `packages/schema/src/overrides.ts`) with the panel's limits:
+
+1. **Every listed component counts.** The panel lists every component the engine keeps, every band;
+   parts are not listed, so they are not counted.
+2. **Each atom goes to the labelled component most of its instances belong to** (none, if most are
+   unlabelled). The panel moves atoms, never single instances.
+3. **Split** takes atoms off a component, one atom or a whole variant per override, never the
+   medoid. Atoms of another labelled component cost one split per atom or variant. Unlabelled
+   atoms cost a split and a hide each (merging them first saves nothing).
+4. **Hide** removes a component whose medoid no label covers, unless a name verdict that still
+   applies accepts it (no override) or renames it (a rename).
+5. **Merge** joins the pieces of one labelled component: one override per piece beyond the first.
+   The merge keeps the name of a piece whose name is accepted, if there is one.
+6. **Rename**, once per labelled component, unless a piece's name is accepted by the label's name,
+   a synonym, or a name verdict that still applies. A split-off piece carries a generated name
+   (`ButtonSplit`), so it counts as unaccepted.
+
+What no override can do is reported apart, not counted: `missed` (a labelled component no listed
+component holds; the panel cannot add one) and stray instances (instances in an atom whose
+majority belongs elsewhere).
+
+Known approximations:
+
+- **An upper bound on a tester's count.** A tester stops "when the list is one you would accept",
+  not when it matches the labels exactly, and may hide a lump rather than split it atom by atom.
+- **The labels are AI-reviewed** (0 of 24 pages have a human review). The estimate inherits their
+  choices, such as which units of a product mock-up count (`docs/labelling.md`).
+- **Generated split names never count as accepted**, though one might match by chance.
+- **Atoms are assigned by majority**, and variants are covered greedily, largest first. Variants
+  never share an atom, so that cover is exact.
+- **Undo, "Show again" and re-attachment after a rescan** are not modelled. The estimate is one scan,
+  corrected once.
 
 Metrics are pure (`tools/eval`). A new predictor plugs in as another `Predictor`:
 `Snapshot → { clusters, nodeOf }`; a cluster's `name` feeds the accepted-name rate.
@@ -1095,6 +1137,82 @@ The engine under-reports three kinds of the newly labelled pieces, which is the 
 
 The baseline (`fixtures/eval-baseline.json`) was re-recorded with the user's go-ahead on all 24
 pages, the fresh held-out pages included for the first time: engine 0.6.0, macro F1 0.742.
+
+### Engine 0.11 results (AI-reviewed labels)
+
+Task 26 added the corrections estimate above and worked on reducing it. Everything was diagnosed and
+tuned on the 14 tuning pages. The held-out and fresh held-out sets were looked at twice, both plain
+`pnpm atlas eval` runs of all 24 pages, logged in `docs/labelling.md`: engine 0.10.0 before, and the
+finished 0.11.0 after. The baseline is engine 0.10.0 (macro F1 0.801). These labels were reviewed by
+an AI pass, not a person (0 of 24 pages have a human review), so none of this is a Gate 1 result.
+
+**Diagnosis (engine 0.10.0, tuning pages).** 265 estimated overrides on 14 pages, a median of 16.5.
+Each override is classed by what it acts on:
+
+| cause                                               | overrides | pages | examples                                                                       |
+| --------------------------------------------------- | --------- | ----- | ------------------------------------------------------------------------------ |
+| one component listed as several looks (merge)       | 55        | 10    | 11 `dl.py` API entries on docs-python; 8 icon-button looks on saas-linear      |
+| a specific name, but not the label's (rename)       | 48        | 11    | SidebarLink → CategoryNavItem, HeaderUspBanner → AnnouncementBar               |
+| class-named regions: mock-ups, graphics (hide)      | 41        | 8     | saas-linear's and saas-stripe's product mock-ups, a slider's slides            |
+| generic name (rename)                               | 38        | 11    | IconButton → ColorSwatch, Button → SidebarNavItem, ListItem → PageItem         |
+| unnamed layout blocks (hide)                        | 27        | 10    | `Block div(div+)`, lone images in a mock-up                                    |
+| other unlabelled components (hide)                  | 24        | 10    | footer icon links, ad slots, a rating in a mock-up                             |
+| link lumps (split)                                  | 13        | 4     | docs-svelte's NavLink ×93 holding top-bar and on-page links; saas-nuxt's links |
+| layouts merged (split)                              | 6         | 4     | news-bbc's compact and standard story cards; news-npr's promo-card layouts     |
+| extra unlabelled atoms in a component (split, hide) | 6         | 2     | news-bbc's hero card, dash-adminlte's sidebar links                            |
+| docs noise: inline code, terms (hide)               | 5         | 2     | docs-python's cross-reference links `a(code)` ×77, `dt` terms                  |
+| stray text links (hide)                             | 2         | 2     | saas-linear's legal links, docs-python's nav links                             |
+
+The 64 labelled components the engine never lists are not in the count: no override adds one.
+
+The causes the known limits name are small on the tuning pages: link lumps 13, layouts merged 6,
+docs noise 5. Their large cases are on the fresh pages (news-verge, docs-react), which this task may
+not tune on. Two thirds of the estimate is names (86) and components nobody labelled (92). Most of
+those are product mock-ups the labels leave out on some pages and include on others, and design
+names the page does not carry (VoteButton, ColorSwatch).
+
+**Changes**, each a general rule with unit tests:
+
+- **Same structure, another shape** (`hasSameStructure`, `similarity/atom-similarity.ts`). Atoms
+  with the same elements below the root, a shared class token and only the skin apart are declared
+  variants, whatever their shape hash. The shape hash also holds layout, run lengths and text kinds,
+  so one list item wrapping to two lines was another component. Leaves are left out: two childless
+  links share no structure. A prototype that paired any two atoms sharing half their paths gained
+  more F1 (+0.006) but merged dash-vuestic's table, timeline and chart cards. That is the "layouts
+  merged" cause, so it was dropped.
+- **A heading's permalink is its text** (`isHeadingPermalink`, `candidates/text-flow.ts`). A
+  fragment link directly in a heading, unpainted, is the heading's type, so a title row whose words
+  sit in that link is a block of type. A link to another page, or a painted anchor, is not.
+- **Text in an editable text box is text** (`isInsideTextEntry`). What sits under
+  `role="textbox"` or a `textarea`, such as a code editor's lines, a painted active line included,
+  is the text being edited, not a component.
+
+Tried and dropped: a context signal for leaf links (a link's parent stands in for the structure it
+lacks). It split docs-svelte's lump but cost news-bbc 0.057 F1 (below the per-page rule) and the
+tuning set 0.004. Also dropped: treating an unstyled atom as matching any skin (F1 +0.001),
+and letting a heading row keep a decorative graphic, which contradicts "a heading beside an icon is
+a component" (a feature item).
+
+**Before and after** (macro P / R / F1; corrections median / mean per page; High components, the
+share matched, and "accepted (reviewed)"):
+
+| set            | 0.10.0 P / R / F1     | 0.11.0 P / R / F1     | micro F1 0.10 → 0.11 | corrections 0.10.0 | corrections 0.11.0 | High 0.10 → 0.11 | matched   | accepted (reviewed) | names µ   |
+| -------------- | --------------------- | --------------------- | -------------------- | ------------------ | ------------------ | ---------------- | --------- | ------------------- | --------- |
+| tuning (14)    | 0.876 / 0.795 / 0.829 | 0.875 / 0.801 / 0.832 | 0.840 → 0.843        | 16.5 / 18.9        | 16 / 18.9          | 141 → 142        | 76% → 76% | 71% → 71%           | 59% → 59% |
+| held-out (6)   | 0.792 / 0.783 / 0.782 | 0.792 / 0.784 / 0.782 | 0.760 → 0.760        | 23 / 21.5          | 23 / 21.7          | 49 → 49          | 80% → 80% | 60% → 60%           | 43% → 43% |
+| fresh (4)      | 0.744 / 0.758 / 0.729 | 0.741 / 0.759 / 0.728 | 0.728 → 0.727        | 18.5 / 18.8        | 19 / 19.3          | 39 → 39          | 77% → 77% | 62% → 62%           | 55% → 55% |
+| all pages (24) | 0.833 / 0.786 / 0.801 | 0.832 / 0.790 / 0.802 | 0.804 → 0.805        | 18 / 19.5          | 18 / 19.6          | 229 → 230        | 77% → 77% | 67% → 67%           | 55% → 55% |
+
+The pages that moved: saas-stripe +0.022 and docs-angular +0.017 (variants joined), dash-adminlte
++0.005, techcrunch +0.001, saas-linear −0.002, dash-mui −0.003, docs-react −0.007. Everything else
+is within ±0.001. The regression rule holds: overall +0.001 and no page below −0.05. The held-out
+"accepted (reviewed)" stays at 60%.
+
+**What this says about Gate 1.** On these labels the estimate is a median of 18 overrides per page
+(16 on the tuning set), against Gate 1's 5. The engine rules here barely move it. The estimate is
+an upper bound (see the approximations), but the gap is large. It is mostly names and components
+nobody labelled, which structural rules cannot fix without knowing the site's design vocabulary.
+Tester sessions will show how much of it a tester actually corrects.
 
 ### Engine 0.10 results (AI-reviewed labels)
 

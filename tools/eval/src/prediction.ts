@@ -16,6 +16,19 @@ export interface PredictedCluster extends Cluster {
   readonly name?: string;
   /** The engine's confidence band; feeds the High-confidence stats (plan §10). Left out when not scored. */
   readonly confidence?: ConfidenceBand;
+  /**
+   * How the panel can take it apart: its member atoms and their looks. Feeds
+   * the corrections estimate, whose splits move whole atoms or variants. A
+   * predictor without atoms leaves it out; the cluster is then one atom.
+   */
+  readonly structure?: ClusterStructure;
+}
+
+/** A predicted cluster's member atoms (the medoid first) and its variants. */
+export interface ClusterStructure {
+  readonly atoms: readonly Cluster[];
+  /** Each variant's member atom ids; every atom is in exactly one. */
+  readonly variants: readonly (readonly string[])[];
 }
 
 export interface Prediction {
@@ -68,11 +81,17 @@ export function analysedPrediction(
   };
 }
 
-export const componentClusters = (analysis: PageAnalysis): PredictedCluster[] =>
-  analysis.components.map((component) => ({
+export function componentClusters(analysis: PageAnalysis): PredictedCluster[] {
+  const instancesOf = new Map(analysis.atoms.map((atom) => [atom.id, atom.instances]));
+  return analysis.components.map((component) => ({
     id: component.id,
     members: component.instances,
     label: `${component.name} ${component.descriptor}`,
     name: component.name,
     confidence: component.confidence.band,
+    structure: {
+      atoms: component.atoms.map((id) => ({ id, members: instancesOf.get(id) ?? [] })),
+      variants: component.variants.map((variant) => variant.atoms),
+    },
   }));
+}

@@ -8,6 +8,7 @@ import { tightestBox } from './tightest-box';
 import {
   fillsTextElement,
   holdsWords,
+  isInsideTextEntry,
   isTextBlock,
   isTextLine,
   isTypesetBlock,
@@ -81,6 +82,7 @@ export function nodeFacts(logical: LogicalTree, id: number): NodeFacts {
     textBlock: isTextBlock(logical.tree, id),
     textLine: isTextLine(logical.tree, id),
     typesetBlock: isTypesetBlock(logical.tree, id),
+    enteredText: isInsideTextEntry(logical.tree, outer),
     fillsTextElement: fillsTextElement(logical.tree, id, logical.rectTolerancePx),
     framesIcon: framesIcon(logical, id),
     rectTolerancePx: logical.rectTolerancePx,

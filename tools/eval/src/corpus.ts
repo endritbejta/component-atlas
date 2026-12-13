@@ -2,12 +2,15 @@ import {
   reviewerKindOf,
   type EvalSplit,
   type LabelStatus,
+  OVERRIDE_KINDS,
   type NameVerdict,
+  type OverrideKind,
   type PageLabels,
   type ReviewerKind,
   type Snapshot,
 } from '@component-atlas/schema';
 import { DEFAULT_THRESHOLDS, type EvalThresholds } from './config';
+import { correctionCount, estimateCorrections, type CorrectionEstimate } from './corrections';
 import { adjustedRandIndex } from './metrics/ari';
 import { bcubed } from './metrics/bcubed';
 import { concatAlignments } from './metrics/clustering';
@@ -60,6 +63,8 @@ export interface EvalPageResult {
   readonly nameReview: NameReviewStats | null;
   /** Only for a reviewed page with the draft its review started from. */
   readonly reviewEffect: PageReviewEffect | null;
+  /** The fewest panel overrides that turn the engine's inventory into the labels (Gate 1's offline estimate). */
+  readonly corrections: CorrectionEstimate;
 }
 
 export interface CorpusEvaluation {
@@ -100,6 +105,7 @@ export function evaluateCorpus(
         accepted: new Map(truth.map((t) => [t.id, t])),
         verdicts,
       }),
+      corrections: estimateCorrections({ truth, predicted: prediction.clusters, verdicts }),
       reviewEffect:
         draft === undefined
           ? null
@@ -141,6 +147,17 @@ export interface GroupSummary {
   readonly nameReview: NameReviewStats | null;
   /** Macro scores of the group's reviewed pages on their drafts and on their reviewed labels; null without any. */
   readonly reviewEffect: { readonly pages: number; readonly draft: Scores; readonly reviewed: Scores } | null;
+  readonly corrections: CorrectionSummary;
+}
+
+/** Estimated corrections per page over a group: Gate 1 reads the median. */
+export interface CorrectionSummary {
+  readonly median: number;
+  readonly mean: number;
+  /** Every page's overrides pooled by kind. */
+  readonly byKind: Readonly<Record<OverrideKind, number>>;
+  /** Labelled components no override can bring back, pooled. */
+  readonly missed: number;
 }
 
 /** Null for an empty group: no pages, no scores (not zeros, which would read as a failure). */
@@ -173,9 +190,30 @@ export function summarise(pages: readonly EvalPageResult[]): GroupSummary | null
             draft: macroScores(effects.map((effect) => effect.draft)),
             reviewed: macroScores(effects.map((effect) => effect.reviewed)),
           },
+    corrections: summariseCorrections(pages.map((page) => page.corrections)),
     micro: { precision: micro.precision, recall: micro.recall, f1: micro.f1, ari: adjustedRandIndex(pooled) },
     macro: macroScores(pages.map((page) => page.evaluation)),
   };
+}
+
+function summariseCorrections(estimates: readonly CorrectionEstimate[]): CorrectionSummary {
+  const totals = estimates.map(correctionCount);
+  const byKind = Object.fromEntries(
+    OVERRIDE_KINDS.map((kind) => [kind, estimates.reduce((sum, estimate) => sum + estimate.byKind[kind], 0)]),
+  ) as Record<OverrideKind, number>;
+  return {
+    median: median(totals),
+    mean: totals.reduce((sum, total) => sum + total, 0) / totals.length,
+    byKind,
+    missed: estimates.reduce((sum, estimate) => sum + estimate.missed.length, 0),
+  };
+}
+
+/** The middle value, or the mean of the middle two; callers pass at least one value. */
+export function median(values: readonly number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? (sorted[mid] ?? 0) : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
 }
 
 /** The mean of pages' scores: every page weighs the same. */
