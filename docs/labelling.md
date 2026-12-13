@@ -17,13 +17,22 @@ and never to copy its groups: labels copied from the engine would score the engi
 - **Variants are one component.** Colour, size, state (active, done, current), and an optional
   part (a badge on some cards) are variants: label them as one component. If the site itself names
   two layouts as different components (BBC's `london-card` and `dundee-card`), label them apart
-  and put the site's names in the synonyms.
+  and put the site's names in the synonyms. A site that draws every story with one class and
+  layout modifiers (TechCrunch's `loop-card--horizontal`, The Verge's content cards, NPR's
+  `c-promo-card--presentation-*`) still has different components where a designer asks for the
+  layouts by different names (a hero card, a story row, a headline item): label them apart (decided
+  by the user in task 21).
 - **Compositions of one primitive are labelled by composition.** A stat card and a chart card built
   on the same `Card` are two components, because a designer would ask for them by different names.
 - **Parts are not components.** The image, title, price and stock line of a product card belong to
   the card. The pieces listed under "Pieces inside a component" below are the exception: they are
   components wherever they repeat.
 - **Typography is not a component.** Leave out headings, paragraphs, inline links and inline code.
+  Unpainted meta text in a card (a timestamp, a byline, a comment count, a ★ 4.4 rating) is
+  typography too, and a part of its card (decided by the user in task 21).
+- **Avatars and flags are components** (decided by the user in task 21): a user photo or a country
+  flag is a media component, labelled wherever it repeats, inside a row or card or not. Icons stay
+  parts (below).
 - **Single instances are welcome but optional.** Label a site header or a breadcrumb if it is
   clearly a component. A single instance never hurts B-cubed, but it helps the component-level
   matching.
@@ -64,8 +73,11 @@ Edge cases:
 - **Grids drawn as tables** (a calendar) are tables: label the week rows.
 - **Product mock-ups** follow the depth the page's draft already chose: where it labels the drawn
   app's units (saas-linear, saas-stripe), the pieces above are labelled inside them too; where it
-  treats mock-ups as illustrations (saas-supabase), they stay unlabelled. UI painted into an image
-  (saas-tailwindcss' dark-mode demo) is not in the DOM and cannot be labelled.
+  treats mock-ups as illustrations (saas-supabase), they stay unlabelled. Other repeated units of
+  the mock-up (Linear's chat messages and activity rows, Tailwind's property tiles) are not added:
+  only the unit kinds the draft chose, and the pieces above inside them (confirmed by the user in
+  task 21). UI painted into an image (saas-tailwindcss' dark-mode demo) is not in the DOM and
+  cannot be labelled.
 - **Collapsed or off-canvas copies** (gymshark's 1 px page links, allbirds' off-canvas menu) are
   not labelled, as for any hidden node.
 
@@ -74,7 +86,12 @@ Edge cases:
 - **The node whose box is the component**: the tightest element that contains all of it and is
   what you would select in DevTools (`article.product_pod`, not the grid cell `li` around it).
 - **A wrapper and its only child of the same size are one box.** The eval treats them as one, so
-  either is fine, but never label both.
+  either is fine, but never label both. "The same size" means within 1 px, as the eval's wrapper
+  rule has it.
+- **A link inside a bigger, unpainted wrapper** (a footer `li` stretched to its column around a
+  short `a`, a nav `li` with padding around its link, a text `span` inside a padded link): label
+  the link or button, the tightest box that holds all of the item (decided by the user in task 21).
+  A wrapper that paints the row (a background, a border) is the component's box instead.
 - **Nesting is allowed:** a card and the button inside it are two nodes in two components. Each
   node belongs to at most one component.
 - **A component with no single root** (Hacker News stories are two table rows) is labelled as two
@@ -138,11 +155,18 @@ changed, an instance dropped, its notes or the page notes rewritten rather than 
 status, reviewer or snapshot changed. Use it whenever a change may only add labels, as task 17's
 convention did; a review that fixes labels is not additive and does not use it.
 
-## Reviewing the draft labels
+## Reviewing the labels
 
-All 24 files in the eval corpus (`fixtures/eval-corpus.json`) are drafts, none reviewed. They were
-written from DOM selectors chosen while reading each screenshot, never from engine output, and
-every component's `notes` gives its selector. Review them with the review mode of `pnpm label`:
+All 24 files in the eval corpus (`fixtures/eval-corpus.json`) were written as drafts from DOM
+selectors chosen while reading each screenshot, never from engine output, and every component's
+`notes` gives its selector. In task 21 (2026-12-12) all 24 were reviewed by an AI pass, at the
+user's request: `status` is `reviewed`, `reviewedBy` is `Claude (AI pass)` and `reviewerKind` is
+`ai`. No page has a human review yet. [`docs/ai-review-pass.md`](ai-review-pass.md) says what the
+pass changed and why; the decisions themselves are in `fixtures/review-plans/`, one file per page,
+applied through the label server by `pnpm label:apply` (below). The eval reports AI-reviewed and
+human-reviewed pages as separate groups and never pools them.
+
+A human review goes over the AI pass with the review mode of `pnpm label`:
 
 ```bash
 pnpm label
@@ -153,7 +177,24 @@ suspected errors (`fixtures/review-items.json`) and every component, worked by k
 undo; then, on a reviewed page, a verdict on each name the engine gave a High component that
 matches no label. It gives the suggested order and the time it takes (about 5½ hours for all 24
 pages). The review writes `labels.json`, a `review.json` that freezes the draft it started from,
-and `name-verdicts.json`, only on your actions.
+and `name-verdicts.json`, only on your actions. On an AI-reviewed page, any label edit turns the
+page back into a draft; marking it reviewed (⇧R) signs it with your name and `reviewerKind`
+`human`, and a name verdict you give replaces the AI's with yours. The guide's "Re-reviewing an AI
+pass" section says how.
+
+`pnpm label:apply` is the scripted route the AI pass used, through the same server routes as the
+app (`GET`/`PUT /api/pages/:slug/review`, `POST /add-component`, `GET /names`):
+
+```bash
+pnpm label             # in one terminal
+pnpm label:apply labels fixtures/review-plans/<slug>.json --server http://127.0.0.1:5178/
+pnpm label:apply names fixtures/review-plans/<slug>.json --server http://127.0.0.1:5178/
+```
+
+A plan names its reviewer and kind, decides every review item with a note, lists each label edit
+with a reason (written into the page notes), and gives a verdict, with a note unless accepted, on
+every unmatched High component of one engine version. It refuses a page that is already reviewed,
+an item left open, and an edit that changes nothing.
 
 The editor (`?view=edit`, the Edit tab) is still there for free-form labelling of a new page. After
 reviewing, run `pnpm atlas eval`: reviewed pages show as `relabelled` against the baseline, and two
@@ -210,6 +251,8 @@ version and settings. `pnpm atlas eval --split fresh-held-out` shows only them; 
 | 1    | 19   | 0.7.0       | defaults; diagnosis (error and loss reports) | 0.659 / 0.711 / 0.639 | 51% / 49%   | 40% / 62% (53 High, 64% matched) |
 | 2    | 19   | 0.8.0 draft | defaults, all changes; ablation batch        | 0.826 / 0.637 / 0.698 | 57% / 54%   | 47% / 69% (51 High, 69% matched) |
 | 3    | 19   | 0.8.0       | defaults (two changes reverted after look 2) | 0.768 / 0.696 / 0.713 | 56% / 53%   | 44% / 67% (54 High, 67% matched) |
+| –    | 21   | 0.8.0       | defaults; draft labels (before the AI pass)  | 0.768 / 0.696 / 0.713 | 56% / 53%   | 44% / 67% (54 High, 67% matched) |
+| –    | 21   | 0.8.0       | defaults; AI-reviewed labels (after)         | 0.732 / 0.739 / 0.714 | 55% / 52%   | 44% / 67% (54 High, 67% matched) |
 
 Task 16's look 1 (2026-12-06) was one run, made after all tuning: engine 0.5.0 (`main`) as the
 before, the 0.6.0 working tree with `minConfidence` 0, and the same with the cuts 0.6, 0.65 and
@@ -267,3 +310,11 @@ that run was a re-measure, not a look.
   The engine's components, bands and instances are byte-identical before and after it on all 24
   pages, so no look was spent on it. The fresh set has had its three
   looks for this task; the held-out set has one left.
+
+Task 21's two rows are not tuning looks: no engine change followed them. They are the before and
+after of the AI review pass, each one plain `pnpm atlas eval` with engine 0.8.0 unchanged. The
+before ran on the draft labels before any label was changed, and its output was not read until all
+24 pages had been reviewed and their name verdicts recorded; the label decisions were made from the
+screenshot and the DOM only. The name step reads the engine's unmatched High components by
+design. The held-out set was looked at in the same two runs (0.795 / 0.778 / 0.781 before, 0.785 /
+0.766 / 0.771 after).

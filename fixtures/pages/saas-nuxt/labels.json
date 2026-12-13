@@ -5,8 +5,9 @@
     "nodeCount": 1047,
     "extractorVersion": "0.1.0"
   },
-  "status": "draft",
-  "reviewedBy": null,
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI pass)",
+  "reviewerKind": "ai",
   "components": [
     {
       "id": "site-header",
@@ -21,8 +22,8 @@
       "name": "NavItem",
       "synonyms": ["NavigationMenuItem", "NavLink"],
       "category": "navigation",
-      "instances": [17, 20, 23, 26, 29, 32, 35],
-      "notes": "Draft: li of the header navigation menu"
+      "instances": [18, 21, 24, 27, 30, 33, 36],
+      "notes": "Draft: li of the header navigation menu Added: nodes 18, 21, 24, 27, 30, 33, 36. AI review (Claude (AI pass)): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
     },
     {
       "id": "code-tab",
@@ -125,8 +126,8 @@
       "name": "Badge",
       "synonyms": ["VersionBadge", "AnnouncementBadge", "Pill"],
       "category": "indicator",
-      "instances": [11, 64],
-      "notes": "Draft: nodes 11, 64. Task 17: green outlined badges: the v4.7.0 version beside the logo and the \"Nuxt 4.7 is out\" link above the hero title"
+      "instances": [11, 64, 928, 937, 945],
+      "notes": "Draft: nodes 11, 64. Task 17: green outlined badges: the v4.7.0 version beside the logo and the \"Nuxt 4.7 is out\" link above the hero title Added: nodes 928, 937, 945. AI review (Claude (AI pass)): The sponsor tier labels (Diamond, Platinum, Gold) are painted outlined pills, the same badge in grey; the convention labels badges wherever they repeat."
     },
     {
       "id": "bundler-toggle",
@@ -135,7 +136,15 @@
       "category": "control",
       "instances": [348, 351, 354],
       "notes": "Draft: nodes 348, 351, 354. Task 17: the three bundler logo buttons (Vite, webpack, Rspack) in the \"Bundler with Vite\" ToolCard"
+    },
+    {
+      "id": "input",
+      "name": "Input",
+      "synonyms": ["TextField", "TextInput", "SearchInput"],
+      "category": "form",
+      "instances": [80, 1018],
+      "notes": "Review: nodes 80, 1018. AI review (Claude (AI pass)): name verdict on engine 0.8.0 component 6925846675022af9. Real and unlabelled: the hero search field and the footer's email field are text inputs with a painted box; inputs are components wherever they repeat."
     }
   ],
-  "notes": "Draft from the screenshot and DOM. Nuxt UI renders every button, link button and icon button as one Button component with variants. The cards are compositions of one PageCard primitive and are labelled by composition. Carousel slides outside the viewport are labelled: they are instances the page renders."
+  "notes": "Draft from the screenshot and DOM. Nuxt UI renders every button, link button and icon button as one Button component with variants. The cards are compositions of one PageCard primitive and are labelled by composition. Carousel slides outside the viewport are labelled: they are instances the page renders.\n\nAI review (Claude (AI pass)) changed the draft:\n- added instances to badge (nodes 928, 937, 945): The sponsor tier labels (Diamond, Platinum, Gold) are painted outlined pills, the same badge in grey; the convention labels badges wherever they repeat.\n- added instances to header-nav-item (nodes 18, 21, 24, 27, 30, 33, 36): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- took nodes 17, 20, 23, 26, 29, 32, 35 out of the labels: Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
 }

@@ -1,0 +1,45 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "docs-vue",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {},
+    "edits": []
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "43c5e11baac6948a",
+        "engineName": "Heading",
+        "verdict": "not-component",
+        "note": "Article headings (h2): typography."
+      },
+      {
+        "component": "328b615ef493a78e",
+        "engineName": "Logo",
+        "verdict": "accepted"
+      },
+      {
+        "component": "7cbd0673ad9b8b1c",
+        "engineName": "DocsearchButtonKey",
+        "verdict": "not-component",
+        "note": "The ⌘ K key hints inside the DocSearch button: glyphs and a part of it."
+      },
+      {
+        "component": "c3e17f0dd72749a6",
+        "engineName": "Navigation",
+        "verdict": "renamed",
+        "name": "TableOfContents",
+        "add": {
+          "category": "navigation",
+          "synonyms": ["OnThisPage", "PageOutline", "Toc"]
+        },
+        "note": "Real: the On this page outline beside the article; Navigation is too generic for it. A single instance, added as docs-angular and docs-svelte label theirs."
+      }
+    ]
+  }
+}

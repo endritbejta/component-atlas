@@ -1,0 +1,157 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "saas-stripe",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "saas-stripe-case-study-card-node": {
+        "outcome": "kept",
+        "note": "In this snapshot the li, div.carousel__inner and a.case-study-card share one box (332 × 552), so they are one box and the a is labelled, as the convention says for a wrapper and its only child of the same size."
+      },
+      "saas-stripe-buttons-mockup": {
+        "outcome": "changed",
+        "note": "The Button / IconButton split is right (icon-only square buttons are one component apart from text buttons, as on dash-shadcn). The mock-up depth was not: the draft labels the drawn checkout's payment rows, so by the convention the drawn text fields and Continue buttons inside the same mock-ups are labelled too."
+      },
+      "saas-stripe-below-cut": {
+        "outcome": "kept",
+        "note": "Checked the class-labelled components below 10,000 px against the DOM boxes: stats, book buttons, CTA feature cards, footer groups and links are each one repeated unit. The marquee's second copy of the logos is rendered and visible as it scrolls, so all 36 items stay."
+      }
+    },
+    "edits": [
+      {
+        "op": "add",
+        "id": "mockup-text-field",
+        "name": "TextField",
+        "synonyms": ["Input", "FormField"],
+        "category": "form",
+        "source": {
+          "kind": "nodes",
+          "nodes": [389, 661, 666, 671, 676]
+        },
+        "reason": "Drawn text fields in the checkout (email) and Radar (cardholder, card number, expiry, CVC) mock-ups: bordered input boxes, the same unit five times; inputs are components inside labelled mock-ups."
+      },
+      {
+        "op": "add",
+        "id": "mockup-pay-button",
+        "name": "PayButton",
+        "synonyms": ["Button", "SubmitButton", "CheckoutButton"],
+        "category": "control",
+        "source": {
+          "kind": "nodes",
+          "nodes": [344, 463]
+        },
+        "reason": "The peach Continue buttons in the terminal and checkout mock-ups are one drawn button; they belong to the mock-up's checkout UI, not Stripe's hds-button, so they are not merged into Button."
+      },
+      {
+        "op": "extend",
+        "component": "nav-item",
+        "source": {
+          "kind": "nodes",
+          "nodes": [35]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "extend",
+        "component": "logo-item",
+        "source": {
+          "kind": "nodes",
+          "nodes": [
+            110, 114, 118, 122, 129, 133, 137, 144, 151, 155, 159, 163, 167, 171, 175, 179, 183, 187, 191,
+            198, 202, 206, 213, 220, 224, 228, 232, 236, 240, 244
+          ]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [34],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [
+          109, 113, 117, 121, 128, 132, 136, 143, 150, 154, 158, 162, 166, 170, 174, 178, 182, 186, 190, 197,
+          201, 205, 212, 219, 223, 227, 231, 235, 239, 243
+        ],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      }
+    ]
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "1fe25b83865f513a",
+        "engineName": "Logo",
+        "verdict": "accepted"
+      },
+      {
+        "component": "5e713f2b07d567bc",
+        "engineName": "PaymentsGraphicTerminalTransactionDetailsRow",
+        "verdict": "renamed",
+        "name": "ReceiptRow",
+        "note": "Real rows of the drawn terminal receipt, but the name is the CSS class. Not labelled: mock-ups keep only the unit kinds the draft chose plus the convention's pieces (the user's task 21 decision)."
+      },
+      {
+        "component": "3bea3a390106421a",
+        "engineName": "ArticleCard",
+        "verdict": "renamed",
+        "name": "CaseStudyCard",
+        "note": "The li around each case-study card (one box with it); Stripe names the card case-study-card, and these are customer stories, not articles."
+      },
+      {
+        "component": "2f9f7f86f136c769",
+        "engineName": "Button",
+        "verdict": "accepted"
+      },
+      {
+        "component": "fd7e5b90a3115a63",
+        "engineName": "Logo2",
+        "verdict": "renamed",
+        "name": "Logo",
+        "note": "A numbered name is not a design-system name: these are the same logo carousel items as Logo."
+      },
+      {
+        "component": "0d1b9d7494d8ca0e",
+        "engineName": "ProductCard",
+        "verdict": "accepted",
+        "note": "Real (the drawn checkout's order items), not labelled: mock-ups keep only the draft's unit kinds plus the convention's pieces (task 21)."
+      },
+      {
+        "component": "1152dafa9b94eec8",
+        "engineName": "RadarBentoGraphicField",
+        "verdict": "renamed",
+        "name": "FormField",
+        "note": "The drawn Radar form's field: a label over a text box. The text box is labelled as TextField; the generated name repeats the class."
+      },
+      {
+        "component": "af42b339d89cbcf5",
+        "engineName": "CustomerStoriesCustomerButton",
+        "verdict": "not-component",
+        "note": "The trigger row that is the whole header of each CustomerStory accordion item: the convention labels the item once, not its trigger again."
+      },
+      {
+        "component": "8696e412ce330039",
+        "engineName": "SectionTitle",
+        "verdict": "not-component",
+        "note": "A heading and a paragraph: typography."
+      },
+      {
+        "component": "2d68f3f1b99a7aba",
+        "engineName": "ButtonText",
+        "verdict": "not-component",
+        "note": "The text inside the BookButton: a part of the button."
+      },
+      {
+        "component": "ede298deddd970ea",
+        "engineName": "CustomerStoriesSection",
+        "verdict": "not-component",
+        "note": "The carousel section around the CaseStudyCards: page layout, a single section."
+      }
+    ]
+  }
+}

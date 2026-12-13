@@ -1,0 +1,33 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "6925846675022af9",
+        "engineVersion": "0.8.0",
+        "name": "Input",
+        "instances": [80, 1018]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": "input",
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real and unlabelled: the hero search field and the footer's email field are text inputs with a painted box; inputs are components wherever they repeat."
+    },
+    {
+      "component": {
+        "id": "9d8fb5773738eb0a",
+        "engineVersion": "0.8.0",
+        "name": "Button",
+        "instances": [459, 462, 486, 489, 513, 516, 540, 543, 567, 570, 594, 597, 621, 624, 648, 651, 675, 678, 702, 705, 729, 732]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The download and star counts on each module card: unpainted icon-and-number meta text, which the user decided in task 21 is part of its card."
+    }
+  ]
+}

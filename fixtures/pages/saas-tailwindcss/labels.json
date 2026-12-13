@@ -5,8 +5,9 @@
     "nodeCount": 1696,
     "extractorVersion": "0.1.0"
   },
-  "status": "draft",
-  "reviewedBy": null,
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI pass)",
+  "reviewerKind": "ai",
   "components": [
     {
       "id": "site-header",
@@ -117,9 +118,17 @@
       "name": "FooterLink",
       "synonyms": ["NavLink"],
       "category": "navigation",
-      "instances": [1652, 1654, 1656, 1658, 1663, 1665, 1667, 1669, 1674, 1676],
-      "notes": "Draft: li in the footer columns"
+      "instances": [1653, 1655, 1657, 1659, 1664, 1666, 1668, 1670, 1675, 1677],
+      "notes": "Draft: li in the footer columns Added: nodes 1653, 1655, 1657, 1659, 1664, 1666, 1668, 1670, 1675, 1677. AI review (Claude (AI pass)): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+    },
+    {
+      "id": "footer-column",
+      "name": "FooterColumn",
+      "synonyms": ["FooterLinkGroup", "LinkGroup", "FooterSection"],
+      "category": "navigation",
+      "instances": [1649, 1660, 1671],
+      "notes": "Review: nodes 1649, 1660, 1671. AI review (Claude (AI pass)): name verdict on engine 0.8.0 component ccc33383e6db9d8c. Real: the footer's bordered link columns, repeated three times; Card is too generic for them. Added under the convention's reusable-unit rule."
     }
   ],
-  "notes": "Draft from the screenshot and DOM. Tailwind utility classes name nothing, so components are pinned by structure or node id; each note says which. The twelve feature cards hold live demos made of real DOM; only clearly repeated units are labelled inside them (the people rows of Logical properties, the easing rows of Transitions) and the reviewer should decide whether more count. The showcase tiles render blank in the screenshot (their images had not loaded) and are labelled from the DOM. Section eyebrows, headings and the utility-class captions are typography. Left out: the version picker, the Mobile/sm/md/lg ruler, the colour swatches and the three-way theme switch in the footer."
+  "notes": "Draft from the screenshot and DOM. Tailwind utility classes name nothing, so components are pinned by structure or node id; each note says which. The twelve feature cards hold live demos made of real DOM; only clearly repeated units are labelled inside them (the people rows of Logical properties, the easing rows of Transitions) and the reviewer should decide whether more count. The showcase tiles render blank in the screenshot (their images had not loaded) and are labelled from the DOM. Section eyebrows, headings and the utility-class captions are typography. Left out: the version picker, the Mobile/sm/md/lg ruler, the colour swatches and the three-way theme switch in the footer.\n\nAI review (Claude (AI pass)) changed the draft:\n- added instances to footer-link (nodes 1653, 1655, 1657, 1659, 1664, 1666, 1668, 1670, 1675, 1677): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- took nodes 1652, 1654, 1656, 1658, 1663, 1665, 1667, 1669, 1674, 1676 out of the labels: Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
 }

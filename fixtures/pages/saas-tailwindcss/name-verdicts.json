@@ -1,0 +1,60 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "9a37af8a3bbe9f4c",
+        "engineVersion": "0.8.0",
+        "name": "FooterLink",
+        "instances": [1652, 1654, 1656, 1658, 1663, 1665, 1667, 1669, 1674, 1676]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "aa20b2ffafd58b15",
+        "engineVersion": "0.8.0",
+        "name": "Block3",
+        "instances": [1610, 1617, 1624, 1631, 1638]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Columns of the showcase masonry grid: layout, not a unit."
+    },
+    {
+      "component": {
+        "id": "ccc33383e6db9d8c",
+        "engineVersion": "0.8.0",
+        "name": "Card",
+        "instances": [1649, 1660, 1671]
+      },
+      "verdict": "renamed",
+      "name": "FooterColumn",
+      "addedAs": "footer-column",
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real: the footer's bordered link columns, repeated three times; Card is too generic for them. Added under the convention's reusable-unit rule."
+    },
+    {
+      "component": {
+        "id": "d75cd34c95f659dc",
+        "engineVersion": "0.8.0",
+        "name": "Heading",
+        "instances": [214, 334, 1484, 1602]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Section headings (h2): typography."
+    }
+  ]
+}

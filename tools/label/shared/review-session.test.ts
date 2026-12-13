@@ -71,7 +71,7 @@ describe('the review session', () => {
   });
 
   it('edits move a reviewed page back to draft', () => {
-    const reviewed = apply({ type: 'markReviewed', reviewer: 'Reviewer' });
+    const reviewed = apply({ type: 'markReviewed', reviewer: { name: 'Reviewer', kind: 'human' } });
     expect(reviewed.labels).toMatchObject({ status: 'reviewed', reviewedBy: 'Reviewer' });
     const edited = reviewReducer(reviewed, { type: 'label', action: { type: 'delete', id: 'tile' } });
     expect(edited.labels.status).toBe('draft');
@@ -79,7 +79,10 @@ describe('the review session', () => {
 
   it('refuses name verdicts until the labels are reviewed', () => {
     expect(apply({ type: 'verdict', verdict })).toBe(start);
-    const judged = apply({ type: 'markReviewed', reviewer: 'Reviewer' }, { type: 'verdict', verdict });
+    const judged = apply(
+      { type: 'markReviewed', reviewer: { name: 'Reviewer', kind: 'human' } },
+      { type: 'verdict', verdict },
+    );
     expect(judged.verdicts).toEqual([verdict]);
     const changed = reviewReducer(judged, {
       type: 'verdict',
@@ -92,7 +95,7 @@ describe('the review session', () => {
   });
 
   it('adds a component for a verdict in one step, keeping the page reviewed', () => {
-    const reviewed = apply({ type: 'markReviewed', reviewer: 'Reviewer' });
+    const reviewed = apply({ type: 'markReviewed', reviewer: { name: 'Reviewer', kind: 'human' } });
     const withHero: PageLabels = {
       ...reviewed.labels,
       components: [...reviewed.labels.components, component('hero', 'Hero', [9])],

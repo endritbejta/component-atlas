@@ -1,4 +1,4 @@
-import { formatEvalReport } from '@component-atlas/eval';
+import { formatEvalReport, summariseGroups } from '@component-atlas/eval';
 import type { PageLabels } from '@component-atlas/schema';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -8,12 +8,13 @@ import { runEval } from './eval-run';
 import { DEFAULT_PAGES_DIR, SNAPSHOT_FILE, loadFixture } from './fixtures';
 import { LABELS_FILE, readLabels, writeLabels } from './labels';
 import { highNamesToReview } from './name-review';
-import { readNameVerdicts, writeNameVerdicts, writePageReview } from './review-files';
+import { readNameVerdicts, readPageReview, writeNameVerdicts, writePageReview } from './review-files';
 
 /**
  * The eval with reviewed data, on scratch copies of two committed pages (the
  * real label files are never written): one page reviewed with verdicts, one
- * still a draft.
+ * still a draft. Both start from the page's draft: the one its review froze
+ * when the committed page is reviewed (task 21's AI pass), else its labels.
  */
 describe('pnpm atlas eval with reviewed labels and name verdicts', () => {
   const reviewedSlug = 'shop-books-toscrape';
@@ -28,8 +29,18 @@ describe('pnpm atlas eval with reviewed labels and name verdicts', () => {
     corpusFile = path.join(root, 'eval-corpus.json');
     for (const slug of [reviewedSlug, draftSlug]) {
       await fs.mkdir(path.join(pagesDir, slug), { recursive: true });
-      for (const file of [SNAPSHOT_FILE, LABELS_FILE]) {
-        await fs.copyFile(path.join(DEFAULT_PAGES_DIR, slug, file), path.join(pagesDir, slug, file));
+      await fs.copyFile(
+        path.join(DEFAULT_PAGES_DIR, slug, SNAPSHOT_FILE),
+        path.join(pagesDir, slug, SNAPSHOT_FILE),
+      );
+      const review = await readPageReview(path.join(DEFAULT_PAGES_DIR, slug));
+      if (review === null) {
+        await fs.copyFile(
+          path.join(DEFAULT_PAGES_DIR, slug, LABELS_FILE),
+          path.join(pagesDir, slug, LABELS_FILE),
+        );
+      } else {
+        await writeLabels(path.join(pagesDir, slug), review.draft);
       }
     }
     await fs.writeFile(
@@ -107,6 +118,28 @@ describe('pnpm atlas eval with reviewed labels and name verdicts', () => {
     const report = formatEvalReport(evaluation, comparison);
     expect(report).toContain('High names, reviewed');
     expect(report).toContain('Review effect, draft → reviewed');
+  });
+
+  it('reports an AI pass apart from human reviews, and never prints it as plain "reviewed"', async () => {
+    const dir = path.join(pagesDir, reviewedSlug);
+    const stored = await readLabels(dir);
+    if (stored === null) throw new Error('no labels');
+    await writeLabels(dir, {
+      ...stored.labels,
+      status: 'reviewed',
+      reviewedBy: 'Claude (AI pass)',
+      reviewerKind: 'ai',
+    });
+
+    const { evaluation, comparison } = await run();
+    expect(evaluation.pages.map((page) => page.reviewerKind)).toEqual(['ai', null]);
+    const groups = summariseGroups(evaluation.pages);
+    expect(groups['ai-reviewed']?.pages).toBe(1);
+    expect(groups['human-reviewed']).toBeNull();
+    expect(groups.draft?.pages).toBe(1);
+    const report = formatEvalReport(evaluation, comparison);
+    expect(report).toMatch(new RegExp(`^${reviewedSlug}\\s+tuning\\s+AI review\\s`, 'm'));
+    expect(report).toContain('reviewed labels (AI pass)');
   });
 
   it('flags the verdicts of a component the engine changed as stale', async () => {

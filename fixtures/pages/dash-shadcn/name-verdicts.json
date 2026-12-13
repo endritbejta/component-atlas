@@ -1,0 +1,32 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "293c63272b44a52d",
+        "engineVersion": "0.8.0",
+        "name": "Form",
+        "instances": [289, 293, 318, 322, 347, 351, 376, 380, 405, 409, 434, 438, 463, 467, 492, 496, 525, 529, 558, 562]
+      },
+      "verdict": "renamed",
+      "name": "Input",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The form only wraps a visually hidden label and the input, with the input's box: the unit is the inline-edit Input in each row, already labelled."
+    },
+    {
+      "component": {
+        "id": "6e80190c5c695622",
+        "engineVersion": "0.8.0",
+        "name": "Badge",
+        "instances": [284, 313, 342, 371, 400, 429, 458, 487, 520, 553]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    }
+  ]
+}

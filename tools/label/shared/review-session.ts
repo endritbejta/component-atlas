@@ -1,5 +1,5 @@
 import type { ItemOutcome, NameVerdict, PageLabels, PageReview } from '@component-atlas/schema';
-import { labelsReducer, renamedId, uniqueId, type LabelsAction } from './labels-reducer';
+import { labelsReducer, renamedId, uniqueId, type LabelsAction, type Reviewer } from './labels-reducer';
 
 /**
  * Everything a review of one page changes, edited as one value so a single
@@ -36,7 +36,7 @@ export type ReviewAction =
       readonly nodes: readonly number[];
       readonly name: string;
     }
-  | { readonly type: 'markReviewed'; readonly reviewer: string }
+  | { readonly type: 'markReviewed'; readonly reviewer: Reviewer }
   /** Sets the verdict on one engine component; refused while the labels are a draft. */
   | { readonly type: 'verdict'; readonly verdict: NameVerdict }
   | { readonly type: 'clearVerdict'; readonly componentId: string }

@@ -42,7 +42,7 @@ export function formatEvalReport(
         return [
           page.slug,
           page.split,
-          page.status,
+          labelsColumn(page),
           num(bcubed.precision),
           num(bcubed.recall),
           num(bcubed.f1),
@@ -101,6 +101,10 @@ export function formatEvalReport(
   lines.push(...formatComparison(comparison, thresholds));
   return lines.join('\n').trimEnd() + '\n';
 }
+
+/** A page's labels as the per-page table shows them: an AI pass is never printed as plain "reviewed". */
+const labelsColumn = (page: EvalPageResult): string =>
+  page.reviewerKind === 'ai' ? 'AI review' : page.status;
 
 const ratio = (part: number, whole: number): string => (whole === 0 ? 'n/a' : pct(part / whole));
 

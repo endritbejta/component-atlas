@@ -1,0 +1,208 @@
+{
+  "reviewVersion": 1,
+  "draft": {
+    "labelsVersion": 1,
+    "snapshot": {
+      "sha256": "1e0d8a819806dc094f5ce75e5e9b3ddec6f9236c3e38582c0c2778710976244b",
+      "nodeCount": 887,
+      "extractorVersion": "0.1.0"
+    },
+    "status": "draft",
+    "reviewedBy": null,
+    "components": [
+      {
+        "id": "app-bar",
+        "name": "AppBar",
+        "synonyms": ["Header", "Toolbar", "TemplateFrame"],
+        "category": "layout",
+        "instances": [4],
+        "notes": "Draft: header.MuiAppBar-root (the template frame toolbar)"
+      },
+      {
+        "id": "button",
+        "name": "Button",
+        "synonyms": ["PrimaryButton", "TextButton"],
+        "category": "control",
+        "instances": [7, 93, 125, 195, 884, 885],
+        "notes": "Draft: .MuiButton-root: Back to templates, date picker, Get insights, Get the discount, cookie buttons (text, outlined and contained are variants)"
+      },
+      {
+        "id": "icon-button",
+        "name": "IconButton",
+        "synonyms": ["Button", "ToolbarButton"],
+        "category": "control",
+        "instances": [11, 13, 22, 101, 129, 763, 765],
+        "notes": "Draft: .MuiIconButton-root: playground links, theme toggle, notifications, user menu, grid pagination arrows"
+      },
+      {
+        "id": "select",
+        "name": "Select",
+        "synonyms": ["Dropdown", "SelectField"],
+        "category": "form",
+        "instances": [16, 29, 758],
+        "notes": "Draft: .MuiInputBase-root holding a .MuiSelect-select: theme, company picker, rows per page (outlined and standard are variants)"
+      },
+      {
+        "id": "search-field",
+        "name": "SearchField",
+        "synonyms": ["Search", "SearchInput", "TextField"],
+        "category": "form",
+        "instances": [117],
+        "notes": "Draft: .MuiOutlinedInput-root with the search input"
+      },
+      {
+        "id": "side-menu",
+        "name": "SideMenu",
+        "synonyms": ["Sidebar", "Drawer", "Navigation"],
+        "category": "layout",
+        "instances": [27],
+        "notes": "Draft: .MuiDrawer-paper"
+      },
+      {
+        "id": "avatar",
+        "name": "Avatar",
+        "synonyms": ["UserAvatar"],
+        "category": "media",
+        "instances": [32, 95],
+        "notes": "Draft: .MuiAvatar-root: company avatar and user photo"
+      },
+      {
+        "id": "side-menu-item",
+        "name": "SideMenuItem",
+        "synonyms": ["NavItem", "MenuItem", "ListItem"],
+        "category": "navigation",
+        "instances": [45, 51, 57, 63, 70, 76, 82],
+        "notes": "Draft: li.MuiListItem-root in the drawer (selected is a variant)"
+      },
+      {
+        "id": "alert-card",
+        "name": "CardAlert",
+        "synonyms": ["PromoCard", "UpgradeCard", "Card"],
+        "category": "card",
+        "instances": [88],
+        "notes": "Draft: the \"Plan about to expire\" card (node 88)"
+      },
+      {
+        "id": "breadcrumb",
+        "name": "Breadcrumb",
+        "synonyms": ["Breadcrumbs"],
+        "category": "navigation",
+        "instances": [107],
+        "notes": "Draft: nav.MuiBreadcrumbs-root"
+      },
+      {
+        "id": "breadcrumb-item",
+        "name": "BreadcrumbItem",
+        "synonyms": [],
+        "category": "navigation",
+        "instances": [109, 113],
+        "notes": "Draft: li.MuiBreadcrumbs-li"
+      },
+      {
+        "id": "stat-card",
+        "name": "StatCard",
+        "synonyms": ["KpiCard", "MetricCard", "Card"],
+        "category": "card",
+        "instances": [136, 154, 172],
+        "notes": "Draft: outlined cards Users, Conversions, Event count (value, trend chip, sparkline)"
+      },
+      {
+        "id": "highlighted-card",
+        "name": "HighlightedCard",
+        "synonyms": ["CtaCard", "Card"],
+        "category": "card",
+        "instances": [190],
+        "notes": "Draft: the \"Explore your data\" card (node 190)"
+      },
+      {
+        "id": "chart-card",
+        "name": "ChartCard",
+        "synonyms": ["SessionsChart", "BarChartCard", "Card"],
+        "category": "card",
+        "instances": [199, 216, 827],
+        "notes": "Draft: outlined cards with a title and a chart: Sessions, Page views and downloads, Users by country (the donut card is a variant)"
+      },
+      {
+        "id": "chip",
+        "name": "Chip",
+        "synonyms": ["Badge", "Pill", "Tag", "StatusChip", "TrendChip"],
+        "category": "indicator",
+        "instances": [143, 161, 179, 205, 222, 313, 335, 357, 379, 401, 423, 445, 467, 489, 511, 533, 555, 577, 599, 621, 643, 665, 687, 709, 731],
+        "notes": "Draft: .MuiChip-root: trend chips on the cards and status chips in the grid (colour is a variant)"
+      },
+      {
+        "id": "sparkline",
+        "name": "Sparkline",
+        "synonyms": ["SparkLineChart", "MiniChart"],
+        "category": "content",
+        "instances": [147, 165, 183, 321, 343, 365, 387, 409, 431, 453, 475, 497, 519, 541, 563, 585, 607, 629, 651, 673, 695, 717, 739],
+        "notes": "Draft: .MuiChartsSurface-root 50 px or shorter: stat card area sparklines and Daily Conversions bars in the grid"
+      },
+      {
+        "id": "data-grid",
+        "name": "DataGrid",
+        "synonyms": ["DataTable", "Table"],
+        "category": "content",
+        "instances": [235],
+        "notes": "Draft: .MuiDataGrid-root"
+      },
+      {
+        "id": "table-row",
+        "name": "TableRow",
+        "synonyms": ["DataGridRow", "Row"],
+        "category": "list-item",
+        "instances": [306, 328, 350, 372, 394, 416, 438, 460, 482, 504, 526, 548, 570, 592, 614, 636, 658, 680, 702, 724],
+        "notes": "Draft: .MuiDataGrid-row (all 20 rendered rows, most below the screenshot)"
+      },
+      {
+        "id": "checkbox",
+        "name": "Checkbox",
+        "synonyms": [],
+        "category": "form",
+        "instances": [250, 309, 331, 353, 375, 397, 419, 441, 463, 485, 507, 529, 551, 573, 595, 617, 639, 661, 683, 705, 727],
+        "notes": "Draft: .MuiCheckbox-root (select all and per row)"
+      },
+      {
+        "id": "tree-item",
+        "name": "TreeItem",
+        "synonyms": ["TreeViewItem", "TreeNode"],
+        "category": "list-item",
+        "instances": [774, 783, 792, 798, 804, 810, 816, 822],
+        "notes": "Draft: div.content row of each li in the Product tree (expanded and selected are variants; the row, not the li, so nested items do not nest)"
+      },
+      {
+        "id": "country-stat",
+        "name": "CountryStat",
+        "synonyms": ["ProgressListItem", "StatRow"],
+        "category": "list-item",
+        "instances": [838, 846, 854, 862],
+        "notes": "Draft: div.MuiStack-root rows under the donut: flag, country, share, bar"
+      },
+      {
+        "id": "progress-bar",
+        "name": "LinearProgress",
+        "synonyms": ["ProgressBar", "Progress"],
+        "category": "indicator",
+        "instances": [844, 852, 860, 868],
+        "notes": "Draft: .MuiLinearProgress-root"
+      }
+    ],
+    "notes": "Draft from the screenshot (one 900 px viewport) and the DOM. The dashboard scrolls inside main, so the data grid rows, the product tree and the users-by-country card below 900 px are labelled from the DOM. The top bar is the MUI docs template frame, rendered on the page, and is labelled. Left out: the one-off cookie-preferences card (its buttons are labelled), the 8 px notification dot, the grid column headers and the table pagination bar. MUI Button text, outlined and contained are variants of one Button; Chip is one component whether it shows a trend or a status."
+  },
+  "draftSha256": "fa1a3301af5cba2115eb9cd742ecc00abb2b208254b5d620f6ad9910dec80ead",
+  "items": {
+    "dash-mui-chart-card-sparkline": {
+      "outcome": "kept",
+      "note": "Both joins hold. Sessions, Page views and Users by country are each a card with a title and a chart (the donut card adds a country list under its chart); a designer calls all three chart cards. The stat cards' area sparklines and the grid's Daily Conversions bars are both axis-free mini charts, MUI's SparkLineChart in line and bar form."
+    },
+    "dash-mui-grid-header-row": {
+      "outcome": "kept",
+      "note": "Left out, as the convention says: the grid's header row is the page's only one, and header rows are labelled when they repeat across tables."
+    },
+    "dash-mui-left-out": {
+      "outcome": "kept",
+      "note": "Agreed. The 20 grid rows, the 8 tree rows and the 4 country rows are in the DOM under main's scroll and match their structure; the cookie card, the notification dot and the pagination bar are single instances."
+    }
+  },
+  "checked": ["alert-card", "app-bar", "avatar", "breadcrumb", "breadcrumb-item", "button", "chart-card", "checkbox", "chip", "country-stat", "data-grid", "flag", "highlighted-card", "icon-button", "progress-bar", "search-field", "select", "side-menu", "side-menu-item", "sparkline", "stat-card", "table-row", "tree-item"]
+}

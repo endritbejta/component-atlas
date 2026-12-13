@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { evalCorpusSchema, pageLabelsSchema, type LabelledComponent, type PageLabels } from './labels';
+import {
+  evalCorpusSchema,
+  pageLabelsSchema,
+  reviewerKindOf,
+  type LabelledComponent,
+  type PageLabels,
+} from './labels';
 
 const component = (overrides: Partial<LabelledComponent> = {}): LabelledComponent => ({
   id: 'product-card',
@@ -42,6 +48,24 @@ describe('page labels', () => {
     expect(issues(labels({ status: 'draft', reviewedBy: 'Endrit' }))).toEqual([
       'reviewedBy is set exactly when status is reviewed',
     ]);
+  });
+
+  it('records whether a person or an AI pass reviewed the page', () => {
+    expect(
+      issues(labels({ status: 'reviewed', reviewedBy: 'Claude (AI pass)', reviewerKind: 'ai' })),
+    ).toEqual([]);
+    expect(issues(labels({ reviewerKind: 'human' }))).toEqual(['a draft has no reviewer kind']);
+    expect(
+      issues({ ...labels({ status: 'reviewed', reviewedBy: 'Bot' }), reviewerKind: 'robot' }),
+    ).toHaveLength(1);
+  });
+
+  it('reads a reviewed file without a reviewer kind as a human review, and a draft as none', () => {
+    expect(reviewerKindOf(labels({ status: 'reviewed', reviewedBy: 'Endrit' }))).toBe('human');
+    expect(reviewerKindOf(labels({ status: 'reviewed', reviewedBy: 'Claude', reviewerKind: 'ai' }))).toBe(
+      'ai',
+    );
+    expect(reviewerKindOf(labels())).toBeNull();
   });
 
   it('rejects a node that is an instance of two components', () => {

@@ -1,0 +1,87 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "0012d015083df552",
+        "engineVersion": "0.8.0",
+        "name": "Badge",
+        "instances": [1068, 1358, 1367]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Inline code in prose and in a diagram caption: typography."
+    },
+    {
+      "component": {
+        "id": "2d0bd5e07998f7ba",
+        "engineVersion": "0.8.0",
+        "name": "Input",
+        "instances": [254, 511, 884, 1232, 1696]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The code editor pane of each Sandpack, always one per Sandpack and never apart from it: a part of the Sandpack component."
+    },
+    {
+      "component": {
+        "id": "555ecdede3ba4051",
+        "engineVersion": "0.8.0",
+        "name": "FontDisplay",
+        "instances": [141, 310, 371, 414, 598, 736, 996, 1062, 1326, 1336, 1809]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Section headings (h2) of the article: typography."
+    },
+    {
+      "component": {
+        "id": "6fea614113bbcc4c",
+        "engineVersion": "0.8.0",
+        "name": "DownloadButton",
+        "instances": [240, 497, 870, 1218, 1682]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "a095cb8b1e428742",
+        "engineVersion": "0.8.0",
+        "name": "NavLink",
+        "instances": [65, 71, 77, 85, 91, 97, 103]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "a0dd495ac11f2a33",
+        "engineVersion": "0.8.0",
+        "name": "NavBadge",
+        "instances": [20, 21]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The ⌘ K key hints are glyphs inside the search button: a part of it, like inline code."
+    }
+  ]
+}

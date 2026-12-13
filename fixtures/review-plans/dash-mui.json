@@ -1,0 +1,80 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "dash-mui",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "dash-mui-chart-card-sparkline": {
+        "outcome": "kept",
+        "note": "Both joins hold. Sessions, Page views and Users by country are each a card with a title and a chart (the donut card adds a country list under its chart); a designer calls all three chart cards. The stat cards' area sparklines and the grid's Daily Conversions bars are both axis-free mini charts, MUI's SparkLineChart in line and bar form."
+      },
+      "dash-mui-grid-header-row": {
+        "outcome": "kept",
+        "note": "Left out, as the convention says: the grid's header row is the page's only one, and header rows are labelled when they repeat across tables."
+      },
+      "dash-mui-left-out": {
+        "outcome": "kept",
+        "note": "Agreed. The 20 grid rows, the 8 tree rows and the 4 country rows are in the DOM under main's scroll and match their structure; the cookie card, the notification dot and the pagination bar are single instances."
+      }
+    },
+    "edits": [
+      {
+        "op": "add",
+        "id": "flag",
+        "name": "Flag",
+        "synonyms": ["CountryFlag", "FlagIcon"],
+        "category": "media",
+        "source": {
+          "kind": "nodes",
+          "nodes": [839, 847, 855, 863]
+        },
+        "reason": "The country flags in the Users by country rows are flag images (drawn as SVG), which the user decided in task 21 are media components like avatars, labelled wherever they repeat (as dash-tabler's Flag)."
+      }
+    ]
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "958525db7931d8a7",
+        "engineName": "MuidatagridColumnHeader",
+        "verdict": "not-component",
+        "note": "Column header cells are parts of the grid's header row; and the convention leaves this grid's only header row out."
+      },
+      {
+        "component": "7a2c798d9d69c476",
+        "engineName": "Badge2",
+        "verdict": "renamed",
+        "name": "Chip",
+        "note": "Real, but a numbered name is not a design-system name: these are MUI Chips (the trend chips on the stat cards), labelled as Chip."
+      },
+      {
+        "component": "0980d6aa7108e65f",
+        "engineName": "IconButton",
+        "verdict": "accepted"
+      },
+      {
+        "component": "4ba4a11d4ef7dfca",
+        "engineName": "Muibadge",
+        "verdict": "not-component",
+        "note": "A wrapper sharing the icon button's box; the unit is the IconButton (labelled), and MUI's Badge here only adds the 8 px dot."
+      },
+      {
+        "component": "fd158d3909fca53e",
+        "engineName": "Muilist",
+        "verdict": "not-component",
+        "note": "Plain list containers of the side menu's items; the SideMenu and its SideMenuItems are the components."
+      },
+      {
+        "component": "94af519d6e1b8df8",
+        "engineName": "Modal",
+        "verdict": "renamed",
+        "name": "CookieConsentCard",
+        "note": "Real but not a modal: a non-blocking cookie-preferences card with two buttons. A single instance, left unlabelled as the convention allows."
+      }
+    ]
+  }
+}

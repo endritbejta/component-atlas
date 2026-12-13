@@ -14,6 +14,7 @@ function pageWithF1(slug: string, perfect: boolean, labelsSha256 = 'labels-v1'):
     category: 'test',
     split: 'tuning',
     status: 'draft',
+    reviewerKind: null,
     labelsSha256,
     truth,
     predicted,

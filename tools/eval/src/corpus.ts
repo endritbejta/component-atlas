@@ -1,4 +1,12 @@
-import type { EvalSplit, LabelStatus, NameVerdict, PageLabels, Snapshot } from '@component-atlas/schema';
+import {
+  reviewerKindOf,
+  type EvalSplit,
+  type LabelStatus,
+  type NameVerdict,
+  type PageLabels,
+  type ReviewerKind,
+  type Snapshot,
+} from '@component-atlas/schema';
 import { DEFAULT_THRESHOLDS, type EvalThresholds } from './config';
 import { adjustedRandIndex } from './metrics/ari';
 import { bcubed } from './metrics/bcubed';
@@ -41,6 +49,8 @@ export interface EvalPageResult {
   readonly category: string;
   readonly split: EvalSplit;
   readonly status: LabelStatus;
+  /** Who reviewed the labels; null for a draft. An AI pass is reported apart from a person's review. */
+  readonly reviewerKind: ReviewerKind | null;
   readonly labelsSha256: string;
   readonly truth: readonly TruthCluster[];
   readonly predicted: readonly PredictedCluster[];
@@ -77,6 +87,7 @@ export function evaluateCorpus(
       category: page.category,
       split: page.split,
       status: page.labels.status,
+      reviewerKind: reviewerKindOf(page.labels),
       labelsSha256: page.labelsSha256,
       truth,
       predicted: prediction.clusters,
@@ -179,10 +190,20 @@ function macroScores(evaluations: readonly PageEvaluation[]): Scores {
   };
 }
 
-/** The slices plan §13 reports separately: review status and tuning split. */
+/**
+ * The slices plan §13 reports separately: review status and tuning split.
+ * Labels an AI pass reviewed are their own group, never pooled with a
+ * person's review: the AI has seen how the engine behaves, so its review is
+ * not the independent check plan §10 asks for.
+ */
 export const GROUPS = [
   { key: 'all', title: 'all pages', includes: () => true },
-  { key: 'reviewed', title: 'reviewed labels', includes: (page) => page.status === 'reviewed' },
+  {
+    key: 'human-reviewed',
+    title: 'reviewed labels (human)',
+    includes: (page) => page.reviewerKind === 'human',
+  },
+  { key: 'ai-reviewed', title: 'reviewed labels (AI pass)', includes: (page) => page.reviewerKind === 'ai' },
   { key: 'draft', title: 'draft labels', includes: (page) => page.status === 'draft' },
   { key: 'tuning', title: 'tuning set', includes: (page) => page.split === 'tuning' },
   { key: 'held-out', title: 'held-out set', includes: (page) => page.split === 'held-out' },

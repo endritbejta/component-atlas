@@ -5,8 +5,9 @@
     "nodeCount": 1598,
     "extractorVersion": "0.3.0"
   },
-  "status": "draft",
-  "reviewedBy": null,
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI pass)",
+  "reviewerKind": "ai",
   "components": [
     {
       "id": "announcement-bar",
@@ -61,8 +62,8 @@
       "name": "NavItem",
       "synonyms": ["NavLink", "NavbarItem", "MenuItem"],
       "category": "navigation",
-      "instances": [48, 53, 58, 63, 68, 73, 78, 83, 91],
-      "notes": "Draft: li.nav-item of the primary nav (dropdown toggles) and the Customize item beside it"
+      "instances": [49, 54, 59, 64, 69, 74, 79, 84, 92],
+      "notes": "Draft: li.nav-item of the primary nav (dropdown toggles) and the Customize item beside it Added: nodes 49, 54, 59, 64, 69, 74, 79, 84, 92. AI review (Claude (AI pass)): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
     },
     {
       "id": "avatar",
@@ -245,8 +246,8 @@
       "name": "FooterLink",
       "synonyms": ["FooterNavLink", "Link"],
       "category": "navigation",
-      "instances": [1203, 1205, 1207, 1209, 1216],
-      "notes": "Draft: footer li.list-inline-item holding one link (the copyright line is left out)"
+      "instances": [1204, 1206, 1208, 1210, 1217],
+      "notes": "Draft: footer li.list-inline-item holding one link (the copyright line is left out) Added: nodes 1204, 1206, 1208, 1210, 1217. AI review (Claude (AI pass)): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
     },
     {
       "id": "status-dot",
@@ -265,5 +266,5 @@
       "notes": "Draft: table > thead > tr. Task 17: the header row of each of the four tables"
     }
   ],
-  "notes": "Draft from the screenshot and the DOM (task 15, fresh held-out). Tabler 1.8 admin dashboard, plain Bootstrap markup. The activity feed scrolls inside its card: its items below the card are labelled from the DOM. Left out: the offcanvas settings panel (hidden), the floating Customize button, the banner close button, card titles (typography), the 8 px unread and status dots, the small \"open website\" icon links and the task meta links (parts of their rows), the storage card and the activity card frame (single compositions). Table rows of the five tables are one TableRow, as on the other dashboards."
+  "notes": "Draft from the screenshot and the DOM (task 15, fresh held-out). Tabler 1.8 admin dashboard, plain Bootstrap markup. The activity feed scrolls inside its card: its items below the card are labelled from the DOM. Left out: the offcanvas settings panel (hidden), the floating Customize button, the banner close button, card titles (typography), the 8 px unread and status dots, the small \"open website\" icon links and the task meta links (parts of their rows), the storage card and the activity card frame (single compositions). Table rows of the five tables are one TableRow, as on the other dashboards.\n\nAI review (Claude (AI pass)) changed the draft:\n- added instances to nav-item (nodes 49, 54, 59, 64, 69, 74, 79, 84, 92): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- added instances to footer-link (nodes 1204, 1206, 1208, 1210, 1217): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- took nodes 48, 53, 58, 63, 68, 73, 78, 83, 91 out of the labels: Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- took nodes 1203, 1205, 1207, 1209, 1216 out of the labels: Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
 }

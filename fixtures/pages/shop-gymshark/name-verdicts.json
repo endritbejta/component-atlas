@@ -1,0 +1,74 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "65131b1886892f12",
+        "engineVersion": "0.8.0",
+        "name": "Logo",
+        "instances": [94, 5899, 5905, 5908]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "95b125d6a8758127",
+        "engineVersion": "0.8.0",
+        "name": "ListItem",
+        "instances": [5784, 5786, 5788, 5817]
+      },
+      "verdict": "renamed",
+      "name": "PageLink",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The li around each visible page link: the unit is the PageLink inside it; ListItem names no design."
+    },
+    {
+      "component": {
+        "id": "a9a7a8274d33c836",
+        "engineVersion": "0.8.0",
+        "name": "Select",
+        "instances": [5939, 5948]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": "select",
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real and unlabelled: the store and language selectors in the footer are the same select control; inputs are components wherever they repeat."
+    },
+    {
+      "component": {
+        "id": "d30fee960eb2be46",
+        "engineVersion": "0.8.0",
+        "name": "SlickSlide",
+        "instances": [24, 30, 36, 42, 48, 54, 60, 66, 72, 78, 84]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Slides of the USP bar's vertical carousel: only one is visible at a time, the others are clipped; the bar is the component."
+    },
+    {
+      "component": {
+        "id": "e38e7099ac009345",
+        "engineVersion": "0.8.0",
+        "name": "Button",
+        "instances": [5785, 5787, 5789, 5791, 5793, 5795, 5797, 5799, 5801, 5803, 5805, 5807, 5809, 5811, 5813, 5815, 5818]
+      },
+      "verdict": "renamed",
+      "name": "PageLink",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Page number links of the pagination; Button is too generic, and 13 of the 17 are collapsed 1 px items that are not on the page."
+    }
+  ]
+}

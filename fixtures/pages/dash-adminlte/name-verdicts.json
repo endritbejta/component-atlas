@@ -1,0 +1,60 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "39c95494cc2d1863",
+        "engineVersion": "0.8.0",
+        "name": "UserCard",
+        "instances": [279, 286, 293, 300, 307, 314]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "These are the Direct Chat card's contacts pane, which AdminLTE parks off-canvas until it is toggled: hidden nodes are not candidates, so nothing here is on the page to name."
+    },
+    {
+      "component": {
+        "id": "3e460b7111ce66a9",
+        "engineVersion": "0.8.0",
+        "name": "NavHeader",
+        "instances": [103, 137, 146, 160]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The sidebar section titles (EXAMPLES, LABELS...) are unpainted headings: typography by the convention."
+    },
+    {
+      "component": {
+        "id": "9666c72d11b912b7",
+        "engineVersion": "0.8.0",
+        "name": "NavItem",
+        "instances": [60, 64, 68, 83, 88, 93, 98, 109, 113, 117, 122, 127, 132, 138, 142, 147, 151, 156, 161, 165, 169]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "dc1cce345f8485e1",
+        "engineVersion": "0.8.0",
+        "name": "Input",
+        "instances": [447, 452, 457]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The knob's value readout: an unboxed number drawn inside each KnobStat dial, a part of the knob, not a text field."
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import { COMPONENT_CATEGORIES, type ComponentCategory, type PageLabels } from '@component-atlas/schema';
 import { useEffect, useRef } from 'react';
 import { componentColour } from '../colours';
-import type { LabelsAction } from '../state/labels-reducer';
+import type { LabelsAction } from '../../shared/labels-reducer';
 
 export interface ComponentListProps {
   readonly labels: PageLabels;

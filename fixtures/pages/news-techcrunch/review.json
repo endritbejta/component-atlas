@@ -1,0 +1,160 @@
+{
+  "reviewVersion": 1,
+  "draft": {
+    "labelsVersion": 1,
+    "snapshot": {
+      "sha256": "78656dd3f95f27c645a3d2d33a486a350e1536b5d7e80d8f54a93bc985b1928e",
+      "nodeCount": 1449,
+      "extractorVersion": "0.1.0"
+    },
+    "status": "draft",
+    "reviewedBy": null,
+    "components": [
+      {
+        "id": "site-header",
+        "name": "Header",
+        "synonyms": ["NavBar", "SiteHeader"],
+        "category": "layout",
+        "instances": [18],
+        "notes": "Draft: header"
+      },
+      {
+        "id": "nav-item",
+        "name": "NavItem",
+        "synonyms": ["NavLink", "NavigationItem"],
+        "category": "navigation",
+        "instances": [26, 29, 32, 35, 38, 41, 44, 47, 53, 56, 59],
+        "notes": "Draft: li.wp-block-navigation-item in the header navs"
+      },
+      {
+        "id": "icon-button",
+        "name": "IconButton",
+        "synonyms": ["Button", "SearchToggle", "MenuToggle"],
+        "category": "control",
+        "instances": [65, 68],
+        "notes": "Draft: header buttons: Site Search Toggle, Mega Menu Toggle"
+      },
+      {
+        "id": "button",
+        "name": "Button",
+        "synonyms": ["SeeMoreButton", "PillButton", "LinkButton"],
+        "category": "control",
+        "instances": [163, 333, 355, 442, 529, 612, 730, 810, 949, 1031, 1115, 1163, 1286, 1306, 1321, 1336],
+        "notes": "Draft: a.wp-block-button__link (See More, Register Now, Next, Explore All) and the Subscribe button (outlined, filled and text are variants)"
+      },
+      {
+        "id": "featured-story-card",
+        "name": "FeaturedStoryCard",
+        "synonyms": ["HeroCard", "LoopCard", "OverlayCard"],
+        "category": "card",
+        "instances": [80, 95, 109, 447, 534, 735, 954, 1036],
+        "notes": "Draft: div.loop-card--featured-bg: headline over the image"
+      },
+      {
+        "id": "story-card",
+        "name": "StoryCard",
+        "synonyms": ["LoopCard", "ArticleCard", "NewsCard"],
+        "category": "card",
+        "instances": [463, 548, 749, 815, 968, 1050],
+        "notes": "Draft: div.loop-card--vertical with an image, not featured-bg: image above the headline"
+      },
+      {
+        "id": "compact-story-card",
+        "name": "CompactStoryCard",
+        "synonyms": ["LoopCard", "TextCard", "HeadlineCard"],
+        "category": "card",
+        "instances": [478, 492, 504, 563, 575, 591, 764, 776, 788, 983, 995, 1009, 1067, 1081, 1093],
+        "notes": "Draft: div.loop-card--none: category, headline and byline without an image (podcast is a variant)"
+      },
+      {
+        "id": "story-row",
+        "name": "StoryRow",
+        "synonyms": ["LoopCard", "ArticleListItem", "NewsListItem"],
+        "category": "list-item",
+        "instances": [169, 186, 206, 221, 236, 253, 273, 288, 303, 318, 832, 846, 860, 878, 894, 908, 924, 1175, 1192, 1209, 1226, 1243, 1260],
+        "notes": "Draft: div.loop-card--horizontal (default and simple): thumbnail beside the headline; Latest News rows and the narrow Venture rows"
+      },
+      {
+        "id": "headline-item",
+        "name": "HeadlineItem",
+        "synonyms": ["LoopCard", "HeadlineLink", "MostPopularItem"],
+        "category": "list-item",
+        "instances": [126, 131, 136, 141, 146, 372, 381, 390, 399, 408, 417, 426],
+        "notes": "Draft: div.loop-card--list: bulleted headlines in Top Headlines and Most Popular"
+      },
+      {
+        "id": "video-item",
+        "name": "VideoItem",
+        "synonyms": ["LoopCard", "VideoCard", "MoreFromItem"],
+        "category": "list-item",
+        "instances": [637, 646, 655, 664, 673, 682, 691, 700, 709, 718],
+        "notes": "Draft: div.loop-card--post-type-tc_video in the video carousel (\"More From\"); the scrolled-off ones included"
+      },
+      {
+        "id": "newsletter-option",
+        "name": "NewsletterOption",
+        "synonyms": ["NewsletterCard", "CheckboxCard", "SelectableCard"],
+        "category": "form",
+        "instances": [1125, 1132, 1139, 1146],
+        "notes": "Draft: div.newsletter-signup-item (the button inside has the same box)"
+      },
+      {
+        "id": "collection-card",
+        "name": "CollectionCard",
+        "synonyms": ["PodcastCard", "SeriesCard", "Card"],
+        "category": "card",
+        "instances": [1291, 1308, 1323],
+        "notes": "Draft: div.wp-block-techcrunch-card-collection: Build Mode, Equity, StrictlyVC"
+      },
+      {
+        "id": "footer",
+        "name": "Footer",
+        "synonyms": ["SiteFooter"],
+        "category": "layout",
+        "instances": [1344],
+        "notes": "Draft: footer"
+      },
+      {
+        "id": "social-link",
+        "name": "SocialLink",
+        "synonyms": ["SocialIcon", "IconLink"],
+        "category": "control",
+        "instances": [1358, 1362, 1366, 1370, 1374, 1378, 1382, 1386],
+        "notes": "Draft: li.wp-block-social-link"
+      },
+      {
+        "id": "footer-link",
+        "name": "FooterLink",
+        "synonyms": ["NavLink"],
+        "category": "navigation",
+        "instances": [1395, 1398, 1401, 1404, 1407, 1413, 1416, 1419, 1425, 1428, 1431, 1434, 1437, 1440, 1443],
+        "notes": "Draft: li.wp-block-navigation-item in the footer navs"
+      },
+      {
+        "id": "category-tag",
+        "name": "CategoryTag",
+        "synonyms": ["Tag", "CategoryLink", "CategoryLabel", "Eyebrow"],
+        "category": "indicator",
+        "instances": [85, 100, 114, 174, 191, 211, 226, 241, 258, 278, 293, 308, 323, 452, 468, 481, 495, 507, 539, 553, 566, 578, 594, 740, 754, 767, 779, 791, 820, 837, 851, 865, 883, 899, 913, 929, 959, 973, 986, 998, 1012, 1041, 1055, 1070, 1084, 1096, 1180, 1197, 1214, 1231, 1248, 1265],
+        "notes": "Draft: .loop-card__cat. Task 17: the category tag of every loop card (a link such as \"Apps\", or the plain \"In Brief\" label, a variant)"
+      }
+    ],
+    "notes": "Draft from the screenshot (which stops at 10,000 px of 14,032) and the DOM. TechCrunch renders every story with one div.loop-card and layout modifiers. Following the rule that a designer asks for different layouts by different names, the cards are split by layout, with LoopCard as a synonym: FeaturedStoryCard (text over the image), StoryCard (image above), CompactStoryCard (no image), StoryRow (thumbnail beside the text; the narrow Venture rows are a size variant), HeadlineItem (bulleted text-only lists) and VideoItem. Which modifier goes where is the main thing to review. Category links, bylines and times are card parts. Ads (Dell creatives in wp-block-tc-ads-ad-slot) are left out: they are not the site's components. Also left out: the one-off Disrupt promo box and the hero-package layout wrappers."
+  },
+  "draftSha256": "115ce6a62c9dd1d8ae42432b95a79dc20e8c100dcb9c88408410d03d195e6c6b",
+  "items": {
+    "news-techcrunch-loop-cards": {
+      "outcome": "kept",
+      "note": "Kept split by layout, as the user decided in task 21: layouts a designer asks for by different names are different components even when the site draws them with one class and modifiers. Each of the six follows one loop-card modifier (featured-bg, vertical, none, horizontal, list, video), as the component notes say."
+    },
+    "news-techcrunch-category-tag": {
+      "outcome": "kept",
+      "note": "Right: In Brief sits in the same place with the same type as the linked tags; whether it links is a state, not a different design, so it is a variant of CategoryTag."
+    },
+    "news-techcrunch-left-out": {
+      "outcome": "kept",
+      "note": "Agreed: ad creatives are left out on every page, and the Disrupt promo box is a single instance, which the convention makes optional."
+    }
+  },
+  "checked": ["button", "category-tag", "collection-card", "compact-story-card", "featured-story-card", "footer", "footer-link", "headline-item", "icon-button", "nav-item", "newsletter-option", "site-header", "social-link", "story-card", "story-row", "video-item"]
+}

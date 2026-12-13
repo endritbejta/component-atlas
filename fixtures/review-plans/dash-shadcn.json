@@ -1,0 +1,44 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "dash-shadcn",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "dash-shadcn-row-action-name": {
+        "outcome": "kept",
+        "note": "Not accepted. The ⋯ buttons are one kind inside IconButton, which also holds the theme toggle, the copy button and the pagination arrows (icon-only buttons differ in icon only, so they are one component); MenuButton would misname most of it."
+      },
+      "dash-shadcn-drag-handle-name": {
+        "outcome": "kept",
+        "note": "Not accepted. DragHandle (and Handle) is what a developer calls the grip; DragReorderButton only repeats the control's accessible name."
+      }
+    },
+    "edits": [
+      {
+        "op": "delete",
+        "component": "sidebar-group-label",
+        "reason": "Home and Documents are unpainted sidebar section titles: headings are typography in the convention (the same call as dash-adminlte's nav headers and docs-react's sidebar titles)."
+      }
+    ]
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "293c63272b44a52d",
+        "engineName": "Form",
+        "verdict": "renamed",
+        "name": "Input",
+        "note": "The form only wraps a visually hidden label and the input, with the input's box: the unit is the inline-edit Input in each row, already labelled."
+      },
+      {
+        "component": "6e80190c5c695622",
+        "engineName": "Badge",
+        "verdict": "accepted"
+      }
+    ]
+  }
+}

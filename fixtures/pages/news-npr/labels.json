@@ -5,8 +5,9 @@
     "nodeCount": 2707,
     "extractorVersion": "0.1.0"
   },
-  "status": "draft",
-  "reviewedBy": null,
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI pass)",
+  "reviewerKind": "ai",
   "components": [
     {
       "id": "site-header",
@@ -21,8 +22,8 @@
       "name": "UtilityLink",
       "synonyms": ["HeaderLink", "NavLink"],
       "category": "navigation",
-      "instances": [58, 62, 66, 69],
-      "notes": "Draft: li in ul.navigation__top-level: Newsletters, Sign In, NPR Shop, Get NPR+"
+      "instances": [60, 62, 66, 69],
+      "notes": "Draft: li in ul.navigation__top-level: Newsletters, Sign In, NPR Shop, Get NPR+ Added: nodes 60. AI review (Claude (AI pass)): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
     },
     {
       "id": "donate-button",
@@ -37,8 +38,8 @@
       "name": "NavItem",
       "synonyms": ["MenuItem", "NavLink"],
       "category": "navigation",
-      "instances": [80, 84, 88, 92, 96],
-      "notes": "Draft: li.menu__item in the main menu (with submenu is a variant)"
+      "instances": [82, 86, 90, 94, 98],
+      "notes": "Draft: li.menu__item in the main menu (with submenu is a variant) Added: nodes 82, 86, 90, 94, 98. AI review (Claude (AI pass)): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
     },
     {
       "id": "live-player",
@@ -173,8 +174,8 @@
       "name": "FooterLink",
       "synonyms": ["NavLink"],
       "category": "navigation",
-      "instances": [2603, 2605, 2607, 2609, 2611, 2616, 2618, 2620, 2622, 2624, 2626, 2628, 2630, 2635, 2637, 2639, 2641, 2643, 2645, 2650, 2652, 2654, 2656, 2658, 2662, 2664, 2666, 2668, 2670],
-      "notes": "Draft: li.npr-footer__item"
+      "instances": [2604, 2606, 2608, 2610, 2612, 2617, 2619, 2621, 2623, 2625, 2627, 2629, 2631, 2636, 2638, 2640, 2642, 2644, 2646, 2651, 2653, 2655, 2657, 2659, 2662, 2664, 2666, 2668, 2670],
+      "notes": "Draft: li.npr-footer__item Added: nodes 2604, 2606, 2608, 2610, 2612, 2617, 2619, 2621, 2623, 2625, 2627, 2629, 2631, 2636, 2638, 2640, 2642, 2644, 2646, 2651, 2653, 2655, 2657, 2659. AI review (Claude (AI pass)): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
     },
     {
       "id": "toggle-caption-button",
@@ -191,7 +192,15 @@
       "category": "control",
       "instances": [451, 463, 475, 487, 499, 511, 523, 535, 547],
       "notes": "Draft: button.vertical-video-playlist__cta. Task 17: the play icon button in each ShortVideoCard"
+    },
+    {
+      "id": "carousel-dots",
+      "name": "CarouselDots",
+      "synonyms": ["PaginationDots", "DotIndicator", "PageIndicator"],
+      "category": "indicator",
+      "instances": [1543, 1807, 2457],
+      "notes": "Review: nodes 1543, 1807, 2457. AI review (Claude (AI pass)): name verdict on engine 0.8.0 component 44b9404c9b92e5c6. Real but not a rating: the dot pager of each area carousel (which slide is showing), a painted indicator that repeats three times."
     }
   ],
-  "notes": "Draft from the screenshot (which stops at 10,000 px of 15,774) and the DOM; everything below is labelled from structure and classes, all instances included. NPR renders stories with one article.c-promo-card and names two presentations in its classes; they are labelled as two components (PromoCard for presentation-default, FeaturedPromoCard for presentation-media-focused) with the class name as a synonym. Within PromoCard, image position and size vary by slot and are treated as variants: the reviewer should decide whether the small text-only cards deserve their own component. Audio controls are labelled at the button level (listen, add to playlist, the round tool buttons), not as a wrapper. Left out: sponsor messages (aside.ad-wrap), the cookie banner, the station finder box, the JW video player chrome and the section title bars."
+  "notes": "Draft from the screenshot (which stops at 10,000 px of 15,774) and the DOM; everything below is labelled from structure and classes, all instances included. NPR renders stories with one article.c-promo-card and names two presentations in its classes; they are labelled as two components (PromoCard for presentation-default, FeaturedPromoCard for presentation-media-focused) with the class name as a synonym. Within PromoCard, image position and size vary by slot and are treated as variants: the reviewer should decide whether the small text-only cards deserve their own component. Audio controls are labelled at the button level (listen, add to playlist, the round tool buttons), not as a wrapper. Left out: sponsor messages (aside.ad-wrap), the cookie banner, the station finder box, the JW video player chrome and the section title bars.\n\nAI review (Claude (AI pass)) changed the draft:\n- added instances to utility-link (nodes 60): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- added instances to nav-item (nodes 82, 86, 90, 94, 98): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- added instances to footer-link (nodes 2604, 2606, 2608, 2610, 2612, 2617, 2619, 2621, 2623, 2625, 2627, 2629, 2631, 2636, 2638, 2640, 2642, 2644, 2646, 2651, 2653, 2655, 2657, 2659): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- took node 58 out of the labels: Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- took nodes 80, 84, 88, 92, 96 out of the labels: Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- took nodes 2603, 2605, 2607, 2609, 2611, 2616, 2618, 2620, 2622, 2624, 2626, 2628, 2630, 2635, 2637, 2639, 2641, 2643, 2645, 2650, 2652, 2654, 2656, 2658 out of the labels: Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
 }

@@ -1,0 +1,34 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "shop-scrapeme-woo",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {},
+    "edits": []
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "b8b7e229e8d33b78",
+        "engineName": "NavItem",
+        "verdict": "renamed",
+        "name": "PageNumber",
+        "note": "Page numbers of the shop's pagination, not navigation items; labelled as PageNumber."
+      },
+      {
+        "component": "94c30aae1b2fd301",
+        "engineName": "Widget",
+        "verdict": "accepted"
+      },
+      {
+        "component": "affdcea475b29f52",
+        "engineName": "Sidebar",
+        "verdict": "accepted"
+      }
+    ]
+  }
+}

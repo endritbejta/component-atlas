@@ -85,12 +85,19 @@ describe('the labels reducer', () => {
   });
 
   it('marks a page reviewed, and any later edit makes it a draft again', () => {
-    const reviewed = apply({ type: 'markReviewed', reviewer: 'Endrit' });
-    expect(reviewed).toMatchObject({ status: 'reviewed', reviewedBy: 'Endrit' });
-    expect(labelsReducer(reviewed, { type: 'setNotes', notes: 'x' })).toMatchObject({
-      status: 'draft',
-      reviewedBy: null,
-    });
+    const reviewed = apply({ type: 'markReviewed', reviewer: { name: 'Endrit', kind: 'human' } });
+    expect(reviewed).toMatchObject({ status: 'reviewed', reviewedBy: 'Endrit', reviewerKind: 'human' });
+    const edited = labelsReducer(reviewed, { type: 'setNotes', notes: 'x' });
+    expect(edited).toMatchObject({ status: 'draft', reviewedBy: null });
+    expect(edited).not.toHaveProperty('reviewerKind');
+  });
+
+  it('records an AI pass as such, and a later human review replaces it', () => {
+    const ai = apply({ type: 'markReviewed', reviewer: { name: 'Claude (AI pass)', kind: 'ai' } });
+    expect(ai).toMatchObject({ reviewedBy: 'Claude (AI pass)', reviewerKind: 'ai' });
+    const human = labelsReducer(ai, { type: 'markReviewed', reviewer: { name: 'Endrit', kind: 'human' } });
+    expect(human).toMatchObject({ status: 'reviewed', reviewedBy: 'Endrit', reviewerKind: 'human' });
+    expect(apply({ type: 'markReviewed', reviewer: { name: ' ', kind: 'ai' } })).toBe(empty);
   });
 
   it('saves only components with instances, so every save passes the schema', () => {

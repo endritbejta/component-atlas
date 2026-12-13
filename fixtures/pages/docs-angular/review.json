@@ -1,0 +1,180 @@
+{
+  "reviewVersion": 1,
+  "draft": {
+    "labelsVersion": 1,
+    "snapshot": {
+      "sha256": "87f70dfa4b50d10fb6c0c3d8f67457f21f5e97800bc0d59e7127b650c0783c3a",
+      "nodeCount": 547,
+      "extractorVersion": "0.1.0"
+    },
+    "status": "draft",
+    "reviewedBy": null,
+    "components": [
+      {
+        "id": "nav-rail",
+        "name": "NavRail",
+        "synonyms": ["PrimaryNav", "Sidebar", "SideNav"],
+        "category": "layout",
+        "instances": [9],
+        "notes": "Draft: nav.adev-nav-primary"
+      },
+      {
+        "id": "nav-rail-item",
+        "name": "NavRailItem",
+        "synonyms": ["NavItem", "NavLink"],
+        "category": "navigation",
+        "instances": [17, 23, 27, 31, 35],
+        "notes": "Draft: li.adev-nav-item in ul.adev-nav__top except the logo: Search, Docs, Tutorials, Playground, Reference (active is a variant)"
+      },
+      {
+        "id": "icon-button",
+        "name": "IconButton",
+        "synonyms": ["Button", "MenuTrigger"],
+        "category": "control",
+        "instances": [41, 44],
+        "notes": "Draft: button in .adev-nav__bottom: social links menu, theme"
+      },
+      {
+        "id": "docs-sidebar",
+        "name": "Sidebar",
+        "synonyms": ["SecondaryNav", "DocsNav"],
+        "category": "layout",
+        "instances": [49],
+        "notes": "Draft: docs-navigation-list (the secondary nav)"
+      },
+      {
+        "id": "sidebar-group",
+        "name": "SidebarGroup",
+        "synonyms": ["NavGroup", "NavSection"],
+        "category": "navigation",
+        "instances": [51, 67, 118, 145, 161, 183, 194],
+        "notes": "Draft: top-level li.docs-faceted-list-item: header plus its item list"
+      },
+      {
+        "id": "sidebar-item",
+        "name": "SidebarItem",
+        "synonyms": ["NavItem", "NavLink", "FacetedListItem"],
+        "category": "navigation",
+        "instances": [55, 58, 61, 64, 71, 75, 78, 81, 84, 88, 92, 96, 99, 102, 105, 109, 112, 115, 122, 125, 128, 132, 135, 138, 141, 149, 152, 155, 158, 165, 168, 171, 174, 177, 180, 187, 191, 198, 201, 204, 207, 210, 213, 216, 219, 222, 225, 228, 231, 234],
+        "notes": "Draft: li.docs-faceted-list-item inside a group (links and expandable buttons are variants)"
+      },
+      {
+        "id": "badge",
+        "name": "Badge",
+        "synonyms": ["Tag", "Pill"],
+        "category": "indicator",
+        "instances": [74, 87, 91, 95, 108, 131, 144, 190],
+        "notes": "Draft: span.tag: Updated, New"
+      },
+      {
+        "id": "page-header",
+        "name": "PageHeader",
+        "synonyms": ["Hero", "DecorativeHeader", "Banner"],
+        "category": "layout",
+        "instances": [252],
+        "notes": "Draft: div.docs-decorative-gradient-header"
+      },
+      {
+        "id": "nav-card",
+        "name": "NavCard",
+        "synonyms": ["Callout", "LinkGroup"],
+        "category": "card",
+        "instances": [262],
+        "notes": "Draft: div.docs-nav-card (\"Want to see some code?\")"
+      },
+      {
+        "id": "nav-link-card",
+        "name": "NavLinkCard",
+        "synonyms": ["LinkCard", "Card"],
+        "category": "card",
+        "instances": [268, 274],
+        "notes": "Draft: a.docs-card.docs-nav-link: Essentials, Tutorials"
+      },
+      {
+        "id": "table-of-contents",
+        "name": "TableOfContents",
+        "synonyms": ["OnThisPage", "Toc"],
+        "category": "navigation",
+        "instances": [281],
+        "notes": "Draft: aside in docs-table-of-contents"
+      },
+      {
+        "id": "toc-item",
+        "name": "TocItem",
+        "synonyms": ["TocLink", "TableOfContentsItem"],
+        "category": "navigation",
+        "instances": [286, 288, 290, 292, 294, 296],
+        "notes": "Draft: li in the On this page nav (active is a variant)"
+      },
+      {
+        "id": "feature-section",
+        "name": "FeatureSection",
+        "synonyms": ["CardContainer", "Section"],
+        "category": "layout",
+        "instances": [300, 343, 375, 393, 421, 438],
+        "notes": "Draft: div.docs-card-container-wrapper: illustrated header plus card grid"
+      },
+      {
+        "id": "feature-card",
+        "name": "FeatureCard",
+        "synonyms": ["DocsCard", "Card", "LinkCard"],
+        "category": "card",
+        "instances": [307, 313, 319, 325, 331, 337, 350, 356, 362, 369, 382, 388, 400, 405, 410, 415, 428, 433, 445, 450, 455, 460],
+        "notes": "Draft: .docs-card in the card grids (with and without icon or link are variants)"
+      },
+      {
+        "id": "callout",
+        "name": "Callout",
+        "synonyms": ["Admonition", "Note"],
+        "category": "content",
+        "instances": [472],
+        "notes": "Draft: div.docs-callout (\"Join the momentum!\")"
+      },
+      {
+        "id": "pill-link",
+        "name": "PillLink",
+        "synonyms": ["Pill", "Chip", "LinkButton"],
+        "category": "control",
+        "instances": [475, 476, 477, 478, 479],
+        "notes": "Draft: a.docs-pill"
+      },
+      {
+        "id": "button",
+        "name": "Button",
+        "synonyms": ["PrimaryButton"],
+        "category": "control",
+        "instances": [244, 245],
+        "notes": "Draft: .docs-primary-btn: Learn more, Ok, Got it (cookie popup)"
+      },
+      {
+        "id": "footer",
+        "name": "Footer",
+        "synonyms": ["SiteFooter"],
+        "category": "layout",
+        "instances": [480],
+        "notes": "Draft: footer"
+      },
+      {
+        "id": "footer-link",
+        "name": "FooterLink",
+        "synonyms": ["NavLink"],
+        "category": "navigation",
+        "instances": [486, 488, 490, 492, 494, 496, 498, 503, 505, 507, 509, 511, 516, 518, 523, 525, 527, 529, 531, 533, 535, 537, 539, 541],
+        "notes": "Draft: li in the footer columns"
+      }
+    ],
+    "notes": "Draft from the screenshot and DOM. The docs sidebar is fixed at 900 px and scrolls on its own: its groups and items further down are in the DOM and labelled. The page body is a grid of docs-card feature cards in six sections. Section headings, paragraphs and inline links are typography. Left out: the cookie popup (one instance; its two buttons are labelled), the version picker and the \"Back to the top\" text button."
+  },
+  "draftSha256": "13be2653a60e33fdaddd814e9932020c3c2a1112babe0776c6a34cf698cbdb52",
+  "items": {
+    "docs-angular-sidebar": {
+      "outcome": "kept",
+      "note": "Checked against the DOM below 900 px: 7 top-level groups (header plus item list) and 50 item rows inside them, two-line labels included; no item is a group or vice versa. FeatureSection (illustrated header plus card grid) holds its FeatureCards: a correct nesting, not a merge."
+    },
+    "docs-angular-left-out": {
+      "outcome": "kept",
+      "note": "Agreed: the cookie popup is a one-off overlay, the version picker and Back to the top are single controls. The popup's two buttons are the page's two primary buttons and stay labelled."
+    }
+  },
+  "checked": ["badge", "button", "callout", "docs-sidebar", "feature-card", "feature-section", "footer", "footer-link", "icon-button", "nav-card", "nav-link-card", "nav-rail", "nav-rail-item", "page-header", "pill-link", "sidebar-group", "sidebar-item", "table-of-contents", "toc-item"]
+}

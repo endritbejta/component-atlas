@@ -1,0 +1,88 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "0980d6aa7108e65f",
+        "engineVersion": "0.8.0",
+        "name": "IconButton",
+        "instances": [11, 13, 22]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "4ba4a11d4ef7dfca",
+        "engineVersion": "0.8.0",
+        "name": "Muibadge",
+        "instances": [100, 128]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "A wrapper sharing the icon button's box; the unit is the IconButton (labelled), and MUI's Badge here only adds the 8 px dot."
+    },
+    {
+      "component": {
+        "id": "7a2c798d9d69c476",
+        "engineVersion": "0.8.0",
+        "name": "Badge2",
+        "instances": [143, 161, 179, 205, 222]
+      },
+      "verdict": "renamed",
+      "name": "Chip",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real, but a numbered name is not a design-system name: these are MUI Chips (the trend chips on the stat cards), labelled as Chip."
+    },
+    {
+      "component": {
+        "id": "94af519d6e1b8df8",
+        "engineVersion": "0.8.0",
+        "name": "Modal",
+        "instances": [875]
+      },
+      "verdict": "renamed",
+      "name": "CookieConsentCard",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real but not a modal: a non-blocking cookie-preferences card with two buttons. A single instance, left unlabelled as the convention allows."
+    },
+    {
+      "component": {
+        "id": "958525db7931d8a7",
+        "engineVersion": "0.8.0",
+        "name": "MuidatagridColumnHeader",
+        "instances": [254, 261, 268, 275, 282, 289, 296]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Column header cells are parts of the grid's header row; and the convention leaves this grid's only header row out."
+    },
+    {
+      "component": {
+        "id": "fd158d3909fca53e",
+        "engineVersion": "0.8.0",
+        "name": "Muilist",
+        "instances": [44, 69]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Plain list containers of the side menu's items; the SideMenu and its SideMenuItems are the components."
+    }
+  ]
+}

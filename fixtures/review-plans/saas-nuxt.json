@@ -1,0 +1,62 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "saas-nuxt",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "saas-nuxt-badges": {
+        "outcome": "changed",
+        "note": "Three were missing: the sponsor tier pills (Diamond, Platinum, Gold) are small outlined badges, grey where the other two are green; colour is a variant, so they join Badge."
+      }
+    },
+    "edits": [
+      {
+        "op": "extend",
+        "component": "badge",
+        "source": {
+          "kind": "nodes",
+          "nodes": [928, 937, 945]
+        },
+        "reason": "The sponsor tier labels (Diamond, Platinum, Gold) are painted outlined pills, the same badge in grey; the convention labels badges wherever they repeat."
+      },
+      {
+        "op": "extend",
+        "component": "header-nav-item",
+        "source": {
+          "kind": "nodes",
+          "nodes": [18, 21, 24, 27, 30, 33, 36]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [17, 20, 23, 26, 29, 32, 35],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      }
+    ]
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "9d8fb5773738eb0a",
+        "engineName": "Button",
+        "verdict": "not-component",
+        "note": "The download and star counts on each module card: unpainted icon-and-number meta text, which the user decided in task 21 is part of its card."
+      },
+      {
+        "component": "6925846675022af9",
+        "engineName": "Input",
+        "verdict": "accepted",
+        "add": {
+          "category": "form",
+          "synonyms": ["TextField", "TextInput", "SearchInput"]
+        },
+        "note": "Real and unlabelled: the hero search field and the footer's email field are text inputs with a painted box; inputs are components wherever they repeat."
+      }
+    ]
+  }
+}

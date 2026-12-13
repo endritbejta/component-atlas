@@ -5,8 +5,9 @@
     "nodeCount": 547,
     "extractorVersion": "0.1.0"
   },
-  "status": "draft",
-  "reviewedBy": null,
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI pass)",
+  "reviewerKind": "ai",
   "components": [
     {
       "id": "nav-rail",
@@ -53,8 +54,8 @@
       "name": "SidebarItem",
       "synonyms": ["NavItem", "NavLink", "FacetedListItem"],
       "category": "navigation",
-      "instances": [55, 58, 61, 64, 71, 75, 78, 81, 84, 88, 92, 96, 99, 102, 105, 109, 112, 115, 122, 125, 128, 132, 135, 138, 141, 149, 152, 155, 158, 165, 168, 171, 174, 177, 180, 187, 191, 198, 201, 204, 207, 210, 213, 216, 219, 222, 225, 228, 231, 234],
-      "notes": "Draft: li.docs-faceted-list-item inside a group (links and expandable buttons are variants)"
+      "instances": [55, 58, 62, 64, 72, 76, 79, 82, 85, 89, 93, 97, 100, 103, 106, 110, 113, 115, 122, 125, 128, 132, 135, 138, 141, 150, 153, 156, 158, 165, 168, 171, 174, 178, 180, 187, 191, 198, 202, 205, 208, 210, 213, 216, 219, 222, 225, 228, 231, 235],
+      "notes": "Draft: li.docs-faceted-list-item inside a group (links and expandable buttons are variants) Added: nodes 62, 72, 76, 79, 82, 85, 89, 93, 97, 100, 103, 106, 110, 113, 150, 153, 156, 178, 202, 205, 208, 235. AI review (Claude (AI pass)): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
     },
     {
       "id": "badge",
@@ -157,9 +158,17 @@
       "name": "FooterLink",
       "synonyms": ["NavLink"],
       "category": "navigation",
-      "instances": [486, 488, 490, 492, 494, 496, 498, 503, 505, 507, 509, 511, 516, 518, 523, 525, 527, 529, 531, 533, 535, 537, 539, 541],
-      "notes": "Draft: li in the footer columns"
+      "instances": [487, 489, 491, 493, 495, 497, 499, 504, 506, 508, 510, 512, 517, 519, 524, 526, 528, 530, 532, 534, 536, 538, 540, 542],
+      "notes": "Draft: li in the footer columns Added: nodes 487, 489, 491, 493, 495, 497, 499, 504, 506, 508, 510, 512, 517, 519, 524, 526, 528, 530, 532, 534, 536, 538, 540, 542. AI review (Claude (AI pass)): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+    },
+    {
+      "id": "footer-column",
+      "name": "FooterColumn",
+      "synonyms": ["FooterLinkGroup", "LinkGroup", "FooterSection"],
+      "category": "navigation",
+      "instances": [483, 500, 513, 520],
+      "notes": "Review: nodes 483, 500, 513, 520. AI review (Claude (AI pass)): name verdict on engine 0.8.0 component 8509f2aaff6d0e65. Real: the footer's link columns (title and link list), a unit a designer names and that repeats four times; the convention's reusable-unit rule makes it a component, as on saas-stripe and shop-gymshark."
     }
   ],
-  "notes": "Draft from the screenshot and DOM. The docs sidebar is fixed at 900 px and scrolls on its own: its groups and items further down are in the DOM and labelled. The page body is a grid of docs-card feature cards in six sections. Section headings, paragraphs and inline links are typography. Left out: the cookie popup (one instance; its two buttons are labelled), the version picker and the \"Back to the top\" text button."
+  "notes": "Draft from the screenshot and DOM. The docs sidebar is fixed at 900 px and scrolls on its own: its groups and items further down are in the DOM and labelled. The page body is a grid of docs-card feature cards in six sections. Section headings, paragraphs and inline links are typography. Left out: the cookie popup (one instance; its two buttons are labelled), the version picker and the \"Back to the top\" text button.\n\nAI review (Claude (AI pass)) changed the draft:\n- added instances to sidebar-item (nodes 62, 72, 76, 79, 82, 85, 89, 93, 97, 100, 103, 106, 110, 113, 150, 153, 156, 178, 202, 205, 208, 235): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- added instances to footer-link (nodes 487, 489, 491, 493, 495, 497, 499, 504, 506, 508, 510, 512, 517, 519, 524, 526, 528, 530, 532, 534, 536, 538, 540, 542): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- took nodes 61, 71, 75, 78, 81, 84, 88, 92, 96, 99, 102, 105, 109, 112, 149, 152, 155, 177, 201, 204, 207, 234 out of the labels: Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- took nodes 486, 488, 490, 492, 494, 496, 498, 503, 505, 507, 509, 511, 516, 518, 523, 525, 527, 529, 531, 533, 535, 537, 539, 541 out of the labels: Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
 }

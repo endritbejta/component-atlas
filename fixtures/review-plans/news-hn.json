@@ -1,0 +1,16 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "news-hn",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {},
+    "edits": []
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": []
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "saas-tailwindcss",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "saas-tailwindcss-feature-demos": {
+        "outcome": "kept",
+        "note": "Right, by the user's task 21 decision that mock-ups keep the unit kinds the draft named plus the convention's pieces: the people and easing rows stay, the property tiles, stat bars, palette swatches and filter images stay out. The demos hold no repeated buttons, inputs, badges or chips to add (Check availability is a one-off; the dark-mode phone is an image). The showcase tiles are links with real boxes in the DOM, so labelling them from the DOM is right."
+      }
+    },
+    "edits": [
+      {
+        "op": "extend",
+        "component": "footer-link",
+        "source": {
+          "kind": "nodes",
+          "nodes": [1653, 1655, 1657, 1659, 1664, 1666, 1668, 1670, 1675, 1677]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [1652, 1654, 1656, 1658, 1663, 1665, 1667, 1669, 1674, 1676],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      }
+    ]
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "9a37af8a3bbe9f4c",
+        "engineName": "FooterLink",
+        "verdict": "accepted"
+      },
+      {
+        "component": "aa20b2ffafd58b15",
+        "engineName": "Block3",
+        "verdict": "not-component",
+        "note": "Columns of the showcase masonry grid: layout, not a unit."
+      },
+      {
+        "component": "d75cd34c95f659dc",
+        "engineName": "Heading",
+        "verdict": "not-component",
+        "note": "Section headings (h2): typography."
+      },
+      {
+        "component": "ccc33383e6db9d8c",
+        "engineName": "Card",
+        "verdict": "renamed",
+        "name": "FooterColumn",
+        "add": {
+          "category": "navigation",
+          "synonyms": ["FooterLinkGroup", "LinkGroup", "FooterSection"]
+        },
+        "note": "Real: the footer's bordered link columns, repeated three times; Card is too generic for them. Added under the convention's reusable-unit rule."
+      }
+    ]
+  }
+}

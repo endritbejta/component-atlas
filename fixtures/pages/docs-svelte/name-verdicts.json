@@ -1,0 +1,19 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "28653b4ed2da6845",
+        "engineVersion": "0.8.0",
+        "name": "Badge",
+        "instances": [21, 22]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The ⌘ K key hints inside the search button: glyphs and a part of the button, not badges."
+    }
+  ]
+}

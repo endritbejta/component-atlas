@@ -3,7 +3,14 @@ import {
   type ComponentCategory,
   type LabelledComponent,
   type PageLabels,
+  type ReviewerKind,
 } from '@component-atlas/schema';
+
+/** Who signs a review or a verdict. */
+export interface Reviewer {
+  readonly name: string;
+  readonly kind: ReviewerKind;
+}
 
 /**
  * Every edit the labelling tool makes to a page's labels. Pure: the app keeps
@@ -23,15 +30,17 @@ export type LabelsAction =
   | { type: 'assign'; id: string; nodes: readonly number[] }
   /** Removes nodes from whichever component holds them. */
   | { type: 'unassign'; nodes: readonly number[] }
-  | { type: 'markReviewed'; reviewer: string }
+  | { type: 'markReviewed'; reviewer: Reviewer }
   | { type: 'setNotes'; notes: string };
 
 export function labelsReducer(labels: PageLabels, action: LabelsAction): PageLabels {
   switch (action.type) {
-    case 'markReviewed':
-      return action.reviewer.trim() === ''
+    case 'markReviewed': {
+      const name = action.reviewer.name.trim();
+      return name === ''
         ? labels
-        : { ...labels, status: 'reviewed', reviewedBy: action.reviewer.trim() };
+        : { ...labels, status: 'reviewed', reviewedBy: name, reviewerKind: action.reviewer.kind };
+    }
     case 'setNotes':
       return edited(labels, { notes: action.notes });
     case 'create': {
@@ -125,12 +134,12 @@ export function uniqueId(name: string, components: readonly LabelledComponent[])
 const ascending = (nodes: Iterable<number>): number[] => [...new Set(nodes)].sort((a, b) => a - b);
 
 /** Any change to the content invalidates a review: the reviewer confirmed the old labels. */
-const edited = (labels: PageLabels, change: Partial<PageLabels>): PageLabels => ({
-  ...labels,
-  ...change,
-  status: 'draft',
-  reviewedBy: null,
-});
+function edited(labels: PageLabels, change: Partial<PageLabels>): PageLabels {
+  const draft: PageLabels = { ...labels, ...change, status: 'draft', reviewedBy: null };
+  // A draft carries no reviewer kind (the schema refuses one): the key goes, rather than holding undefined.
+  delete draft.reviewerKind;
+  return draft;
+}
 
 function update(
   labels: PageLabels,

@@ -1,0 +1,60 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "328b615ef493a78e",
+        "engineVersion": "0.8.0",
+        "name": "Logo",
+        "instances": [272, 278]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "43c5e11baac6948a",
+        "engineVersion": "0.8.0",
+        "name": "Heading",
+        "instances": [318, 409, 422, 495, 709, 712]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Article headings (h2): typography."
+    },
+    {
+      "component": {
+        "id": "7cbd0673ad9b8b1c",
+        "engineVersion": "0.8.0",
+        "name": "DocsearchButtonKey",
+        "instances": [22, 23]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The ⌘ K key hints inside the DocSearch button: glyphs and a part of it."
+    },
+    {
+      "component": {
+        "id": "c3e17f0dd72749a6",
+        "engineVersion": "0.8.0",
+        "name": "Navigation",
+        "instances": [232]
+      },
+      "verdict": "renamed",
+      "name": "TableOfContents",
+      "addedAs": "table-of-contents",
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real: the On this page outline beside the article; Navigation is too generic for it. A single instance, added as docs-angular and docs-svelte label theirs."
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "shop-gymshark",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "shop-gymshark-swatch-links-rating": {
+        "outcome": "changed",
+        "note": "The +N links are plain unpainted text links next to the swatches: inline links are typography by the convention, and allbirds' identical +N links are left out, so MoreSwatchesLink goes. The ★4.4 rating is unpainted text with a glyph; by the user's task 21 decision meta text is part of its card, so Rating goes too."
+      },
+      "shop-gymshark-pagination": {
+        "outcome": "kept",
+        "note": "Pagination (node 5780, the Load more button and page list) is one block and right. The page notes' 'visually hidden except two' is wrong: four page links are visible (1, 2, 3 and 17) and labelled as PageLink; the 13 collapsed 1 px items stay out as hidden nodes."
+      },
+      "shop-gymshark-usp-bar": {
+        "outcome": "kept",
+        "note": "Agreed: only one slide of the stacked, clipped vertical carousel is ever visible, and the others are hidden nodes; the bar is the component."
+      }
+    },
+    "edits": [
+      {
+        "op": "delete",
+        "component": "more-swatches",
+        "reason": "The +N more-colours links are unpainted text links (inline links are typography), as on shop-allbirds where the same links are left out."
+      },
+      {
+        "op": "delete",
+        "component": "rating",
+        "reason": "The ★ score is unpainted text in the card's title line; meta text is part of its card by the user's task 21 decision."
+      },
+      {
+        "op": "extend",
+        "component": "search-field",
+        "source": {
+          "kind": "nodes",
+          "nodes": [114]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [112],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "extend",
+        "component": "nav-item",
+        "source": {
+          "kind": "nodes",
+          "nodes": [99, 102, 105, 108]
+        },
+        "reason": "Tightest box (task 21): the label moves from the text span to the link around it; the user decided the link carries a link row's label, and the a is the clickable item with the span's text inside."
+      },
+      {
+        "op": "remove",
+        "nodes": [100, 103, 106, 109],
+        "reason": "Tightest box (task 21): the label moves from the text span to the link around it; the user decided the link carries a link row's label, and the a is the clickable item with the span's text inside."
+      }
+    ]
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "e38e7099ac009345",
+        "engineName": "Button",
+        "verdict": "renamed",
+        "name": "PageLink",
+        "note": "Page number links of the pagination; Button is too generic, and 13 of the 17 are collapsed 1 px items that are not on the page."
+      },
+      {
+        "component": "d30fee960eb2be46",
+        "engineName": "SlickSlide",
+        "verdict": "not-component",
+        "note": "Slides of the USP bar's vertical carousel: only one is visible at a time, the others are clipped; the bar is the component."
+      },
+      {
+        "component": "65131b1886892f12",
+        "engineName": "Logo",
+        "verdict": "accepted"
+      },
+      {
+        "component": "95b125d6a8758127",
+        "engineName": "ListItem",
+        "verdict": "renamed",
+        "name": "PageLink",
+        "note": "The li around each visible page link: the unit is the PageLink inside it; ListItem names no design."
+      },
+      {
+        "component": "a9a7a8274d33c836",
+        "engineName": "Select",
+        "verdict": "accepted",
+        "add": {
+          "category": "form",
+          "synonyms": ["Dropdown", "StoreSelector", "LanguageSelector"]
+        },
+        "note": "Real and unlabelled: the store and language selectors in the footer are the same select control; inputs are components wherever they repeat."
+      }
+    ]
+  }
+}

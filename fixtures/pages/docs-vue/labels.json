@@ -5,8 +5,9 @@
     "nodeCount": 728,
     "extractorVersion": "0.1.0"
   },
-  "status": "draft",
-  "reviewedBy": null,
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI pass)",
+  "reviewerKind": "ai",
   "components": [
     {
       "id": "nav-bar",
@@ -111,6 +112,14 @@
       "category": "card",
       "instances": [715, 718, 721],
       "notes": "Draft: a.vt-box"
+    },
+    {
+      "id": "table-of-contents",
+      "name": "TableOfContents",
+      "synonyms": ["OnThisPage", "PageOutline", "Toc"],
+      "category": "navigation",
+      "instances": [232],
+      "notes": "Review: nodes 232. AI review (Claude (AI pass)): name verdict on engine 0.8.0 component c3e17f0dd72749a6. Real: the On this page outline beside the article; Navigation is too generic for it. A single instance, added as docs-python and docs-react label theirs."
     }
   ],
   "notes": "Draft from the screenshot and DOM. Headings, paragraphs and inline links are typography, not components. The ad, the Vue Mastery banner and the counter demo appear once and are left out."

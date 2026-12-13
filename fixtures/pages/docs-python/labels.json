@@ -5,8 +5,9 @@
     "nodeCount": 7023,
     "extractorVersion": "0.1.0"
   },
-  "status": "draft",
-  "reviewedBy": null,
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI pass)",
+  "reviewerKind": "ai",
   "components": [
     {
       "id": "related-nav",
@@ -35,7 +36,7 @@
     {
       "id": "sidebar",
       "name": "Sidebar",
-      "synonyms": [],
+      "synonyms": ["SideNav"],
       "category": "layout",
       "instances": [6953],
       "notes": "Draft: div.sphinxsidebar"
@@ -113,5 +114,5 @@
       "notes": "Draft: form.inline-search > input:last-child. Task 17: the Go submit button of each QuickSearch"
     }
   ],
-  "notes": "Draft from the screenshot (which stops at 10,000 px of 38,910) and the DOM. Inline code, cross-reference links, signatures and parameter lists are typography or parts of an ApiEntry, not components. The function index table appears once and is left out."
+  "notes": "Draft from the screenshot (which stops at 10,000 px of 38,910) and the DOM. Inline code, cross-reference links, signatures and parameter lists are typography or parts of an ApiEntry, not components. The function index table appears once and is left out.\n\nAI review (Claude (AI pass)) changed the draft:\n- sidebar accepts SideNav: SideNav names the same thing; MainNav would misdescribe a sidebar of previous/next and page links."
 }

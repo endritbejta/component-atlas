@@ -1,0 +1,74 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "31d62f0c93945244",
+        "engineVersion": "0.8.0",
+        "name": "ListInlineItem",
+        "instances": [1203, 1205, 1207, 1214, 1216]
+      },
+      "verdict": "renamed",
+      "name": "FooterLink",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The class name, not a component name: three are footer links (labelled FooterLink on the link); the fourth is the copyright line, which is text."
+    },
+    {
+      "component": {
+        "id": "9da463adefcba238",
+        "engineVersion": "0.8.0",
+        "name": "TableRow",
+        "instances": [1036, 1053, 1070, 1087, 1104, 1121, 1138, 1155]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "abc4f69db9386a45",
+        "engineVersion": "0.8.0",
+        "name": "Dropdown",
+        "instances": [48, 53, 58, 63, 68, 73, 78, 83]
+      },
+      "verdict": "renamed",
+      "name": "NavItem",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "These are the primary nav's items (the link and its dropdown toggle); Dropdown names the menu they open, not the item."
+    },
+    {
+      "component": {
+        "id": "b6b8dab5e04f5f74",
+        "engineVersion": "0.8.0",
+        "name": "SmallTableRow",
+        "instances": [868, 874, 880, 886, 892, 898, 904]
+      },
+      "verdict": "renamed",
+      "name": "TableRow",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real, but size is a variant: these are the same Tabler table rows as the others, one TableRow component."
+    },
+    {
+      "component": {
+        "id": "d0464f56a86b39a3",
+        "engineVersion": "0.8.0",
+        "name": "TableRow2",
+        "instances": [789, 799, 809, 819, 829, 839]
+      },
+      "verdict": "renamed",
+      "name": "TableRow",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real, but a numbered name is not a design-system name; these are TableRow."
+    }
+  ]
+}

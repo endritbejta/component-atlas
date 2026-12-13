@@ -1,0 +1,180 @@
+{
+  "reviewVersion": 1,
+  "draft": {
+    "labelsVersion": 1,
+    "snapshot": {
+      "sha256": "f50a69bebdf14df047ed51a0266257f92a73cd4d9049ccec9efee66594a9967f",
+      "nodeCount": 610,
+      "extractorVersion": "0.1.0"
+    },
+    "status": "draft",
+    "reviewedBy": null,
+    "components": [
+      {
+        "id": "site-header",
+        "name": "SiteHeader",
+        "synonyms": ["Header"],
+        "category": "layout",
+        "instances": [3],
+        "notes": "Draft: the top header (node 3)"
+      },
+      {
+        "id": "top-nav-link",
+        "name": "NavLink",
+        "synonyms": ["MainNavItem", "NavItem"],
+        "category": "navigation",
+        "instances": [7, 8, 9, 10, 11, 12, 13, 14],
+        "notes": "Draft: a in the header nav"
+      },
+      {
+        "id": "button",
+        "name": "Button",
+        "synonyms": ["PrimaryButton"],
+        "category": "control",
+        "instances": [29, 40, 41, 150, 245, 249],
+        "notes": "Draft: text buttons with a box: New, Get Started, View Components, Quick Create, Customize Columns, Add Section (variants)"
+      },
+      {
+        "id": "icon-button",
+        "name": "IconButton",
+        "synonyms": ["Button"],
+        "category": "control",
+        "instances": [24, 62, 298, 327, 356, 385, 414, 443, 472, 505, 538, 571, 585, 588, 591, 594],
+        "notes": "Draft: square icon-only buttons: theme toggle, copy, pagination, row menu"
+      },
+      {
+        "id": "select",
+        "name": "Select",
+        "synonyms": ["SelectTrigger", "Dropdown"],
+        "category": "form",
+        "instances": [58, 501, 534, 567, 580],
+        "notes": "Draft: select triggers: theme, rows per page, assign reviewer"
+      },
+      {
+        "id": "example-nav-link",
+        "name": "ExampleNavLink",
+        "synonyms": ["NavLink", "Tab"],
+        "category": "navigation",
+        "instances": [49, 50, 51, 52, 53, 54],
+        "notes": "Draft: a in the examples bar"
+      },
+      {
+        "id": "sidebar-menu-item",
+        "name": "SidebarMenuItem",
+        "synonyms": ["NavItem", "MenuItem"],
+        "category": "navigation",
+        "instances": [81, 85, 89, 93, 97, 104, 108, 112, 116, 123, 127, 131],
+        "notes": "Draft: li.group/menu-item in the sidebar groups (not the team header or the user)"
+      },
+      {
+        "id": "sidebar-group-label",
+        "name": "SidebarGroupLabel",
+        "synonyms": ["NavHeader"],
+        "category": "content",
+        "instances": [79, 102],
+        "notes": "Draft: \"Home\" and \"Documents\" group labels"
+      },
+      {
+        "id": "stat-card",
+        "name": "StatCard",
+        "synonyms": ["SectionCard", "KpiCard", "Card"],
+        "category": "card",
+        "instances": [157, 168, 179, 190],
+        "notes": "Draft: the four metric cards"
+      },
+      {
+        "id": "chart-card",
+        "name": "ChartCard",
+        "synonyms": ["ChartAreaInteractive", "Card"],
+        "category": "card",
+        "instances": [202],
+        "notes": "Draft: the Total Visitors card"
+      },
+      {
+        "id": "badge",
+        "name": "Badge",
+        "synonyms": ["Pill", "Tag"],
+        "category": "indicator",
+        "instances": [162, 173, 184, 195, 240, 242, 284, 286, 313, 315, 342, 344, 371, 373, 400, 402, 429, 431, 458, 460, 487, 489, 520, 522, 553, 555],
+        "notes": "Draft: span.inline-flex.w-fit.shrink-0: trend, tab counts, section type, status (outline and secondary are variants)"
+      },
+      {
+        "id": "toggle-item",
+        "name": "ToggleGroupItem",
+        "synonyms": ["SegmentedControlItem", "Toggle"],
+        "category": "control",
+        "instances": [209, 210, 211],
+        "notes": "Draft: buttons of the period toggle group"
+      },
+      {
+        "id": "tabs-trigger",
+        "name": "TabsTrigger",
+        "synonyms": ["Tab"],
+        "category": "navigation",
+        "instances": [238, 239, 241, 243],
+        "notes": "Draft: buttons of the tabs list"
+      },
+      {
+        "id": "table-row",
+        "name": "TableRow",
+        "synonyms": ["DataTableRow", "Row"],
+        "category": "list-item",
+        "instances": [272, 301, 330, 359, 388, 417, 446, 475, 508, 541],
+        "notes": "Draft: tr in tbody"
+      },
+      {
+        "id": "drag-handle",
+        "name": "DragHandle",
+        "synonyms": ["Handle"],
+        "category": "control",
+        "instances": [274, 303, 332, 361, 390, 419, 448, 477, 510, 543],
+        "notes": "Draft: grip button in the first cell of each row"
+      },
+      {
+        "id": "checkbox",
+        "name": "Checkbox",
+        "synonyms": [],
+        "category": "form",
+        "instances": [261, 279, 308, 337, 366, 395, 424, 453, 482, 515, 548],
+        "notes": "Draft: button.peer.size-4 (select all and per row)"
+      },
+      {
+        "id": "row-title-button",
+        "name": "TableCellViewer",
+        "synonyms": ["LinkButton", "RowTitle"],
+        "category": "control",
+        "instances": [281, 310, 339, 368, 397, 426, 455, 484, 517, 550],
+        "notes": "Draft: link-style button in the Header cell"
+      },
+      {
+        "id": "input",
+        "name": "Input",
+        "synonyms": ["TextField", "NumberInput"],
+        "category": "form",
+        "instances": [291, 295, 320, 324, 349, 353, 378, 382, 407, 411, 436, 440, 465, 469, 494, 498, 527, 531, 560, 564],
+        "notes": "Draft: input.rounded-md.border in Target and Limit cells"
+      },
+      {
+        "id": "site-footer",
+        "name": "SiteFooter",
+        "synonyms": ["Footer"],
+        "category": "layout",
+        "instances": [597],
+        "notes": "Draft: footer"
+      }
+    ],
+    "notes": "Draft from the screenshot and DOM. Tailwind classes name nothing, so several components are pinned by node id; StatCard and ChartCard are compositions of one Card primitive and are labelled separately."
+  },
+  "draftSha256": "d51464eeecdc095afc2119aafee9a14c746703097ea78a5098d242f1fa59238b",
+  "items": {
+    "dash-shadcn-row-action-name": {
+      "outcome": "kept",
+      "note": "Not accepted. The ⋯ buttons are one kind inside IconButton, which also holds the theme toggle, the copy button and the pagination arrows (icon-only buttons differ in icon only, so they are one component); MenuButton would misname most of it."
+    },
+    "dash-shadcn-drag-handle-name": {
+      "outcome": "kept",
+      "note": "Not accepted. DragHandle (and Handle) is what a developer calls the grip; DragReorderButton only repeats the control's accessible name."
+    }
+  },
+  "checked": ["badge", "button", "chart-card", "checkbox", "drag-handle", "example-nav-link", "icon-button", "input", "row-title-button", "select", "sidebar-menu-item", "site-footer", "site-header", "stat-card", "table-row", "tabs-trigger", "toggle-item", "top-nav-link"]
+}

@@ -1,0 +1,157 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "0d1b9d7494d8ca0e",
+        "engineVersion": "0.8.0",
+        "name": "ProductCard",
+        "instances": [479, 487, 497, 505]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real (the drawn checkout's order items), not labelled: mock-ups keep only the draft's unit kinds plus the convention's pieces (task 21)."
+    },
+    {
+      "component": {
+        "id": "1152dafa9b94eec8",
+        "engineVersion": "0.8.0",
+        "name": "RadarBentoGraphicField",
+        "instances": [659, 664, 669, 674]
+      },
+      "verdict": "renamed",
+      "name": "FormField",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The drawn Radar form's field: a label over a text box. The text box is labelled as TextField; the generated name repeats the class."
+    },
+    {
+      "component": {
+        "id": "1fe25b83865f513a",
+        "engineVersion": "0.8.0",
+        "name": "Logo",
+        "instances": [109, 113, 117, 121, 128, 132, 136, 143, 150, 154, 158, 162, 166, 170, 174, 178, 182, 186, 190, 197, 201, 205, 212, 219, 223, 227, 231, 235, 239, 243]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "2d68f3f1b99a7aba",
+        "engineVersion": "0.8.0",
+        "name": "ButtonText",
+        "instances": [1298, 1304]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The text inside the BookButton: a part of the button."
+    },
+    {
+      "component": {
+        "id": "2f9f7f86f136c769",
+        "engineVersion": "0.8.0",
+        "name": "Button",
+        "instances": [93, 755, 804, 912, 1073, 1190, 1312]
+      },
+      "verdict": "accepted",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai"
+    },
+    {
+      "component": {
+        "id": "3bea3a390106421a",
+        "engineVersion": "0.8.0",
+        "name": "ArticleCard",
+        "instances": [924, 938, 952, 966, 980, 994, 1008, 1022]
+      },
+      "verdict": "renamed",
+      "name": "CaseStudyCard",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The li around each case-study card (one box with it); Stripe names the card case-study-card, and these are customer stories, not articles."
+    },
+    {
+      "component": {
+        "id": "5e713f2b07d567bc",
+        "engineVersion": "0.8.0",
+        "name": "PaymentsGraphicTerminalTransactionDetailsRow",
+        "instances": [300, 307, 310, 314, 317, 320, 324, 327, 331, 338, 341]
+      },
+      "verdict": "renamed",
+      "name": "ReceiptRow",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real rows of the drawn terminal receipt, but the name is the CSS class. Not labelled: mock-ups keep only the unit kinds the draft chose plus the convention's pieces (the user's task 21 decision)."
+    },
+    {
+      "component": {
+        "id": "8696e412ce330039",
+        "engineVersion": "0.8.0",
+        "name": "SectionTitle",
+        "instances": [250, 794, 1186]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "A heading and a paragraph: typography."
+    },
+    {
+      "component": {
+        "id": "af42b339d89cbcf5",
+        "engineVersion": "0.8.0",
+        "name": "CustomerStoriesCustomerButton",
+        "instances": [813, 841, 852, 863]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The trigger row that is the whole header of each CustomerStory accordion item: the convention labels the item once, not its trigger again."
+    },
+    {
+      "component": {
+        "id": "ede298deddd970ea",
+        "engineVersion": "0.8.0",
+        "name": "CustomerStoriesSection",
+        "instances": [916]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The carousel section around the CaseStudyCards: page layout, a single section."
+    },
+    {
+      "component": {
+        "id": "fd7e5b90a3115a63",
+        "engineVersion": "0.8.0",
+        "name": "Logo2",
+        "instances": [125, 140, 147, 194, 209, 216]
+      },
+      "verdict": "renamed",
+      "name": "Logo",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "A numbered name is not a design-system name: these are the same logo carousel items as Logo."
+    }
+  ]
+}

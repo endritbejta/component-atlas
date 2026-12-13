@@ -1,0 +1,133 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "news-verge",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "news-verge-meta-line": {
+        "outcome": "changed",
+        "note": "Removed, by the user's task 21 decision: the timestamp is unpainted text and the comment count an unboxed icon-and-number link in the meta line; meta text belongs to its card, like the bylines beside them, which are not labelled either."
+      },
+      "news-verge-avatar": {
+        "outcome": "kept",
+        "note": "Kept: the user decided in task 21 that avatars are components wherever they repeat; the author photo repeats on all 22 quick posts."
+      },
+      "news-verge-card-split": {
+        "outcome": "kept",
+        "note": "Kept split by layout, as the user decided in task 21: layouts a designer asks for by different names are different components even when the site draws them with one class and modifiers. LeadStoryCard's two widths are one image-above layout (size is a variant)."
+      },
+      "news-verge-left-out": {
+        "outcome": "kept",
+        "note": "Agreed: ads and their slots are left out everywhere, the privacy banner is a third-party overlay and a single instance, and the Kicker card and the PMC bar are single instances (optional). GalleryArrow from the DOM is a pair of real buttons."
+      }
+    },
+    "edits": [
+      {
+        "op": "delete",
+        "component": "timestamp",
+        "reason": "Unpainted meta-line text; the user decided in task 21 that meta text (times, counts) is part of its card, not a component."
+      },
+      {
+        "op": "delete",
+        "component": "comment-count",
+        "reason": "An unboxed icon-and-number link in the meta line; meta text is part of its card by the user's task 21 decision."
+      },
+      {
+        "op": "extend",
+        "component": "nav-item",
+        "source": {
+          "kind": "nodes",
+          "nodes": [25, 28, 31, 34, 37, 40]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "extend",
+        "component": "footer-link",
+        "source": {
+          "kind": "nodes",
+          "nodes": [
+            3020, 3022, 3024, 3026, 3028, 3030, 3032, 3035, 3037, 3039, 3041, 3043, 3045, 3047, 3049, 3051,
+            3053
+          ]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [24, 27, 30, 33, 36, 39],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [
+          3019, 3021, 3023, 3025, 3027, 3029, 3031, 3034, 3036, 3038, 3040, 3042, 3044, 3046, 3048, 3050, 3052
+        ],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      }
+    ]
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "0ec0435a6ef3f81e",
+        "engineName": "Button",
+        "verdict": "not-component",
+        "note": "The headline links of the story cards: unpainted headings, typography and a part of each card."
+      },
+      {
+        "component": "588d9a01a9c2d55f",
+        "engineName": "MAd",
+        "verdict": "not-component",
+        "note": "Ad units: left out everywhere."
+      },
+      {
+        "component": "b89bce1aa8ea3a71",
+        "engineName": "NavLink",
+        "verdict": "accepted"
+      },
+      {
+        "component": "299ef09cfc7cc305",
+        "engineName": "Badge",
+        "verdict": "accepted",
+        "add": {
+          "category": "indicator",
+          "synonyms": ["Label", "Tag", "Kicker"]
+        },
+        "note": "Real and unlabelled: the red Optimizer and Hands-on labels on story cards are painted badges, which the convention labels wherever they repeat."
+      },
+      {
+        "component": "3f44c87e43b70470",
+        "engineName": "Pnbklw0",
+        "verdict": "renamed",
+        "name": "RankedList",
+        "add": {
+          "category": "layout",
+          "synonyms": ["MostPopularList", "MostPopular", "NumberedList"]
+        },
+        "note": "Real: the Most Popular and Most Discussed modules, a title over a numbered list of RankedStoryItems, the same module twice (as news-bbc's). A hashed class is not a name."
+      },
+      {
+        "component": "6380ff2fffc36049",
+        "engineName": "TopNavigation",
+        "verdict": "accepted"
+      },
+      {
+        "component": "943913169ab1d934",
+        "engineName": "Modal",
+        "verdict": "renamed",
+        "name": "PrivacyBanner",
+        "note": "Real but not a modal: a non-blocking privacy notice bar across the page. A third-party single instance, left unlabelled."
+      },
+      {
+        "component": "b05c9f03df01877a",
+        "engineName": "Carousel",
+        "verdict": "accepted"
+      }
+    ]
+  }
+}

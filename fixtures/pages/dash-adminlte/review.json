@@ -1,0 +1,240 @@
+{
+  "reviewVersion": 1,
+  "draft": {
+    "labelsVersion": 1,
+    "snapshot": {
+      "sha256": "80b30f971dbaa33f98e0bba1bffc6936e181342ffd0ae25fee074e259adbcfa5",
+      "nodeCount": 554,
+      "extractorVersion": "0.1.0"
+    },
+    "status": "draft",
+    "reviewedBy": null,
+    "components": [
+      {
+        "id": "top-navbar",
+        "name": "Navbar",
+        "synonyms": ["TopBar", "Header"],
+        "category": "layout",
+        "instances": [4],
+        "notes": "Draft: nav.main-header"
+      },
+      {
+        "id": "navbar-item",
+        "name": "NavbarItem",
+        "synonyms": ["NavItem", "IconButton"],
+        "category": "navigation",
+        "instances": [6, 9, 11, 14, 17, 21, 25, 28],
+        "notes": "Draft: li.nav-item in nav.main-header (text links and icon buttons)"
+      },
+      {
+        "id": "badge",
+        "name": "Badge",
+        "synonyms": ["Pill", "Label", "Tag"],
+        "category": "indicator",
+        "instances": [20, 24, 76, 82, 108, 244, 352, 361, 370, 379, 388, 397],
+        "notes": "Draft: .badge everywhere: navbar counters, sidebar labels, card counter, to-do times (colour and size are variants)"
+      },
+      {
+        "id": "sidebar",
+        "name": "Sidebar",
+        "synonyms": ["MainSidebar"],
+        "category": "layout",
+        "instances": [31],
+        "notes": "Draft: aside.main-sidebar"
+      },
+      {
+        "id": "input-group",
+        "name": "InputGroup",
+        "synonyms": ["SearchInput", "MessageInput"],
+        "category": "form",
+        "instances": [47, 323],
+        "notes": "Draft: div.input-group: sidebar search and chat message box"
+      },
+      {
+        "id": "sidebar-nav-item",
+        "name": "SidebarNavItem",
+        "synonyms": ["NavItem", "MenuItem"],
+        "category": "navigation",
+        "instances": [54, 60, 64, 68, 72, 77, 83, 88, 93, 98, 104, 109, 113, 117, 122, 127, 132, 138, 142, 147, 151, 156, 161, 165, 169],
+        "notes": "Draft: li.nav-item in ul.nav-sidebar, top level and tree children"
+      },
+      {
+        "id": "sidebar-nav-header",
+        "name": "SidebarNavHeader",
+        "synonyms": ["NavHeader", "MenuHeader"],
+        "category": "content",
+        "instances": [103, 137, 146, 160],
+        "notes": "Draft: li.nav-header"
+      },
+      {
+        "id": "breadcrumb",
+        "name": "Breadcrumb",
+        "synonyms": [],
+        "category": "navigation",
+        "instances": [180],
+        "notes": "Draft: ol.breadcrumb"
+      },
+      {
+        "id": "breadcrumb-item",
+        "name": "BreadcrumbItem",
+        "synonyms": [],
+        "category": "navigation",
+        "instances": [181, 183],
+        "notes": "Draft: li.breadcrumb-item"
+      },
+      {
+        "id": "stat-box",
+        "name": "StatBox",
+        "synonyms": ["SmallBox", "StatCard", "InfoBox", "KpiCard"],
+        "category": "card",
+        "instances": [188, 197, 207, 216],
+        "notes": "Draft: div.small-box (colour is a variant)"
+      },
+      {
+        "id": "card",
+        "name": "Card",
+        "synonyms": ["Panel", "Widget", "DashboardCard"],
+        "category": "card",
+        "instances": [226, 240, 327, 403, 431, 459],
+        "notes": "Draft: div.card (plain and gradient are variants)"
+      },
+      {
+        "id": "card-tab",
+        "name": "Tab",
+        "synonyms": ["NavPill", "TabItem"],
+        "category": "navigation",
+        "instances": [232, 234],
+        "notes": "Draft: li.nav-item in .card-tools (Area, Donut)"
+      },
+      {
+        "id": "card-tool-button",
+        "name": "CardToolButton",
+        "synonyms": ["IconButton", "ToolButton"],
+        "category": "control",
+        "instances": [245, 247, 249, 408, 410, 436, 438, 465, 472, 474],
+        "notes": "Draft: small icon buttons in .card-tools (collapse, close, calendar, menu)"
+      },
+      {
+        "id": "button",
+        "name": "Button",
+        "synonyms": ["PrimaryButton"],
+        "category": "control",
+        "instances": [326, 400],
+        "notes": "Draft: button.btn-primary with text: Send, Add item"
+      },
+      {
+        "id": "chat-message",
+        "name": "ChatMessage",
+        "synonyms": ["DirectChatMessage", "Message"],
+        "category": "list-item",
+        "instances": [253, 259, 265, 271],
+        "notes": "Draft: div.direct-chat-msg (left and right are variants)"
+      },
+      {
+        "id": "pagination-item",
+        "name": "PageItem",
+        "synonyms": ["PaginationItem", "PageLink"],
+        "category": "navigation",
+        "instances": [333, 335, 337, 339, 341],
+        "notes": "Draft: li.page-item"
+      },
+      {
+        "id": "todo-item",
+        "name": "TodoItem",
+        "synonyms": ["TaskItem", "ListItem"],
+        "category": "list-item",
+        "instances": [345, 354, 363, 372, 381, 390],
+        "notes": "Draft: li in ul.todo-list (done is a variant)"
+      },
+      {
+        "id": "sparkline-stat",
+        "name": "SparklineStat",
+        "synonyms": ["MiniChart", "Sparkline"],
+        "category": "content",
+        "instances": [419, 423, 427],
+        "notes": "Draft: div.col-4 in the Visitors card footer: sparkline + label"
+      },
+      {
+        "id": "knob-stat",
+        "name": "KnobStat",
+        "synonyms": ["GaugeStat", "Knob", "DonutStat"],
+        "category": "content",
+        "instances": [444, 449, 454],
+        "notes": "Draft: div.col-4 in the Sales Graph card footer: knob + label"
+      },
+      {
+        "id": "calendar-day",
+        "name": "CalendarDay",
+        "synonyms": ["DayCell", "Day"],
+        "category": "control",
+        "instances": [501, 502, 503, 504, 505, 506, 507, 509, 510, 511, 512, 513, 514, 515, 517, 518, 519, 520, 521, 522, 523, 525, 526, 527, 528, 529, 530, 531, 533, 534, 535, 536, 537, 538, 539, 541, 542, 543, 544, 545, 546, 547],
+        "notes": "Draft: td.day (weekend, other month, today are variants)"
+      },
+      {
+        "id": "main-footer",
+        "name": "Footer",
+        "synonyms": ["MainFooter"],
+        "category": "layout",
+        "instances": [549],
+        "notes": "Draft: footer.main-footer"
+      },
+      {
+        "id": "more-info-link",
+        "name": "MoreInfoLink",
+        "synonyms": ["MoreInfoButton", "SmallBoxFooter", "CardFooterLink"],
+        "category": "control",
+        "instances": [194, 204, 213, 222],
+        "notes": "Draft: a.small-box-footer. Task 17: a link drawn as a full-width button bar at the foot of each StatBox"
+      },
+      {
+        "id": "checkbox",
+        "name": "Checkbox",
+        "synonyms": ["TodoCheckbox"],
+        "category": "form",
+        "instances": [349, 358, 367, 376, 385, 394],
+        "notes": "Draft: .todo-list .icheck-primary. Task 17: the checkbox in each TodoItem (icheck wrapper; the input itself is hidden)"
+      },
+      {
+        "id": "input",
+        "name": "Input",
+        "synonyms": ["TextInput", "TextField", "SearchInput"],
+        "category": "form",
+        "instances": [48, 324],
+        "notes": "Draft: .input-group input.form-control. Task 17: the text fields of both InputGroups (sidebar search, chat message)"
+      },
+      {
+        "id": "calendar-week-row",
+        "name": "CalendarWeekRow",
+        "synonyms": ["CalendarRow", "WeekRow", "TableRow"],
+        "category": "list-item",
+        "instances": [500, 508, 516, 524, 532, 540],
+        "notes": "Draft: .datepicker-days tbody tr. Task 17: table rows of the calendar, one per week"
+      },
+      {
+        "id": "calendar-nav-button",
+        "name": "CalendarNavButton",
+        "synonyms": ["PrevNextButton", "IconButton"],
+        "category": "control",
+        "instances": [486, 489],
+        "notes": "Draft: .datepicker-days thead th.prev, .datepicker-days thead th.next. Task 17: previous and next month arrows (clickable header cells)"
+      }
+    ],
+    "notes": "Draft from the screenshot and DOM. The chat contacts pane is scrolled out of the card and not visible, so it is not labelled. Sidebar items below 900 px are in the DOM but cut from the fixed sidebar in the screenshot."
+  },
+  "draftSha256": "de9a70264e98a1ec4bd60ee330416f31b23c81ddcd82661ec49a9268920dd45b",
+  "items": {
+    "dash-adminlte-checkbox": {
+      "outcome": "kept",
+      "note": "Kept: the icheck wrapper is what the user sees as the checkbox (its ::before draws the box); the hidden input is not labelled. The miss is the extractor's pseudo-element limit, not the label."
+    },
+    "dash-adminlte-calendar": {
+      "outcome": "kept",
+      "note": "Kept: the convention treats a calendar grid as a table, so its week rows are labelled, and the month arrows are clickable controls. The knob inputs are parts of KnobStat and the drag handles are icons."
+    },
+    "dash-adminlte-table-rows": {
+      "outcome": "kept",
+      "note": "Yes: the only table on the page is the calendar inside its card, and its six week rows are labelled (CalendarWeekRow). No other table rows exist in the DOM."
+    }
+  },
+  "checked": ["avatar", "badge", "breadcrumb", "breadcrumb-item", "button", "calendar-day", "calendar-nav-button", "calendar-week-row", "card", "card-tab", "card-tool-button", "chat-message", "checkbox", "input", "input-group", "knob-stat", "main-footer", "more-info-link", "navbar-item", "pagination-item", "sidebar", "sidebar-nav-item", "sparkline-stat", "stat-box", "todo-item", "top-navbar"]
+}

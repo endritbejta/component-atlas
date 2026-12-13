@@ -5,8 +5,9 @@
     "nodeCount": 887,
     "extractorVersion": "0.1.0"
   },
-  "status": "draft",
-  "reviewedBy": null,
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI pass)",
+  "reviewerKind": "ai",
   "components": [
     {
       "id": "app-bar",
@@ -183,7 +184,15 @@
       "category": "indicator",
       "instances": [844, 852, 860, 868],
       "notes": "Draft: .MuiLinearProgress-root"
+    },
+    {
+      "id": "flag",
+      "name": "Flag",
+      "synonyms": ["CountryFlag", "FlagIcon"],
+      "category": "media",
+      "instances": [839, 847, 855, 863],
+      "notes": "Review: nodes 839, 847, 855, 863. AI review (Claude (AI pass)): The country flags in the Users by country rows are flag images (drawn as SVG), which the user decided in task 21 are media components like avatars, labelled wherever they repeat (as dash-tabler's Flag)."
     }
   ],
-  "notes": "Draft from the screenshot (one 900 px viewport) and the DOM. The dashboard scrolls inside main, so the data grid rows, the product tree and the users-by-country card below 900 px are labelled from the DOM. The top bar is the MUI docs template frame, rendered on the page, and is labelled. Left out: the one-off cookie-preferences card (its buttons are labelled), the 8 px notification dot, the grid column headers and the table pagination bar. MUI Button text, outlined and contained are variants of one Button; Chip is one component whether it shows a trend or a status."
+  "notes": "Draft from the screenshot (one 900 px viewport) and the DOM. The dashboard scrolls inside main, so the data grid rows, the product tree and the users-by-country card below 900 px are labelled from the DOM. The top bar is the MUI docs template frame, rendered on the page, and is labelled. Left out: the one-off cookie-preferences card (its buttons are labelled), the 8 px notification dot, the grid column headers and the table pagination bar. MUI Button text, outlined and contained are variants of one Button; Chip is one component whether it shows a trend or a status.\n\nAI review (Claude (AI pass)) changed the draft:\n- added Flag (nodes 839, 847, 855, 863): The country flags in the Users by country rows are flag images (drawn as SVG), which the user decided in task 21 are media components like avatars, labelled wherever they repeat (as dash-tabler's Flag)."
 }

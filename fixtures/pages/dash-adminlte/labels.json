@@ -5,8 +5,9 @@
     "nodeCount": 554,
     "extractorVersion": "0.1.0"
   },
-  "status": "draft",
-  "reviewedBy": null,
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI pass)",
+  "reviewerKind": "ai",
   "components": [
     {
       "id": "top-navbar",
@@ -53,16 +54,8 @@
       "name": "SidebarNavItem",
       "synonyms": ["NavItem", "MenuItem"],
       "category": "navigation",
-      "instances": [54, 60, 64, 68, 72, 77, 83, 88, 93, 98, 104, 109, 113, 117, 122, 127, 132, 138, 142, 147, 151, 156, 161, 165, 169],
-      "notes": "Draft: li.nav-item in ul.nav-sidebar, top level and tree children"
-    },
-    {
-      "id": "sidebar-nav-header",
-      "name": "SidebarNavHeader",
-      "synonyms": ["NavHeader", "MenuHeader"],
-      "category": "content",
-      "instances": [103, 137, 146, 160],
-      "notes": "Draft: li.nav-header"
+      "instances": [54, 60, 64, 68, 73, 78, 84, 89, 94, 99, 105, 110, 114, 118, 123, 128, 133, 139, 143, 148, 152, 157, 162, 166, 170],
+      "notes": "Draft: li.nav-item in ul.nav-sidebar, top level and tree children Added: nodes 73, 78, 84, 89, 94, 99, 105, 110, 114, 118, 123, 128, 133, 139, 143, 148, 152, 157, 162, 166, 170. AI review (Claude (AI pass)): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
     },
     {
       "id": "breadcrumb",
@@ -77,8 +70,8 @@
       "name": "BreadcrumbItem",
       "synonyms": [],
       "category": "navigation",
-      "instances": [181, 183],
-      "notes": "Draft: li.breadcrumb-item"
+      "instances": [182, 183],
+      "notes": "Draft: li.breadcrumb-item Added: nodes 182. AI review (Claude (AI pass)): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
     },
     {
       "id": "stat-box",
@@ -215,7 +208,15 @@
       "category": "control",
       "instances": [486, 489],
       "notes": "Draft: .datepicker-days thead th.prev, .datepicker-days thead th.next. Task 17: previous and next month arrows (clickable header cells)"
+    },
+    {
+      "id": "avatar",
+      "name": "Avatar",
+      "synonyms": ["UserAvatar", "UserImage"],
+      "category": "media",
+      "instances": [43, 257, 263, 269],
+      "notes": "Review: nodes 43, 257, 263, 269. AI review (Claude (AI pass)): Round user photos (the sidebar user panel and the Direct Chat messages) are avatars, which the user decided in task 21 are components wherever they repeat. The fourth chat avatar is clipped out of the scrolled message list and stays out; the contacts pane is hidden off-canvas."
     }
   ],
-  "notes": "Draft from the screenshot and DOM. The chat contacts pane is scrolled out of the card and not visible, so it is not labelled. Sidebar items below 900 px are in the DOM but cut from the fixed sidebar in the screenshot."
+  "notes": "Draft from the screenshot and DOM. The chat contacts pane is scrolled out of the card and not visible, so it is not labelled. Sidebar items below 900 px are in the DOM but cut from the fixed sidebar in the screenshot.\n\nAI review (Claude (AI pass)) changed the draft:\n- deleted sidebar-nav-header: EXAMPLES, MISCELLANEOUS and the other li.nav-header lines are unpainted section titles: headings are typography in the convention, as docs-react's sidebar section titles are.\n- added Avatar (nodes 43, 257, 263, 269): Round user photos (the sidebar user panel and the Direct Chat messages) are avatars, which the user decided in task 21 are components wherever they repeat. The fourth chat avatar is clipped out of the scrolled message list and stays out; the contacts pane is hidden off-canvas.\n- added instances to sidebar-nav-item (nodes 73, 78, 84, 89, 94, 99, 105, 110, 114, 118, 123, 128, 133, 139, 143, 148, 152, 157, 162, 166, 170): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- added instances to breadcrumb-item (nodes 182): Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- took nodes 72, 77, 83, 88, 93, 98, 104, 109, 113, 117, 122, 127, 132, 138, 142, 147, 151, 156, 161, 165, 169 out of the labels: Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link.\n- took node 181 out of the labels: Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
 }

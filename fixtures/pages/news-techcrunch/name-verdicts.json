@@ -1,0 +1,103 @@
+{
+  "verdictsVersion": 1,
+  "verdicts": [
+    {
+      "component": {
+        "id": "3f8fef50d0497f93",
+        "engineVersion": "0.8.0",
+        "name": "Video",
+        "instances": [635, 644, 653, 662, 671, 680, 689, 698, 707, 716]
+      },
+      "verdict": "renamed",
+      "name": "VideoItem",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "An item of the video carousel, not a video player; VideoItem is labelled inside the li."
+    },
+    {
+      "component": {
+        "id": "65ca73e839f58446",
+        "engineVersion": "0.8.0",
+        "name": "ArticleCard",
+        "instances": [167, 184, 204, 219, 234, 251, 271, 286, 301, 316, 1173, 1190, 1207, 1224, 1241, 1258]
+      },
+      "verdict": "renamed",
+      "name": "StoryRow",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The li around each StoryRow: a horizontal row with a thumbnail, not a card; StoryRow is labelled on the loop card inside."
+    },
+    {
+      "component": {
+        "id": "6b0c316ac9df1d87",
+        "engineVersion": "0.8.0",
+        "name": "SmallCard",
+        "instances": [126, 131, 136, 141, 146]
+      },
+      "verdict": "renamed",
+      "name": "HeadlineItem",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "A bulleted headline with no image or box, not a card: the HeadlineItem layout."
+    },
+    {
+      "component": {
+        "id": "6c89fd5a537da4fa",
+        "engineVersion": "0.8.0",
+        "name": "Card",
+        "instances": [80, 95, 109, 186, 206, 221, 253, 273, 288, 303, 318, 463, 492, 534, 548, 563, 591, 735, 749, 764, 776, 788, 954, 968, 983, 1009, 1036, 1081, 1093]
+      },
+      "verdict": "renamed",
+      "name": "StoryCard",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Real, but Card is too generic, and it joins FeaturedStoryCard and StoryRow, two layouts the user decided are different components."
+    },
+    {
+      "component": {
+        "id": "7cd14abcb9243fd6",
+        "engineVersion": "0.8.0",
+        "name": "NewsletterSignupItemSelect",
+        "instances": [1127, 1134, 1141, 1148]
+      },
+      "verdict": "renamed",
+      "name": "NewsletterOption",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The button fills the option card's box: the unit is the NewsletterOption, already labelled; the generated name repeats the class."
+    },
+    {
+      "component": {
+        "id": "9bac62562c06c3e9",
+        "engineVersion": "0.8.0",
+        "name": "LargeArticleCard",
+        "instances": [437, 524, 725, 805, 944, 1026, 1281]
+      },
+      "verdict": "not-component",
+      "name": null,
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "Whole hero-package sections holding several story cards and a button: page layout, not a card."
+    },
+    {
+      "component": {
+        "id": "da246175f5ebd3f0",
+        "engineVersion": "0.8.0",
+        "name": "Post",
+        "instances": [370, 379, 388, 397, 406, 415, 424]
+      },
+      "verdict": "renamed",
+      "name": "HeadlineItem",
+      "addedAs": null,
+      "reviewedBy": "Claude (AI pass)",
+      "reviewerKind": "ai",
+      "note": "The li around each Most Popular headline; Post is the WordPress class, and the unit is the HeadlineItem inside it."
+    }
+  ]
+}

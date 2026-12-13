@@ -1,0 +1,103 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "dash-adminlte",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "dash-adminlte-checkbox": {
+        "outcome": "kept",
+        "note": "Kept: the icheck wrapper is what the user sees as the checkbox (its ::before draws the box); the hidden input is not labelled. The miss is the extractor's pseudo-element limit, not the label."
+      },
+      "dash-adminlte-calendar": {
+        "outcome": "kept",
+        "note": "Kept: the convention treats a calendar grid as a table, so its week rows are labelled, and the month arrows are clickable controls. The knob inputs are parts of KnobStat and the drag handles are icons."
+      },
+      "dash-adminlte-table-rows": {
+        "outcome": "kept",
+        "note": "Yes: the only table on the page is the calendar inside its card, and its six week rows are labelled (CalendarWeekRow). No other table rows exist in the DOM."
+      }
+    },
+    "edits": [
+      {
+        "op": "delete",
+        "component": "sidebar-nav-header",
+        "reason": "EXAMPLES, MISCELLANEOUS and the other li.nav-header lines are unpainted section titles: headings are typography in the convention, as docs-react's sidebar section titles are."
+      },
+      {
+        "op": "add",
+        "id": "avatar",
+        "name": "Avatar",
+        "synonyms": ["UserAvatar", "UserImage"],
+        "category": "media",
+        "source": {
+          "kind": "nodes",
+          "nodes": [43, 257, 263, 269]
+        },
+        "reason": "Round user photos (the sidebar user panel and the Direct Chat messages) are avatars, which the user decided in task 21 are components wherever they repeat. The fourth chat avatar is clipped out of the scrolled message list and stays out; the contacts pane is hidden off-canvas."
+      },
+      {
+        "op": "extend",
+        "component": "sidebar-nav-item",
+        "source": {
+          "kind": "nodes",
+          "nodes": [
+            73, 78, 84, 89, 94, 99, 105, 110, 114, 118, 123, 128, 133, 139, 143, 148, 152, 157, 162, 166, 170
+          ]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "extend",
+        "component": "breadcrumb-item",
+        "source": {
+          "kind": "nodes",
+          "nodes": [182]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [
+          72, 77, 83, 88, 93, 98, 104, 109, 113, 117, 122, 127, 132, 138, 142, 147, 151, 156, 161, 165, 169
+        ],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [181],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      }
+    ]
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "9666c72d11b912b7",
+        "engineName": "NavItem",
+        "verdict": "accepted"
+      },
+      {
+        "component": "39c95494cc2d1863",
+        "engineName": "UserCard",
+        "verdict": "not-component",
+        "note": "These are the Direct Chat card's contacts pane, which AdminLTE parks off-canvas until it is toggled: hidden nodes are not candidates, so nothing here is on the page to name."
+      },
+      {
+        "component": "3e460b7111ce66a9",
+        "engineName": "NavHeader",
+        "verdict": "not-component",
+        "note": "The sidebar section titles (EXAMPLES, LABELS...) are unpainted headings: typography by the convention."
+      },
+      {
+        "component": "dc1cce345f8485e1",
+        "engineName": "Input",
+        "verdict": "not-component",
+        "note": "The knob's value readout: an unboxed number drawn inside each KnobStat dial, a part of the knob, not a text field."
+      }
+    ]
+  }
+}

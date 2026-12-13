@@ -1,0 +1,133 @@
+{
+  "reviewPlanVersion": 1,
+  "page": "saas-linear",
+  "reviewer": {
+    "name": "Claude (AI pass)",
+    "kind": "ai"
+  },
+  "labels": {
+    "items": {
+      "saas-linear-icon-buttons": {
+        "outcome": "kept",
+        "note": "One component. All are icon-only buttons of the drawn app that differ in icon, size and outline; the convention makes buttons that differ only in icon one component and size and style variants, and the site's five class names are build details, not five designs."
+      },
+      "saas-linear-drawn-app": {
+        "outcome": "changed",
+        "note": "Depth kept as the draft chose (issue cards, sidebar items, and since task 17 the pieces inside: icon buttons, label chips, the model tag); the user confirmed in task 21 that mock-ups keep the draft's unit kinds plus the convention's pieces, so chat messages, activity rows and the covered diff rows stay out. Ten drawn icon buttons of that depth were missed and are added to IconButton. The agent panels' minimise / expand / close glyphs are plain icons, not buttons, so they stay parts."
+      },
+      "saas-linear-learn-more-name": {
+        "outcome": "kept",
+        "note": "Not a button: in the snapshot the link has no background and no border (the radius only shows on hover), so it is a text link with an arrow. ArrowLink with LearnMoreLink accepted is right; LearnMoreButton is not."
+      }
+    },
+    "edits": [
+      {
+        "op": "extend",
+        "component": "icon-button",
+        "source": {
+          "kind": "nodes",
+          "nodes": [75, 77, 155, 158, 768, 785, 788, 313, 316, 319]
+        },
+        "reason": "Icon-only buttons of the drawn app the draft missed: the hero sidebar's search and new-issue buttons, the issue header's split pair, the hero chat composer's expand, attach and send buttons (drawn as spans), and the thread composer's attach, send and send-options buttons."
+      },
+      {
+        "op": "extend",
+        "component": "footer-link",
+        "source": {
+          "kind": "nodes",
+          "nodes": [
+            1877, 1879, 1881, 1883, 1885, 1887, 1892, 1894, 1896, 1898, 1900, 1902, 1904, 1906, 1908, 1913,
+            1915, 1917, 1919, 1921, 1923, 1925, 1930, 1932, 1934, 1937, 1939, 1941, 1943, 1945, 1950, 1952,
+            1954, 1956, 1958
+          ]
+        },
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      },
+      {
+        "op": "remove",
+        "nodes": [
+          1876, 1878, 1880, 1882, 1884, 1886, 1891, 1893, 1895, 1897, 1899, 1901, 1903, 1905, 1907, 1912,
+          1914, 1916, 1918, 1920, 1922, 1924, 1929, 1931, 1933, 1936, 1938, 1940, 1942, 1944, 1949, 1951,
+          1953, 1955, 1957
+        ],
+        "reason": "Tightest box (task 21): the label moves from the unpainted wrapper to the link or button inside it, as the user decided for a wrapper bigger than its link."
+      }
+    ]
+  },
+  "names": {
+    "engineVersion": "0.8.0",
+    "verdicts": [
+      {
+        "component": "23a7992b8e6f28ca",
+        "engineName": "FooterLink",
+        "verdict": "accepted"
+      },
+      {
+        "component": "d73e820a87c95276",
+        "engineName": "LabelButton",
+        "verdict": "renamed",
+        "name": "LabelChip",
+        "note": "Label chips of the drawn issue rows, the same LabelChip as elsewhere; these sit under the code window in the screenshot and are covered, so they stay unlabelled."
+      },
+      {
+        "component": "7c162ba1e5ae27b8",
+        "engineName": "Ingredient",
+        "verdict": "accepted"
+      },
+      {
+        "component": "d7059b27c71f578c",
+        "engineName": "IconButton",
+        "verdict": "accepted"
+      },
+      {
+        "component": "5092612abb0c91ba",
+        "engineName": "Section",
+        "verdict": "renamed",
+        "name": "FooterColumn",
+        "add": {
+          "category": "navigation",
+          "synonyms": ["FooterLinkGroup", "LinkGroup", "FooterSection"]
+        },
+        "note": "Real: the footer's link columns (title and links), repeated five times; Section is too generic. Added under the convention's reusable-unit rule, as on saas-stripe and shop-gymshark."
+      },
+      {
+        "component": "cab95619c9f493b4",
+        "engineName": "Rating",
+        "verdict": "not-component",
+        "note": "The drawn window's minimise / expand / close glyphs: plain icons, parts of the agent panel, and not a rating."
+      },
+      {
+        "component": "0ca6546fd61bc0bd",
+        "engineName": "ImageBadge",
+        "verdict": "renamed",
+        "name": "StatusBadge",
+        "note": "An agent status badge (Working...) in the drawn issue rows, covered by the code window in the screenshot, so left unlabelled."
+      },
+      {
+        "component": "f275089d7bfe8568",
+        "engineName": "ImageButton",
+        "verdict": "renamed",
+        "name": "IssueRow",
+        "note": "Real: rows of the drawn issue list. Not labelled: the user decided in task 21 that mock-ups keep only the unit kinds the draft chose plus the convention's pieces."
+      },
+      {
+        "component": "f5b7e144b61ab001",
+        "engineName": "ChatMessage",
+        "verdict": "accepted",
+        "note": "Real, but not labelled: the user decided in task 21 that mock-ups keep only the unit kinds the draft chose plus the convention's pieces."
+      },
+      {
+        "component": "0a7fb8342e04a9de",
+        "engineName": "ActionButton",
+        "verdict": "renamed",
+        "name": "IconButton",
+        "note": "Icon-only buttons of the hero chat composer (drawn as spans); they are icon buttons and now labelled in IconButton."
+      },
+      {
+        "component": "f18fb3bbf559135c",
+        "engineName": "Sidebar",
+        "verdict": "accepted"
+      }
+    ]
+  }
+}

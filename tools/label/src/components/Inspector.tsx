@@ -1,6 +1,6 @@
 import type { PageLabels } from '@component-atlas/schema';
 import type { AtomOverlay, NodeBox } from '../../shared/protocol';
-import { componentOf } from '../state/labels-reducer';
+import { componentOf } from '../../shared/labels-reducer';
 
 export interface InspectorProps {
   readonly box: NodeBox | null;
