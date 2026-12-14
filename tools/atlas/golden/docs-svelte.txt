@@ -1,5 +1,5 @@
 docs-svelte  https://svelte.dev/docs/svelte/overview
-343 nodes → 334 logical → 146 candidates → 39 atoms → 35 clusters → 8 components (+3 parts, 15 atoms)   (engine 0.11.0)
+343 nodes → 334 logical → 146 candidates → 39 atoms → 34 clusters → 9 components (+3 parts, 17 atoms)   (engine 0.12.0)
 rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 84 · not_meaningful 100
 
   1. NavLink  ×93  navigation  a [link]  853275097eb578ac
@@ -55,11 +55,25 @@ rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 84 · not_meaning
      a(svg)
      style   bg:none fg:c30 bd:none r:0 sh:0 fs:s fw:4 op:1
      scope   svelte-s202gb
-     conf    0.63 medium (cohesion 1.00 · support 0.53 · separation 0.39 · semantic 0.00 · consistency 1.00 · standalone 1.00)
+     conf    0.64 medium (cohesion 1.00 · support 0.53 · separation 0.41 · semantic 0.00 · consistency 1.00 · standalone 1.00)
      sample  #331  div.page > div > p.edit > a
      nodes   331 333
 
-  6. TableOfContents  ×1  navigation  aside [complementary]  1c3c6f67f92322fe  landmark
+  6. Dropdown  ×2  form  a [link]  ff55427aeaea04c3
+     name    class (strong): class "dropdown"
+     a(svg)
+     style   bg:none fg:222 bd:none r:0 sh:0 fs:l fw:4 op:1
+     classes dropdown
+     scope   svelte-fwukmr svelte-wf8082
+     conf    0.78 medium (cohesion 0.95 · support 0.53 · separation 0.41 · semantic 1.00 · consistency 1.00 · standalone 1.00)
+     sample  #9  div.desktop > div.links > div.dropdown > a
+     nodes   9 12
+     atom    ×1 ff55427aeaea04c3  a(svg) | bg:none fg:222 bd:none r:0 sh:0 fs:l fw:4 op:1
+     atom    ×1 cbcb42cddc892a8c  a(svg) | bg:none fg:c30 bd:none r:0 sh:1 fs:l fw:4 op:1
+     variant ×1 default  (1 atoms)
+     variant ×1 black text, flat  (1 atoms)
+
+  7. TableOfContents  ×1  navigation  aside [complementary]  1c3c6f67f92322fe  landmark
      name    text (strong): heading "on this page"
      aside(label(h3), nav(ul(li(…))))
      style   bg:none fg:222 bd:none r:0 sh:0 fs:xs fw:4 op:1
@@ -70,7 +84,7 @@ rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 84 · not_meaning
      nodes   249
      part    ×1 Navigation 5bf03b625d8029e8  nav(ul(li(a)))  (in 100%)
 
-  7. DocsNav  ×1  navigation  nav [navigation]  a2cc9accf2d17925  landmark
+  8. DocsNav  ×1  navigation  nav [navigation]  a2cc9accf2d17925  landmark
      name    text (strong): aria-label "docs"
      nav(ul(li(h3, ul(…)), li(h3, ul(…))+, li(h3, ul(…)), li(h3, ul(…))+))
      style   bg:none fg:222 bd:none r:0 sh:0 fs:xs fw:4 op:1
@@ -80,7 +94,7 @@ rejected: hidden 0 · too_small 4 · too_large 0 · plain_text 84 · not_meaning
      sample  #37  main > div > div.toc-container > nav
      nodes   37
 
-  8. Navbar  ×1  navigation  nav [navigation]  d901193368dff1f7  landmark
+  9. Navbar  ×1  navigation  nav [navigation]  d901193368dff1f7  landmark
      name    aria (strong): navigation across the top
      nav(a, div(div(a(…)+, a+), div(form(…), div(…), button(…)+)))
      style   bg:fff fg:222 bd:none r:0 sh:0 fs:xs fw:4 op:1

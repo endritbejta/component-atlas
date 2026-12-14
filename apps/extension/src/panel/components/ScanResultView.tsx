@@ -76,6 +76,7 @@ export function ScanResultView({ source, overrides, pageGone, onRescan, onBackTo
   const {
     state,
     dispatch,
+    listing,
     visible,
     inventory: listed,
     openComponent,
@@ -163,7 +164,7 @@ export function ScanResultView({ source, overrides, pageGone, onRescan, onBackTo
         <InventoryView
           state={state}
           dispatch={dispatch}
-          visible={visible}
+          listing={listing}
           total={state.showHidden ? listed.length : listed.length - hiddenCount}
           hiddenCount={hiddenCount}
           searchRef={searchRef}

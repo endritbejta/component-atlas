@@ -1,0 +1,102 @@
+<!doctype html>
+<!--
+  "Unnamed shapes" fixture: a named component beside repeated boxes with no
+  class, role, label or text pattern to name them by. The engine keeps the
+  boxes (they repeat, with a skin) but can name them only from their
+  structure, below High, so the panel lists them in its collapsed group.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Unnamed shapes fixture</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        font:
+          14px/1.4 system-ui,
+          sans-serif;
+        color: #111;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 200px);
+        gap: 16px;
+        margin-bottom: 32px;
+      }
+      .product-card {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 12px;
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+        background: #fff;
+      }
+      .product-card button {
+        padding: 6px;
+        border-radius: 6px;
+        border: 1px solid #333;
+        background: #333;
+        color: #fff;
+      }
+      .shapes > div {
+        display: flex;
+        gap: 12px;
+        padding: 10px;
+        margin-bottom: 8px;
+        border: 1px solid #ccc;
+        background: #f6f6f6;
+      }
+      .shapes > div > div {
+        width: 120px;
+        height: 24px;
+        background: #ddd;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="grid">
+        <article class="product-card">
+          <h3>Lamp</h3>
+          <span class="price">$40</span><button>Add</button>
+        </article>
+        <article class="product-card">
+          <h3>Chair</h3>
+          <span class="price">$90</span><button>Add</button>
+        </article>
+        <article class="product-card">
+          <h3>Desk</h3>
+          <span class="price">$240</span><button>Add</button>
+        </article>
+        <article class="product-card">
+          <h3>Shelf</h3>
+          <span class="price">$120</span><button>Add</button>
+        </article>
+      </div>
+      <section class="shapes">
+        <div>
+          <div></div>
+          <div></div>
+          <div></div>
+        </div>
+        <div>
+          <div></div>
+          <div></div>
+          <div></div>
+        </div>
+        <div>
+          <div></div>
+          <div></div>
+          <div></div>
+        </div>
+        <div>
+          <div></div>
+          <div></div>
+          <div></div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

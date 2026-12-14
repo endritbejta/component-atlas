@@ -1,4 +1,10 @@
-import { NO_MARKS, type ComponentMarks, type InventoryEntry } from '@component-atlas/inventory';
+import {
+  NO_MARKS,
+  listSection,
+  type ComponentMarks,
+  type InventoryEntry,
+  type ListSection,
+} from '@component-atlas/inventory';
 import type { Component, HighlightGroup, HighlightLayer } from '@component-atlas/schema';
 import { componentColour } from './colours';
 
@@ -22,6 +28,8 @@ export interface InventoryState {
   xray: boolean;
   /** List the components the user hid ("not a component") too. */
   showHidden: boolean;
+  /** Open the "Unnamed shapes" group (see `listSection`); a search opens it on its own. */
+  showUnnamed: boolean;
 }
 
 export const INITIAL_INVENTORY: InventoryState = {
@@ -33,6 +41,7 @@ export const INITIAL_INVENTORY: InventoryState = {
   variant: null,
   xray: false,
   showHidden: false,
+  showUnnamed: false,
 };
 
 export type InventoryAction =
@@ -47,6 +56,7 @@ export type InventoryAction =
   | { type: 'selectVariant'; variant: string | null }
   | { type: 'toggleXray' }
   | { type: 'toggleHidden' }
+  | { type: 'toggleUnnamed' }
   /** Esc: close the detail view and drop every highlight but X-ray, which has its own toggle. */
   | { type: 'clear' };
 
@@ -75,6 +85,12 @@ export function inventoryReducer(state: InventoryState, action: InventoryAction)
       return { ...state, xray: !state.xray };
     case 'toggleHidden':
       return { ...state, showHidden: !state.showHidden, cursor: 0 };
+    case 'toggleUnnamed':
+      // Opening adds rows below the main list, so the cursor keeps its place; closing may take the
+      // cursor's row away, so it starts over.
+      return state.showUnnamed
+        ? { ...state, showUnnamed: false, cursor: 0 }
+        : { ...state, showUnnamed: true };
     case 'clear':
       return { ...state, open: null, pinned: null, hovered: null, variant: null };
   }
@@ -83,17 +99,25 @@ export function inventoryReducer(state: InventoryState, action: InventoryAction)
 /**
  * A top-level component with what the inventory shows for it: the component
  * with the user's overrides applied, and what they changed. `index` is its
- * position in the inventory, which fixes its colour.
+ * position in the inventory, which fixes its colour; `section` is where the
+ * panel lists it by default.
  */
 export interface InventoryComponent {
   component: Component;
   marks: ComponentMarks;
   index: number;
   colour: string;
+  section: ListSection;
 }
 
 export const toInventory = (entries: readonly InventoryEntry[]): InventoryComponent[] =>
-  entries.map(({ component, marks }, index) => ({ component, marks, index, colour: componentColour(index) }));
+  entries.map(({ component, marks }, index) => ({
+    component,
+    marks,
+    index,
+    colour: componentColour(index),
+    section: listSection(component, marks),
+  }));
 
 /** The engine's components as they stand, with no overrides: what tests and a fresh scan start from. */
 export const asEntries = (components: readonly Component[]): InventoryEntry[] =>
@@ -127,6 +151,36 @@ export function filterInventory(
       .toLowerCase();
     return words.every((word) => haystack.includes(word));
   });
+}
+
+/** What the list shows: its components in order, and the "Unnamed shapes" group's state. */
+export interface InventoryListing {
+  /**
+   * The listed components: the main list, then the unnamed group's when it
+   * is open. The cursor, the keyboard and X-ray walk exactly these.
+   */
+  visible: InventoryComponent[];
+  /** Components matching the search that are in the unnamed group, listed or not. */
+  unnamed: number;
+  /** Whether the unnamed group's components are listed: opened by the user, or reached by a search. */
+  unnamedOpen: boolean;
+}
+
+/**
+ * The list for this state. A component `listSection` puts in "Unnamed
+ * shapes" is listed after the main list, and only once the group is open.
+ * A search opens it, so a search still reaches every component. Nothing is
+ * dropped: the group's count is always shown.
+ */
+export function listInventory(
+  components: readonly InventoryComponent[],
+  state: Pick<InventoryState, 'query' | 'showHidden' | 'showUnnamed'>,
+): InventoryListing {
+  const matched = filterInventory(components, state.query, state.showHidden);
+  const main = matched.filter(({ section }) => section === 'main');
+  const unnamed = matched.filter(({ section }) => section === 'unnamed');
+  const unnamedOpen = state.showUnnamed || state.query.trim() !== '';
+  return { visible: unnamedOpen ? [...main, ...unnamed] : main, unnamed: unnamed.length, unnamedOpen };
 }
 
 export interface LayerHighlight {

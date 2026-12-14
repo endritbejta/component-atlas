@@ -5,8 +5,8 @@ import { HighlightSync } from './highlight-sync';
 import {
   INITIAL_INVENTORY,
   desiredHighlights,
-  filterInventory,
   inventoryReducer,
+  listInventory,
   toInventory,
   type InventoryComponent,
 } from './inventory-state';
@@ -20,10 +20,12 @@ import {
 export function useInventory(entries: readonly InventoryEntry[], page: PageClient | null) {
   const inventory = useMemo(() => toInventory(entries), [entries]);
   const [state, dispatch] = useReducer(inventoryReducer, INITIAL_INVENTORY);
-  const visible = useMemo(
-    () => filterInventory(inventory, state.query, state.showHidden),
-    [inventory, state.query, state.showHidden],
+  const { query, showHidden, showUnnamed } = state;
+  const listing = useMemo(
+    () => listInventory(inventory, { query, showHidden, showUnnamed }),
+    [inventory, query, showHidden, showUnnamed],
   );
+  const { visible } = listing;
   const [highlightError, setHighlightError] = useState<string | null>(null);
 
   const sync = useMemo(
@@ -66,6 +68,7 @@ export function useInventory(entries: readonly InventoryEntry[], page: PageClien
     state,
     dispatch,
     inventory,
+    listing,
     visible,
     openComponent: byId(state.open),
     cursorComponent: visible[state.cursor],

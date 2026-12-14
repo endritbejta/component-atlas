@@ -45,13 +45,22 @@ export const unmatchedHigh = (
  */
 export function resolveVerdict(verdict: NameVerdict, current: PredictedCluster): VerdictResolution {
   const judged = verdict.component;
-  if (judged.id !== current.id || !sameMembers(judged.instances, current.members)) return 'stale';
+  if (!verdictApplies(verdict, current)) return 'stale';
   if (verdict.verdict === 'not-component') return 'rejected';
   const name = current.name === undefined ? null : nameKey(current.name);
   if (verdict.verdict === 'accepted') return name === nameKey(judged.name) ? 'accepted' : 'stale';
   if (verdict.name !== null && name === nameKey(verdict.name)) return 'accepted';
   return name === nameKey(judged.name) ? 'rejected' : 'stale';
 }
+
+/**
+ * Whether a verdict is about the component the engine lists now: same id
+ * and same instances. Whether the component is one at all is the
+ * verdict's call while this holds, whatever the engine now names it;
+ * only the name can go stale (see `resolveVerdict`).
+ */
+export const verdictApplies = (verdict: NameVerdict, current: PredictedCluster): boolean =>
+  verdict.component.id === current.id && sameMembers(verdict.component.instances, current.members);
 
 export interface PageNameReviewInput {
   /** Whether the page's labels are reviewed; on a draft page nothing is. */

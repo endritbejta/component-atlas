@@ -78,6 +78,8 @@ const candidate = (node: number, overrides: Partial<Candidate> = {}): Candidate 
   landmark: false,
   atomic: null,
   context: 'li',
+  // A container of its own: no two candidates are siblings unless a test says so.
+  parent: 10_000 + node,
   shapeHash: 'aaaa',
   styleSignature: SIGNATURE,
   shingles: ['article', 'article>h3', 'article>img', 'article>p'],
@@ -322,5 +324,86 @@ describe('same structure, another shape', () => {
       DEFAULT_SETTINGS.declaredVariantSimilarity,
     );
     expect(declaredVariantPairs([blue, grey])).toEqual([]);
+  });
+});
+
+describe('sibling looks', () => {
+  // Two looks of one API entry: different structure and a different skin, so no other rule pairs them.
+  const entry = (node: number, overrides: Partial<Candidate> = {}) =>
+    profileAtom(
+      atomOf(
+        candidate(node, {
+          tag: 'dl',
+          role: null,
+          classes: { tokens: ['function', 'py'], modifiers: [], scopes: [] },
+          ...overrides,
+        }),
+      ),
+    );
+  const plain = entry(20, { parent: 1, shapeHash: 'a1a1', shingles: ['dl', 'dl>dd', 'dl>dt'] });
+  const withSample = (overrides: Partial<Candidate>) =>
+    entry(21, {
+      shapeHash: 'b2b2',
+      shingles: ['dl', 'dl>dd', 'dl>dt', 'dd>div', 'div>pre'],
+      styleSignature: SIGNATURE.replace(/r:\S+/, 'r:pill'),
+      ...overrides,
+    });
+
+  it('pairs atoms with one root and the same class names listed in one container', () => {
+    const sibling = withSample({ parent: 1 });
+    expect(
+      atomSimilarity(plain, sibling, { ...DEFAULT_SETTINGS, declaredVariantSimilarity: 0 }),
+    ).toBeLessThan(DEFAULT_SETTINGS.declaredVariantSimilarity);
+    expect(atomSimilarity(plain, sibling, DEFAULT_SETTINGS)).toBe(DEFAULT_SETTINGS.declaredVariantSimilarity);
+    expect(declaredVariantPairs([plain, sibling])).toEqual([[0, 1]]);
+  });
+
+  it('leaves them apart in different containers: one class can name different components', () => {
+    const elsewhere = withSample({ parent: 2 });
+    expect(atomSimilarity(plain, elsewhere, DEFAULT_SETTINGS)).toBeLessThan(
+      DEFAULT_SETTINGS.declaredVariantSimilarity,
+    );
+    expect(declaredVariantPairs([plain, elsewhere])).toEqual([]);
+  });
+
+  it('needs exactly the same class names: one shared token is not enough', () => {
+    const modified = withSample({
+      parent: 1,
+      classes: { tokens: ['class', 'py'], modifiers: [], scopes: [] },
+    });
+    expect(atomSimilarity(plain, modified, DEFAULT_SETTINGS)).toBeLessThan(
+      DEFAULT_SETTINGS.declaredVariantSimilarity,
+    );
+  });
+
+  it('needs class names at all: unnamed siblings are only as alike as they measure', () => {
+    const none = { tokens: [], modifiers: [], scopes: [] };
+    const bare = entry(22, {
+      parent: 1,
+      shapeHash: 'c3c3',
+      shingles: ['dl', 'dl>dd', 'dl>dt'],
+      classes: none,
+    });
+    const bareSibling = withSample({ parent: 1, classes: none });
+    expect(atomSimilarity(bare, bareSibling, DEFAULT_SETTINGS)).toBeLessThan(
+      DEFAULT_SETTINGS.declaredVariantSimilarity,
+    );
+    expect(declaredVariantPairs([bare, bareSibling])).toEqual([]);
+  });
+
+  it('needs the same root: a link and a button side by side stay apart', () => {
+    const button = withSample({ parent: 1, tag: 'button', role: 'button' });
+    expect(atomSimilarity(plain, button, DEFAULT_SETTINGS)).toBe(0);
+  });
+
+  it('never counts the root as a shared container', () => {
+    expect(profileAtom(atomOf(candidate(26, { parent: -1 }))).parents).toEqual([]);
+  });
+
+  it('records the containers an atom is listed in, sorted and once each', () => {
+    const spread = profileAtom(
+      atomOf(candidate(23, { parent: 7 }), candidate(24, { parent: 3 }), candidate(25, { parent: 7 })),
+    );
+    expect(spread.parents).toEqual([3, 7]);
   });
 });

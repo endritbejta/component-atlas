@@ -2,7 +2,7 @@ import type { BaselineComparison, PageComparison } from './baseline';
 import { DEFAULT_THRESHOLDS, type EvalThresholds } from './config';
 import { GROUPS, summariseGroups, type CorpusEvaluation, type EvalPageResult, type Scores } from './corpus';
 import { OVERRIDE_KINDS } from '@component-atlas/schema';
-import { correctionCount } from './corrections';
+import { CORRECTION_RULE_SETS, REPORTED_RULES, correctionCount } from './corrections';
 import { isNoise, type ClusterError } from './metrics/errors';
 import { hasReviewedData, type LabelChanges } from './review';
 
@@ -110,31 +110,58 @@ export function formatEvalReport(
 /**
  * Gate 1's measure, estimated offline (plan §11: a median of 5 or fewer per
  * page): the fewest overrides from the panel's own actions that turn each
- * page's inventory into its labels. Missed components are what no override
- * can add.
+ * page's inventory into its labels, under `REPORTED_RULES`. Missed
+ * components are what no override can add; unjudged ones are optional
+ * single instances no verdict speaks for. A second table puts every rule
+ * set side by side, so a change of definition is never read as progress.
  */
 function formatCorrections(summaries: ReturnType<typeof summariseGroups>): string[] {
-  const rows = GROUPS.flatMap((group) => {
+  const present = GROUPS.flatMap((group) => {
     const summary = summaries[group.key];
-    if (!summary) return [];
-    const { median, mean, byKind, missed } = summary.corrections;
+    return summary ? [{ title: group.title, summary }] : [];
+  });
+  const rows = present.map(({ title, summary }) => {
+    const { median, mean, byKind, missed, unjudged } = summary.corrections;
     return [
-      [
-        group.title,
-        String(summary.pages),
-        String(median),
-        mean.toFixed(1),
-        ...OVERRIDE_KINDS.map((kind) => String(byKind[kind])),
-        String(missed),
-      ],
+      title,
+      String(summary.pages),
+      String(median),
+      mean.toFixed(1),
+      ...OVERRIDE_KINDS.map((kind) => String(byKind[kind])),
+      String(missed),
+      String(unjudged),
     ];
   });
+  const byRules = present.map(({ title, summary }) => [
+    title,
+    ...CORRECTION_RULE_SETS.map((name) => {
+      const { median, mean } = summary.correctionsByRules[name];
+      return `${median} / ${mean.toFixed(1)}`;
+    }),
+  ]);
   return [
-    ...table(['Corrections per page', 'pages', 'median', 'mean', ...OVERRIDE_KINDS, 'missed'], rows),
+    ...table(
+      [
+        `Corrections per page (${REPORTED_RULES})`,
+        'pages',
+        'median',
+        'mean',
+        ...OVERRIDE_KINDS,
+        'missed',
+        'unjudged',
+      ],
+      rows,
+    ),
     '',
     'An offline estimate on the labels, not the Gate 1 measurement: the fewest panel overrides (split moves whole ' +
       'atoms or variants) that turn the inventory into the labels. Overrides pooled by kind; missed: labelled ' +
-      'components the engine never lists, which no override adds.',
+      'components the engine never lists, which no override adds; unjudged: unlabelled single instances no ' +
+      'verdict judges, optional by the convention, not counted.',
+    '',
+    ...table(['Corrections by rule set (median / mean)', ...CORRECTION_RULE_SETS], byRules),
+    '',
+    'task-26: the first reading; convention: verdicts judge components and single instances are optional, every ' +
+      'component listed; default-view: the convention on the panel\'s main list (README, "Corrections per page").',
   ];
 }
 

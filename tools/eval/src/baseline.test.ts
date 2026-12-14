@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { compareWithBaseline, parseBaseline, updatedBaseline, type Baseline } from './baseline';
 import { DEFAULT_THRESHOLDS } from './config';
 import type { CorpusEvaluation, EvalPageResult } from './corpus';
-import { estimateCorrections } from './corrections';
+import { REPORTED_RULES, estimateUnderEveryRuleSet } from './corrections';
 import { EvalError } from './errors';
 import { evaluatePage } from './page';
 
@@ -10,6 +10,7 @@ import { evaluatePage } from './page';
 function pageWithF1(slug: string, perfect: boolean, labelsSha256 = 'labels-v1'): EvalPageResult {
   const truth = [{ id: 't', members: [1, 2], name: 'Card', synonyms: [], category: 'card' as const }];
   const predicted = perfect ? [{ id: 'p', members: [1, 2], label: 'div' }] : [];
+  const corrections = estimateUnderEveryRuleSet({ truth, predicted, verdicts: [] });
   return {
     slug,
     category: 'test',
@@ -23,7 +24,8 @@ function pageWithF1(slug: string, perfect: boolean, labelsSha256 = 'labels-v1'):
     verdicts: [],
     nameReview: null,
     reviewEffect: null,
-    corrections: estimateCorrections({ truth, predicted, verdicts: [] }),
+    corrections: corrections[REPORTED_RULES],
+    correctionsByRules: corrections,
   };
 }
 

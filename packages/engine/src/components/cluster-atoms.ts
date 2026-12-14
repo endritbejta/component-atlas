@@ -2,6 +2,7 @@ import type { ExactAtom } from '../atoms/exact-atoms';
 import { averageLinkage, type SimilarityEdge } from '../clustering/average-linkage';
 import { MINHASH_BANDS, MINHASH_ROWS, MINHASH_SEED, type EngineSettings } from '../config';
 import {
+  areSiblingLooks,
   atomSimilarity,
   declaredVariantPairs,
   profileAtom,
@@ -60,10 +61,13 @@ export function clusterAtoms(atoms: readonly ExactAtom[], settings: EngineSettin
     if (score >= settings.edgeThreshold) edges.push({ a, b, similarity: score });
   }
 
-  const groups = averageLinkage(
-    atoms.map((atom) => atom.instanceCount),
-    edges,
-    settings.mergeThreshold,
+  const groups = joinSiblingLooks(
+    averageLinkage(
+      atoms.map((atom) => atom.instanceCount),
+      edges,
+      settings.mergeThreshold,
+    ),
+    siblingLookPairs(pairs, profiles, settings),
   );
 
   const clusterOf = new Int32Array(atoms.length);
@@ -132,6 +136,61 @@ function shapeCluster(
     instanceCount: totalWeight,
     cohesion: (scores[best] ?? totalWeight) / totalWeight,
   };
+}
+
+/**
+ * The candidate pairs that are sibling looks, when declared variants merge
+ * at all: they are declared variants, so a merge threshold above the
+ * declared-variant floor (1 keeps exact atoms apart) keeps them apart too.
+ */
+function siblingLookPairs(
+  pairs: readonly (readonly [number, number])[],
+  profiles: readonly AtomProfile[],
+  settings: EngineSettings,
+): (readonly [number, number])[] {
+  if (settings.declaredVariantSimilarity < settings.mergeThreshold) return [];
+  return pairs.filter(([a, b]) => {
+    const first = profiles[a];
+    const second = profiles[b];
+    return first !== undefined && second !== undefined && areSiblingLooks(first, second);
+  });
+}
+
+/**
+ * Average linkage keeps apart clusters whose atoms only partly meet: a
+ * family of API entries spread over several sections, each look sibling to
+ * another in some section but not in all of them. Sibling looks are the
+ * author listing one component side by side (`areSiblingLooks`), so any
+ * such pair joins its two clusters, transitively. Groups keep the order of
+ * their first atom, as `averageLinkage` gives them.
+ */
+export function joinSiblingLooks(
+  groups: readonly (readonly number[])[],
+  siblingPairs: readonly (readonly [number, number])[],
+): number[][] {
+  const groupOf = new Map<number, number>();
+  groups.forEach((group, index) => {
+    for (const atom of group) groupOf.set(atom, index);
+  });
+  const root = groups.map((_, index) => index);
+  const find = (index: number): number => {
+    let at = index;
+    while (root[at] !== at) at = root[at] ?? at;
+    return at;
+  };
+  for (const [a, b] of siblingPairs) {
+    const x = find(groupOf.get(a) ?? 0);
+    const y = find(groupOf.get(b) ?? 0);
+    if (x !== y) root[Math.max(x, y)] = Math.min(x, y);
+  }
+  const joined = new Map<number, number[]>();
+  groups.forEach((group, index) => {
+    const into = find(index);
+    const atomsOf = joined.get(into);
+    if (atomsOf) atomsOf.push(...group);
+    else joined.set(into, [...group]);
+  });
+  return [...joined.entries()].sort(([x], [y]) => x - y).map(([, atomsOf]) => atomsOf.sort((p, q) => p - q));
 }
 
 function unionOfPairs(count: number, ...lists: readonly (readonly [number, number])[][]): [number, number][] {

@@ -1,3 +1,4 @@
+import { NO_MARKS } from '@component-atlas/inventory';
 import type { Component, HighlightGroup, HighlightLayer } from '@component-atlas/schema';
 import { describe, expect, it, vi } from 'vitest';
 import { componentColour } from './colours';
@@ -8,6 +9,7 @@ import {
   asEntries,
   filterInventory,
   inventoryReducer,
+  listInventory,
   toInventory,
   type InventoryAction,
   type InventoryState,
@@ -137,6 +139,58 @@ describe('inventoryReducer', () => {
     expect(inventoryReducer(selected, { type: 'selectVariant', variant }).variant).toBeNull();
     expect(inventoryReducer(selected, { type: 'close' }).variant).toBeNull();
     expect(inventoryReducer(selected, { type: 'open', component: idOf(1) }).variant).toBeNull();
+  });
+});
+
+describe('listInventory', () => {
+  const medium = {
+    score: 0.7,
+    band: 'medium' as const,
+    inputs: { cohesion: 1, support: 1, separation: 0.7, semantic: 0, consistency: 1 },
+  };
+  // A Medium component named from its structure alone: the "Unnamed shapes" group's.
+  const shape = component('a4', 'div(div, div)', [40, 41], { confidence: medium });
+  const named = component('a5', 'li(a)', [50, 51], {
+    name: 'Tab',
+    confidence: medium,
+    nameEvidence: { rule: 'class', strength: 'strong', signal: 'class "tab"', qualifier: null },
+  });
+  const listed = toInventory(asEntries([shape, named]));
+  const ids = (components: readonly { component: Component }[]) =>
+    components.map(({ component: c }) => c.name);
+  const closed = { query: '', showHidden: false, showUnnamed: false };
+
+  it('lists unnamed shapes only once their group is open, and always counts them', () => {
+    expect(listInventory(listed, closed)).toMatchObject({ unnamed: 1, unnamedOpen: false });
+    expect(ids(listInventory(listed, closed).visible)).toEqual(['Tab']);
+    expect(ids(listInventory(listed, { ...closed, showUnnamed: true }).visible)).toEqual(['Tab', 'Block']);
+  });
+
+  it('opens the group for a search, so a search reaches every component', () => {
+    const found = listInventory(listed, { ...closed, query: 'div' });
+    expect(found).toMatchObject({ unnamed: 1, unnamedOpen: true });
+    expect(ids(found.visible)).toEqual(['Block']);
+  });
+
+  it('lists a component the user edited in the main list', () => {
+    const renamed = toInventory([
+      { component: { ...shape, name: 'Promo' }, marks: { ...NO_MARKS, renamedFrom: 'Block' } },
+    ]);
+    expect(listInventory(renamed, closed)).toMatchObject({ unnamed: 0 });
+    expect(ids(listInventory(renamed, closed).visible)).toEqual(['Promo']);
+  });
+
+  it('keeps the group open across toggles of its own only', () => {
+    const open = run({ type: 'toggleUnnamed' });
+    expect(open.showUnnamed).toBe(true);
+    expect(inventoryReducer(open, { type: 'search', query: 'x' }).showUnnamed).toBe(true);
+    expect(inventoryReducer(open, { type: 'toggleUnnamed' }).showUnnamed).toBe(false);
+  });
+
+  it('keeps the cursor when the group opens, and starts it over when it closes', () => {
+    const below = run({ type: 'move', by: 2, visible: 3 }, { type: 'toggleUnnamed' });
+    expect(below.cursor).toBe(2);
+    expect(inventoryReducer(below, { type: 'toggleUnnamed' }).cursor).toBe(0);
   });
 });
 

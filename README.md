@@ -396,6 +396,17 @@ belongs to. The summary line
 above the list gives the counts and the scan's timings (extract in the page + transfer + analyse
 in the worker); it unfolds to the snapshot's statistics.
 
+**Unnamed shapes.** Some components the engine finds are both below High and named only from
+their structure (`Block`, `LargeBlock`, `ListItem`), because nothing on the page says what they
+are. The main list leaves them out; a collapsed **Unnamed shapes** group under it holds them, with
+their count. Click the group to list them, or search: a search always reaches them. Nothing is
+removed. They keep their colour, X-ray outlines them once they are listed, and they stay in the
+exports and in the merge picker. Editing one (a rename, a merge into it, a split) moves it to the
+main list: the user has judged it. The rule is one function, `listSection` in
+`packages/inventory/src/list-section.ts`, which the eval's corrections estimate calls too. On the
+tuning pages (engine 0.11.0) such components were 30 that no label covers against 12 that one
+does. For every other Medium component the ratio was 59 against 106.
+
 | Input                               | Effect                                                          |
 | ----------------------------------- | --------------------------------------------------------------- |
 | hover a row                         | transient dashed outline on every instance                      |
@@ -1040,8 +1051,9 @@ union of labelled and predicted nodes; a node missing on one side is a singleton
   `reviewed labels (AI pass)` are the reviewed-only groups.
 - **Review effect** (for reviewed pages with a `review.json`): each page's P, R, F1 and name rate
   against its frozen draft beside the reviewed labels, and what the review changed.
-- **Corrections per page** (`fixes` per page, then median, mean and overrides by kind per group):
-  the offline estimate of Gate 1's measure, defined below.
+- **Corrections per page** (`fixes` per page, then median, mean, overrides by kind, missed and
+  unjudged per group, under the `default-view` rules): the offline estimate of Gate 1's measure,
+  defined below. A second table gives the median and mean under each rule set side by side.
 
 With no reviewed page and no verdict the report is the draft-only report (its human and AI rows
 empty).
@@ -1066,8 +1078,9 @@ count. `tools/eval/src/corrections.ts` estimates that count on the labels: **the
 overrides that turn the engine's inventory, as the panel lists it, into the labels**. It uses only
 the panel's actions (`OVERRIDE_KINDS` in `packages/schema/src/overrides.ts`) with the panel's limits:
 
-1. **Every listed component counts.** The panel lists every component the engine keeps, every band;
-   parts are not listed, so they are not counted.
+1. **Every listed component counts.** Parts are not listed, so they are not counted. Under the
+   `default-view` rules below, a component the panel keeps out of its main list counts only when
+   it is labelled.
 2. **Each atom goes to the labelled component most of its instances belong to** (none, if most are
    unlabelled). The panel moves atoms, never single instances.
 3. **Split** takes atoms off a component, one atom or a whole variant per override, never the
@@ -1085,12 +1098,55 @@ What no override can do is reported apart, not counted: `missed` (a labelled com
 component holds; the panel cannot add one) and stray instances (instances in an atom whose
 majority belongs elsewhere).
 
+**Aligned with the written convention (task 27).** Rules 1 and 4 above were task 26's reading. An
+audit against `docs/labelling.md` and `docs/ai-review-pass.md`, made before any number was looked
+at, found two places where they counted a hide that the convention does not ask for. Both
+definitions stay in the code as named rule sets (`CORRECTION_RULES` in `corrections.ts`), so every
+report can show them side by side.
+
+- **A verdict judges the component, not only its name.** Source: `docs/ai-review-pass.md`, "Then
+  names". A verdict says one of three things: the name is acceptable, the component is real but
+  misnamed, or it is not a component. It applies while the component has the id and instances the
+  reviewer saw (`verdictApplies` in `review.ts`, the test `resolveVerdict` always made). An _accepted_ or _renamed_ verdict
+  therefore means a real component, which never needs a hide. It needs a rename only if its
+  current name is not one the reviewer accepted or gave. A _not a component_ verdict is a hide.
+  Under task 26, an accepted or renamed component whose engine name had since changed counted as a
+  hide.
+- **An unlabelled single instance with no verdict is unjudged, not a hide.** Sources:
+  `docs/labelling.md`, "Single instances are welcome but optional", and `docs/ai-review-pass.md`,
+  "Single instances stay optional". Labels leave out one-off components on purpose, so a missing
+  label says nothing about a component with one instance. It is reported as `unjudged`, not
+  counted. The same applies to a one-instance group split off a labelled component: the split
+  counts, the hide does not.
+- **Unchanged, because the convention supports it:** an unlabelled component with two or more
+  instances and no verdict is still a hide. Repeated units are labelled "wherever they repeat"
+  (`docs/labelling.md`, "Pieces inside a component"). The one exception the convention makes is
+  mock-up units the user kept out (Q5). These are recorded as real only through verdicts
+  (`docs/ai-review-pass.md`, "Mock-up units the user kept out"), and the first rule covers them.
+  Mock-up units with no verdict (Medium components were never given one) still count, so the
+  estimate stays an upper bound there.
+- **What the panel lists by default (`defaultView`).** Only components in the panel's main list
+  need a hide. Components in the collapsed "Unnamed shapes" group (see "Inventory and overlay") are
+  out of the main list until they are opened. Section membership comes from one shared function,
+  `listSection` in `packages/inventory/src/list-section.ts`, which the panel and the eval both
+  call. A labelled component in that group still has to be brought out: renaming it does that,
+  so it always counts a rename, even when its name is accepted.
+
+The three rule sets are `task-26` (the old reading), `convention` (the two convention rules, with
+every component listed) and `default-view` (the convention plus the default view). The corrections
+table reports `default-view`, and a second table shows all three per group.
+
 Known approximations:
 
 - **An upper bound on a tester's count.** A tester stops "when the list is one you would accept",
   not when it matches the labels exactly, and may hide a lump rather than split it atom by atom.
 - **The labels are AI-reviewed** (0 of 24 pages have a human review). The estimate inherits their
   choices, such as which units of a product mock-up count (`docs/labelling.md`).
+- **Unjudged single instances are not all components.** The convention makes them optional, so
+  the estimate counts no hide for one with no verdict. That holds even where a hide is plain from
+  the screenshot: on the tuning pages, two of the 11 are NPR ad sidebars, which the convention
+  leaves out. A person's verdict is what would settle them; the count is reported so it stays
+  visible.
 - **Generated split names never count as accepted**, though one might match by chance.
 - **Atoms are assigned by majority**, and variants are covered greedily, largest first. Variants
   never share an atom, so that cover is exact.
@@ -1137,6 +1193,134 @@ The engine under-reports three kinds of the newly labelled pieces, which is the 
 
 The baseline (`fixtures/eval-baseline.json`) was re-recorded with the user's go-ahead on all 24
 pages, the fresh held-out pages included for the first time: engine 0.6.0, macro F1 0.742.
+
+### Engine 0.12 results (AI-reviewed labels)
+
+Task 27 worked on the corrections estimate, which engine 0.11.0 left at a median of 18 per page
+against Gate 1's 5. The order was honest first, then product:
+
+1. Make the metric say what the written labelling convention says.
+2. Diagnose the remaining hides and merges.
+3. Change only what that diagnosis supports.
+
+Everything was diagnosed and tuned on the 14 tuning pages. The held-out and fresh held-out sets
+were looked at three times, logged in `docs/labelling.md`:
+
+- look 1: engine 0.11.0 with the new metric, before any product change;
+- look 2: the finished 0.12.0;
+- look 3: a reporting-only run of both engines for the by-kind table below.
+
+The baseline is engine 0.10.0 (macro F1 0.801). These labels were reviewed by an AI pass, not a
+person (0 of 24 pages have a human review). None of this is a Gate 1 result.
+
+**1. The metric, aligned with the convention.** "Aligned with the written convention" under
+"Corrections per page" gives the rules and their sources. They were written down before any
+number was read. Two of task 26's rules counted hides the convention does not ask for:
+
+- a renamed or accepted verdict whose component the engine had since renamed;
+- an unlabelled single instance nobody judged.
+
+On engine 0.11.0 this moves the all-pages mean from 19.6 to 19.1, and the median stays at 18. That
+is the whole of the metric's part. The rest of the drop below is product.
+
+**2. Diagnosis (engine 0.11.0, tuning pages, convention rules).**
+
+Hides (94 on 14 pages; by kind):
+
+| kind                                                       | hides | High / Medium | single instance | examples                                                     |
+| ---------------------------------------------------------- | ----- | ------------- | --------------- | ------------------------------------------------------------ |
+| named from structure only (`Block`, `LargeBlock`, `Image`) | 28    | 0 / 28        | 0               | mock-up layers on saas-linear and saas-stripe, nuxt's blocks |
+| a class dump for a name                                    | 15    | 0 / 15        | 0               | `Edgeglow`, `OrderLast`, `MuidatagridColumnheader…`          |
+| other unlabelled components with a specific name           | 35    | 1 / 34        | 0               | footer icon links, mock-up rows (`PropertyRow`), nav links   |
+| a "not a component" verdict                                | 16    | 10 / 6        | 2               | ad slots, `Internal` (inline code links), a page section     |
+
+The engine lists no Low component (they are cut at 0.6), so every hide is High (11) or Medium
+(83). Only 2 are single instances, and a verdict rejected both. Collapsing single-instance or Low
+regions, the first idea, would have changed nothing. What separates noise from components is the
+name's evidence. Among Medium components named from structure alone, 30 are unlabelled and 12
+labelled; among every other Medium component, 59 and 106.
+
+Merges (54 on 14 pages). Most are one labelled component listed as several looks. A look-alike
+the engine already knows is related: same tag, role and class names, but listed apart. Those
+groups split by whether the looks sit in one container:
+
+- same classes, siblings in one container: 19 pairs, every one a single labelled component or
+  none (docs-python's `dl.function.py` entries, saas-linear's issue cards with and without an
+  image, stripe's bento cards);
+- same classes, never side by side: 7 of the 26 such groups joined different components (a navbar
+  item and a sidebar item, a stat card and a timeline card).
+
+At atom level, sibling pairs with the same classes were one component 314 times and two
+components 15 times. 14 of those 15 differ in arrangement: NPR's featured and standard promo
+cards, which the convention labels apart by layout. Requiring the same arrangement too keeps 301
+right pairs and 1 wrong one.
+
+**3. Changes**, each general and unit-tested:
+
+- **The panel's default view** (`listSection`, see "Inventory and overlay"): Medium components
+  named only from their structure go to a collapsed, labelled "Unnamed shapes" group. Nothing is
+  deleted, and a search or an edit reaches them. The eval models exactly this: it calls the same
+  function, and a labelled component in the group counts a rename to bring it out.
+- **Sibling looks** (`areSiblingLooks`, `similarity/atom-similarity.ts`; `joinSiblingLooks`,
+  `components/cluster-atoms.ts`; engine 0.12.0). Atoms are declared variants, whatever their
+  structure and skin, when four things hold:
+  - they have one root (tag and role);
+  - they carry exactly the same class names;
+  - they share a container;
+  - they share an arrangement.
+
+  Average linkage alone left a family of looks spread over several sections in pieces, so any
+  such pair also joins its two clusters, transitively. A merge threshold above the
+  declared-variant floor turns this off, as it does every declared variant.
+
+Not done, because the diagnosis does not support it: hiding by default anything a label covers,
+auto-accepting a suggestion, or collapsing single instances (2 hides in 94, both rejected by a
+verdict).
+
+**Before and after** (corrections median / mean per page, then the mean per page by kind:
+rename / hide / merge / split):
+
+| set            | old metric, 0.11.0                | new metric, 0.11.0, every component listed | new metric, 0.11.0, default view    | new metric, 0.12.0, default view    |
+| -------------- | --------------------------------- | ------------------------------------------ | ----------------------------------- | ----------------------------------- |
+| tuning (14)    | 16 / 18.9 · 6.2 / 7.6 / 3.9 / 1.1 | 16 / 18.1 · 6.4 / 6.7 / 3.9 / 1.1          | 15.5 / 16.0 · 6.4 / 4.6 / 3.9 / 1.1 | 14.5 / 15.4 · 6.4 / 4.6 / 3.1 / 1.1 |
+| held-out (6)   | 23 / 21.7 · 8.2 / 6.5 / 5.2 / 1.8 | 22.5 / 21.5 · 8.2 / 6.3 / 5.2 / 1.8        | 16 / 18.2 · 8.2 / 3.0 / 5.2 / 1.8   | 16 / 18.0 · 8.3 / 3.0 / 4.8 / 1.8   |
+| fresh (4)      | 19 / 19.3 · 7.0 / 7.5 / 4.0 / 0.8 | 19 / 19.3 · 7.0 / 7.5 / 4.0 / 0.8          | 16.5 / 16.5 · 7.0 / 4.8 / 4.0 / 0.8 | 15.5 / 15.5 · 6.8 / 4.8 / 3.5 / 0.5 |
+| all pages (24) | 18 / 19.6 · 6.8 / 7.3 / 4.2 / 1.3 | 18 / 19.1 · 6.9 / 6.8 / 4.2 / 1.3          | 15.5 / 16.6 · 6.9 / 4.3 / 4.2 / 1.3 | 15 / 16.0 · 7.0 / 4.3 / 3.6 / 1.2   |
+
+Not counted: 12 unjudged single instances (11 on tuning) and 110 missed labelled components, 112
+on 0.11.0. The all-pages mean of 19.6 → 16.0 breaks down as:
+
+- metric: −0.5
+- default view: −2.5
+- engine: −0.6
+
+Scores (macro P / R / F1, micro F1, High components, matched, "accepted (reviewed)", names µ):
+
+| set            | 0.11.0 P / R / F1     | 0.12.0 P / R / F1     | micro F1      | High      | matched   | accepted (reviewed) | names µ   |
+| -------------- | --------------------- | --------------------- | ------------- | --------- | --------- | ------------------- | --------- |
+| tuning (14)    | 0.875 / 0.801 / 0.832 | 0.869 / 0.825 / 0.843 | 0.843 → 0.853 | 142 → 145 | 76% → 75% | 71% → 72%           | 59% → 58% |
+| held-out (6)   | 0.792 / 0.784 / 0.782 | 0.791 / 0.798 / 0.789 | 0.760 → 0.767 | 49 → 48   | 80% → 81% | 60% → 60%           | 43% → 43% |
+| fresh (4)      | 0.741 / 0.759 / 0.728 | 0.752 / 0.769 / 0.740 | 0.727 → 0.744 | 39 → 39   | 77% → 77% | 62% → 62%           | 55% → 55% |
+| all pages (24) | 0.832 / 0.790 / 0.802 | 0.830 / 0.809 / 0.812 | 0.805 → 0.816 | 230 → 232 | 77% → 77% | 67% → 67%           | 55% → 54% |
+
+Pages that moved against the baseline (engine 0.10.0):
+
+- up: docs-python +0.067 (its API entries joined), docs-angular +0.055, news-verge +0.042, news-npr
+  +0.040, news-techcrunch +0.032, saas-stripe +0.021;
+- down: saas-linear −0.013 (mock-up looks joined that the labels keep out) and docs-react −0.007.
+
+The regression rule holds: overall +0.012, and no page below −0.05. With the user's go-ahead, the
+baseline was then re-recorded at engine 0.12.0 (macro F1 0.812, identical to look 2). The held-out "accepted
+(reviewed)" stays at 60%. That is its floor, as before. Two components a verdict judged real grew instances by joining a sibling look: saas-linear's
+`SmallButton` and saas-stripe's receipt rows. Their verdicts therefore no longer apply, and they
+count as hides again.
+
+**What this says about Gate 1.** The estimate is now a median of 15 per page (mean 16.0), against
+Gate 1's 5. Hides were the part the convention and the default view could honestly remove (7.3 →
+4.3 a page), and merges the part the engine could (4.2 → 3.6). What remains is mostly renames
+(7.0 a page): names the page itself does not carry. No structural rule can produce those without
+knowing the site's design vocabulary. Tester sessions will show how much of the remainder a tester
+actually corrects.
 
 ### Engine 0.11 results (AI-reviewed labels)
 
