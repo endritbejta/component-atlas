@@ -3,6 +3,21 @@
 What changed in Component Atlas, for the people who use it. Versions are the extension's
 (`apps/extension/package.json`, the version Chrome shows).
 
+## Unreleased
+
+### Changed
+
+- **A tidier list.** Shapes the engine finds repeated but cannot name (it would call them
+  `Block` or `LargeBlock`) now wait in a collapsed **Unnamed shapes** group under the main list,
+  with their count. Click the group to see them; a search always includes them. Nothing is
+  removed: rename one and it joins the main list.
+- **Fewer duplicates.** When a page lists the same component side by side in different looks
+  (an article entry with and without a code sample, a card with an image or an icon), they now
+  come out as one component with variants instead of several.
+- **Expect fewer corrections.** Turning the list into what a reviewer would call the page's
+  components now takes about 15 corrections on a typical test page, down from about 18. Some of
+  that is a fairer count, some is the two changes above. Most of what is left is renaming.
+
 ## 0.1.0 (release candidate, 2026-12-13)
 
 The first release for testers. Component Atlas scans the page you are on and lists its UI

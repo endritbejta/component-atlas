@@ -71,9 +71,15 @@ override count for each on their handout.
 
 `pnpm atlas eval` prints an **offline estimate** of this count, "Corrections per page" (README,
 "Corrections per page (offline Gate 1 estimate)"). It is the fewest overrides that turn the
-engine's list into the eval's labels, which an AI pass reviewed (no person yet). It is an engineering
-yardstick, **not the Gate 1 measurement**: Gate 1 counts what testers correct on their own sites,
-read off the panel as below.
+engine's list, as the panel shows it by default, into the eval's labels. An AI pass reviewed those
+labels; no person has yet. It is an engineering yardstick, **not the Gate 1 measurement**: Gate 1
+counts what testers correct on their own sites, read off the panel as below.
+
+Since task 27, the estimate follows the written labelling convention. A verdict judges the
+component, and an unlabelled single instance nobody judged is not counted. It also counts only
+the panel's main list. The report shows the older reading beside it, so the change of definition
+is visible: on all 24 pages the median is 18 under task 26's reading and 15 now (engine 0.12.0).
+That is still an offline figure on AI-reviewed labels, not a tester's count.
 
 The **override count** is the number the panel shows above the list ("3 overrides"); a page with
 no corrections shows none, which counts as 0. Every rename, "Not a component", merge and split
@@ -93,6 +99,7 @@ What a tester may see in 0.1.0, and what to say once the minute is up (note that
 | "Can't scan this page."                                         | Chrome's own pages and the Web Store cannot be scanned: pick another site.                                                   |
 | "The page navigated or reloaded, so highlights are off."        | "Click Scan again." Outlines need a scan of the page as it is now.                                                           |
 | "Medium" in a component's detail view, and asks what it means   | "The tool thinks it is a component but is less sure, or guessed its name." Don't say more before question 8.                 |
+| "Unnamed shapes" under the list, and asks whether to fix them   | "Those are shapes the tool could not name. Open them only if you want to; nothing there counts unless you change it."        |
 | Outlines hidden behind an open dialog                           | A known limit: outlines draw under modal dialogs. Close the dialog.                                                          |
 | "Capture all could not capture any of the … missing thumbnails" | "Close the dialog or banner over the page, if there is one, then Capture all again." Thumbnails are not needed for any task. |
 

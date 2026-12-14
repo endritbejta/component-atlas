@@ -3,6 +3,8 @@ import {
   type Atom,
   type Component,
   type ComponentCategory,
+  type ConfidenceBand,
+  type NameStrength,
   type PageAnalysis,
   type Variant,
 } from '@component-atlas/schema';
@@ -43,6 +45,10 @@ export interface ComponentSpec {
   readonly role?: string | null;
   readonly category?: ComponentCategory;
   readonly classTokens?: readonly string[];
+  /** Defaults to High. */
+  readonly band?: ConfidenceBand;
+  /** How the name was found; defaults to a strong class rule. */
+  readonly nameStrength?: NameStrength;
 }
 
 const byNode = (a: number, b: number) => a - b;
@@ -102,7 +108,7 @@ function toComponent(spec: ComponentSpec): { component: Component; atoms: Atom[]
     name: spec.name,
     nameEvidence: {
       rule: 'class',
-      strength: 'strong',
+      strength: spec.nameStrength ?? 'strong',
       signal: `class "${spec.name.toLowerCase()}"`,
       qualifier: null,
     },
@@ -114,7 +120,7 @@ function toComponent(spec: ComponentSpec): { component: Component; atoms: Atom[]
     scopeIds: [],
     confidence: {
       score: 0.8,
-      band: 'high',
+      band: spec.band ?? 'high',
       inputs: { cohesion: 1, support: 0.8, separation: 0.6, semantic: 1, consistency: 1 },
     },
     parts: [],

@@ -36,8 +36,11 @@ import { EngineError } from './errors';
  * only the skin apart are declared variants whatever their shape hash; a
  * heading's permalink is its text; what is inside an editable text box (a
  * code editor's lines) is text.
+ * 0.12: sibling looks (one root, the same class names, one container, the
+ * same arrangement) are declared variants whatever their structure and
+ * skin, and any such pair joins its two clusters.
  */
-export const ENGINE_VERSION = '0.11.0';
+export const ENGINE_VERSION = '0.12.0';
 
 // --- Tunable thresholds (plan §6.2, §6.4–6.8) -----------------------------------
 

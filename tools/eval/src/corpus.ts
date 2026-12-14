@@ -10,7 +10,14 @@ import {
   type Snapshot,
 } from '@component-atlas/schema';
 import { DEFAULT_THRESHOLDS, type EvalThresholds } from './config';
-import { correctionCount, estimateCorrections, type CorrectionEstimate } from './corrections';
+import {
+  CORRECTION_RULE_SETS,
+  REPORTED_RULES,
+  correctionCount,
+  estimateUnderEveryRuleSet,
+  type CorrectionEstimate,
+  type CorrectionRuleSet,
+} from './corrections';
 import { adjustedRandIndex } from './metrics/ari';
 import { bcubed } from './metrics/bcubed';
 import { concatAlignments } from './metrics/clustering';
@@ -63,8 +70,10 @@ export interface EvalPageResult {
   readonly nameReview: NameReviewStats | null;
   /** Only for a reviewed page with the draft its review started from. */
   readonly reviewEffect: PageReviewEffect | null;
-  /** The fewest panel overrides that turn the engine's inventory into the labels (Gate 1's offline estimate). */
+  /** The fewest panel overrides that turn the engine's inventory into the labels (Gate 1's offline estimate), under `REPORTED_RULES`. */
   readonly corrections: CorrectionEstimate;
+  /** The same estimate under every rule set, for the side-by-side table. */
+  readonly correctionsByRules: Readonly<Record<CorrectionRuleSet, CorrectionEstimate>>;
 }
 
 export interface CorpusEvaluation {
@@ -86,6 +95,7 @@ export function evaluateCorpus(
     const evaluation = evaluatePage(truth, prediction.clusters, thresholds);
     const reviewed = page.labels.status === 'reviewed';
     const verdicts = page.verdicts ?? [];
+    const correctionsByRules = estimateUnderEveryRuleSet({ truth, predicted: prediction.clusters, verdicts });
     const draft = reviewed ? page.draftLabels : undefined;
     return {
       slug: page.slug,
@@ -105,7 +115,8 @@ export function evaluateCorpus(
         accepted: new Map(truth.map((t) => [t.id, t])),
         verdicts,
       }),
-      corrections: estimateCorrections({ truth, predicted: prediction.clusters, verdicts }),
+      corrections: correctionsByRules[REPORTED_RULES],
+      correctionsByRules,
       reviewEffect:
         draft === undefined
           ? null
@@ -148,6 +159,7 @@ export interface GroupSummary {
   /** Macro scores of the group's reviewed pages on their drafts and on their reviewed labels; null without any. */
   readonly reviewEffect: { readonly pages: number; readonly draft: Scores; readonly reviewed: Scores } | null;
   readonly corrections: CorrectionSummary;
+  readonly correctionsByRules: Readonly<Record<CorrectionRuleSet, CorrectionSummary>>;
 }
 
 /** Estimated corrections per page over a group: Gate 1 reads the median. */
@@ -158,6 +170,8 @@ export interface CorrectionSummary {
   readonly byKind: Readonly<Record<OverrideKind, number>>;
   /** Labelled components no override can bring back, pooled. */
   readonly missed: number;
+  /** One-instance unlabelled components no verdict judges (optional by the convention), pooled. */
+  readonly unjudged: number;
 }
 
 /** Null for an empty group: no pages, no scores (not zeros, which would read as a failure). */
@@ -191,6 +205,12 @@ export function summarise(pages: readonly EvalPageResult[]): GroupSummary | null
             reviewed: macroScores(effects.map((effect) => effect.reviewed)),
           },
     corrections: summariseCorrections(pages.map((page) => page.corrections)),
+    correctionsByRules: Object.fromEntries(
+      CORRECTION_RULE_SETS.map((name) => [
+        name,
+        summariseCorrections(pages.map((page) => page.correctionsByRules[name])),
+      ]),
+    ) as Record<CorrectionRuleSet, CorrectionSummary>,
     micro: { precision: micro.precision, recall: micro.recall, f1: micro.f1, ari: adjustedRandIndex(pooled) },
     macro: macroScores(pages.map((page) => page.evaluation)),
   };
@@ -206,6 +226,7 @@ function summariseCorrections(estimates: readonly CorrectionEstimate[]): Correct
     mean: totals.reduce((sum, total) => sum + total, 0) / totals.length,
     byKind,
     missed: estimates.reduce((sum, estimate) => sum + estimate.missed.length, 0),
+    unjudged: estimates.reduce((sum, estimate) => sum + estimate.unjudged.length, 0),
   };
 }
 

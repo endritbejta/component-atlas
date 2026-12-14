@@ -31,13 +31,19 @@ export {
 } from './corpus';
 export {
   CORRECTION_REASONS,
+  CORRECTION_RULES,
+  CORRECTION_RULE_SETS,
+  REPORTED_RULES,
   correctionCount,
   estimateCorrections,
+  estimateUnderEveryRuleSet,
   splitUnits,
   type Correction,
   type CorrectionEstimate,
   type CorrectionInput,
   type CorrectionReason,
+  type CorrectionRules,
+  type CorrectionRuleSet,
 } from './corrections';
 export { EvalError, type EvalErrorCode } from './errors';
 export { formatEvalReport } from './format';
@@ -81,6 +87,7 @@ export {
   nameReviewStats,
   poolNameReview,
   resolveVerdict,
+  verdictApplies,
   unmatchedHigh,
   type LabelChanges,
   type NameReviewStats,

@@ -43,6 +43,8 @@ export interface AtomProfile {
   readonly classTokens: readonly string[];
   /** The arrangement most members share. */
   readonly arrangement: Arrangement;
+  /** The logical parents of its members, sorted and distinct: the containers it is listed in. */
+  readonly parents: readonly number[];
 }
 
 export function profileAtom(atom: ExactAtom): AtomProfile {
@@ -58,6 +60,10 @@ export function profileAtom(atom: ExactAtom): AtomProfile {
     style: parseStyleSignature(atom.styleSignature),
     classTokens: sharedValues(atom.members.map((member) => member.classes.tokens)),
     arrangement: modalArrangement(atom),
+    // The root (-1) is no container: two top-level candidates are not listed side by side.
+    parents: [...new Set(atom.members.map((member) => member.parent))]
+      .filter((parent) => parent >= 0)
+      .sort((x, y) => x - y),
   };
 }
 
@@ -135,9 +141,42 @@ export function atomSimilarity(a: AtomProfile, b: AtomProfile, settings: Similar
 }
 
 const areDeclaredVariants = (a: AtomProfile, b: AtomProfile): boolean =>
-  (a.shapeHash === b.shapeHash || hasSameStructure(a, b) || hasOptionalParts(a, b)) &&
-  sharesValue(a.classTokens, b.classTokens) &&
-  differsOnlyInSkin(a.style, b.style);
+  areSiblingLooks(a, b) ||
+  ((a.shapeHash === b.shapeHash || hasSameStructure(a, b) || hasOptionalParts(a, b)) &&
+    sharesValue(a.classTokens, b.classTokens) &&
+    differsOnlyInSkin(a.style, b.style));
+
+/**
+ * Looks of one component listed side by side: the same root (tag and
+ * role), exactly the same class names, one container, and the same
+ * arrangement. Authors give the items of one list the same classes, and
+ * the looks differ in what they hold: an issue card with an image instead
+ * of an icon, an API entry with or without a code sample, a text button
+ * beside a solid one. Structure and skin may differ freely.
+ *
+ * Each condition is there for a reason seen on the tuning pages (engine 0.11.0):
+ * - Same classes but never siblings: 7 of 26 component groups joined
+ *   different components (a navbar item and a sidebar item).
+ * - Siblings with a different arrangement: 14 of the 15 atom pairs from
+ *   different components (NPR's featured and standard promo cards, one
+ *   class with layout modifiers). A layout a designer asks for by another
+ *   name is another component (docs/labelling.md, "Variants are one
+ *   component").
+ * - With the arrangement too, 301 pairs were one component, 57 were in no
+ *   label, and 1 joined two (a timeline card and a table card on one bare
+ *   `va-card`).
+ */
+export function areSiblingLooks(a: AtomProfile, b: AtomProfile): boolean {
+  return (
+    a.tag === b.tag &&
+    a.role === b.role &&
+    a.classTokens.length > 0 &&
+    sameValues(a.classTokens, b.classTokens) &&
+    sharesValue(a.parents, b.parents) &&
+    // Null: neither shows a flow or an image, so there is no layout to tell them apart.
+    (arrangementSimilarity(a.arrangement, b.arrangement) ?? 1) === 1
+  );
+}
 
 /**
  * The same elements below the root, in a different shape hash: the shape
@@ -171,12 +210,13 @@ function hasOptionalParts(a: AtomProfile, b: AtomProfile): boolean {
 }
 
 /** Whether two sorted lists have a value in common. */
-function sharesValue(a: readonly string[], b: readonly string[]): boolean {
+function sharesValue<T extends string | number>(a: readonly T[], b: readonly T[]): boolean {
   let i = 0;
   let j = 0;
   while (i < a.length && j < b.length) {
-    const x = a[i] ?? '';
-    const y = b[j] ?? '';
+    const x = a[i];
+    const y = b[j];
+    if (x === undefined || y === undefined) return false;
     if (x === y) return true;
     if (x < y) i++;
     else j++;
@@ -184,12 +224,16 @@ function sharesValue(a: readonly string[], b: readonly string[]): boolean {
   return false;
 }
 
+const sameValues = (a: readonly string[], b: readonly string[]): boolean =>
+  a.length === b.length && a.every((value, index) => value === b[index]);
+
 /**
  * Pairs of atoms that may be declared variants, for blocking to score next
  * to its own: identical shapes can still land in different LSH buckets when
  * their deeper shingles differ, and a card missing half its parts shares too
  * few shingles to meet its full twin. Atoms meet through a (shape, token)
- * bucket, a (structure, token) bucket and a (root, token) bucket; a bucket larger than
+ * bucket, a (structure, token) bucket, a (root, token) bucket and, for
+ * sibling looks, a (container, root, classes) bucket; a bucket larger than
  * DECLARED_VARIANT_MAX_ATOMS holds a token too generic to name one
  * component, and is skipped rather than paired quadratically.
  */
@@ -206,6 +250,11 @@ export function declaredVariantPairs(profiles: readonly AtomProfile[]): [number,
       if (profile.paths.length > 0) add(`structure|${profile.paths.join('\n')}|${token}`, index);
       if (profile.paths.length >= OPTIONAL_PARTS_MIN_PATHS)
         add(`root|${profile.tag}|${profile.role ?? ''}|${token}`, index);
+    }
+    if (profile.classTokens.length > 0) {
+      const classes = profile.classTokens.join(' ');
+      for (const parent of profile.parents)
+        add(`siblings|${parent}|${profile.tag}|${profile.role ?? ''}|${classes}`, index);
     }
   });
   const count = profiles.length;

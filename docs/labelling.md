@@ -393,3 +393,44 @@ AI-reviewed labels (macro F1 0.801). Labels, review plans, verdicts and splits w
   added. The tuning pages' output was identical before and after, so no look was spent on it.
 - One look is left for this task, unused. The diagnosis and every rule used only the tuning pages'
   labels and verdicts (README, "Engine 0.11 results").
+
+Task 27 (2026-12-14) looked three times, each look one plain `pnpm atlas eval` run over all 24
+pages (or, for look 3, one script run of both engines' predictions on them). Each look was
+therefore a look at both the held-out and the fresh held-out set. The baseline is engine 0.10.0
+on the AI-reviewed labels (macro F1 0.801). Labels, review plans, verdicts and splits were not
+touched.
+
+- **Look 1.** Engine 0.11.0, run after the metric was aligned with this convention and before any
+  product change. The new rules (README, "Aligned with the written convention") were written from
+  this file and `docs/ai-review-pass.md` before any number was read. Corrections median / mean per
+  page:
+  - held-out: 23 / 21.7 under task 26's rules, 22.5 / 21.5 under the convention, 16 / 18.2 on the
+    default view;
+  - fresh: 19 / 19.3, 19 / 19.3 and 16.5 / 16.5.
+
+  The scores are identical to task 26's look 2.
+
+- **Look 2.** The finished engine 0.12.0 and default view, for the report:
+  - held-out 0.791 / 0.798 / 0.789 macro P / R / F1, corrections 16 / 18.0 on the default view;
+  - fresh 0.752 / 0.769 / 0.740, corrections 15.5 / 15.5;
+  - "accepted (reviewed)" on the held-out set still 60%;
+  - worst page against the baseline: saas-linear (tuning, F1 −0.013); docs-react −0.007 on the
+    fresh set.
+
+  Nothing changed after it.
+
+- **Look 3.** Reporting only: the corrections by kind under every rule set, for both engines.
+  Engine 0.11.0 was a copy from `main`, run in the same script. It used the predictions looks 1
+  and 2 had already read, and nothing changed after it.
+- **Diagnosis.** It read only the tuning pages' labels and verdicts:
+  - hides by kind, band and instances;
+  - merges as groups with the same root and class names, sibling or not, at component and atom
+    level.
+
+  A breakdown recomputed on the tuning pages for the README after look 2 changed no rule.
+
+- **Baseline.** With the user's go-ahead it was re-recorded at engine 0.12.0 (`pnpm atlas eval
+--update-baseline`, macro F1 0.812). This was a re-measure: its scores are identical to look 2's.
+- **Suspected label errors:** none logged. The unjudged single instances on the tuning pages
+  include two NPR ad sidebars, which the convention leaves out. They stay unjudged, since the
+  eval cannot tell an ad from the structure, and the README names them.

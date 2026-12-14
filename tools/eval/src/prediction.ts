@@ -5,6 +5,7 @@ import {
   resolveSettings,
   type EngineSettings,
 } from '@component-atlas/engine';
+import { NO_MARKS, listSection, type ListSection } from '@component-atlas/inventory';
 import type { ConfidenceBand, PageAnalysis, Snapshot } from '@component-atlas/schema';
 import type { Cluster } from './metrics/clustering';
 
@@ -22,6 +23,12 @@ export interface PredictedCluster extends Cluster {
    * predictor without atoms leaves it out; the cluster is then one atom.
    */
   readonly structure?: ClusterStructure;
+  /**
+   * Where the panel lists it before any edit (`listSection`, the panel's own
+   * definition): the corrections estimate counts hides in the main list
+   * only. A predictor the panel never shows leaves it out: the main list.
+   */
+  readonly section?: ListSection;
 }
 
 /** A predicted cluster's member atoms (the medoid first) and its variants. */
@@ -89,6 +96,7 @@ export function componentClusters(analysis: PageAnalysis): PredictedCluster[] {
     label: `${component.name} ${component.descriptor}`,
     name: component.name,
     confidence: component.confidence.band,
+    section: listSection(component, NO_MARKS),
     structure: {
       atoms: component.atoms.map((id) => ({ id, members: instancesOf.get(id) ?? [] })),
       variants: component.variants.map((variant) => variant.atoms),

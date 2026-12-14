@@ -400,6 +400,9 @@ importers:
       '@component-atlas/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@component-atlas/inventory':
+        specifier: workspace:*
+        version: link:../../packages/inventory
       '@component-atlas/schema':
         specifier: workspace:*
         version: link:../../packages/schema

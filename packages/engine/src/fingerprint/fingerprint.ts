@@ -27,6 +27,8 @@ export interface Candidate {
   readonly atomic: AtomicKind | null;
   /** Label of the logical parent (`ul`, `div`), '' for the root: a consistency signal for confidence. */
   readonly context: string;
+  /** The logical parent's node id, -1 for the root: candidates sharing it are siblings in one container. */
+  readonly parent: number;
   /** Exact grouping key, part 1. */
   readonly shapeHash: string;
   /** Exact grouping key, part 2. */
@@ -57,7 +59,8 @@ export function fingerprintCandidates(
     // A wrapper chain is a run of single children, so in pre-order its ids are consecutive: outer..id.
     const chain = nodes.slice(outer, id + 1);
     // The parent of the chain's outermost node is a logical node: were it a wrapper, it would be in the chain.
-    const parent = nodes[nodes[outer]?.parent ?? -1];
+    const parentId = nodes[outer]?.parent ?? -1;
+    const parent = nodes[parentId];
     return {
       node: id,
       outer,
@@ -66,6 +69,7 @@ export function fingerprintCandidates(
       landmark: isRegionLandmark(node),
       atomic: atomicKind(logical, id),
       context: parent ? nodeLabel(parent) : '',
+      parent: parent ? parentId : -1,
       shapeHash: hashes.at(id, settings.shapeHashDepth),
       styleSignature: styleSignature(node.style),
       shingles: pathShingles(logical, id, settings.shingleDepth),

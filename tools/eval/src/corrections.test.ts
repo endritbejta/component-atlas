@@ -1,6 +1,13 @@
 import type { NameVerdict } from '@component-atlas/schema';
 import { describe, expect, it } from 'vitest';
-import { correctionCount, estimateCorrections, splitUnits, type CorrectionInput } from './corrections';
+import {
+  CORRECTION_RULES,
+  correctionCount,
+  estimateCorrections,
+  splitUnits,
+  type CorrectionInput,
+  type CorrectionRuleSet,
+} from './corrections';
 import { median } from './corpus';
 import type { Cluster } from './metrics/clustering';
 import type { PredictedCluster } from './prediction';
@@ -109,7 +116,7 @@ describe('estimateCorrections', () => {
   it('splits a whole variant at once, and each atom outside one alone', () => {
     const lump = component(
       'ProductCard',
-      [atom('a', 1, 2, 3, 4), atom('n1', 20), atom('n2', 21), atom('n3', 22)],
+      [atom('a', 1, 2, 3, 4), atom('n1', 20), atom('n2', 21), atom('n3', 22, 23)],
       [['a'], ['n1', 'n2'], ['n3']],
     );
     // n1 and n2 leave as one variant, n3 alone: two splits, each split-off group hidden.
@@ -188,23 +195,167 @@ describe('estimateCorrections', () => {
       ).toEqual([]);
     });
   });
+
+  describe('rule sets (README, "Aligned with the written convention")', () => {
+    const verdict = (overrides: Partial<NameVerdict>): NameVerdict => ({
+      component: { id: 'x', engineVersion: '0.10.0', name: 'Block', instances: [9, 10] },
+      verdict: 'accepted',
+      name: null,
+      addedAs: null,
+      reviewedBy: 'Reviewer',
+      ...overrides,
+    });
+    const under = (rules: CorrectionRuleSet, input: Partial<CorrectionInput>) =>
+      estimateCorrections(
+        { truth: [], predicted: [], verdicts: [], ...input },
+        CORRECTION_RULES[rules],
+      ).corrections.map((c) => `${c.kind}:${c.reason}`);
+    // The engine renamed the component the reviewer judged: same id and instances, a name nobody judged.
+    const renamedByEngine = component('Panel', [atom('x', 9, 10)]);
+
+    it('keep a component an accepted or renamed verdict judged real, renaming it, once its name went stale', () => {
+      for (const judged of [verdict({}), verdict({ verdict: 'renamed', name: 'Promo' })]) {
+        expect(under('convention', { predicted: [renamedByEngine], verdicts: [judged] })).toEqual([
+          'rename:wrong-name',
+        ]);
+        expect(under('task-26', { predicted: [renamedByEngine], verdicts: [judged] })).toEqual([
+          'hide:not-a-component',
+        ]);
+      }
+    });
+
+    it('still hide a component the reviewer said is not one, whatever its name now', () => {
+      expect(
+        under('convention', {
+          predicted: [renamedByEngine],
+          verdicts: [verdict({ verdict: 'not-component' })],
+        }),
+      ).toEqual(['hide:not-a-component']);
+    });
+
+    it('let no verdict decide once the instances changed', () => {
+      const grown = component('Block', [atom('x', 9, 10, 11)]);
+      expect(under('convention', { predicted: [grown], verdicts: [verdict({})] })).toEqual([
+        'hide:not-a-component',
+      ]);
+    });
+
+    it('leave an unlabelled single instance with no verdict unjudged, and report it', () => {
+      const single = component('Header', [atom('h', 30)]);
+      const result = estimateCorrections(
+        { truth: [], predicted: [single], verdicts: [] },
+        CORRECTION_RULES.convention,
+      );
+      expect(correctionCount(result)).toBe(0);
+      expect(result.unjudged).toEqual(['h']);
+      expect(under('task-26', { predicted: [single] })).toEqual(['hide:not-a-component']);
+    });
+
+    it('still hide a single instance the reviewer rejected, and a repeated unlabelled one', () => {
+      const single = component('Header', [atom('x', 9)]);
+      const rejected = verdict({
+        verdict: 'not-component',
+        component: { id: 'x', engineVersion: '0.10.0', name: 'Header', instances: [9] },
+      });
+      expect(under('convention', { predicted: [single], verdicts: [rejected] })).toEqual([
+        'hide:not-a-component',
+      ]);
+      expect(under('convention', { predicted: [component('Block', [atom('b', 9, 10)])] })).toEqual([
+        'hide:not-a-component',
+      ]);
+    });
+
+    it('split a one-instance unlabelled atom off a labelled component, and leave it unjudged', () => {
+      const result = estimateCorrections(
+        {
+          truth: [cards],
+          predicted: [component('ProductCard', [atom('a', 1, 2, 3, 4), atom('n', 20)])],
+          verdicts: [],
+        },
+        CORRECTION_RULES.convention,
+      );
+      expect(result.corrections.map((c) => `${c.kind}:${c.reason}`)).toEqual(['split:unlabelled-atoms']);
+      expect(result.unjudged).toEqual(['a']);
+    });
+
+    describe('default view', () => {
+      const collapsed = (cluster: PredictedCluster): PredictedCluster => ({ ...cluster, section: 'unnamed' });
+
+      it('needs no hide for an unlabelled component outside the main list', () => {
+        expect(
+          under('default-view', { predicted: [collapsed(component('Block', [atom('b', 9, 10)]))] }),
+        ).toEqual([]);
+        expect(
+          under('convention', { predicted: [collapsed(component('Block', [atom('b', 9, 10)]))] }),
+        ).toEqual(['hide:not-a-component']);
+      });
+
+      it('renames a labelled component it collapsed, even when its name is accepted, to bring it out', () => {
+        const listItems = collapsed(component('ProductCard', [atom('a', 1, 2, 3, 4)]));
+        expect(under('default-view', { truth: [cards], predicted: [listItems] })).toEqual([
+          'rename:collapsed-component',
+        ]);
+        expect(under('convention', { truth: [cards], predicted: [listItems] })).toEqual([]);
+      });
+
+      it('needs no extra rename when a merge brings the collapsed piece out', () => {
+        const pieces = [
+          collapsed(component('ProductCard', [atom('a', 1, 2)])),
+          collapsed(component('Block', [atom('b', 3, 4)])),
+        ];
+        expect(under('default-view', { truth: [cards], predicted: pieces })).toEqual([
+          'merge:split-component',
+        ]);
+      });
+
+      it('merges into a listed piece with an accepted name before a collapsed one', () => {
+        const result = estimateCorrections(
+          {
+            truth: [cards],
+            predicted: [
+              collapsed(component('ProductCard', [atom('a', 1, 2)])),
+              component('ProductCard', [atom('b', 3, 4)]),
+            ],
+            verdicts: [],
+          },
+          CORRECTION_RULES['default-view'],
+        );
+        expect(result.corrections).toEqual([
+          { kind: 'merge', reason: 'split-component', component: 'b', truth: 'card' },
+        ]);
+      });
+
+      it('renames a real component a verdict accepted when it is collapsed, and nothing for a rejected one', () => {
+        const block = collapsed(component('Block', [atom('x', 9, 10)]));
+        expect(under('default-view', { predicted: [block], verdicts: [verdict({})] })).toEqual([
+          'rename:collapsed-component',
+        ]);
+        expect(
+          under('default-view', { predicted: [block], verdicts: [verdict({ verdict: 'not-component' })] }),
+        ).toEqual([]);
+      });
+    });
+  });
 });
 
 describe('splitUnits', () => {
-  it('counts a variant whose atoms all leave as one split, and every other leaving atom as one', () => {
+  it('moves a variant whose atoms all leave in one split, and every other leaving atom alone', () => {
     expect(
       splitUnits(new Set(['a', 'b', 'c']), [
         ['a', 'b'],
         ['c', 'd'],
       ]),
-    ).toBe(2);
+    ).toEqual([['a', 'b'], ['c']]);
     expect(
       splitUnits(new Set(['a', 'b', 'c', 'd']), [
         ['a', 'b'],
         ['c', 'd'],
       ]),
-    ).toBe(2);
-    expect(splitUnits(new Set(), [['a', 'b']])).toBe(0);
+    ).toEqual([
+      ['a', 'b'],
+      ['c', 'd'],
+    ]);
+    expect(splitUnits(new Set(), [['a', 'b']])).toEqual([]);
   });
 });
 

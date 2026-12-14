@@ -24,6 +24,7 @@ export {
   type MatchTier,
   type OverrideOutcome,
 } from './inventory';
+export { LIST_SECTIONS, listSection, type ListSection, type SectionedComponent } from './list-section';
 export { toComponentName } from './names';
 export {
   componentThumbnail,

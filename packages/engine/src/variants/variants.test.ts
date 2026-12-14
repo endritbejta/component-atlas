@@ -17,6 +17,7 @@ const member = (node: number, modifiers: string[], shingles: string[]): Candidat
   landmark: false,
   atomic: 'control',
   context: 'div',
+  parent: -1,
   shapeHash: 'aaaa',
   styleSignature: SIGNATURE,
   shingles,

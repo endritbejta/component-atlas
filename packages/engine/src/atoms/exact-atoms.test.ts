@@ -11,6 +11,7 @@ const candidate = (node: number, shapeHash: string, overrides: Partial<Candidate
   landmark: false,
   atomic: null,
   context: 'ul',
+  parent: -1,
   shapeHash,
   styleSignature: 'bg:none',
   shingles: [],
