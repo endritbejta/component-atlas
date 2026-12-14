@@ -11,13 +11,14 @@ import {
 } from '../config';
 import { declaration } from '../fingerprint/declared-kind';
 import { hasVisibleBox } from '../normalise/style-facts';
-import { isPascalCase, toPascalCase } from './identifier';
+import { isPascalCase, splitWords, toPascalCase } from './identifier';
 import type { NamingSubject } from './subject';
 import { phraseWords } from './text-language';
 import { meaningfulWords } from './words';
 import {
   BLOCK_NOUN,
   CONTEXT_PREFIXES,
+  DROPPED_NAME_WORDS,
   GENERIC_LANDMARK_WORDS,
   NAVIGATION_KINDS,
   ROLE_NOUNS,
@@ -193,6 +194,7 @@ const aria: NamingRule = {
       if (kind) return fromNoun(kind[1], `navigation marked "${hints.match(kind[0])?.[0] ?? ''}"`);
     }
     if ((role === 'form' || role === 'region') && !landmark) return null;
+    if (authorNamesOtherKind(subject)) return null;
     if (role === 'button' || role === 'link') {
       if (atomic === 'icon-control')
         return { name: 'IconButton', category: 'control', signal: `${role} with only an icon` };
@@ -340,6 +342,27 @@ const classVocabulary: NamingRule = {
   },
 };
 
+/**
+ * A button, or a link drawn as one, whose author names it as another kind
+ * of component (`navitem`, `pill`, `customer-card`): its role says only
+ * that it is clicked, which is true of a sidebar item and a card alike, so
+ * the aria rule leaves it to the class rules. A class naming a control
+ * (`btn`, `icon-button`), or naming nothing the vocabulary knows, leaves
+ * the role to name it. The class rules then answer in their own place, so
+ * the name ranks in a collision as any class name does. On the tuning pages
+ * (engine 0.12.0), the label's name was the class's for 4 of the
+ * components this reaches and the role's for 1.
+ */
+function authorNamesOtherKind(subject: NamingSubject): boolean {
+  const { root, atomic } = subject;
+  const drawnControl =
+    root.role === 'button' || (root.role === 'link' && (atomic === 'control' || atomic === 'icon-control'));
+  if (!drawnControl) return false;
+  const answer = declared.apply(subject) ?? classVocabulary.apply(subject);
+  // `nameSubject` would skip an answer that is no identifier, and the role must then still name it.
+  return answer !== null && answer.category !== 'control' && isPascalCase(answer.name);
+}
+
 /** A link or list item inside a landmark: `FooterLink`, `NavItem` ("a list of links inside nav"). */
 const context: NamingRule = {
   id: 'context',
@@ -468,17 +491,26 @@ export function nameSubject(
 /**
  * The token that best names the component among those `accepts` keeps:
  * fewest words first (the BEM block over its elements, `badge` over
- * `navbar-badge`), then alphabetical, so the choice is deterministic.
+ * `navbar-badge`), then the one with less scaffolding (`sidebar-item` over
+ * `collapse__header-wrapper`: a token that says `wrapper` names the box
+ * around the component), then alphabetical, so the choice is deterministic.
  */
 function bestToken(
   tokens: readonly string[],
   accepts: (words: readonly string[]) => boolean,
 ): string | undefined {
   return tokens
-    .map((token) => ({ token, words: meaningfulWords(token) }))
+    .map((token) => ({ token, words: meaningfulWords(token), scaffolding: scaffoldingWords(token) }))
     .filter(({ words }) => words.length > 0 && accepts(words))
-    .sort((a, b) => a.words.length - b.words.length || compareStrings(a.token, b.token))[0]?.token;
+    .sort(
+      (a, b) =>
+        a.words.length - b.words.length || a.scaffolding - b.scaffolding || compareStrings(a.token, b.token),
+    )[0]?.token;
 }
+
+/** Styling and markup words in a token, which a name built from it drops (`DROPPED_NAME_WORDS`). */
+const scaffoldingWords = (token: string): number =>
+  splitWords(token).filter((word) => DROPPED_NAME_WORDS.has(word)).length;
 
 /**
  * The category of a run of words: the last vocabulary word decides, unless it

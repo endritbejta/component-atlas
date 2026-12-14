@@ -407,3 +407,54 @@ describe('sibling looks', () => {
     expect(spread.parents).toEqual([3, 7]);
   });
 });
+
+describe('one control written as a link and as a button', () => {
+  const control = (node: number, overrides: Partial<Candidate> = {}) =>
+    profileAtom(
+      atomOf(
+        candidate(node, {
+          tag: 'a',
+          role: 'link',
+          atomic: 'control',
+          shapeHash: `s${node}`,
+          shingles: ['a'],
+          classes: { tokens: ['primary-btn'], modifiers: [], scopes: [] },
+          ...overrides,
+        }),
+      ),
+    );
+  const link = control(30);
+  const button = (overrides: Partial<Candidate> = {}) =>
+    control(31, { tag: 'button', role: 'button', ...overrides });
+
+  it('pairs a link and a button drawn as controls with the same class names, only the skin apart', () => {
+    const recoloured = button({ styleSignature: SIGNATURE.replace('bg:fff', 'bg:07e') });
+    expect(atomSimilarity(link, recoloured, DEFAULT_SETTINGS)).toBe(
+      DEFAULT_SETTINGS.declaredVariantSimilarity,
+    );
+    expect(declaredVariantPairs([link, recoloured])).toEqual([[0, 1]]);
+  });
+
+  it('leaves them apart with other class names: one class shared is not the author saying one component', () => {
+    const other = button({ classes: { tokens: ['primary-btn', 'menu-toggle'], modifiers: [], scopes: [] } });
+    expect(atomSimilarity(link, other, DEFAULT_SETTINGS)).toBe(0);
+  });
+
+  it('leaves them apart when more than the skin differs, or when one is not drawn as a control', () => {
+    expect(
+      atomSimilarity(
+        link,
+        button({ styleSignature: SIGNATURE.replace('r:5-12', 'r:pill') }),
+        DEFAULT_SETTINGS,
+      ),
+    ).toBe(0);
+    expect(atomSimilarity(control(32, { atomic: null }), button(), DEFAULT_SETTINGS)).toBe(0);
+  });
+
+  it('needs class names at all', () => {
+    const none = { tokens: [], modifiers: [], scopes: [] };
+    expect(atomSimilarity(control(33, { classes: none }), button({ classes: none }), DEFAULT_SETTINGS)).toBe(
+      0,
+    );
+  });
+});

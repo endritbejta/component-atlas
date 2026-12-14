@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { classifyClass, normaliseClasses, type ClassFacet, type ClassKind } from './normalise-classes';
+import {
+  classifyClass,
+  lowerCaseWords,
+  normaliseClasses,
+  type ClassFacet,
+  type ClassKind,
+} from './normalise-classes';
 
 // Every row is a real class name from fixtures/pages unless marked otherwise.
 const CASES: readonly (readonly [className: string, kind: ClassKind, facet: ClassFacet])[] = [
@@ -64,13 +70,15 @@ const CASES: readonly (readonly [className: string, kind: ClassKind, facet: Clas
   ['col-md-3', 'utility', {}],
   ['d-flex', 'utility', {}],
   ['@container', 'utility', {}],
-  // Human-written names: kept, lower-cased.
+  // Human-written names: kept, lower-cased, cased words split at their capitals.
   ['product-tile', 'human', { token: 'product-tile' }],
   ['btn-primary', 'human', { token: 'btn-primary' }],
   ['flex-item', 'human', { token: 'flex-item' }],
-  ['MuiChip-root', 'human', { token: 'muichip-root' }],
+  ['MuiChip-root', 'human', { token: 'mui-chip-root' }],
+  ['MuiListItem-root', 'human', { token: 'mui-list-item-root' }],
   ['product_pod', 'human', { token: 'product_pod' }],
-  ['respArchListImg', 'human', { token: 'resparchlistimg' }],
+  ['respArchListImg', 'human', { token: 'resp-arch-list-img' }],
+  ['MuiButton__label', 'bem', { token: 'mui-button__label' }], // synthetic
   // Generated hashes: dropped.
   ['kBzEaZ', 'generated', {}],
   ['a1b2c3d', 'generated', {}],
@@ -116,5 +124,23 @@ describe('normaliseClasses', () => {
       modifiers: [],
       scopes: [],
     });
+  });
+});
+
+describe('lowerCaseWords', () => {
+  it('keeps the word breaks of PascalCase and camelCase segments as hyphens', () => {
+    expect(lowerCaseWords('MuiOutlinedInput-notchedOutline')).toBe('mui-outlined-input-notched-outline');
+    expect(lowerCaseWords('navBar')).toBe('nav-bar');
+  });
+
+  it('lower-cases capitals that do not break words in place: hashes, acronyms, one-letter words', () => {
+    expect(lowerCaseWords('hYgvWx')).toBe('hygvwx');
+    expect(lowerCaseWords('XMLHttp')).toBe('xmlhttp');
+    expect(lowerCaseWords('iPhone-case')).toBe('iphone-case');
+    expect(lowerCaseWords('MuiGrid2-root')).toBe('muigrid2-root');
+  });
+
+  it('leaves names already lower case as they are', () => {
+    expect(lowerCaseWords('product-card__title')).toBe('product-card__title');
   });
 });

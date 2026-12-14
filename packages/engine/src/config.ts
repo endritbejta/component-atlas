@@ -39,8 +39,14 @@ import { EngineError } from './errors';
  * 0.12: sibling looks (one root, the same class names, one container, the
  * same arrangement) are declared variants whatever their structure and
  * skin, and any such pair joins its two clusters.
+ * 0.13: a link in a run of links (`new | past | comments`) is a
+ * candidate, not a word; a link and a button drawn as controls with the
+ * same class names are one control; class names in PascalCase keep their
+ * word breaks (`MuiListItem` → `mui-list-item`, so `Mui` is a namespace);
+ * a button whose class names another kind of component is named by the
+ * class, not its role; a token's scaffolding words break naming ties.
  */
-export const ENGINE_VERSION = '0.12.0';
+export const ENGINE_VERSION = '0.13.0';
 
 // --- Tunable thresholds (plan §6.2, §6.4–6.8) -----------------------------------
 
@@ -294,6 +300,16 @@ export const CONFIDENCE_HIGH_MIN_SEMANTIC = 1;
  * the length that makes a paragraph prose.
  */
 export const PROSE_MIN_TEXT_LENGTH = 32;
+
+/**
+ * A run of links (`text-flow.ts`, `isInLinkRun`): at least this many links
+ * on one line, with at most LINK_SEPARATOR_MAX_LENGTH characters of other
+ * text per gap between them: ` | `, ` · `, `, `, never a word (` and `).
+ * Two are not a run: a headline and its source in brackets
+ * (`Title (example.com)`) is one line of type.
+ */
+export const LINK_RUN_MIN_LINKS = 3;
+export const LINK_SEPARATOR_MAX_LENGTH = 3;
 
 // --- Atomic units (plan §6.7) ------------------------------------------------------
 

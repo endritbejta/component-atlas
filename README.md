@@ -728,7 +728,9 @@ eval harness sweeps); the stages are exported for it too. In order (plan §6.2�
      paragraph's or text span's whole content (a card's headline link); and (since 0.8) one line of
      words, an unpainted generic block holding only inline phrasing and line breaks (a code
      editor's `div.cm-line`, whose padding is its indent). A declared control or indicator is never
-     plain text: a category tag drawn as an unboxed link is a tag.
+     plain text: a category tag drawn as an unboxed link is a tag. Nor (since 0.13) is a link in a
+     run of links: three or more on one line with at most 3 characters between each pair
+     (`new | past | comments`), a navigation set as text (`isInLinkRun`).
    - **Not meaningful:** an empty painted box with no text, image or input (a divider, a chart
      bar), unless its background is an image or its author names it an indicator (a `badge`
      status dot; since 0.8); a lone image, graphic or chart with nothing to click, drawn by an
@@ -778,7 +780,9 @@ eval harness sweeps); the stages are exported for it too. In order (plan §6.2�
      `badge-info`, a muted calendar `day`). Without it a colour change outweighed everything
      on small atoms, and every badge colour was its own component. Such pairs are proposed
      through (shape, token) and (root tag and role, token) buckets next to LSH; a bucket of more
-     than 32 atoms is too generic and skipped.
+     than 32 atoms is too generic and skipped. Since 0.13 a control drawn as a box is one
+     control whatever element carries it (`areOneControl`): `a.btn` and `button.btn` with exactly
+     the same class names and only the skin apart are declared variants despite the tag gate.
    - **Blocking.** MinHash over the full shingle sets (64 seeded permutations) and LSH with 16
      bands of 4 rows propose the pairs to score; nothing compares all pairs.
    - **Linkage.** Pairs scoring at least `edgeThreshold` (0.65) become edges; instance-weighted
@@ -871,7 +875,10 @@ dropped (`-wrapper`, `-styled`) and abbreviations spelled out (`btn` → Button)
 scaffolding (`root`, `inner-wrapper`) name nothing. A design-system namespace is dropped from
 tokens first (`src/naming/namespaces.ts`): a first word of at most 4 letters that starts at least
 8 distinct tokens on the page and appears nowhere else (`va-timeline-item` → TimelineItem,
-`hds-link`). A token that is only a generic head (`item`, `link`) takes the landmark around it
+`hds-link`). Class normalisation keeps the word breaks of PascalCase classes (since 0.13), so a
+prefix glued to the name is found the same way (`MuiListItem-root` → `mui-list-item-root` →
+ListItem). Among tokens of as many words, the one with fewer scaffolding words names it
+(`sidebar-item` over `collapse__header-wrapper`). A token that is only a generic head (`item`, `link`) takes the landmark around it
 (`item` in a nav → NavItem). A logo is told from an icon by its shape: at least twice as wide as
 tall. The vocabulary, role and tag tables are data
 in `src/naming/vocabulary.ts`. The extractor keeps `data-testid` but not `data-component`, so
@@ -898,7 +905,9 @@ more. A label that only ranks a region ("main", "primary navigation"; `rankWords
 language, since 0.8) names nothing: the aria rule then names a navigation by where it sits, a
 Sidebar at a side and a Navbar across the top, as the geometry rule places a header or footer. A
 link drawn as a box around a heading is a card the whole of which is clickable, so the aria rule
-leaves it to the content signatures rather than calling it a Button. Only English is read: a phrase in another script names nothing and the component keeps its
+leaves it to the content signatures rather than calling it a Button. Since 0.13 it also leaves a
+button (or a link drawn as one) to the class rules when its class names another kind of
+component (`navitem`, `pill`, `customer-card`): the role says only that it is clicked. Only English is read: a phrase in another script names nothing and the component keeps its
 structural name. Another language is one more `TextLanguage` (script test, stop words, synonyms)
 in `TEXT_LANGUAGES`; no rule changes. The evidence line says what was read and how many instances
 agreed (`aria-label "copy link" on 22 of 25`). Snapshot version 2 keeps `alt` and `title` for this;
@@ -1193,6 +1202,124 @@ The engine under-reports three kinds of the newly labelled pieces, which is the 
 
 The baseline (`fixtures/eval-baseline.json`) was re-recorded with the user's go-ahead on all 24
 pages, the fresh held-out pages included for the first time: engine 0.6.0, macro F1 0.742.
+
+### Engine 0.13 results (AI-reviewed labels)
+
+Task 28 worked on two kinds of correction that engine 0.12.0 left on the table:
+
+- **missed components:** labelled components the engine never lists, which no override can add;
+- **fixable names:** renames where the label's name is in the page's own words, but naming picked
+  another.
+
+Everything was diagnosed and tuned on the 14 tuning pages. The held-out and fresh held-out sets
+were looked at once, a plain `pnpm atlas eval` of the finished 0.13.0, logged in
+`docs/labelling.md`. The "before" columns for those two sets are task 27's look 2 (engine 0.12.0),
+already on record. The baseline is engine 0.12.0 (macro F1 0.812). These labels were reviewed by
+an AI pass, not a person (0 of 24 pages have a human review). None of this is a Gate 1 result.
+
+**1. Missed components (engine 0.12.0, tuning pages, 60).** Each was followed through the
+pipeline to where most of its instances drop out:
+
+| where it is lost                                          | missed | controls | nav | forms | cards | layout | other | fixable in the engine?                                                                             |
+| --------------------------------------------------------- | ------ | -------- | --- | ----- | ----- | ------ | ----- | -------------------------------------------------------------------------------------------------- |
+| single instance by design (the label has one instance)    | 19     | 1        | 6   | 4     | 1     | 5      | 2     | no: one instance cannot show it repeats; listing every single instance would flood the list        |
+| split below the threshold (each instance its own cluster) | 12     | 5        | 0   | 2     | 2     | 0      | 3     | partly: **3 fixed** (a link and a button with the same classes); the rest share no author's name   |
+| never a candidate: not meaningful                         | 10     | 1        | 0   | 2     | 3     | 1      | 3     | mostly no: unstyled one-off wrappers, a checkbox's hidden input, header cells, flags as lone icons |
+| folded into a larger component as a part                  | 8      | 2        | 1   | 2     | 1     | 0      | 2     | no: 3 are the same box as their `li`, labelled on the inner link (see below)                       |
+| never a candidate: plain text                             | 5      | 0        | 4   | 0     | 0     | 0      | 1     | **2 fixed** (HN's two link rows); the rest are breadcrumbs written as text                         |
+| inside another component's atom (identical look)          | 3      | 0        | 3   | 0     | 0     | 0      | 0     | no: the same element and style as the larger component                                             |
+| too large, a frame, below `minConfidence`                 | 3      | 0        | 1   | 0     | 0     | 0      | 2     | no                                                                                                 |
+
+Examples: HN's `new | past | comments` row and its footer row (plain text, 16 instances); angular's
+`a.docs-primary-btn` beside `button.docs-primary-btn` (split); stripe's case-study card and two NPR
+toolbar links, where the `li` and its link are one box and the label sits on the link (part). The
+tightest-box rule keeps such an `li` because the labels sit on it 85 times in 93; the eval counts
+the two nodes apart, which is an eval question, not an engine one.
+
+**2. Renames (engine 0.12.0, tuning pages, the 81 of 90 that name a labelled component).** For
+each, the component's own words were searched for the label's name or a synonym: classes (shared
+or on some members), ARIA labels, agreed text, test ids, the role, and the classes of the box's
+children and frames.
+
+| why the label's name lost                                            | renames | examples                                                                  | addressed in 0.13                                      |
+| -------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------- | ------------------------------------------------------ |
+| **unfixable:** the name is not on the page                           | 28      | `VoteButton`, `SponsorTile`, `ApiEntry`: design names, not in the markup  | –                                                      |
+| the base name is accepted, a collision qualifier was added           | 12      | `LargeCard`, `SmallButton`, `Button2`: names kept unique (plan §6.9)      | no, by design                                          |
+| **fixable:** the role noun (`Button`) beat a class naming the kind   | 7       | `navitem`, `pill`, `sidebar-item`, `ingredientbutton`, `stats-menu__stat` | yes, where the class names a kind the vocabulary knows |
+| **fixable:** a design-system prefix glued to the name                | 2       | `MuiListItem-root`, `MuiSelect-root` read as `muilistitem`, `muiselect`   | yes                                                    |
+| **fixable:** another token of the component's own was picked         | 8       | `header-usp-banner`, `toc-item-h2`, `collapse__header-wrapper`            | the scaffolding tie only                               |
+| **fixable:** a test id, the content rule or a class answered first   | 7       | `footer-navigationPanelLink-read` over the footer, `navigation-item`      | no                                                     |
+| **fixable:** a brand prefix (`npr-`) the namespace rule rejects      | 2       | `npr-footer__module`, aria-label "NPR audio player"                       | no                                                     |
+| **fixable:** the word is on a child, the frame, or some members only | 13      | HN's `votearrow` child, adminlte's `li.nav-item` frame                    | no                                                     |
+| other                                                                | 2       | a class-dump name over `Section`; an accepted name counted via its merge  | no                                                     |
+
+After 0.13.0 the tuning pages have 79 renames: 30 not on the page (two more, from components it
+now finds), 13 collision qualifiers, and 36 fixable (40 before).
+
+The fixable ones lost at four steps: the `aria` rule's `Button` beating a class that names
+another kind (`navitem`, `pill`, `sidebar-item`); a design-system prefix glued to the name
+(`MuiListItem-root` lower-cased to `muilistitem`, so the namespace was never found); token choice
+among several of as many words (`collapse__header-wrapper` over `sidebar-item`, alphabetically);
+and the word sitting on a node naming never reads (a child, a frame, or only some instances).
+
+**3. Changes** (engine 0.13.0), each general and unit-tested:
+
+- **A run of links is a navigation** (`isInLinkRun`, `candidates/text-flow.ts`). Three or more
+  inline links on one line, with at most three characters between each pair (`|`, `·`), are
+  candidates rather than words of a sentence. A word between links (`Terms and Privacy`) keeps it
+  a sentence, and two links (`Title (example.com)`) are a line of type. Lengths only, so a no-text
+  scan reads it the same.
+- **One control in two elements** (`areOneControl`, `similarity/atom-similarity.ts`). Controls
+  drawn as a box with a `link` or `button` role and exactly the same class names, only the skin
+  apart, are declared variants whatever their tag (`a.btn` and `button.btn`).
+- **Class names keep their word breaks** (`lowerCaseWords`, `normalise/classes`).
+  `MuiListItem-root` becomes `mui-list-item-root`, so a prefix glued in PascalCase is found as a
+  namespace like `va-`. Capitals that break no words (a hash like `hYgvWx`) are lower-cased in place.
+- **The author's kind over the role** (`authorNamesOtherKind`, `naming/rules.ts`). A button, or a
+  link drawn as one, whose class names another kind of component is left to the class rules,
+  which answer in their own place, so a collision ranks them as any class name.
+- **Less scaffolding wins a tie** (`bestToken`). Among tokens of as many words, the one with
+  fewer scaffolding words (`wrapper`, `inner`) names the component.
+
+New components with only a structural name (HN's links, `Link`) go to the "Unnamed shapes"
+group, as task 27 intended; those with a real name join the main list.
+
+**Before and after** (corrections median / mean per page, the mean per page by kind: rename /
+hide / merge / split, and missed in all):
+
+| set            | 0.12.0                                   | 0.13.0                                   |
+| -------------- | ---------------------------------------- | ---------------------------------------- |
+| tuning (14)    | 14.5 / 15.4 · 6.4 / 4.6 / 3.1 / 1.1 · 60 | 13.5 / 15.2 · 6.2 / 4.6 / 3.1 / 1.4 · 55 |
+| held-out (6)   | 16 / 18.0 · 8.3 / 3.0 / 4.8 / 1.8 · 18   | 16 / 17.8 · 8.2 / 3.0 / 4.8 / 1.8 · 18   |
+| fresh (4)      | 15.5 / 15.5 · 6.8 / 4.8 / 3.5 / 0.5 · 32 | 15.5 / 17.0 · 7.3 / 4.8 / 3.8 / 1.3 · 31 |
+| all pages (24) | 15 / 16.0 · 7.0 / 4.3 / 3.6 / 1.2 · 110  | 15 / 16.2 · 6.9 / 4.2 / 3.6 / 1.5 · 104  |
+
+The fresh set's mean rose because of one page: dash-tabler went from 17 to 23. It gained
+components it had missed (+0.010 F1), and those need renames and splits. A missed component is
+not counted, while a found one with a wrong name is.
+
+Scores (macro P / R / F1; micro P / R / F1; High components; matched; names over all High / over
+matched High; "accepted (reviewed)"):
+
+| set            | macro 0.12.0 → 0.13.0                         | micro 0.12.0 → 0.13.0                         | High      | matched   | names all High | names matched High | accepted (reviewed) |
+| -------------- | --------------------------------------------- | --------------------------------------------- | --------- | --------- | -------------- | ------------------ | ------------------- |
+| tuning (14)    | 0.869 / 0.825 / 0.843 → 0.865 / 0.841 / 0.849 | 0.865 / 0.842 / 0.853 → 0.863 / 0.849 / 0.856 | 145 → 150 | 75% → 76% | 59% → 59%      | 78% → 78%          | 72% → 73%           |
+| held-out (6)   | 0.791 / 0.798 / 0.789 → 0.791 / 0.798 / 0.789 | 0.768 / 0.766 / 0.767 → 0.768 / 0.766 / 0.767 | 48 → 50   | 81% → 78% | 52% → 50%      | 64% → 64%          | 60% → 60%           |
+| fresh (4)      | 0.752 / 0.769 / 0.740 → 0.750 / 0.773 / 0.743 | 0.744 / 0.743 / 0.744 → 0.742 / 0.747 / 0.745 | 39 → 38   | 77% → 74% | 51% → 50%      | 67% → 68%          | 62% → 62%           |
+| all pages (24) | 0.830 / 0.809 / 0.812 → 0.827 / 0.819 / 0.816 | 0.824 / 0.809 / 0.816 → 0.822 / 0.814 / 0.818 | 232 → 238 | 77% → 76% | 56% → 56%      | 73% → 73%          | 67% → 68%           |
+
+Pages that moved against the baseline (engine 0.12.0): up dash-vuestic +0.031, news-hn +0.026,
+dash-adminlte +0.021, dash-tabler +0.010, docs-angular +0.004; down shop-gymshark −0.001. The
+regression rule holds: overall +0.004 and no page below −0.05. The held-out "accepted (reviewed)"
+stays at its 60% floor. High grew by 6, every one a named component; none is a new structural
+name. With the user's go-ahead, the baseline was then re-recorded at engine 0.13.0 (macro F1 0.816,
+identical to look 1).
+
+**What this says about Gate 1.** The median stays at 15 per page (mean 16.2). Most missed
+components are single instances, which repetition cannot find, and most remaining renames are
+names the page does not carry or qualifiers that keep names unique. Six missed components and six
+names came back. The rest of the fixable names need naming to read words outside the component's
+own box (a child's class, the frame's class), which is a larger change with its own risks.
 
 ### Engine 0.12 results (AI-reviewed labels)
 

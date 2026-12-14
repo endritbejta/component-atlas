@@ -8,6 +8,7 @@ import { tightestBox } from './tightest-box';
 import {
   fillsTextElement,
   holdsWords,
+  isInLinkRun,
   isInsideTextEntry,
   isTextBlock,
   isTextLine,
@@ -69,12 +70,14 @@ export function nodeFacts(logical: LogicalTree, id: number): NodeFacts {
   return {
     node,
     childCount: children.length,
+    inLinkRun: isInLinkRun(logical.tree, outer),
     partCount: children.filter((child) => !isTextContent(logical, id, child)).length,
     subtreeSize: subtreeSize[outer] ?? 1,
     parent: parentNode
       ? {
           node: parentNode,
           childCount: logical.childrenOf(parentId).length,
+          inLinkRun: isInLinkRun(logical.tree, parentId),
           holdsWords: holdsWords(logical.tree, parentId),
         }
       : null,

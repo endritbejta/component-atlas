@@ -22,6 +22,8 @@ export interface BoxFacts {
   readonly node: NodeRecord;
   /** Children after wrapper collapsing. */
   readonly childCount: number;
+  /** A link in a line of links and separators only (see `text-flow.ts`, `isInLinkRun`). */
+  readonly inLinkRun: boolean;
 }
 
 /** What the candidate rules see of a node's logical parent. */
@@ -89,15 +91,19 @@ export const isRegionLandmark = (node: NodeRecord): boolean =>
 
 /**
  * Buttons, inputs, tabs, menu items and so on; links only when they are laid
- * out as a box or wrap other elements ("styled link", plan §6.4), so that
- * inline links in running text do not become components.
+ * out as a box, wrap other elements ("styled link", plan §6.4) or stand in a
+ * run of links (a navigation set as text), so that inline links in running
+ * text do not become components.
  */
-export function isInteractive({ node, childCount }: BoxFacts): boolean {
+export function isInteractive({ node, childCount, inLinkRun }: BoxFacts): boolean {
   if (node.leaf === 'input') return true;
   if (node.role === null || !INTERACTIVE_ROLES.has(node.role)) return false;
   if (node.role !== 'link') return true;
   return (
-    childCount > 0 || hasBoxStyle(node.style) || (node.style !== undefined && node.style.display !== 'inline')
+    childCount > 0 ||
+    inLinkRun ||
+    hasBoxStyle(node.style) ||
+    (node.style !== undefined && node.style.display !== 'inline')
   );
 }
 
@@ -353,7 +359,8 @@ export const REJECTION_RULES: readonly RejectionRule[] = [
         !hasBoxStyle(facts.node.style) &&
         !isInteractive(facts) &&
         declaredKind(facts.node) === null) ||
-      isProse(facts.surroundingText, isPainted(facts.node.style)) ||
+      // The other links of a run are its neighbours, not a sentence around it.
+      (!facts.inLinkRun && isProse(facts.surroundingText, isPainted(facts.node.style))) ||
       (facts.textBlock && !isPainted(facts.node.style)) ||
       isTextLink(facts) ||
       isPlainLine(facts) ||

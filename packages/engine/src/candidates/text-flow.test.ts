@@ -6,6 +6,7 @@ import { buildNodes, el } from '../testing/snapshot-builder';
 import { buildSnapshotTree, type SnapshotTree } from '../tree/snapshot-tree';
 import {
   holdsWords,
+  isInLinkRun,
   isInsideTextEntry,
   isTextLine,
   lineTextLength,
@@ -43,6 +44,54 @@ function referenceSurrounding(tree: SnapshotTree, id: number): number {
 
 const inline = (tag: string, text = '', ...children: ReturnType<typeof el>[]) =>
   el(tag, { text, style: { display: 'inline' } }, ...children);
+
+describe('isInLinkRun', () => {
+  const link = (text: string) => el('a', { role: 'link', text, style: { display: 'inline' } });
+  /** A block whose line is `parts`: strings are its own text between them, in one text node of the block. */
+  const line = (between: string, ...links: string[]) =>
+    buildSnapshotTree(
+      buildNodes(el('div', { text: between }, inline('span', '', ...links.map((text) => link(text))))),
+    );
+
+  it('finds links with nothing but separators between them: a navigation set as text', () => {
+    // `new | past | comments`: two gaps of ` | `, 6 characters, 3 per gap.
+    const tree = line(' |  | ', 'new', 'past', 'comments');
+    expect([2, 3, 4].map((id) => isInLinkRun(tree, id))).toEqual([true, true, true]);
+  });
+
+  it('counts a link inside other phrasing (the site name in bold) as one of the run', () => {
+    const tree = buildSnapshotTree(
+      buildNodes(el('div', { text: ' |  | ' }, inline('b', '', link('Site')), link('new'), link('past'))),
+    );
+    expect(isInLinkRun(tree, 2)).toBe(true);
+    expect(isInLinkRun(tree, 3)).toBe(true);
+  });
+
+  it('needs LINK_RUN_MIN_LINKS links: a headline and its source are a line of type', () => {
+    expect(isInLinkRun(line(' ()', 'Title', 'example.com'), 2)).toBe(false);
+  });
+
+  it('reads a word between links as a sentence', () => {
+    expect(isInLinkRun(line(' and  or ', 'Terms', 'Privacy', 'Cookies'), 2)).toBe(false);
+  });
+
+  it('never applies to a non-link or a link laid out as a block', () => {
+    const tree = buildSnapshotTree(
+      buildNodes(
+        el(
+          'div',
+          { text: ' |  | ' },
+          inline('em', 'a'),
+          el('a', { role: 'link', text: 'b', style: { display: 'block' } }),
+          link('c'),
+          link('d'),
+        ),
+      ),
+    );
+    expect(isInLinkRun(tree, 1)).toBe(false);
+    expect(isInLinkRun(tree, 2)).toBe(false);
+  });
+});
 
 describe('surroundingTextLength', () => {
   it('counts the rest of the line, words nested in other words included', () => {
