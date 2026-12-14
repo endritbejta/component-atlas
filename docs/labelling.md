@@ -434,3 +434,34 @@ touched.
 - **Suspected label errors:** none logged. The unjudged single instances on the tuning pages
   include two NPR ad sidebars, which the convention leaves out. They stay unjudged, since the
   eval cannot tell an ad from the structure, and the README names them.
+
+Task 28 (2026-12-14) looked once: one plain `pnpm atlas eval` over all 24 pages after all tuning
+on the 14 tuning pages, so it was the held-out set's and the fresh held-out set's look 1 for this
+task. The baseline is engine 0.12.0 on the AI-reviewed labels (macro F1 0.812). Labels, review
+plans, verdicts and splits were not touched.
+
+- **Diagnosis.** It read only the tuning pages' labels and verdicts:
+  - every missed labelled component, followed through the pipeline (candidate rules, atoms,
+    clusters, frames, parts, `minConfidence`) to where its instances drop out;
+  - every rename of a labelled component, against the words of the component's own markup
+    (classes, ARIA, agreed text, test ids, role, and its children's and frames' classes) and
+    against the answer of every naming rule.
+- **Look 1.** The finished engine 0.13.0:
+  - held-out 0.791 / 0.798 / 0.789 macro P / R / F1 (identical to task 27's look 2), corrections
+    16 / 17.8 on the default view, "accepted (reviewed)" 60%;
+  - fresh 0.750 / 0.773 / 0.743, corrections 15.5 / 17.0 (dash-tabler 17 → 23, from components
+    it no longer misses), "accepted (reviewed)" 62%;
+  - worst page against the baseline: shop-gymshark (tuning, F1 −0.001); no held-out or fresh
+    page moved by 0.001 or more but dash-tabler (+0.010).
+
+  The "before" columns of the README for those two sets are task 27's look 2, already on record:
+  no run of engine 0.12.0 on them was made. Nothing changed after the look but comments and docs.
+
+- **Baseline.** With the user's go-ahead it was re-recorded at engine 0.13.0 (`pnpm atlas eval
+--update-baseline`, macro F1 0.816). This was a re-measure: its scores are identical to look 1's.
+- **Two looks are left for this task, unused.**
+- **Suspected label errors:** none logged. Three missed components on the tuning pages (stripe's
+  case-study card, NPR's newscast and "more" links) are labelled on a link that is the same box
+  as its `li`. The convention allows either node, and the engine reports the `li`, as the labels
+  do 85 times in 93; the eval counts the two nodes apart. That is a question for the eval, not a
+  label error, and was not fitted.

@@ -45,6 +45,8 @@ export interface AtomProfile {
   readonly arrangement: Arrangement;
   /** The logical parents of its members, sorted and distinct: the containers it is listed in. */
   readonly parents: readonly number[];
+  /** Whether most members are controls drawn as a box (`atomic.ts`): a button, or a link drawn as one. */
+  readonly control: boolean;
 }
 
 export function profileAtom(atom: ExactAtom): AtomProfile {
@@ -64,6 +66,7 @@ export function profileAtom(atom: ExactAtom): AtomProfile {
     parents: [...new Set(atom.members.map((member) => member.parent))]
       .filter((parent) => parent >= 0)
       .sort((x, y) => x - y),
+    control: atom.members.filter((member) => member.atomic === 'control').length * 2 > atom.members.length,
   };
 }
 
@@ -142,6 +145,7 @@ export function atomSimilarity(a: AtomProfile, b: AtomProfile, settings: Similar
 
 const areDeclaredVariants = (a: AtomProfile, b: AtomProfile): boolean =>
   areSiblingLooks(a, b) ||
+  areOneControl(a, b) ||
   ((a.shapeHash === b.shapeHash || hasSameStructure(a, b) || hasOptionalParts(a, b)) &&
     sharesValue(a.classTokens, b.classTokens) &&
     differsOnlyInSkin(a.style, b.style));
@@ -175,6 +179,30 @@ export function areSiblingLooks(a: AtomProfile, b: AtomProfile): boolean {
     sharesValue(a.parents, b.parents) &&
     // Null: neither shows a flow or an image, so there is no layout to tell them apart.
     (arrangementSimilarity(a.arrangement, b.arrangement) ?? 1) === 1
+  );
+}
+
+/** Roles a control drawn as a box is written with: what the user clicks, whichever element carries it. */
+const DRAWN_CONTROL_ROLES: ReadonlySet<string | null> = new Set(['button', 'link']);
+
+/**
+ * One control written with different elements (`a.btn` and `button.btn`,
+ * an `a` and a `span` with `role=button`): drawn as a box every time, with
+ * exactly the same class names and only the skin apart. The element says
+ * where it goes or what it does, not what the user sees; the author's
+ * classes say it is one component, and a link drawn as a button is a
+ * button (naming's aria rule). The tag and role gate of similarity would
+ * keep them apart whatever else they share.
+ */
+export function areOneControl(a: AtomProfile, b: AtomProfile): boolean {
+  return (
+    a.control &&
+    b.control &&
+    DRAWN_CONTROL_ROLES.has(a.role) &&
+    DRAWN_CONTROL_ROLES.has(b.role) &&
+    a.classTokens.length > 0 &&
+    sameValues(a.classTokens, b.classTokens) &&
+    differsOnlyInSkin(a.style, b.style)
   );
 }
 
@@ -232,10 +260,11 @@ const sameValues = (a: readonly string[], b: readonly string[]): boolean =>
  * to its own: identical shapes can still land in different LSH buckets when
  * their deeper shingles differ, and a card missing half its parts shares too
  * few shingles to meet its full twin. Atoms meet through a (shape, token)
- * bucket, a (structure, token) bucket, a (root, token) bucket and, for
- * sibling looks, a (container, root, classes) bucket; a bucket larger than
- * DECLARED_VARIANT_MAX_ATOMS holds a token too generic to name one
- * component, and is skipped rather than paired quadratically.
+ * bucket, a (structure, token) bucket, a (root, token) bucket, a
+ * (container, root, classes) bucket for sibling looks and a (classes)
+ * bucket for controls; a bucket larger than DECLARED_VARIANT_MAX_ATOMS
+ * holds a token too generic to name one component, and is skipped rather
+ * than paired quadratically.
  */
 export function declaredVariantPairs(profiles: readonly AtomProfile[]): [number, number][] {
   const buckets = new Map<string, number[]>();
@@ -255,6 +284,7 @@ export function declaredVariantPairs(profiles: readonly AtomProfile[]): [number,
       const classes = profile.classTokens.join(' ');
       for (const parent of profile.parents)
         add(`siblings|${parent}|${profile.tag}|${profile.role ?? ''}|${classes}`, index);
+      if (profile.control) add(`control|${classes}`, index);
     }
   });
   const count = profiles.length;

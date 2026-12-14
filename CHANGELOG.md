@@ -17,6 +17,30 @@ What changed in Component Atlas, for the people who use it. Versions are the ext
 - **Expect fewer corrections.** Turning the list into what a reviewer would call the page's
   components now takes about 15 corrections on a typical test page, down from about 18. Some of
   that is a fairer count, some is the two changes above. Most of what is left is renaming.
+- **Rows of text links are found.** A line of links with only separators between them, like
+  `new | past | comments` or a footer's `Guidelines · FAQ · API`, is now listed as links instead
+  of being read as a sentence.
+- **One button, however it is written.** A button written as a link in one place and as a
+  button in another, with the same style classes, now comes out as one component.
+- **Better names from the page's own classes.** Design systems that glue their prefix to the
+  name, such as Material UI's `MuiListItem`, now give `ListItem` instead of `MuilistItem`. A
+  clickable item whose class says what it is, such as a sidebar item or a pill, is named that
+  instead of `Button`.
+
+### Known limits
+
+- **Accuracy is still measured against AI-reviewed labels.** 0 of the 24 test pages have a human
+  review yet, so take every figure here as an estimate.
+- **Some components are still missed.** About a third of what the engine misses appears only
+  once on a page; the engine lists what repeats, so you will not see those unless they are page
+  regions such as a header or a sidebar. Others look exactly like a bigger component or sit
+  inside one as a part.
+- **Finding more can mean more to fix.** A newly found component sometimes arrives with the
+  wrong name or grouped with a look-alike: the header and footer link rows of one news site come
+  out as one `Link` component. Split or rename it in the panel.
+- **Names are still the page's words.** When the page never says "vote button" or "colour
+  swatch", the engine cannot either. Two components with the same name are told apart by a
+  qualifier (`LargeCard`, `Button2`); rename them if that reads oddly.
 
 ## 0.1.0 (release candidate, 2026-12-13)
 

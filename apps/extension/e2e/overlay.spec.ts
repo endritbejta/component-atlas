@@ -58,7 +58,7 @@ test('lists named components with their category, variants and counts, and shows
   // card, not a component of its own. An empty painted box would be decoration, not a part.
   await panel.getByRole('searchbox', { name: 'Search components' }).fill('');
   const names = await panel.getByTestId('component-name').allTextContents();
-  expect(names).toContain('Button'); // the Add button is a control: reused on its own
+  expect(names).toContain('Button'); // the toolbar's buttons: a control reused on its own
   expect(names).not.toContain('Block');
   expect(new Set(names).size).toBe(names.length);
 

@@ -217,6 +217,9 @@ function judgeAt(spec: ElementSpec, id: number): RejectionReason | null {
 
 const inline = (tag: string, text: string, style: Partial<StyleVector> = {}) =>
   el(tag, { text, style: { display: 'inline', ...style } });
+/** An unpainted link laid out inline: a word of its line unless the line is a run of links. */
+const textLink = (text: string) =>
+  el('a', { role: 'link', text, rect: [0, 0, 40, 16], style: { display: 'inline' } });
 const paint: Partial<StyleVector> = { backgroundColor: 'rgb(240, 240, 240)', padding: [2, 4, 2, 4] };
 const sentence = 'The function returns a new list of the items.';
 const square: [number, number, number, number] = [0, 0, 40, 40];
@@ -250,6 +253,19 @@ describe('candidate rules in their surroundings', () => {
       'plain_text',
     ],
     ['a paragraph of phrasing', el('p', {}, inline('span', sentence), inline('a', 'more')), 0, 'plain_text'],
+    // A line of links and separators is a navigation set as text; a word between links makes a sentence.
+    [
+      'a link in a run of links',
+      el('div', { text: ' |  | ' }, textLink('new'), textLink('past'), textLink('ask')),
+      1,
+      null,
+    ],
+    [
+      'a link among words',
+      el('div', { text: ' and  or ' }, textLink('Terms'), textLink('Privacy'), textLink('Cookies')),
+      1,
+      'plain_text',
+    ],
     [
       'a painted paragraph (a callout)',
       el('p', { style: paint }, inline('span', sentence), inline('a', 'more')),

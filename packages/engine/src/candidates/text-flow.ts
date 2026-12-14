@@ -1,5 +1,5 @@
 import type { NodeRecord } from '@component-atlas/schema';
-import { PROSE_MIN_TEXT_LENGTH } from '../config';
+import { LINK_RUN_MIN_LINKS, LINK_SEPARATOR_MAX_LENGTH, PROSE_MIN_TEXT_LENGTH } from '../config';
 import { isPainted } from '../normalise/style-facts';
 import { sameBox } from '../tree/logical-tree';
 import type { SnapshotTree } from '../tree/snapshot-tree';
@@ -105,16 +105,88 @@ export const lineTextLength = (tree: SnapshotTree, id: number): number => lineTe
 export function surroundingTextLength(tree: SnapshotTree, id: number): number {
   const node = tree.nodes[id];
   if (!node || !isInlinePhrasing(node)) return 0;
-  // The element's own line text is part of the block's only if inline phrasing links them all the way up.
+  const line = lineBlockOf(tree, node);
+  if (!line) return 0;
+  const lineText = lineTextOf(tree);
+  return (lineText[line.block.id] ?? 0) - (line.reachable ? (lineText[id] ?? 0) : 0);
+}
+
+/** Per node, the links on the lines it lays out and the text inside them. */
+interface LineLinks {
+  readonly count: Int32Array;
+  readonly text: Int32Array;
+}
+
+/**
+ * Links reached through inline phrasing only, as line text is
+ * (`lineTextLengths`), each counted whole with its line text: a link inside
+ * a link is part of the outer one. One reverse pass, children before their
+ * parent.
+ */
+function lineLinksOfTree(tree: SnapshotTree): LineLinks {
+  const { nodes, children } = tree;
+  const lineText = lineTextOf(tree);
+  const count = new Int32Array(nodes.length);
+  const text = new Int32Array(nodes.length);
+  for (let id = nodes.length - 1; id >= 0; id--) {
+    if (nodes[id]?.role === 'link') {
+      count[id] = 1;
+      text[id] = lineText[id] ?? 0;
+      continue;
+    }
+    for (const child of children[id] ?? []) {
+      const kid = nodes[child];
+      if (!kid || !isInlinePhrasing(kid)) continue;
+      count[id] = (count[id] ?? 0) + (count[child] ?? 0);
+      text[id] = (text[id] ?? 0) + (text[child] ?? 0);
+    }
+  }
+  return { count, text };
+}
+
+const lineLinksCache = new WeakMap<SnapshotTree, LineLinks>();
+
+/** Computed once per tree, as line text is: every node of a page asks whether it is in a run. */
+function lineLinksOf(tree: SnapshotTree): LineLinks {
+  let links = lineLinksCache.get(tree);
+  if (!links) lineLinksCache.set(tree, (links = lineLinksOfTree(tree)));
+  return links;
+}
+
+/**
+ * The block a phrasing element is laid out inline in (its first ancestor not
+ * laid out inline), and whether inline phrasing links the element to it all
+ * the way up, so the element's own line text is part of the block's.
+ */
+function lineBlockOf(tree: SnapshotTree, node: NodeRecord): { block: NodeRecord; reachable: boolean } | null {
   let reachable = true;
   let block = tree.nodes[node.parent];
   while (block && isInlineLevel(block)) {
     reachable &&= isInlinePhrasing(block);
     block = tree.nodes[block.parent];
   }
-  if (!block) return 0;
-  const lineText = lineTextOf(tree);
-  return (lineText[block.id] ?? 0) - (reachable ? (lineText[id] ?? 0) : 0);
+  return block ? { block, reachable } : null;
+}
+
+/**
+ * A link in a run of links: a line made of LINK_RUN_MIN_LINKS links or more
+ * with nothing between them but separators (`new | past | comments`, a
+ * footer's `Guidelines · FAQ · API`), at most LINK_SEPARATOR_MAX_LENGTH
+ * characters per gap. Such a line is a navigation set as text, not a
+ * sentence: every word in it is a link, so the other links' words are no
+ * prose around this one. A word between two links (`Terms and Privacy`) is
+ * a sentence. Lengths only, so a scan that redacts text reads it the same.
+ */
+export function isInLinkRun(tree: SnapshotTree, id: number): boolean {
+  const node = tree.nodes[id];
+  if (node?.role !== 'link' || !isInlinePhrasing(node)) return false;
+  const line = lineBlockOf(tree, node);
+  if (!line?.reachable) return false;
+  const links = lineLinksOf(tree);
+  const count = links.count[line.block.id] ?? 0;
+  if (count < LINK_RUN_MIN_LINKS) return false;
+  const between = (lineTextOf(tree)[line.block.id] ?? 0) - (links.text[line.block.id] ?? 0);
+  return between <= LINK_SEPARATOR_MAX_LENGTH * (count - 1);
 }
 
 /**

@@ -114,7 +114,7 @@ test('"Capture all" scrolls through the page, reports progress, restores the scr
   await expect(panel.getByTestId('capture-all')).toBeVisible({ timeout: 30_000 });
 
   expect(await scrollY(page)).toBe(333);
-  for (const name of ['ProductCard', 'Header', 'AddButton', 'Button', 'FeedRow', 'Badge'])
+  for (const name of ['ProductCard', 'Header', 'AddButton', 'NavLink', 'FeedRow', 'Badge'])
     await expectThumbnail(panel, name);
   // The fixed toolbar is never in the captured area, so not every thumbnail was taken: no notice for that.
   await expect(panel.getByTestId('capture-all-shortfall')).toHaveCount(0);
@@ -150,7 +150,11 @@ test('"Capture all" captures to the corners of a viewport the window shows whole
   await panel.getByTestId('capture-all').click();
   await expect(panel.getByTestId('capture-all')).toBeVisible({ timeout: 30_000 });
   // Fixed at the bottom right: outside what a window the viewport's size shows beside the side panel.
-  await expectThumbnail(panel, 'ToolbarButton');
+  // Found by its class: its name (`Button`, or `ToolbarButton` when another component claims
+  // `Button`) depends on what else the page lists.
+  await panel.getByRole('searchbox', { name: 'Search components' }).fill('toolbar-btn');
+  await expect(panel.getByTestId('component-row')).toHaveCount(1);
+  await expectThumbnail(panel, 'Button');
   expect(panel.errors).toEqual([]);
 });
 

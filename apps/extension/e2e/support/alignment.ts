@@ -99,7 +99,16 @@ async function compareOutlines(
  * rects as measured by the page script (null for one no longer on the page).
  */
 export async function openComponent(panel: Page, index: number): Promise<(Rect | null)[]> {
-  const row = panel.getByTestId('component-row').nth(index);
+  // The list is virtualised: only rows near the viewport are in the DOM, so `nth` counts
+  // rendered rows, not list positions, and scrolling a row into view changes which rows those
+  // are. Callers count rows with the list at the top, so the row is picked there and then
+  // followed by its component id.
+  await panel.getByTestId('component-list').evaluate((list) => {
+    list.scrollTop = 0;
+  });
+  const id = await panel.getByTestId('component-row').nth(index).getAttribute('data-component-id');
+  if (id === null) throw new Error(`row ${index} has no component id`);
+  const row = panel.locator(`[data-testid="component-row"][data-component-id="${id}"]`);
   // The open button only shows on the hovered row, and the list can move under the pointer
   // between the hover and the click: a page that keeps loading after a scroll brings up the
   // "page changed" notice above the list, and the pointer is then over the row before. So the

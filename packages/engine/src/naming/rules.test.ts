@@ -100,6 +100,38 @@ describe('naming rules, one at a time', () => {
     expect(named(subject({ root: { tag: 'a', role: 'link' } })).rule).not.toBe('aria');
   });
 
+  it('rule 3: a button its author names as another kind of component is that kind, not a Button', () => {
+    const button = { tag: 'button', role: 'button' };
+    expect(named(subject({ root: button, atomic: 'control', classTokens: ['nav-item'] }))).toMatchObject({
+      name: 'NavItem',
+      rule: 'class',
+    });
+    expect(
+      named(subject({ root: { tag: 'a', role: 'link' }, atomic: 'control', classTokens: ['pill'] })).name,
+    ).toBe('Pill');
+    expect(named(subject({ root: button, atomic: 'control', classTokens: ['customer-card'] })).name).toBe(
+      'CustomerCard',
+    );
+  });
+
+  it('rule 3: a class naming a control, or nothing the vocabulary knows, leaves the role to name it', () => {
+    const button = { tag: 'button', role: 'button' };
+    expect(named(subject({ root: button, atomic: 'control', classTokens: ['btn'] }))).toMatchObject({
+      name: 'Button',
+      rule: 'aria',
+    });
+    expect(named(subject({ root: button, atomic: 'control', classTokens: ['zorbit'] })).rule).toBe('aria');
+    expect(
+      named(
+        subject({ root: { tag: 'a', role: 'link' }, atomic: 'icon-control', classTokens: ['icon-button'] }),
+      ).name,
+    ).toBe('IconButton');
+    // A plain link is not drawn as a control: the role never named it, so nothing changes there.
+    expect(named(subject({ root: { tag: 'a', role: 'link' }, classTokens: ['nav-item'] })).name).toBe(
+      'NavItem',
+    );
+  });
+
   it('rule 3: a boxed link around a heading is a card the content rule names, not a Button', () => {
     const cardLink = subject({
       root: { tag: 'a', role: 'link', style: { ...PLAIN_STYLE, boxShadow: true } },
@@ -256,6 +288,14 @@ describe('naming rules, one at a time', () => {
     });
     expect(named(subject({ classTokens: ['btn'] })).name).toBe('Button');
     expect(named(subject({ classTokens: ['changelogitem'] })).name).toBe('ChangelogItem');
+  });
+
+  it('rule 5: among tokens of as many words, the one with less scaffolding names the component', () => {
+    expect(named(subject({ classTokens: ['collapse__header-wrapper', 'sidebar-item'] })).name).toBe(
+      'SidebarItem',
+    );
+    // Without scaffolding on either side, the alphabetical order still decides.
+    expect(named(subject({ classTokens: ['tab-item', 'menu-item'] })).name).toBe('MenuItem');
   });
 
   it('skips tokens that are only scaffolding: a CSS-module root, a wrapper', () => {

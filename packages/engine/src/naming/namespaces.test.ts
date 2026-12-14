@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { normaliseClasses } from '../normalise/classes/normalise-classes';
 import { namespacePrefixes, stripNamespace } from './namespaces';
 
 const library = [
@@ -27,6 +28,18 @@ describe('namespacePrefixes', () => {
     expect(namespacePrefixes([...library, 'card-va']).size).toBe(0);
     expect(namespacePrefixes([...library, 'va']).size).toBe(0);
     expect(namespacePrefixes(library.map((token) => token.replace(/^va/, 'nav'))).size).toBe(0);
+  });
+});
+
+describe('a prefix glued to the name in PascalCase', () => {
+  it('is found once normalisation keeps the word breaks: MuiListItem-root reads as mui-list-item-root', () => {
+    const classes = ['Button', 'Chip', 'ListItem', 'Select', 'Card', 'Stack', 'Avatar', 'Badge'].map(
+      (name) => `Mui${name}-root`,
+    );
+    const { tokens } = normaliseClasses(classes);
+    const namespaces = namespacePrefixes(tokens);
+    expect([...namespaces]).toEqual(['mui']);
+    expect(stripNamespace('mui-list-item-root', namespaces)).toBe('list-item-root');
   });
 });
 

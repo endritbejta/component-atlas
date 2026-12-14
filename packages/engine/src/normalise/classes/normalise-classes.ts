@@ -96,12 +96,31 @@ export const CLASS_RULES: readonly ClassRule[] = [
       const [, block, modifier] = BEM.exec(c) ?? [];
       if (!block) return null;
       return modifier
-        ? { token: block.toLowerCase(), modifier: modifier.toLowerCase() }
-        : { token: block.toLowerCase() };
+        ? { token: lowerCaseWords(block), modifier: lowerCaseWords(modifier) }
+        : { token: lowerCaseWords(block) };
     },
   },
-  { kind: 'human', apply: (c) => ({ token: c.toLowerCase() }) },
+  { kind: 'human', apply: (c) => ({ token: lowerCaseWords(c) }) },
 ];
+
+/** A segment written as cased words: `MuiListItem`, `btnLarge`. Every word after the first has 3+ letters. */
+const CASED_WORDS = /^[A-Za-z][a-z]+(?:[A-Z][a-z]{2,})+$/;
+
+/**
+ * Lower-cases a class name, keeping the word breaks of segments written in
+ * PascalCase or camelCase as hyphens: `MuiListItem-root` → `mui-list-item-root`.
+ * A design system that glues its prefix to the component's name (`Mui`)
+ * then reads like one that hyphenates it (`va-`), so naming can drop the
+ * prefix and keep the name. Capitals that do not break words (`hYgvWx`, a
+ * hash; `XMLHttp`) are lower-cased in place, as before.
+ */
+export function lowerCaseWords(className: string): string {
+  return className
+    .split(/([-_]+)/)
+    .map((segment) => (CASED_WORDS.test(segment) ? segment.replace(/([a-z])([A-Z])/g, '$1-$2') : segment))
+    .join('')
+    .toLowerCase();
+}
 
 /** The first rule that applies. The last rule (`human`) always applies. */
 export function classifyClass(className: string): { kind: ClassKind; facet: ClassFacet } {
@@ -109,7 +128,7 @@ export function classifyClass(className: string): { kind: ClassKind; facet: Clas
     const facet = rule.apply(className);
     if (facet) return { kind: rule.kind, facet };
   }
-  return { kind: 'human', facet: { token: className.toLowerCase() } };
+  return { kind: 'human', facet: { token: lowerCaseWords(className) } };
 }
 
 export interface NormalisedClasses {
