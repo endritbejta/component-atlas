@@ -1,5 +1,5 @@
 dash-vuestic  https://admin-demo.vuestic.dev/dashboard
-400 nodes → 366 logical → 149 candidates → 98 atoms → 91 clusters → 18 components (+5 parts, 29 atoms)   (engine 0.10.0)
+400 nodes → 366 logical → 149 candidates → 98 atoms → 91 clusters → 18 components (+5 parts, 30 atoms)   (engine 0.11.0)
 rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 97 · not_meaningful 105
 
   1. TableRow  ×7  list-item  tr [row]  49a8c7e428482110
@@ -37,7 +37,7 @@ rejected: hidden 0 · too_small 15 · too_large 0 · plain_text 97 · not_meanin
      atom    ×1 88150998c420a30c  a[role=button](div(i, div)) | bg:4af/1 fg:15b bd:side r:0 sh:0 fs:m fw:4 op:1
      variant ×5 default  (1 atoms)
      variant ×1 active, translucent  (1 atoms)
-     part    ×5 SidebarItemContent c66966288be72e83  div(i, div)  (in 83%)
+     part    ×6 SidebarItemContent c66966288be72e83  div(i, div)  (in 100%)
 
   4. Collapse  ×5  other  div  eb76e15380bfe432
      name    class-name (weak): class "collapse"

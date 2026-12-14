@@ -49,6 +49,8 @@ export interface NodeFacts extends BoxFacts {
   readonly textLine: boolean;
   /** An unpainted box holding only headings, paragraphs and phrasing (see `text-flow.ts`). */
   readonly typesetBlock: boolean;
+  /** Inside an editable text box or a `textarea`: text being edited (see `text-flow.ts`). */
+  readonly enteredText: boolean;
   /** The whole content of a heading, paragraph or text span (see `text-flow.ts`). */
   readonly fillsTextElement: boolean;
   /** No text, and one child that is an icon (`graphics.ts`). */
@@ -356,7 +358,8 @@ export const REJECTION_RULES: readonly RejectionRule[] = [
       isTextLink(facts) ||
       isPlainLine(facts) ||
       isComputerText(facts) ||
-      isTypeset(facts),
+      isTypeset(facts) ||
+      facts.enteredText,
   },
   {
     reason: 'not_meaningful',

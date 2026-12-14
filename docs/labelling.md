@@ -375,3 +375,21 @@ The baseline is engine 0.9.0 on the AI-reviewed labels (macro F1 0.800).
 - Two looks are left for this task, unused. The baseline was then re-recorded at engine 0.10.0
   with the user's go-ahead (`pnpm atlas eval --update-baseline`): a re-measure, its scores identical
   to look 1.
+
+Task 26 (2026-12-13) looked twice, each look one plain `pnpm atlas eval` on all 24 pages, so each
+was a look at both the held-out and the fresh held-out set. The baseline is engine 0.10.0 on the
+AI-reviewed labels (macro F1 0.801). Labels, review plans, verdicts and splits were not touched.
+
+- Look 1 is the "before" for the new corrections estimate: engine 0.10.0 unchanged, run after the
+  engine rules were tuned on the 14 tuning pages and set aside, so it read nothing new about them.
+  Held-out 0.792 / 0.783 / 0.782 macro P / R / F1, corrections median 23 (mean 21.5); fresh
+  0.744 / 0.758 / 0.729, median 18.5 (mean 18.8). The scores are identical to task 23's look 1.
+- Look 2 is the finished engine 0.11.0, for the report: held-out 0.792 / 0.784 / 0.782, median 23
+  (mean 21.7); fresh 0.741 / 0.759 / 0.728, median 19 (mean 19.3); "accepted (reviewed)" on the
+  held-out set still 60%. The worst page is docs-react (F1 −0.007). Nothing changed after it.
+- After look 2 the self-review only restructured code: the corrections estimate's merge-and-rename
+  step became a function of its own, the structure bucket's key joins paths by a line break
+  instead of a space (path labels hold no spaces, so no key changed), and a permalink test was
+  added. The tuning pages' output was identical before and after, so no look was spent on it.
+- One look is left for this task, unused. The diagnosis and every rule used only the tuning pages'
+  labels and verdicts (README, "Engine 0.11 results").

@@ -261,3 +261,66 @@ describe('optional parts', () => {
     expect(declaredVariantPairs([small, large])).toEqual([]);
   });
 });
+
+describe('same structure, another shape', () => {
+  const item = (node: number, overrides: Partial<Candidate> = {}) =>
+    profileAtom(
+      atomOf(
+        candidate(node, {
+          tag: 'li',
+          role: 'listitem',
+          shingles: ['li', 'li>a', 'a>span'],
+          classes: { tokens: ['faceted-item'], modifiers: [], scopes: [] },
+          ...overrides,
+        }),
+      ),
+    );
+  // Two paths only: below OPTIONAL_PARTS_MIN_PATHS, so only the same-structure rule can pair them.
+  const oneLine = item(10, { shapeHash: 'a1a1' });
+  const wrapped = item(11, { shapeHash: 'b2b2', styleSignature: SIGNATURE.replace('bg:fff', 'bg:eee') });
+  const proper = { ...DEFAULT_SETTINGS, declaredVariantSimilarity: 0 };
+
+  it('pairs atoms with the same elements below the root, a shared class and only the skin apart', () => {
+    expect(atomSimilarity(oneLine, wrapped, proper)).toBeLessThan(DEFAULT_SETTINGS.declaredVariantSimilarity);
+    expect(atomSimilarity(oneLine, wrapped, DEFAULT_SETTINGS)).toBe(
+      DEFAULT_SETTINGS.declaredVariantSimilarity,
+    );
+    expect(declaredVariantPairs([oneLine, wrapped])).toEqual([[0, 1]]);
+  });
+
+  it('leaves them apart without a shared class token', () => {
+    const unnamed = item(12, {
+      shapeHash: 'c3c3',
+      classes: { tokens: ['other'], modifiers: [], scopes: [] },
+    });
+    expect(atomSimilarity(oneLine, unnamed, DEFAULT_SETTINGS)).toBeLessThan(
+      DEFAULT_SETTINGS.declaredVariantSimilarity,
+    );
+    expect(declaredVariantPairs([oneLine, unnamed])).toEqual([]);
+  });
+
+  it('leaves them apart when the elements below the root differ', () => {
+    const other = item(13, { shapeHash: 'd4d4', shingles: ['li', 'li>a', 'a>img'] });
+    expect(atomSimilarity(oneLine, other, DEFAULT_SETTINGS)).toBeLessThan(
+      DEFAULT_SETTINGS.declaredVariantSimilarity,
+    );
+  });
+
+  it('leaves them apart when more than the skin differs', () => {
+    const rounded = item(14, { shapeHash: 'e5e5', styleSignature: SIGNATURE.replace(/r:\S+/, 'r:pill') });
+    expect(atomSimilarity(oneLine, rounded, DEFAULT_SETTINGS)).toBeLessThan(
+      DEFAULT_SETTINGS.declaredVariantSimilarity,
+    );
+  });
+
+  it('never pairs leaves by it: two childless links share no structure', () => {
+    const link = (node: number, shapeHash: string, signature: string) =>
+      item(node, { tag: 'a', role: 'link', shapeHash, shingles: ['a'], styleSignature: signature });
+    const blue = link(15, 'f6f6', SIGNATURE.replace('bg:fff', 'bg:07f').replace('fs:m', 'fs:l'));
+    const grey = link(16, 'a7a7', SIGNATURE.replace('bg:fff', 'bg:eee'));
+    expect(atomSimilarity(blue, grey, DEFAULT_SETTINGS)).toBeLessThan(
+      DEFAULT_SETTINGS.declaredVariantSimilarity,
+    );
+    expect(declaredVariantPairs([blue, grey])).toEqual([]);
+  });
+});

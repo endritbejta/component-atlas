@@ -1,5 +1,5 @@
 shop-books-toscrape  https://books.toscrape.com/
-522 nodes → 520 logical → 183 candidates → 19 atoms → 18 clusters → 6 components (+2 parts, 9 atoms)   (engine 0.10.0)
+522 nodes → 520 logical → 183 candidates → 19 atoms → 18 clusters → 6 components (+2 parts, 9 atoms)   (engine 0.11.0)
 rejected: hidden 0 · too_small 5 · too_large 4 · plain_text 92 · not_meaningful 236
 
   1. SidebarLink  ×52  navigation  a [link]  cbaeee88085f0829

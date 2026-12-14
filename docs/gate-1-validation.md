@@ -69,6 +69,12 @@ override count for each on their handout.
 
 ### Counting corrections
 
+`pnpm atlas eval` prints an **offline estimate** of this count, "Corrections per page" (README,
+"Corrections per page (offline Gate 1 estimate)"). It is the fewest overrides that turn the
+engine's list into the eval's labels, which an AI pass reviewed (no person yet). It is an engineering
+yardstick, **not the Gate 1 measurement**: Gate 1 counts what testers correct on their own sites,
+read off the panel as below.
+
 The **override count** is the number the panel shows above the list ("3 overrides"); a page with
 no corrections shows none, which counts as 0. Every rename, "Not a component", merge and split
 adds one. **Undo** and **Show again** (on a hidden component) take theirs back, so the count is

@@ -4,7 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { PAGE } from '../testing/arbitraries';
 import { buildNodes, el } from '../testing/snapshot-builder';
 import { buildSnapshotTree, type SnapshotTree } from '../tree/snapshot-tree';
-import { holdsWords, isTextLine, lineTextLength, surroundingTextLength } from './text-flow';
+import {
+  holdsWords,
+  isInsideTextEntry,
+  isTextLine,
+  lineTextLength,
+  surroundingTextLength,
+} from './text-flow';
 
 const PHRASING = new Set(
   'a abbr b bdi bdo cite code data del dfn em i ins kbd mark q s samp small span strong sub sup time u var'.split(
@@ -117,5 +123,32 @@ describe('holdsWords', () => {
   it('finds none in a run of empty boxes, or words only deeper down', () => {
     expect(holdsWords(tree(el('div', {}, el('span'), el('span'))), 0)).toBe(false);
     expect(holdsWords(tree(el('div', {}, el('div', {}, el('div', { text: 'Deep' })))), 0)).toBe(false);
+  });
+});
+
+describe('isInsideTextEntry', () => {
+  it('marks everything below an editable text box or a textarea, at any depth, and nothing else', () => {
+    const tree = buildSnapshotTree(
+      buildNodes(
+        el(
+          'div',
+          {},
+          el('div', { role: 'textbox' }, el('div', {}, inline('span', 'const'))),
+          el('textarea', {}, el('span', { text: 'draft' })),
+          el('div', {}, inline('span', 'prose')),
+        ),
+      ),
+    );
+    // Pre-order ids: 0 root, 1 textbox, 2 line, 3 token, 4 textarea, 5 its span, 6 div, 7 span.
+    expect(tree.nodes.map((node) => isInsideTextEntry(tree, node.id))).toEqual([
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+    ]);
   });
 });

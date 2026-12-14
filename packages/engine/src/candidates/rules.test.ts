@@ -221,6 +221,12 @@ const paint: Partial<StyleVector> = { backgroundColor: 'rgb(240, 240, 240)', pad
 const sentence = 'The function returns a new list of the items.';
 const square: [number, number, number, number] = [0, 0, 40, 40];
 const dot: Partial<StyleVector> = { backgroundColor: 'rgb(47, 179, 68)', borderRadius: 'pill' };
+/** A heading's anchor link laid out inline-block, as docs themes draw it, holding the heading's words. */
+const permalink = (href: string) =>
+  el('a', { role: 'link', text: 'Usage', attrs: { href }, style: { display: 'inline-block' } });
+/** One line of code: token spans, painted when it is the active line. */
+const codeLine = (style: Partial<StyleVector> = {}) =>
+  el('div', { style }, inline('span', 'const'), inline('span', ' x = 1;'));
 
 describe('candidate rules in their surroundings', () => {
   it.each<readonly [string, ElementSpec, number, RejectionReason | null]>([
@@ -270,6 +276,60 @@ describe('candidate rules in their surroundings', () => {
       1,
       null,
     ],
+    // A docs section's title: the heading's words sit in its link to itself, laid out as a block.
+    [
+      'a title row whose heading holds its permalink',
+      el('div', { style: box }, el('h2', { role: 'heading' }, permalink('#usage'))),
+      0,
+      'plain_text',
+    ],
+    [
+      'a title row whose heading ends in a permalink glyph',
+      el(
+        'div',
+        { style: box },
+        el(
+          'h2',
+          { role: 'heading', text: 'Usage' },
+          el('a', { role: 'link', text: '¶', attrs: { href: '#usage' }, style: { display: 'inline' } }),
+        ),
+      ),
+      0,
+      'plain_text',
+    ],
+    [
+      'a title row whose heading links to another page',
+      el('div', { style: box }, el('h2', { role: 'heading' }, permalink('/usage'))),
+      0,
+      null,
+    ],
+    [
+      'a painted permalink: a button-like anchor, not the heading’s type',
+      el(
+        'div',
+        { style: box },
+        el(
+          'h2',
+          { role: 'heading' },
+          el('a', {
+            role: 'link',
+            text: 'Usage',
+            attrs: { href: '#usage' },
+            style: { ...paint, display: 'inline-block' },
+          }),
+        ),
+      ),
+      0,
+      null,
+    ],
+    // What is typed in an editable text box (a code editor's surface) is text, line by line.
+    [
+      'a highlighted line of a code editor',
+      el('div', { role: 'textbox' }, codeLine(paint), codeLine()),
+      1,
+      'plain_text',
+    ],
+    ['the same highlighted line outside a text box', el('div', {}, codeLine(paint), codeLine()), 1, null],
     // Slots and faces of something else.
     ['a table cell', el('td', { role: 'cell' }, span(), span()), 0, 'not_meaningful'],
     [

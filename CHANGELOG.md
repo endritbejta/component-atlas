@@ -43,17 +43,24 @@ tab only after you click its icon there. See [the privacy policy](docs/privacy-p
 ### Known limits
 
 - **Accuracy is measured against AI-reviewed labels, not yet human-reviewed ones.** On 24 real
-  pages the grouping is right about 85% of the time (precision 0.851) and finds about 79% of what
-  a reviewer would call a component (recall 0.791); two thirds of High-confidence names (67%) are
+  pages the grouping is right about 85% of the time (precision 0.850) and finds about 80% of what
+  a reviewer would call a component (recall 0.796); two thirds of High-confidence names (67%) are
   ones the reviewer accepted. A person has not yet checked those labels, so take the figures as
   an estimate (`docs/mvp-checklist.md`).
 - **More components are Medium than in earlier builds.** High now means the engine found a name
   in the page itself (a label, a class, a test id or a role) as well as a strong score. A Medium
   component is often still a real component, with a name guessed from its structure.
+- **Expect to correct a fair amount on each page.** Turning the list into exactly what a reviewer
+  would call the page's components takes about 18 corrections on a typical test page. Most of
+  them are renames and "not a component": parts of product illustrations, layout blocks, and names
+  the page itself does not give. Fix what matters to you; the list does not have to be perfect to
+  be useful.
 - **Some page structures are grouped too eagerly or split apart:** a site's many text links can
-  come out as one large "Button" component, story cards of different layouts can merge into one,
-  code-editor lines and heading anchors on documentation pages can be listed as components, and
-  one component that comes in very different looks can be split into two.
+  come out as one large "Button" component, and story cards of different layouts can merge into
+  one. One component that comes in several looks can be split into several, less often now when
+  its class names say it is one. Code-editor lines and heading anchors on documentation pages
+  can be listed as components; lines in an editor that marks itself as a text box, and headings
+  whose words sit in their own anchor link, are now left out.
 - **Names are the page's words, not your design system's.** The engine cannot know a vote arrow is
   a "VoteButton" or a colour swatch is a "Swatch" unless the page says so; rename them.
 - **Outlines sit under the browser's top layer**, so instances in an open modal dialog or popover

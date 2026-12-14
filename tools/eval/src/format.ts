@@ -1,6 +1,8 @@
 import type { BaselineComparison, PageComparison } from './baseline';
 import { DEFAULT_THRESHOLDS, type EvalThresholds } from './config';
 import { GROUPS, summariseGroups, type CorpusEvaluation, type EvalPageResult, type Scores } from './corpus';
+import { OVERRIDE_KINDS } from '@component-atlas/schema';
+import { correctionCount } from './corrections';
 import { isNoise, type ClusterError } from './metrics/errors';
 import { hasReviewedData, type LabelChanges } from './review';
 
@@ -36,7 +38,7 @@ export function formatEvalReport(
     `Detection eval · engine ${run.engineVersion} · ${run.pages.length} labelled pages · B-cubed over instances`,
     '',
     ...table(
-      ['page', 'split', 'labels', 'P', 'R', 'F1', 'ARI', 'matched', 'names', 'ΔF1'],
+      ['page', 'split', 'labels', 'P', 'R', 'F1', 'ARI', 'matched', 'names', 'fixes', 'ΔF1'],
       run.pages.map((page) => {
         const { bcubed, ari, matching, nameRate, counts } = page.evaluation;
         return [
@@ -49,13 +51,15 @@ export function formatEvalReport(
           num(ari),
           `${matching.matches.length}/${counts.truthComponents}`,
           pct(nameRate),
+          String(correctionCount(page.corrections)),
           formatDelta(deltaOf.get(page.slug)),
         ];
       }),
     ),
     '',
     `matched: true components paired with one predicted cluster at Jaccard ≥ ${thresholds.matchJaccard}. ` +
-      'names: matched components named as labelled (name or synonym, case and separators ignored).',
+      'names: matched components named as labelled (name or synonym, case and separators ignored). ' +
+      'fixes: estimated panel overrides to reach the labels (see the corrections table).',
     '',
   ];
 
@@ -92,6 +96,7 @@ export function formatEvalReport(
     '',
   );
 
+  lines.push(...formatCorrections(summaries), '');
   lines.push(...formatHighConfidence(summaries), '');
   // Printed only once something is reviewed, so a draft-only run reads exactly as before the review workflow.
   if (hasReviewedData(run.pages)) {
@@ -100,6 +105,37 @@ export function formatEvalReport(
   }
   lines.push(...formatComparison(comparison, thresholds));
   return lines.join('\n').trimEnd() + '\n';
+}
+
+/**
+ * Gate 1's measure, estimated offline (plan §11: a median of 5 or fewer per
+ * page): the fewest overrides from the panel's own actions that turn each
+ * page's inventory into its labels. Missed components are what no override
+ * can add.
+ */
+function formatCorrections(summaries: ReturnType<typeof summariseGroups>): string[] {
+  const rows = GROUPS.flatMap((group) => {
+    const summary = summaries[group.key];
+    if (!summary) return [];
+    const { median, mean, byKind, missed } = summary.corrections;
+    return [
+      [
+        group.title,
+        String(summary.pages),
+        String(median),
+        mean.toFixed(1),
+        ...OVERRIDE_KINDS.map((kind) => String(byKind[kind])),
+        String(missed),
+      ],
+    ];
+  });
+  return [
+    ...table(['Corrections per page', 'pages', 'median', 'mean', ...OVERRIDE_KINDS, 'missed'], rows),
+    '',
+    'An offline estimate on the labels, not the Gate 1 measurement: the fewest panel overrides (split moves whole ' +
+      'atoms or variants) that turn the inventory into the labels. Overrides pooled by kind; missed: labelled ' +
+      'components the engine never lists, which no override adds.',
+  ];
 }
 
 /** A page's labels as the per-page table shows them: an AI pass is never printed as plain "reviewed". */
